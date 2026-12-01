@@ -1,0 +1,11 @@
+# Placeholder: replace during Bootstrap; no automatic triggers or passing checks.
+name: contracts (scaffold only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  not_implemented:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Workflow not implemented; Bootstrap pending." && exit 1
