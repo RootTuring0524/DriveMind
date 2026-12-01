@@ -10,3 +10,7 @@
 | 本机单用户、Mock 默认 | 同源 HTTP / WS，服务端确定模拟权限；真实模型显式配置、无降级切换 |
 | 快照式 WebSocket | 版本单调递增，慢订阅者合并更新；Playwright 双标签页检查 |
 | 阶段门控 | 负责人决定验收和推进，正式状态以 YAML 为准 |
+
+
+## 2026-12-01 负责人批准 Bootstrap 有条件通过
+接受真实模型及 Windows 实机验证为未关闭遗留事项（BOOT-RISK-01/02），不降低最终交付验证要求。批准 PR #2 合并及拟冻结 v0.1.0-bootstrap；不批准 Step 1。详见 [验收](steps/bootstrap/ACCEPTANCE.md)。

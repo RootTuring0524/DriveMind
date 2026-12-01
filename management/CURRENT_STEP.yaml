@@ -2,6 +2,8 @@ project: DriveMind
 current_step: bootstrap
 step_id: bootstrap
 revision: 1
-status: pending_review
+status: accepted_with_conditions
+reviewed_commit: 66d2357d18aa28e692a0d792096cccea4d28bfc0
+acceptance: management/steps/bootstrap/ACCEPTANCE.md
 next_step:
   authorized: false

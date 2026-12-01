@@ -33,3 +33,8 @@ Starlette 的 TestClient 针对当前 HTTPX 后端发出弃用提醒。测试实
 | Windows | Debian 上 PowerShell 7.6.10 解析两个脚本，均为 0 个语法错误。面向 Windows x64 / Python 3.12 的哈希锁依赖 dry run 成功解析 28 个包。Windows 安装、命令启动、HTTP 与前端运行仍待在 Windows 上实测。[原始日志](../../../reports/tests/bootstrap/closeout-windows.log) · [负责人验证步骤](CLOSEOUT_CHECKS.md#windows-实机) |
 
 [GitHub 核对记录](../../../reports/tests/bootstrap/closeout-github.log) · [负责人验证命令](CLOSEOUT_CHECKS.md)
+
+
+## 负责人正式复验及批准 · 2026-12-01
+
+受审提交 `66d2357d18aa28e692a0d792096cccea4d28bfc0` 对应 [Bootstrap CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46619562662) 成功（安装、Pytest、契约校验、前端构建、Playwright 均通过），另一次 [CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46617854085) 亦成功。负责人明确批准有条件通过，真实模型及 Windows 实机仍未验证，详见 [正式验收](ACCEPTANCE.md)。未授权 Step 1。

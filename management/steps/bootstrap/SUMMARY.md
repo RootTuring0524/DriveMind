@@ -18,4 +18,9 @@
 | 身份认证 | 本机单用户模拟权限，会话 UUID 只用于关联 | 建立已认证主体、会话归属和服务端授权策略后再考虑共享部署 |
 | 敏感操作确认 | 策略可返回 `CONFIRM` 并阻断，确认流程尚未实现 | 将审批令牌绑定到主体、工具参数和状态版本，限制时效与重放，并在执行前复检 |
 
-上述方向留待后续授权阶段。Bootstrap 保持待负责人验收，Step 1 尚未授权。
+上述方向留待后续授权阶段。上述为开发阶段记录，正式验收结论见下文。
+
+
+## 负责人正式复验及批准 · 2026-12-01
+
+受审提交 `66d2357d18aa28e692a0d792096cccea4d28bfc0` 对应 [Bootstrap CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46619562662) 成功（安装、Pytest、契约校验、前端构建、Playwright 均通过），另一次 [CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46617854085) 亦成功。负责人明确批准有条件通过，真实模型及 Windows 实机仍未验证，详见 [正式验收](ACCEPTANCE.md)。未授权 Step 1。
