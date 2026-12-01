@@ -1,9 +1,7 @@
 # 当前任务 — A
 
-Step 1 R1 已正式授权：S1-A1 至 S1-A4。S1-A0 已验收（PR #4）。
+Step 1 R1 独立开发已交付并获负责人有条件验收（[PR #5](https://github.com/RootTuring0524/DriveMind/pull/5)）。A1/A3 独立通过；A2/A4 等待真实集成。当前停止独立 Coding，等待负责人批准集成接线，不重复执行 A0 或 A1–A4。
 
-- [总体计划](../../steps/step_01/PLAN.md)、[冻结契约](../../steps/step_01/CONTRACT_DRAFT.md)、[专属需求](../../steps/step_01/A_REQUIREMENTS.md)。
-- 契约 gate SHA：510f3ffd3c16ef2e328e51eb00feb83c2f79157d（0.2.0）。
-- 使用远程既定分支 feature/step01-a-runtime，不重新创建其他分支；基线为 gate 的管理同步后继，核对 Git 祖先及冻结契约不变。
-- 仅执行个人任务和文件归属；依赖未齐时使用明确测试替身、报告阻塞，最终必须真实集成。
-- 提交 PR 至 integration/step-01、个人报告、测试证据后停止。不自行合并，不进入 Step 2。
+- 详见 [A 独立验收](../../steps/step_01/A_INDEPENDENT_ACCEPTANCE.md) 及 [总体计划](../../steps/step_01/PLAN.md)。
+- 等待 B/C 实际交付和负责人验收。B3 锁内版本复检验证后才允许真实相对写入；真实八工具、严格工具清单、端到端及评测须补验。
+- 不自行合并、不推进 Step 2。PR 合并及 CI 以远程实际记录为准。
