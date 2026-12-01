@@ -3,3 +3,8 @@
 核对仓库与远程 main，建立 Bootstrap 专用分支，实现契约、模拟链路、UI、CI 和阶段协作。代码提交 `f4d6531f0dcd75650162ea612e84aa9c22b3e48b`。验证环境为 Debian 13 x86_64、Python 3.12.14、Node.js 24.22.3、npm 11.19.1。共 27 项 Pytest 和 1 项 Chromium Playwright 测试通过。详细命令、实际结果和证据见 [验证报告](../../steps/bootstrap/VALIDATION.md)。
 
 首轮 `npm --prefix frontend run build` 发现输出时间戳被生成成可选字段，随后更新输出 schema 必填字段规则。首轮浏览器运行暴露 Vite 的 HTTP Host 重写触发服务端 Origin 拒绝，随后保留代理 Host，并以实机 Chromium 双标签页重跑。最终契约验证、构建及 `python -m pytest -ra` 均通过。
+
+
+## 收尾复核 · 2026-12-01
+
+复核远端基线 `f8404e5`。记录负责人确认的 Bootstrap CI 成功和首轮有条件通过意见，同时保留云机 GitHub API 返回 `Forbidden` 的实测结果。27 项 Pytest、1 项浏览器测试、契约和构建回归通过。本地兼容 HTTP 模拟服务触发了实际温度工具更新。使用 Linux PowerShell 解析安装、启动脚本，通过 Windows x64 目标的 Python 依赖 dry run。已记录真实模型和 Windows 实机的验收命令，以及五项后续扩展边界。正式状态保持待负责人验收。[验证及原始证据](../../steps/bootstrap/VALIDATION.md)

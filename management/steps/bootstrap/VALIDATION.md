@@ -19,3 +19,17 @@
 Starlette 的 TestClient 针对当前 HTTPX 后端发出弃用提醒。测试实际完成。启动冒烟脚本清理 Vite 子进程时中断了后台预转换，浏览器测试已另行通过。GitHub 托管 CI、Windows 安装与启动、真实模型连通性未在本机验证。真实模型连通性是负责人验收待确认项。
 
 原始输出 [安装](../../../reports/tests/bootstrap/setup.log) · [启动](../../../reports/tests/bootstrap/startup.log) · [后端与契约](../../../reports/tests/bootstrap/backend.log) · [前端与浏览器](../../../reports/tests/bootstrap/frontend.log) · [代码变更清单](../../../reports/tests/bootstrap/changes.txt)
+
+
+## 收尾复核 · 2026-12-01
+
+本轮核对基线为远端 `bootstrap/foundation` 的 `f8404e57b631489fde6d55c2ff45e6f3aa18689d`。负责人确认该提交对应的 **Bootstrap CI 成功**，并在首轮给出有条件通过的验收意见。云机执行 `gh run list` 访问 `api.github.com` 返回 `Forbidden`，因此本轮未独立取得运行 ID 或托管日志。该确认对应基线提交，收尾提交的托管状态单独核对。
+
+| 项目 | 本轮证据与结论 |
+| --- | --- |
+| 本地回归 | Debian 13 x86_64 上 27 项 Pytest、1 项 Chromium Playwright、契约同步、Vue 类型检查与 Vite 构建均通过。[原始日志](../../../reports/tests/bootstrap/closeout-local.log) |
+| 兼容工具闭环 | 本地 HTTP 模拟服务返回工具提案。应用在 `openai_compatible` 模式执行 `set_driver_temperature`，决策为 `ALLOW`，模拟温度 22→26°C，状态版本 0→1，并记录工具追踪。[原始日志](../../../reports/tests/bootstrap/closeout-model.log) |
+| 真实模型 | 未配置 `MODEL_API_KEY`、服务地址或模型名，且根目录无 `.env`。显式运行兼容模式探测返回配置错误，未发送外部请求。真实模型连通性与该模型生成工具提案的能力均待验。[负责人验证步骤](CLOSEOUT_CHECKS.md#真实模型与工具调用) |
+| Windows | Debian 上 PowerShell 7.6.10 解析两个脚本，均为 0 个语法错误。面向 Windows x64 / Python 3.12 的哈希锁依赖 dry run 成功解析 28 个包。Windows 安装、命令启动、HTTP 与前端运行仍待在 Windows 上实测。[原始日志](../../../reports/tests/bootstrap/closeout-windows.log) · [负责人验证步骤](CLOSEOUT_CHECKS.md#windows-实机) |
+
+[GitHub 核对记录](../../../reports/tests/bootstrap/closeout-github.log) · [负责人验证命令](CLOSEOUT_CHECKS.md)
