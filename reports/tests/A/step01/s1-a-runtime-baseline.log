@@ -1,0 +1,43 @@
+4ed9c2bdc04ae58e1d2ff94e8bd48b32f0e6044a
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+$ gh run list --commit 4ed9c2bdc04ae58e1d2ff94e8bd48b32f0e6044a
+failed to get runs: Get "https://api.github.com/repos/RootTuring0524/DriveMind/actions/runs?per_page=10&exclude_pull_requests=true&head_sha=4ed9c2bdc04ae58e1d2ff94e8bd48b32f0e6044a": Forbidden
+GitHub lookup exit 1
+$ MODEL_ADAPTER=mock .venv/bin/python -m pytest -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 66 items
+
+tests/contracts/test_compatibility.py ...................                [ 28%]
+tests/contracts/test_schemas.py ............................             [ 71%]
+tests/integration/test_agent_security.py ...                             [ 75%]
+tests/integration/test_api.py ...                                        [ 80%]
+tests/providers/test_compatible.py .                                     [ 81%]
+tests/providers/test_failures.py .....                                   [ 89%]
+tests/providers/test_mock.py .                                           [ 90%]
+tests/security/test_vehicle_policy.py ......                             [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 66 passed, 1 warning in 2.13s =========================
+$ .venv/bin/python -m scripts.contracts.validate_contracts
+
+> drivemind-cockpit@0.1.0 contracts
+> openapi-typescript ../contracts/generated/openapi.json -o src/types/generated/contracts.ts --check
+
+✨ openapi-typescript 7.13.0
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

@@ -65,7 +65,8 @@ def test_real_http_openai_compatible_contract_and_health_probe():
     assert authorization == "Bearer fake-test-key"
     assert body["tool_choice"] == "auto"
     assert body["messages"][1]["role"] == "user"
-    assert body["tools"][1]["function"]["parameters"]["properties"]["temperature_c"]["maximum"] == 30
+    driver = next(tool["function"] for tool in body["tools"] if tool["function"]["name"] == "set_driver_temperature")
+    assert driver["parameters"]["properties"]["temperature_c"]["maximum"] == 30
     assert result.mode == ModelMode.OPENAI_COMPATIBLE
     assert result.plan.calls[0].arguments == {"temperature_c": 26}
     assert (result.prompt_tokens, result.completion_tokens) == (14, 4)
