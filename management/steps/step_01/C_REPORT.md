@@ -55,3 +55,5 @@ C 分支已通过 Git HTTPS 推送。随后执行 `gh pr create --base integrati
 - Chromium 复跑未改动浏览器用例。C 分支通过 1 项真实回归和 2 项 fixture，3 项真实 R1 失败。临时集成组合通过 2 项真实用例和 2 项 fixture，部分拒绝与相对温度两项仍失败。[C 分支浏览器日志](../../../reports/tests/C/step01/closeout/playwright-branch.txt) · [组合浏览器日志](../../../reports/tests/C/step01/closeout/playwright-integration-composition.txt)
 
 等待 B 的五个工具及相关安全策略交付、B3 锁内版本复检验收，以及 A 启用相对温度执行。后续由负责人安排统一联调。
+
+专项证据已推送至 C 分支。面向 `integration/step-01` 的 Draft PR 创建请求返回 `Post "https://api.github.com/graphql": Forbidden`，交由负责人处理。
