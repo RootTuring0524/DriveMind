@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Arguments for set_driver_temperature and set_passenger_temperature.",
+  "properties": {
+    "temperature_c": {
+      "maximum": 30,
+      "minimum": 16,
+      "title": "Temperature C",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "temperature_c"
+  ],
+  "title": "TemperatureArguments",
+  "type": "object"
+}

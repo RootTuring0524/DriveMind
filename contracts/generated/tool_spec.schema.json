@@ -8,6 +8,17 @@
       ],
       "title": "Permission",
       "type": "string"
+    },
+    "ToolDomain": {
+      "enum": [
+        "vehicle",
+        "climate",
+        "media",
+        "seat",
+        "lighting"
+      ],
+      "title": "ToolDomain",
+      "type": "string"
     }
   },
   "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -16,6 +27,10 @@
     "description": {
       "title": "Description",
       "type": "string"
+    },
+    "domain": {
+      "$ref": "#/$defs/ToolDomain",
+      "default": "vehicle"
     },
     "modifies_state": {
       "title": "Modifies State",

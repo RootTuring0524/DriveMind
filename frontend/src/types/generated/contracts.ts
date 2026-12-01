@@ -115,6 +115,8 @@ export interface components {
             /** Message */
             message: string;
             model: components["schemas"]["ModelMode"];
+            /** Outcomes */
+            outcomes: components["schemas"]["ToolOutcome"][];
             /**
              * Request Id
              * Format: uuid
@@ -125,6 +127,7 @@ export interface components {
              * Format: uuid
              */
             session_id: string;
+            status: components["schemas"]["RequestStatus"] | null;
             /** Success */
             success: boolean;
             /**
@@ -133,6 +136,14 @@ export interface components {
              */
             timestamp: string;
             tool_result: components["schemas"]["ToolResult"] | null;
+        };
+        /**
+         * AmbientLightArguments
+         * @description Arguments for set_ambient_light.
+         */
+        AmbientLightArguments: {
+            /** Enabled */
+            enabled: boolean;
         };
         /** Confirmation */
         Confirmation: {
@@ -164,6 +175,16 @@ export interface components {
             /** State Version */
             state_version: number;
         };
+        /** ContextSnapshot */
+        ContextSnapshot: {
+            /**
+             * Temperature Reference
+             * @default null
+             */
+            temperature_reference: ("driver" | "passenger") | null;
+            /** @default null */
+            vehicle_state: components["schemas"]["VehicleState"] | null;
+        };
         /**
          * Decision
          * @enum {string}
@@ -183,8 +204,19 @@ export interface components {
         EventType: "vehicle_state";
         /** ExecutionPlan */
         ExecutionPlan: {
-            /** Calls */
+            /**
+             * Calls
+             * @description Calls in execution order. Each call_id must be unique within the plan.
+             */
             calls: components["schemas"]["ToolCall"][];
+        };
+        /**
+         * FanLevelArguments
+         * @description Arguments for set_fan_level.
+         */
+        FanLevelArguments: {
+            /** Level */
+            level: number;
         };
         /**
          * Gear
@@ -193,12 +225,30 @@ export interface components {
         Gear: "P" | "R" | "N" | "D";
         JsonValue: unknown;
         /**
+         * MediaPlaybackArguments
+         * @description Arguments for set_media_playback.
+         */
+        MediaPlaybackArguments: {
+            /** Playing */
+            playing: boolean;
+        };
+        /**
+         * MediaVolumeArguments
+         * @description Arguments for set_media_volume.
+         */
+        MediaVolumeArguments: {
+            /** Volume */
+            volume: number;
+        };
+        /**
          * ModelMode
          * @enum {string}
          */
         ModelMode: "mock" | "openai_compatible";
         /** ModelRequest */
         ModelRequest: {
+            /** @default null */
+            context: components["schemas"]["ContextSnapshot"] | null;
             /** Message */
             message: string;
             /**
@@ -234,10 +284,28 @@ export interface components {
             prompt_tokens: number | null;
         };
         /**
+         * OutcomeStatus
+         * @enum {string}
+         */
+        OutcomeStatus: "succeeded" | "failed" | "skipped";
+        /**
          * Permission
          * @enum {string}
          */
         Permission: "vehicle:read" | "vehicle:control";
+        /**
+         * RequestStatus
+         * @enum {string}
+         */
+        RequestStatus: "success" | "partial" | "failed" | "clarify";
+        /**
+         * SeatHeatingArguments
+         * @description Arguments for set_driver_seat_heating.
+         */
+        SeatHeatingArguments: {
+            /** Level */
+            level: number;
+        };
         /** SecurityDecision */
         SecurityDecision: {
             /** Code */
@@ -245,6 +313,14 @@ export interface components {
             decision: components["schemas"]["Decision"];
             /** State Version */
             state_version: number;
+        };
+        /**
+         * TemperatureArguments
+         * @description Arguments for set_driver_temperature and set_passenger_temperature.
+         */
+        TemperatureArguments: {
+            /** Temperature C */
+            temperature_c: number;
         };
         /** ToolCall */
         ToolCall: {
@@ -257,8 +333,32 @@ export interface components {
              * Format: uuid
              */
             call_id: string;
+            /**
+             * Expected State Version
+             * @description Server-bound version for a relative command.
+             * @default null
+             */
+            expected_state_version: number | null;
             /** Name */
             name: string;
+        };
+        /**
+         * ToolDomain
+         * @enum {string}
+         */
+        ToolDomain: "vehicle" | "climate" | "media" | "seat" | "lighting";
+        /** ToolOutcome */
+        ToolOutcome: {
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            error: components["schemas"]["ErrorDetail"] | null;
+            result: components["schemas"]["ToolResult"] | null;
+            status: components["schemas"]["OutcomeStatus"];
+            /** Tool Name */
+            tool_name: string | null;
         };
         /** ToolResult */
         ToolResult: {
@@ -279,6 +379,8 @@ export interface components {
         ToolSpec: {
             /** Description */
             description: string;
+            /** @default vehicle */
+            domain: components["schemas"]["ToolDomain"];
             /** Modifies State */
             modifies_state: boolean;
             /** Name */
@@ -296,6 +398,8 @@ export interface components {
         };
         /** TraceEvent */
         TraceEvent: {
+            /** Call Id */
+            call_id: string | null;
             /** Completion Tokens */
             completion_tokens: number | null;
             decision: components["schemas"]["Decision"] | null;
@@ -319,6 +423,11 @@ export interface components {
              */
             session_id: string;
             stage: components["schemas"]["TraceStage"];
+            /**
+             * Step Index
+             * @description Zero-based plan step index.
+             */
+            step_index: number | null;
             /** Success */
             success: boolean;
             /**
@@ -344,15 +453,30 @@ export interface components {
         /** VehicleState */
         VehicleState: {
             /**
+             * Ambient Light On
+             * @default false
+             */
+            ambient_light_on: boolean;
+            /**
              * Battery Percent
              * @default 85
              */
             battery_percent: number;
             /**
+             * Driver Seat Heating Level
+             * @default 0
+             */
+            driver_seat_heating_level: number;
+            /**
              * Driver Temperature C
              * @default 22
              */
             driver_temperature_c: number;
+            /**
+             * Fan Level
+             * @default 2
+             */
+            fan_level: number;
             /** @default P */
             gear: components["schemas"]["Gear"];
             /**
@@ -360,6 +484,16 @@ export interface components {
              * @default false
              */
             media_playing: boolean;
+            /**
+             * Media Volume
+             * @default 30
+             */
+            media_volume: number;
+            /**
+             * Passenger Temperature C
+             * @default 22
+             */
+            passenger_temperature_c: number;
             /**
              * Speed Kph
              * @default 0
@@ -376,6 +510,11 @@ export interface components {
              */
             version: number;
         };
+        /**
+         * VehicleStateArguments
+         * @description Arguments for get_vehicle_state.
+         */
+        VehicleStateArguments: Record<string, never>;
         /** WebSocketEvent */
         WebSocketEvent: {
             state: components["schemas"]["VehicleState"];

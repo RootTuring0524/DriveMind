@@ -4,10 +4,11 @@
       "additionalProperties": false,
       "properties": {
         "calls": {
+          "description": "Calls in execution order. Each call_id must be unique within the plan.",
           "items": {
             "$ref": "#/$defs/ToolCall"
           },
-          "maxItems": 1,
+          "maxItems": 6,
           "title": "Calls",
           "type": "array"
         }
@@ -38,6 +39,20 @@
           "format": "uuid",
           "title": "Call Id",
           "type": "string"
+        },
+        "expected_state_version": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Server-bound version for a relative command.",
+          "title": "Expected State Version"
         },
         "name": {
           "maxLength": 80,

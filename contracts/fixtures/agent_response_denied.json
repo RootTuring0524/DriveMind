@@ -1,0 +1,54 @@
+{
+  "request_id": "00000000-0000-0000-0000-000000000001",
+  "session_id": "00000000-0000-0000-0000-000000000002",
+  "success": false,
+  "message": "failed",
+  "model": "mock",
+  "timestamp": "2026-12-01T01:00:00Z",
+  "tool_result": {
+    "call_id": "00000000-0000-0000-0000-000000000006",
+    "name": "unregistered_example",
+    "success": false,
+    "decision": {
+      "decision": "DENY",
+      "code": "unknown_tool",
+      "state_version": 0
+    },
+    "state": null,
+    "error": {
+      "code": "unknown_tool",
+      "message": "Tool is not registered."
+    }
+  },
+  "error": {
+    "code": "unknown_tool",
+    "message": "Tool is not registered."
+  },
+  "status": "failed",
+  "outcomes": [
+    {
+      "call_id": "00000000-0000-0000-0000-000000000006",
+      "tool_name": null,
+      "status": "failed",
+      "result": {
+        "call_id": "00000000-0000-0000-0000-000000000006",
+        "name": "unregistered_example",
+        "success": false,
+        "decision": {
+          "decision": "DENY",
+          "code": "unknown_tool",
+          "state_version": 0
+        },
+        "state": null,
+        "error": {
+          "code": "unknown_tool",
+          "message": "Tool is not registered."
+        }
+      },
+      "error": {
+        "code": "unknown_tool",
+        "message": "Tool is not registered."
+      }
+    }
+  ]
+}

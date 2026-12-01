@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Arguments for set_media_playback.",
+  "properties": {
+    "playing": {
+      "title": "Playing",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "playing"
+  ],
+  "title": "MediaPlaybackArguments",
+  "type": "object"
+}

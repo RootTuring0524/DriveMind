@@ -58,6 +58,14 @@
           "model": {
             "$ref": "#/components/schemas/ModelMode"
           },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/ToolOutcome"
+            },
+            "maxItems": 6,
+            "title": "Outcomes",
+            "type": "array"
+          },
           "request_id": {
             "format": "uuid",
             "title": "Request Id",
@@ -67,6 +75,16 @@
             "format": "uuid",
             "title": "Session Id",
             "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RequestStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "success": {
             "title": "Success",
@@ -96,9 +114,26 @@
           "model",
           "timestamp",
           "tool_result",
-          "error"
+          "error",
+          "status",
+          "outcomes"
         ],
         "title": "AgentResponse",
+        "type": "object"
+      },
+      "AmbientLightArguments": {
+        "additionalProperties": false,
+        "description": "Arguments for set_ambient_light.",
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "title": "AmbientLightArguments",
         "type": "object"
       },
       "Confirmation": {
@@ -146,6 +181,44 @@
         "title": "Confirmation",
         "type": "object"
       },
+      "ContextSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "temperature_reference": {
+            "anyOf": [
+              {
+                "enum": [
+                  "driver",
+                  "passenger"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Temperature Reference"
+          },
+          "vehicle_state": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VehicleState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "temperature_reference",
+          "vehicle_state"
+        ],
+        "title": "ContextSnapshot",
+        "type": "object"
+      },
       "Decision": {
         "enum": [
           "ALLOW",
@@ -186,10 +259,11 @@
         "additionalProperties": false,
         "properties": {
           "calls": {
+            "description": "Calls in execution order. Each call_id must be unique within the plan.",
             "items": {
               "$ref": "#/components/schemas/ToolCall"
             },
-            "maxItems": 1,
+            "maxItems": 6,
             "title": "Calls",
             "type": "array"
           }
@@ -198,6 +272,23 @@
           "calls"
         ],
         "title": "ExecutionPlan",
+        "type": "object"
+      },
+      "FanLevelArguments": {
+        "additionalProperties": false,
+        "description": "Arguments for set_fan_level.",
+        "properties": {
+          "level": {
+            "maximum": 5,
+            "minimum": 0,
+            "title": "Level",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "FanLevelArguments",
         "type": "object"
       },
       "Gear": {
@@ -211,6 +302,38 @@
         "type": "string"
       },
       "JsonValue": {},
+      "MediaPlaybackArguments": {
+        "additionalProperties": false,
+        "description": "Arguments for set_media_playback.",
+        "properties": {
+          "playing": {
+            "title": "Playing",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "playing"
+        ],
+        "title": "MediaPlaybackArguments",
+        "type": "object"
+      },
+      "MediaVolumeArguments": {
+        "additionalProperties": false,
+        "description": "Arguments for set_media_volume.",
+        "properties": {
+          "volume": {
+            "maximum": 100,
+            "minimum": 0,
+            "title": "Volume",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "volume"
+        ],
+        "title": "MediaVolumeArguments",
+        "type": "object"
+      },
       "ModelMode": {
         "enum": [
           "mock",
@@ -222,6 +345,17 @@
       "ModelRequest": {
         "additionalProperties": false,
         "properties": {
+          "context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContextSnapshot"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
           "message": {
             "maxLength": 2000,
             "minLength": 1,
@@ -262,7 +396,8 @@
           "session_id",
           "message",
           "tools",
-          "ui_context"
+          "ui_context",
+          "context"
         ],
         "title": "ModelRequest",
         "type": "object"
@@ -320,6 +455,15 @@
         "title": "ModelResponse",
         "type": "object"
       },
+      "OutcomeStatus": {
+        "enum": [
+          "succeeded",
+          "failed",
+          "skipped"
+        ],
+        "title": "OutcomeStatus",
+        "type": "string"
+      },
       "Permission": {
         "enum": [
           "vehicle:read",
@@ -327,6 +471,33 @@
         ],
         "title": "Permission",
         "type": "string"
+      },
+      "RequestStatus": {
+        "enum": [
+          "success",
+          "partial",
+          "failed",
+          "clarify"
+        ],
+        "title": "RequestStatus",
+        "type": "string"
+      },
+      "SeatHeatingArguments": {
+        "additionalProperties": false,
+        "description": "Arguments for set_driver_seat_heating.",
+        "properties": {
+          "level": {
+            "maximum": 3,
+            "minimum": 0,
+            "title": "Level",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "level"
+        ],
+        "title": "SeatHeatingArguments",
+        "type": "object"
       },
       "SecurityDecision": {
         "additionalProperties": false,
@@ -355,6 +526,23 @@
         "title": "SecurityDecision",
         "type": "object"
       },
+      "TemperatureArguments": {
+        "additionalProperties": false,
+        "description": "Arguments for set_driver_temperature and set_passenger_temperature.",
+        "properties": {
+          "temperature_c": {
+            "maximum": 30,
+            "minimum": 16,
+            "title": "Temperature C",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "temperature_c"
+        ],
+        "title": "TemperatureArguments",
+        "type": "object"
+      },
       "ToolCall": {
         "additionalProperties": false,
         "properties": {
@@ -370,6 +558,20 @@
             "title": "Call Id",
             "type": "string"
           },
+          "expected_state_version": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "Server-bound version for a relative command.",
+            "title": "Expected State Version"
+          },
           "name": {
             "maxLength": 80,
             "minLength": 1,
@@ -381,9 +583,77 @@
         "required": [
           "call_id",
           "name",
-          "arguments"
+          "arguments",
+          "expected_state_version"
         ],
         "title": "ToolCall",
+        "type": "object"
+      },
+      "ToolDomain": {
+        "enum": [
+          "vehicle",
+          "climate",
+          "media",
+          "seat",
+          "lighting"
+        ],
+        "title": "ToolDomain",
+        "type": "string"
+      },
+      "ToolOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "call_id": {
+            "format": "uuid",
+            "title": "Call Id",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/OutcomeStatus"
+          },
+          "tool_name": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "minLength": 1,
+                "pattern": "^[a-zA-Z0-9_-]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool Name"
+          }
+        },
+        "required": [
+          "call_id",
+          "tool_name",
+          "status",
+          "result",
+          "error"
+        ],
+        "title": "ToolOutcome",
         "type": "object"
       },
       "ToolResult": {
@@ -447,6 +717,10 @@
             "title": "Description",
             "type": "string"
           },
+          "domain": {
+            "$ref": "#/components/schemas/ToolDomain",
+            "default": "vehicle"
+          },
           "modifies_state": {
             "title": "Modifies State",
             "type": "boolean"
@@ -480,7 +754,8 @@
           "parameters_schema",
           "required_permission",
           "modifies_state",
-          "requires_confirmation"
+          "requires_confirmation",
+          "domain"
         ],
         "title": "ToolSpec",
         "type": "object"
@@ -488,6 +763,18 @@
       "TraceEvent": {
         "additionalProperties": false,
         "properties": {
+          "call_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Call Id"
+          },
           "completion_tokens": {
             "anyOf": [
               {
@@ -564,6 +851,19 @@
           "stage": {
             "$ref": "#/components/schemas/TraceStage"
           },
+          "step_index": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zero-based plan step index.",
+            "title": "Step Index"
+          },
           "success": {
             "title": "Success",
             "type": "boolean"
@@ -601,7 +901,9 @@
           "decision",
           "error_code",
           "prompt_tokens",
-          "completion_tokens"
+          "completion_tokens",
+          "call_id",
+          "step_index"
         ],
         "title": "TraceEvent",
         "type": "object"
@@ -653,6 +955,11 @@
       "VehicleState": {
         "additionalProperties": false,
         "properties": {
+          "ambient_light_on": {
+            "default": false,
+            "title": "Ambient Light On",
+            "type": "boolean"
+          },
           "battery_percent": {
             "default": 85,
             "maximum": 100.0,
@@ -660,11 +967,25 @@
             "title": "Battery Percent",
             "type": "integer"
           },
+          "driver_seat_heating_level": {
+            "default": 0,
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Driver Seat Heating Level",
+            "type": "integer"
+          },
           "driver_temperature_c": {
             "default": 22,
             "maximum": 30.0,
             "minimum": 16.0,
             "title": "Driver Temperature C",
+            "type": "integer"
+          },
+          "fan_level": {
+            "default": 2,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Fan Level",
             "type": "integer"
           },
           "gear": {
@@ -675,6 +996,20 @@
             "default": false,
             "title": "Media Playing",
             "type": "boolean"
+          },
+          "media_volume": {
+            "default": 30,
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Media Volume",
+            "type": "integer"
+          },
+          "passenger_temperature_c": {
+            "default": 22,
+            "maximum": 30.0,
+            "minimum": 16.0,
+            "title": "Passenger Temperature C",
+            "type": "integer"
           },
           "speed_kph": {
             "default": 0,
@@ -702,9 +1037,21 @@
           "driver_temperature_c",
           "media_playing",
           "version",
-          "timestamp"
+          "timestamp",
+          "passenger_temperature_c",
+          "fan_level",
+          "driver_seat_heating_level",
+          "ambient_light_on",
+          "media_volume"
         ],
         "title": "VehicleState",
+        "type": "object"
+      },
+      "VehicleStateArguments": {
+        "additionalProperties": false,
+        "description": "Arguments for get_vehicle_state.",
+        "properties": {},
+        "title": "VehicleStateArguments",
         "type": "object"
       },
       "WebSocketEvent": {
@@ -735,7 +1082,7 @@
   },
   "info": {
     "title": "DriveMind",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "openapi": "3.1.0",
   "paths": {

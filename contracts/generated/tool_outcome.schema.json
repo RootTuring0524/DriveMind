@@ -1,0 +1,269 @@
+{
+  "$defs": {
+    "Decision": {
+      "enum": [
+        "ALLOW",
+        "DENY",
+        "CONFIRM",
+        "CLARIFY"
+      ],
+      "title": "Decision",
+      "type": "string"
+    },
+    "ErrorDetail": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorDetail",
+      "type": "object"
+    },
+    "Gear": {
+      "enum": [
+        "P",
+        "R",
+        "N",
+        "D"
+      ],
+      "title": "Gear",
+      "type": "string"
+    },
+    "OutcomeStatus": {
+      "enum": [
+        "succeeded",
+        "failed",
+        "skipped"
+      ],
+      "title": "OutcomeStatus",
+      "type": "string"
+    },
+    "SecurityDecision": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Code",
+          "type": "string"
+        },
+        "decision": {
+          "$ref": "#/$defs/Decision"
+        },
+        "state_version": {
+          "minimum": 0,
+          "title": "State Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "decision",
+        "code",
+        "state_version"
+      ],
+      "title": "SecurityDecision",
+      "type": "object"
+    },
+    "ToolResult": {
+      "additionalProperties": false,
+      "properties": {
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "decision": {
+          "$ref": "#/$defs/SecurityDecision"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "name": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VehicleState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "success": {
+          "title": "Success",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "call_id",
+        "name",
+        "success",
+        "decision"
+      ],
+      "title": "ToolResult",
+      "type": "object"
+    },
+    "VehicleState": {
+      "additionalProperties": false,
+      "properties": {
+        "ambient_light_on": {
+          "default": false,
+          "title": "Ambient Light On",
+          "type": "boolean"
+        },
+        "battery_percent": {
+          "default": 85,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Battery Percent",
+          "type": "integer"
+        },
+        "driver_seat_heating_level": {
+          "default": 0,
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Driver Seat Heating Level",
+          "type": "integer"
+        },
+        "driver_temperature_c": {
+          "default": 22,
+          "maximum": 30,
+          "minimum": 16,
+          "title": "Driver Temperature C",
+          "type": "integer"
+        },
+        "fan_level": {
+          "default": 2,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Fan Level",
+          "type": "integer"
+        },
+        "gear": {
+          "$ref": "#/$defs/Gear",
+          "default": "P"
+        },
+        "media_playing": {
+          "default": false,
+          "title": "Media Playing",
+          "type": "boolean"
+        },
+        "media_volume": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Media Volume",
+          "type": "integer"
+        },
+        "passenger_temperature_c": {
+          "default": 22,
+          "maximum": 30,
+          "minimum": 16,
+          "title": "Passenger Temperature C",
+          "type": "integer"
+        },
+        "speed_kph": {
+          "default": 0,
+          "maximum": 300,
+          "minimum": 0,
+          "title": "Speed Kph",
+          "type": "number"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "version": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "title": "VehicleState",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "call_id": {
+      "format": "uuid",
+      "title": "Call Id",
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ErrorDetail"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "result": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ToolResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "status": {
+      "$ref": "#/$defs/OutcomeStatus"
+    },
+    "tool_name": {
+      "anyOf": [
+        {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tool Name"
+    }
+  },
+  "required": [
+    "call_id",
+    "status"
+  ],
+  "title": "ToolOutcome",
+  "type": "object"
+}
