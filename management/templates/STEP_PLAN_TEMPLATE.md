@@ -1,3 +1,9 @@
-# STEP_PLAN_TEMPLATE
+# STEP PLAN
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 阶段、前置验收及授权
+
+## 目标与边界
+
+## A、B、C 任务及依赖
+
+## 验收命令和集成顺序

@@ -1,3 +1,9 @@
-# INTEGRATION_TEMPLATE
+# INTEGRATION
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 任务 ID、分支和提交 SHA
+
+## 集成环境、顺序及契约版本
+
+## 回归命令、结果及日志路径
+
+## 回退基线和遗留问题

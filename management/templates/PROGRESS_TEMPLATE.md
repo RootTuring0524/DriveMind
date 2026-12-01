@@ -1,3 +1,9 @@
-# PROGRESS_TEMPLATE
+# PROGRESS
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 阶段、任务 ID 和当前分支
+
+## 实际进度及变更
+
+## 验证命令、结果和提交
+
+## 风险、阻塞与下一动作

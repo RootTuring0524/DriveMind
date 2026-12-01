@@ -1,3 +1,9 @@
-# SUMMARY_TEMPLATE
+# SUMMARY
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 阶段与候选 Commit SHA
+
+## 真实交付和技术决策
+
+## 测试环境、命令和结果
+
+## 未完成项、风险及下一阶段建议

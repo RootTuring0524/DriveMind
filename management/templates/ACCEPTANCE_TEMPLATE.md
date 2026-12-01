@@ -1,3 +1,9 @@
-# ACCEPTANCE_TEMPLATE
+# ACCEPTANCE
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 任务与对应条件
+
+## 提交 SHA、验收人和环境
+
+## 命令、预期、实际结果和原始证据
+
+## 正式判定及下一步授权

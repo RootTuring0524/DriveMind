@@ -1,11 +1,18 @@
-# Placeholder: replace during Bootstrap; no automatic triggers or passing checks.
-name: contracts (scaffold only)
-on:
-  workflow_dispatch:
+name: Contract verification
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  not_implemented:
+  contracts:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Workflow not implemented; Bootstrap pending." && exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: sh scripts/setup.sh
+      - run: .venv/bin/python -m scripts.contracts.validate_contracts
+      - run: .venv/bin/python -m pytest -q tests/contracts
