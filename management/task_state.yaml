@@ -1,4 +1,4 @@
-plan_version: 1
+plan_version: 2
 tasks:
   BOOT-01: {owner: A, status: accepted}
   BOOT-02: {owner: A, status: accepted_with_conditions, verification_pending: BOOT-RISK-02}
@@ -13,6 +13,19 @@ tasks:
   BOOT-11: {owner: A, status: accepted}
   BOOT-12: {owner: A, status: accepted}
   BOOT-13: {owner: A, status: accepted_with_conditions, verification_pending: BOOT-RISK-02}
+  S1-A0: {owner: A, status: ready}
+  S1-A1: {owner: A, status: blocked, blocked_by: S1-A0}
+  S1-A2: {owner: A, status: blocked, blocked_by: S1-A0}
+  S1-A3: {owner: A, status: blocked, blocked_by: S1-A0}
+  S1-A4: {owner: A, status: blocked, blocked_by: S1-A0}
+  S1-B1: {owner: B, status: blocked, blocked_by: S1-A0}
+  S1-B2: {owner: B, status: blocked, blocked_by: S1-A0}
+  S1-B3: {owner: B, status: blocked, blocked_by: S1-A0}
+  S1-B4: {owner: B, status: blocked, blocked_by: S1-A0}
+  S1-C1: {owner: C, status: blocked, blocked_by: S1-A0}
+  S1-C2: {owner: C, status: blocked, blocked_by: S1-A0}
+  S1-C3: {owner: C, status: blocked, blocked_by: S1-A0}
+  S1-C4: {owner: C, status: blocked, blocked_by: S1-A0}
 deferred_verifications:
   BOOT-RISK-01: {owner: A, status: pending, required_before: final_delivery}
   BOOT-RISK-02: {owner: A, status: pending, required_before: final_delivery}

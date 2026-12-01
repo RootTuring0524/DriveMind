@@ -14,3 +14,8 @@
 
 ## 2026-12-01 负责人批准 Bootstrap 有条件通过
 接受真实模型及 Windows 实机验证为未关闭遗留事项（BOOT-RISK-01/02），不降低最终交付验证要求。批准 PR #2 合并及拟冻结 v0.1.0-bootstrap；不批准 Step 1。详见 [验收](steps/bootstrap/ACCEPTANCE.md)。
+
+
+## 2026-12-01 负责人批准 Step 1 R1
+
+批准 PR #3 规划及正式发布；仅放行 S1-A0，采用 A0 先行公共契约门槛、独立集成分支与后续三人并行 PR。A/B/C 后续任务暂时 blocked；不得自行合并或进入 Step 2。保留 Bootstrap Tag、验收及遗留验证。此次由负责人授权管理文档发布提交，不涉及业务代码直接提交。

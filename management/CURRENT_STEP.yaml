@@ -1,9 +1,19 @@
 project: DriveMind
-current_step: bootstrap
-step_id: bootstrap
+current_step: step_01
+step_id: step_01
 revision: 1
-status: accepted_with_conditions
-reviewed_commit: 66d2357d18aa28e692a0d792096cccea4d28bfc0
-acceptance: management/steps/bootstrap/ACCEPTANCE.md
+status: active
+phase: contract_gate
+base_tag: v0.1.0-bootstrap
+base_sha: b96ffbf2f0554535d51ae88821229fb34acf757d
+planning_pr: 3
+planning_merge_sha: c1ef8604e7ca81258d8d3a61f6fe291c63ec9ca4
+plan: management/steps/step_01/PLAN.md
+integration_branch: integration/step-01
+contract_gate:
+  status: pending
+  task: S1-A0
+  sha: null
+  authorized_tasks: [S1-A0]
 next_step:
   authorized: false

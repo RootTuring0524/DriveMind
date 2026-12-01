@@ -1,6 +1,6 @@
-# Step 1 — 核心模块扩展与三人并行基础（R1 评审稿）
+# Step 1 — 核心模块扩展与三人并行基础（R1 已批准）
 
-**状态：DRAFT / 未授权。** 本文与三份成员需求只有在负责人明确批准、发布到 main 并更新 CURRENT_STEP 后才成为开发指令。规划 PR 不等于开发授权。所有目标、测试数量和指标均为计划，不是已实现或赛事官方分数。
+**状态：R1 已发布；当前仅 S1-A0 获执行授权。** 负责人批准 PR #3 及本次阶段发布；其余任务等待 A0 验收和负责人发布 contract gate。以 CURRENT_STEP.yaml、task_state.yaml 和个人 CURRENT_TASK 为实际授权依据。所有目标、测试数量和指标均为计划，不是已实现或赛事官方分数。
 
 ## 1. 基线与问题
 
@@ -20,7 +20,7 @@
 6. 可观测 UI 展示逐步实际结果、拒绝、跳过、追踪和当前状态，显示真实模式及连接情况。
 7. 至少 24 个独立 JSONL 评测样例（非官方数据），具备机器可读断言与报告；保留所有原有回归，并新增各项测试。
 
-P1 可选：真实兼容模型验证、Windows 实机验证（缺环境记录阻塞；遗留事项不撤销）；UI 基础选择语义用于温度指代；可靠断线重连/状态重新同步。P0 与安全不减项。无须实现所有高级模块。
+P1 可选：真实兼容模型验证、Windows 实机验证（缺环境记录阻塞；遗留事项不撤销）；UI 基础选择语义用于温度指代；额外重连压力/恢复测试。基础断线提示与重连权威状态同步仍为 C1 P0。P0 与安全不减项。无须实现所有高级模块。
 
 明确延期：语音完整 ASR/TTS、导航/充电/车窗、全部域、完整多轮指代、DAG 并发与补偿、Fast Path 生产切换/性能对比、上下文压缩、语义检索、全量注入检测、确认令牌执行、多用户身份认证、SQLite 持久化、官方评测适配与最终打包。后续 Step 2–6 按实际成果动态规划；比赛初次提交期限为 12 月 6 日（外部期限，不作为 Step 开发日程锁）。优先做到必测功能，若时间不足缩减 P1、及时上报，不降低安全/P0门槛或伪造数据。
 
@@ -46,8 +46,8 @@ P1 可选：真实兼容模型验证、Windows 实机验证（缺环境记录阻
 
 ## 4. 分支策略与阶段门控
 
-1. 当前仅 planning/step-01 → main 的规划 PR；本文件状态 DRAFT；不改 main、CURRENT_STEP、task_state、成员 CURRENT_TASK，不创建实施分支。
-2. 负责人审核后，另行明确发布：合并规划 PR，再以独立受审提交更新 PLAN 与四份需求的发布标识（如采用 DRAFT 原文则另写可核验发布声明）、CURRENT_STEP（step_01、revision:1、status:active、next_step.authorized:false）、task_state（保留全部 Bootstrap 状态/风险，追加本阶段各 ID）、A/B/C CURRENT_TASK 指针和 CURRENT_STATUS。记录基线 Tag、基线 SHA、正式发布提交 SHA（由 Git 读取，避免自引用 SHA），全部同步 main。没有这个发布动作则不开始。
+1. planning/step-01 → main 的规划 PR #3 已经审核合并；本次负责人授权仅开启 A0，B/C 可以阅读需求、检查环境，但暂不实施。
+2. 本次正式发布提交更新计划、契约及需求的发布标识、CURRENT_STEP（step_01、revision:1、status:active、next_step.authorized:false）、task_state、A/B/C CURRENT_TASK 及 CURRENT_STATUS。仅 S1-A0 为 ready，其余为 blocked。正式发布提交 SHA 由 Git 读取。
 3. 负责人从正式发布 main SHA 创建 integration/step-01。A 从该 SHA 创建 feature/step01-a-contracts，仅提交 A0，PR 指向 integration/step-01。负责人审核字段、fixture、生成文件及基线回归，合并 A0；记录准确 contract gate SHA，通知 B/C。A0 之前不得合入 B/C 跨接口实现。A0 的扩展字段应有合理默认，原后端单工具仍可运行；A0 不单独发布多工具能力。
 4. A/B/C 实现分支 feature/step01-a-runtime、feature/step01-b-tools-security、feature/step01-c-ui-benchmark 从 contract gate SHA 创建，已有提前工作分支则安全合入 gate，不强推、不丢未提交修改。三个 PR 指向 integration/step-01 而非 main。B/C 不修改公共文件；A 后续接口变更须提交 change request，经负责人批准后单独契约 PR，三人同步新 gate SHA。
 5. 独立开发可用受控测试替身，但最终验收必须用真实集成实现；提交各自报告、PR、代码 SHA、证据。负责人按依赖审查并合入集成分支，必要时通过独立 fix 分支修正；不得将当前分支 CI 通过当成整阶段通过。

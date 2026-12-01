@@ -1,6 +1,6 @@
-# Step 1 公共契约草案 R1（未授权）
+# Step 1 公共契约草案 R1（已批准实施草案；待 A0 验收冻结）
 
-本文件由规划 PR 提出。只有 A 在负责人发布后实施、生成并通过 contract gate；B/C 不私自定义公共类型。保持 /api/v1 路径、旧字段语义、错误结构、现有 ToolCall/ToolResult、SecureExecutor.execute(call, permissions) 和 Registry.list() 兼容。新字段用默认值，Pydantic extra=forbid；新增字段以 A0 生成产物为权威。不得手改生成 TS。版本建议 VERSION=0.2.0，HTTP 路径仍 v1。
+本文件由规划 PR #3 提出并经负责人批准，仅授权 A 实施 A0、生成产物并申请 contract gate 验收；B/C 不私自定义公共类型。保持 /api/v1 路径、旧字段语义、错误结构、现有 ToolCall/ToolResult、SecureExecutor.execute(call, permissions) 和 Registry.list() 兼容。新字段用默认值，Pydantic extra=forbid；新增字段以 A0 生成产物为权威。不得手改生成 TS。版本建议 VERSION=0.2.0，HTTP 路径仍 v1。
 
 ## 1. VehicleState 扩展
 保留 speed_kph、gear、battery_percent、driver_temperature_c=22、media_playing=false、version=0、timestamp。新增：
