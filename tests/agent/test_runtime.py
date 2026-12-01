@@ -4,6 +4,7 @@ from uuid import uuid4
 import pytest
 
 from backend.agent.runtime import AgentRuntime
+from backend.agent.scheduler import checked_result
 from backend.context.manager import RequestContext
 from backend.observability.trace import TraceBuffer
 from backend.providers.errors import ModelError
@@ -42,15 +43,20 @@ class RecordingExecutor:
         if failure == "exception":
             raise RuntimeError("private-exception-detail")
         deny = failure == "deny"
-        return ToolResult(
+        state = None if deny or failure == "missing-state" else VehicleState()
+        result = ToolResult(
             call_id=uuid4() if failure == "id" else call.call_id,
             name="set_media_playback" if failure == "name" else call.name,
             success=not deny,
             decision=SecurityDecision(decision=Decision.DENY if deny or failure == "security" else Decision.ALLOW,
                                       code="invalid_arguments" if deny else "allowed", state_version=0),
-            state=None if deny else VehicleState(),
+            state=state,
             error=ErrorDetail(code="invalid_arguments", message="参数无效") if deny else None,
         )
+        if failure == "invalid-state":
+            invalid_state = VehicleState.model_construct(driver_temperature_c=100)
+            return result.model_copy(update={"state": invalid_state})
+        return result
 
 
 def invoke(plan, executor):
@@ -67,6 +73,8 @@ def invoke(plan, executor):
     ("id", "tool_result_invalid"),
     ("name", "tool_result_invalid"),
     ("security", "tool_result_invalid"),
+    ("missing-state", "tool_result_invalid"),
+    ("invalid-state", "tool_result_invalid"),
 ])
 def test_runtime_stops_at_failure_and_keeps_actual_order(failure, code):
     calls = [ToolCall(name="get_vehicle_state") for _ in range(3)]
@@ -86,6 +94,7 @@ def test_runtime_stops_at_failure_and_keeps_actual_order(failure, code):
         (calls[0].call_id, 0), (calls[1].call_id, 1),
     ]
     assert attempted[0].decision == Decision.ALLOW
+    assert attempted[0].success and not attempted[1].success
     if failure == "deny":
         assert attempted[1].decision == Decision.DENY and result.tool_result.call_id == calls[1].call_id
     else:
@@ -93,6 +102,36 @@ def test_runtime_stops_at_failure_and_keeps_actual_order(failure, code):
         assert "无法确认" in result.message
     assert "private-exception-detail" not in result.model_dump_json()
     assert all("private-exception-detail" not in event.model_dump_json() for event in traces)
+
+
+@pytest.mark.parametrize("tool_name", [
+    "get_vehicle_state",
+    "set_driver_temperature",
+    "set_media_playback",
+    "set_passenger_temperature",
+    "set_fan_level",
+    "set_driver_seat_heating",
+    "set_ambient_light",
+    "set_media_volume",
+])
+def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+    call = ToolCall(name=tool_name)
+    decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+    result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+    with pytest.raises(ValueError, match="vehicle state"):
+        checked_result(call, result)
+
+    state = VehicleState(version=0 if tool_name == "get_vehicle_state" else 1)
+    with_state = result.model_copy(update={"state": state})
+    assert checked_result(call, with_state).state == state
+
+
+def test_extension_without_a_vehicle_state_return_requirement_can_succeed():
+    call = ToolCall(name="read_example_metadata")
+    decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+    result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+    checked = checked_result(call, result)
+    assert checked.success and checked.state is None
 
 
 @pytest.mark.parametrize("kind", ["duplicate", "too_many", "version", "model_error", "empty"])

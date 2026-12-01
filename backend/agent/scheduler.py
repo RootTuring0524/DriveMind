@@ -8,6 +8,16 @@ from contracts.schemas import ExecutionPlan, ToolCall, ToolOutcome, ToolResult
 
 NOT_ATTEMPTED = ErrorDetail(code="prior_step_failed", message="前一步执行未成功，此步骤未执行。")
 UNKNOWN_EXECUTION = "无法确认此步骤的执行状态，已停止后续操作。"
+VEHICLE_STATE_TOOLS = frozenset({
+    "get_vehicle_state",
+    "set_driver_temperature",
+    "set_media_playback",
+    "set_passenger_temperature",
+    "set_fan_level",
+    "set_driver_seat_heating",
+    "set_ambient_light",
+    "set_media_volume",
+})
 ToolObserver = Callable[[int, ToolOutcome, float], None]
 
 
@@ -20,6 +30,8 @@ def checked_result(call: ToolCall, result: ToolResult) -> ToolResult:
     if result.success:
         if result.decision.decision != Decision.ALLOW or result.error is not None:
             raise ValueError("Successful tool result conflicts with the security decision or error")
+        if call.name in VEHICLE_STATE_TOOLS and result.state is None:
+            raise ValueError("Successful vehicle tool result is missing vehicle state")
         if call.expected_state_version is not None and result.decision.state_version != call.expected_state_version:
             raise ValueError("Successful tool result did not use the expected state version")
     elif result.error is None:
