@@ -1,6 +1,6 @@
-# Step 1 公共契约草案 R1（已批准实施草案；待 A0 验收冻结）
+# Step 1 公共契约草案 R1（R1 已验收冻结；历史文件名保留）
 
-本文件由规划 PR #3 提出并经负责人批准，仅授权 A 实施 A0、生成产物并申请 contract gate 验收；B/C 不私自定义公共类型。保持 /api/v1 路径、旧字段语义、错误结构、现有 ToolCall/ToolResult、SecureExecutor.execute(call, permissions) 和 Registry.list() 兼容。新字段用默认值，Pydantic extra=forbid；新增字段以 A0 生成产物为权威。不得手改生成 TS。版本建议 VERSION=0.2.0，HTTP 路径仍 v1。
+本文件由规划 PR #3 提出，A0 经 PR #4 验收冻结，实际 Pydantic、Schema、OpenAPI、TS 以 gate SHA `510f3ffd3c16ef2e328e51eb00feb83c2f79157d` 为准；B/C 不私自定义公共类型。保持 /api/v1 路径、旧字段语义、错误结构、现有 ToolCall/ToolResult、SecureExecutor.execute(call, permissions) 和 Registry.list() 兼容。新字段用默认值，Pydantic extra=forbid；新增字段以 A0 生成产物为权威。不得手改生成 TS。版本建议 VERSION=0.2.0，HTTP 路径仍 v1。
 
 ## 1. VehicleState 扩展
 保留 speed_kph、gear、battery_percent、driver_temperature_c=22、media_playing=false、version=0、timestamp。新增：
@@ -53,3 +53,8 @@ ToolSpec 可加 domain（vehicle/climate/media/seat/lighting，默认 vehicle）
 - A0 生成全部 JSON Schema、OpenAPI、TS（新增 ContextSnapshot、ToolOutcome 等进入生成列表）；fixtures 以合法样例覆盖 state、plan、response、拒绝/partial、WS；可新增具名 fixture。基线测试仍通过，且新增契约校验覆盖非法计划、重复 ID、字段范围、旧构造默认值。版本及生成产物同步，A 把确切 gate SHA 与字段/fixture 记录于 A_REPORT/PR。
 - A0 不要求立即实现 A1/B/C 的运行能力；不得将扩展 schema 当已实现。任何接口语义变动在负责人批准 change request 后统一由 A 变更并生成，不允许成员互相绕过。
 
+
+
+## 冻结与交接
+
+版本 0.2.0；A0 已完成。未批准的契约变更不得由任何成员实施。阶段运行能力仍由 A1–A4、B1–B4、C1–C4 实现，冻结结构不等于功能通过。

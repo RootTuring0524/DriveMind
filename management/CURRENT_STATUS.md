@@ -8,3 +8,8 @@ Bootstrap 已由负责人批准有条件通过。受审提交 `66d2357d18aa28e69
 ## 2026-12-01 Step 1 R1 正式发布
 
 负责人批准规划 PR #3；规划合并提交 `c1ef8604e7ca81258d8d3a61f6fe291c63ec9ca4`，规划 CI [46626062918](https://github.com/RootTuring0524/DriveMind/actions/runs/46626062918) 与 [46625983414](https://github.com/RootTuring0524/DriveMind/actions/runs/46625983414) 成功。当前 step_01 / active / contract_gate，仅 S1-A0 ready。A1–A4、B1–B4、C1–C4 blocked，等待负责人验收 A0 并公布 gate SHA。集成分支目标 integration/step-01，实际分支与发布 SHA 以 Git 为准。Step 2 未授权。Bootstrap 风险 BOOT-RISK-01/02 未关闭。
+
+
+## 2026-12-01 A0 正式验收与并行开发授权
+
+负责人批准 S1-A0，PR #4 已合入 integration/step-01。契约 0.2.0 gate SHA `510f3ffd3c16ef2e328e51eb00feb83c2f79157d`，集成 CI [46639770080](https://github.com/RootTuring0524/DriveMind/actions/runs/46639770080) success。当前以 phase=parallel_development 为准：A1–A4、B1–B4、C1–C4 已获开发授权；具体任务依赖见 PLAN。A0 不重复开发；Step 2 未授权。Bootstrap 风险 BOOT-RISK-01/02 未关闭。正式验收见 [A0_ACCEPTANCE](steps/step_01/A0_ACCEPTANCE.md)。
