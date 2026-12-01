@@ -14,6 +14,7 @@ from contracts.schemas import ModelRequest
 @pytest.mark.parametrize(("status", "code", "attempts"), [
     (401, "model_http_error", 1),
     (503, "model_http_error", 2),
+    (429, "model_http_error", 2),
     (200, "model_protocol_error", 1),
     (None, "model_timeout", 2),
 ])
@@ -52,3 +53,41 @@ def test_invalid_environment_is_rejected_without_exposing_value(monkeypatch):
         ModelConfig.from_environment()
     assert "fake-test-key" not in str(error.value)
     assert "example.com" not in str(error.value)
+
+
+def compatible_call(identifier="call_1", arguments="{}"):
+    return {
+        "id": identifier, "type": "function",
+        "function": {"name": "get_vehicle_state", "arguments": arguments},
+    }
+
+
+@pytest.mark.parametrize("tool_calls", [
+    {}, "", [compatible_call("invalid id")],
+    [compatible_call(), compatible_call()], [compatible_call(arguments="[]")],
+    [compatible_call(arguments='{"level":1,"level":2}')],
+    [compatible_call(arguments='{"level":NaN}')],
+    [compatible_call(f"call_{index}") for index in range(7)],
+])
+def test_compatible_rejects_malformed_plans_atomically(tool_calls):
+    from backend.tools.registry import Registry
+
+    async def exercise():
+        requests = 0
+
+        def upstream(_request):
+            nonlocal requests
+            requests += 1
+            return httpx.Response(200, json={"choices": [{"message": {
+                "role": "assistant", "tool_calls": tool_calls,
+            }}]})
+
+        config = ModelConfig(ModelMode.OPENAI_COMPATIBLE, "test-model", "https://model.example/v1", "test-only")
+        async with httpx.AsyncClient(transport=httpx.MockTransport(upstream)) as client:
+            with pytest.raises(ModelError, match="model_protocol_error"):
+                await create_gateway(config, client).generate(ModelRequest(
+                    request_id=uuid4(), session_id=uuid4(), message="查询", tools=Registry().list(),
+                ))
+        assert requests == 1
+
+    asyncio.run(exercise())

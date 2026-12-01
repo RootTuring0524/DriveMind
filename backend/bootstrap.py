@@ -28,5 +28,6 @@ def initialize(config: ModelConfig, client: httpx.AsyncClient, *, testing: bool 
     gateway = create_gateway(config, client)
     traces = TraceBuffer()
     executor = DriveGuard(registry, simulator._transaction)
-    runtime = AgentRuntime(RequestContext(), gateway, registry, executor, traces)
+    # S1-B3 must supply lock-scoped expected_state_version enforcement before enabling relative writes.
+    runtime = AgentRuntime(RequestContext(), gateway, registry, executor, traces, vehicle=simulator)
     return Services(simulator, registry, gateway, traces, runtime)
