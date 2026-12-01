@@ -43,3 +43,15 @@
 ## 提交与 PR
 
 C 分支已通过 Git HTTPS 推送。随后执行 `gh pr create --base integration/step-01 --head feature/step01-c-ui-benchmark`，GitHub GraphQL 请求由云环境出口拒绝（Forbidden），PR 未创建。[打开 GitHub 比较页](https://github.com/RootTuring0524/DriveMind/compare/integration/step-01...feature/step01-c-ui-benchmark?expand=1) 可在已登录且具备权限的环境提交 PR。
+
+## 独立专项收尾
+
+受审起点 `590237bbf121638f9c76bb15113b9b889e99f84a`，专项代码提交 `1c3aceec4d3f8fcf927df165e8a333be2ae1343c`。
+
+- 评测根据步骤状态识别实际尝试。失败且没有有效 `ToolResult` 的步骤仍须有匹配的工具追踪，并记录空安全决策；跳过步骤不计为尝试。已有 25 个样例的预期保持不变。
+- 应用启动、单轮请求或关闭异常均记录原因。CLI 将异常样例标记为失败，继续运行后续样例，报告保留已采集的结果。无 Git 元数据时仍可写报告。
+- 专项 13 项、全量 79 项 Pytest 通过。公共契约校验、前端类型检查及构建通过。[复跑日志](../../../reports/tests/C/step01/closeout/checks.txt)
+- CLI 复跑覆盖 25 个样例、30 轮。C 分支 0/25；临时将 C 代码叠加到集成快照 `b665094e7d1b2bdbcbd54d8bd492ba5d8e2e6405` 后为 12/25。集成组合的失败仍包括 `unknown_tool` 与 `relative_execution_unavailable`，两轮评测均按失败退出 1。[C 分支原始结果](../../../reports/benchmark/raw/step01/closeout/results.json) · [组合原始结果](../../../reports/benchmark/raw/step01/closeout/integration-composition.json)
+- Chromium 复跑未改动浏览器用例。C 分支通过 1 项真实回归和 2 项 fixture，3 项真实 R1 失败。临时集成组合通过 2 项真实用例和 2 项 fixture，部分拒绝与相对温度两项仍失败。[C 分支浏览器日志](../../../reports/tests/C/step01/closeout/playwright-branch.txt) · [组合浏览器日志](../../../reports/tests/C/step01/closeout/playwright-integration-composition.txt)
+
+等待 B 的五个工具及相关安全策略交付、B3 锁内版本复检验收，以及 A 启用相对温度执行。后续由负责人安排统一联调。
