@@ -8,7 +8,7 @@ if not __package__:
 
 from benchmark.dataset_loader import load_dataset
 from benchmark.report import write_report
-from benchmark.runner import run_case
+from benchmark.runner import case_result, describe_failure, run_case
 
 
 def main() -> int:
@@ -20,10 +20,17 @@ def main() -> int:
     results = []
     error = None
     try:
-        results = [run_case(case) for case in load_dataset(args.dataset)]
+        cases = load_dataset(args.dataset)
     except (OSError, ValueError) as exc:
         error = str(exc)
         print(error, file=sys.stderr)
+    else:
+        for case in cases:
+            try:
+                result = run_case(case)
+            except Exception as exc:
+                result = case_result(case, [], [describe_failure("case runner", exc)])
+            results.append(result)
     summary = write_report(args.output, args.dataset, results, error=error)["summary"]
     print(f"Local Mock evaluation: {summary['passed']}/{summary['total']} passed")
     return int(bool(error) or summary["failed"] > 0)

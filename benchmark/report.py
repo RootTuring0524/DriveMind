@@ -7,15 +7,22 @@ from pathlib import Path
 from benchmark.metrics import summarize
 
 
+def git_output(*args: str) -> str | None:
+    try:
+        result = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+    except OSError:
+        return None
+    return result.stdout.strip() if result.returncode == 0 else None
+
+
 def write_report(output: Path, dataset: Path, results: list[dict], *, error: str | None = None) -> dict:
-    revision = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=False)
-    status = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, check=False)
+    status = git_output("status", "--porcelain")
     report = {
         "scope": "DriveMind internal synthetic evaluation",
         "mode": "mock",
         "dataset": str(dataset),
-        "commit": revision.stdout.strip() if revision.returncode == 0 else None,
-        "working_tree_dirty": bool(status.stdout.strip()) if status.returncode == 0 else None,
+        "commit": git_output("rev-parse", "HEAD"),
+        "working_tree_dirty": bool(status) if status is not None else None,
         "environment": {"python": platform.python_version(), "os": platform.system(),
                         "architecture": platform.machine()},
         "summary": summarize(results),

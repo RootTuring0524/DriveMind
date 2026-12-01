@@ -19,17 +19,19 @@ class Expectation(Contract):
     status: RequestStatus
     tools: list[Tool | None]
     outcomes: list[OutcomeStatus]
-    decisions: list[Decision]
+    decisions: list[Decision | None]
     state: dict[str, StrictBool | StrictInt | StrictFloat | str]
     version_delta: StrictNonnegative
     error_code: Identifier | None = None
 
     @model_validator(mode="after")
     def check_expectation(self) -> Self:
-        if len(self.tools) != len(self.decisions) or len(self.tools) != sum(
-            outcome != OutcomeStatus.SKIPPED for outcome in self.outcomes
-        ):
+        attempted = [outcome for outcome in self.outcomes if outcome != OutcomeStatus.SKIPPED]
+        if len(self.tools) != len(self.decisions) or len(self.tools) != len(attempted):
             raise ValueError("tools and decisions must describe each attempted outcome")
+        if any(decision is None and outcome != OutcomeStatus.FAILED
+               for outcome, decision in zip(attempted, self.decisions, strict=True)):
+            raise ValueError("only a failed attempt may have an unavailable decision")
         if not self.state or self.state.keys() - (VehicleState.model_fields.keys() - {"version", "timestamp"}):
             raise ValueError("state must contain declared vehicle fields other than version and timestamp")
         normalized = VehicleState.model_validate(self.state).model_dump(mode="json")
