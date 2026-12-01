@@ -3,7 +3,7 @@ current_step: step_01
 step_id: step_01
 revision: 1
 status: active
-phase: contract_gate
+phase: parallel_development
 base_tag: v0.1.0-bootstrap
 base_sha: b96ffbf2f0554535d51ae88821229fb34acf757d
 planning_pr: 3
@@ -11,9 +11,17 @@ planning_merge_sha: c1ef8604e7ca81258d8d3a61f6fe291c63ec9ca4
 plan: management/steps/step_01/PLAN.md
 integration_branch: integration/step-01
 contract_gate:
-  status: pending
+  status: accepted
   task: S1-A0
-  sha: null
-  authorized_tasks: [S1-A0]
+  version: 0.2.0
+  sha: 510f3ffd3c16ef2e328e51eb00feb83c2f79157d
+  pr: 4
+  ci_run: 46639770080
+  acceptance: management/steps/step_01/A0_ACCEPTANCE.md
+  authorized_tasks: [S1-A1, S1-A2, S1-A3, S1-A4, S1-B1, S1-B2, S1-B3, S1-B4, S1-C1, S1-C2, S1-C3, S1-C4]
 next_step:
   authorized: false
+member_branches:
+  A: feature/step01-a-runtime
+  B: feature/step01-b-tools-security
+  C: feature/step01-c-ui-benchmark
