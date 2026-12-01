@@ -1,3 +1,41 @@
-# C_REPORT
+# Step 1 R1 成员 C 报告
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+- 开发分支 `feature/step01-c-ui-benchmark`，PR 目标 `integration/step-01`。
+- 开发基线 `4ed9c2bdc04ae58e1d2ff94e8bd48b32f0e6044a`，冻结 gate `510f3ffd3c16ef2e328e51eb00feb83c2f79157d`。
+- 实现提交 `5e9de7a8b36bbf60be3689f0cf396f5b618ec381`。
+- 远端 main 的 Step 1 R1 处于 active / parallel_development，A0 gate 为 accepted，C1–C4 已授权。A0 验收记录链接至通过的集成 CI。当前 C 分支的托管 CI 查询遇 GitHub API 代理 CONNECT 403，状态未确认。
+
+## 变更与范围
+
+| 任务 | 实现与验证 |
+| --- | --- |
+| S1-C1 | `frontend/src/views/Cockpit.vue`、车辆与空调组件、vehicle store。展示全部契约车辆字段和版本，初次 GET 让位于 WS 快照，断线保留并标记过期，重连采用完整权威快照。 |
+| S1-C2 | agent store、ChatPanel、ExecutionPlan、TraceTimeline。最多保留 20 轮，同一会话保留 UUID，支持新会话。展示实际步骤、决策、错误、版本及请求/调用追踪，保留旧单步结果。UI 选择语义 P1 未实施。 |
+| S1-C3 | `benchmark/`、`scripts/evaluate.py`、`tests/e2e/test_step01_benchmark.py`。25 个内部合成场景，隔离 TestClient、会话、前后快照、顺序断言、试验权限标记及失败退出码。 |
+| S1-C4 | 保留原 26/100°C 双标签页、拒绝及版本回归，先通过真实 chat 将温度设为 22°C，避免依赖前一用例状态。新增跨域、部分拒绝、相对温度/会话隔离三个真实用例及两个单独标记的 fixture 用例。 |
+
+冻结 Pydantic、TypeScript 产物、后端、依赖锁和共享 CI 无变更。座舱命令统一提交给后端 chat；车辆显示只消费 GET/WS。真实车型、真实模型、Windows 实机和官方评测协议均未验证。
+
+## 实际证据
+
+环境见 [environment.txt](../../../reports/tests/C/step01/environment.txt)。依赖用 `npm --prefix frontend ci` 安装。以下命令从仓库根目录执行。
+
+| 检查 | 当前 C 开发分支 |
+| --- | --- |
+| `MODEL_ADAPTER=mock .venv/bin/python -m pytest -ra` | 73 通过，含 7 项新增评测测试 |
+| `MODEL_ADAPTER=mock .venv/bin/python -m scripts.contracts.validate_contracts` | 通过 |
+| `npm --prefix frontend run build` | 类型检查和生产构建通过 |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e` | 1 项真实 Bootstrap 通过，2 项 fixture 通过，3 项真实 R1 失败。共同基线的响应没有 R1 状态，三个用例在状态断言失败。 |
+| `.venv/bin/python scripts/evaluate.py --dataset benchmark/datasets/step01.jsonl --provider mock --output reports/benchmark/raw/step01/results.json` | 0/25，通过率 0%，退出码 1。所有样例实际执行并记录，高阶状态与步骤断言未满足。 |
+
+日志见 [Python、契约与构建](../../../reports/tests/C/step01/checks.txt)、[开发分支浏览器](../../../reports/tests/C/step01/playwright-baseline.txt) 和 [逐轮评测结果](../../../reports/benchmark/raw/step01/results.json)。
+
+## 集成快照诊断
+
+在临时目录将 C 实现叠加到远端集成快照 `b665094e7d1b2bdbcbd54d8bd492ba5d8e2e6405`，真实启动 A 已接入的后端及 C 前端。本次验证没有改动集成分支。
+
+- Playwright 通过 2 项真实用例（原回归、空调加媒体跨域双标签页）和 2 项 fixture。部分失败用例的前一步提交和后续跳过已出现，但副驾工具未注册，未产生预期的参数越界拒绝；同会话相对温度未执行。两项真实用例失败。
+- Mock 评测通过 12/25（48%），退出 1。13 个失败含五个新增工具未注册，以及相对执行返回 `relative_execution_unavailable`。评测百分比仅用于本地内部回归。
+- 阻塞解除条件为 B1–B3 的工具/策略注册、扩展状态写入及锁内版本复检接入 A 的运行时。届时重新运行全部 Playwright 与 25 条评测，核对部分执行的错误码、状态差、版本及会话隔离，然后提交 C4 最终验收证据。
+
+[组合来源](../../../reports/tests/C/step01/integration-composition.txt) · [组合浏览器日志](../../../reports/tests/C/step01/playwright-integration-composition.txt) · [组合评测原始数据](../../../reports/benchmark/raw/step01/integration-composition.json)
