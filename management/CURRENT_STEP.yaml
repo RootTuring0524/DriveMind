@@ -1,0 +1,7 @@
+project: DriveMind
+current_step: bootstrap
+step_id: bootstrap
+revision: 0
+status: pending
+next_step:
+  authorized: false
