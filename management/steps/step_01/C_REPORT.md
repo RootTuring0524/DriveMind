@@ -39,3 +39,7 @@
 - 阻塞解除条件为 B1–B3 的工具/策略注册、扩展状态写入及锁内版本复检接入 A 的运行时。届时重新运行全部 Playwright 与 25 条评测，核对部分执行的错误码、状态差、版本及会话隔离，然后提交 C4 最终验收证据。
 
 [组合来源](../../../reports/tests/C/step01/integration-composition.txt) · [组合浏览器日志](../../../reports/tests/C/step01/playwright-integration-composition.txt) · [组合评测原始数据](../../../reports/benchmark/raw/step01/integration-composition.json)
+
+## 提交与 PR
+
+C 分支已通过 Git HTTPS 推送。随后执行 `gh pr create --base integration/step-01 --head feature/step01-c-ui-benchmark`，GitHub GraphQL 请求由云环境出口拒绝（Forbidden），PR 未创建。[打开 GitHub 比较页](https://github.com/RootTuring0524/DriveMind/compare/integration/step-01...feature/step01-c-ui-benchmark?expand=1) 可在已登录且具备权限的环境提交 PR。

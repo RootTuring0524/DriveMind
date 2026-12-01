@@ -7,3 +7,4 @@
 3. 加入严格 JSONL 校验、逐轮实际断言与报告。只有 read-only 样例覆盖测试实例的权限依赖，报告显式标记。通过契约 fixture 检查评测器能发现版本、状态、追踪差异。
 4. 使用 Python 3.12、Node 24、Chromium 156 运行测试。共同基线缺少结构化 R1 运行结果，复用的原有真实浏览器用例及两项 fixture 仍通过。为定位差异，使用临时目录将 C 文件叠加到集成分支快照复跑，未更改集成分支。
 5. Git HTTPS 读取成功。GitHub Actions 查询经 `api.github.com` 遇代理 CONNECT 403，托管 CI 状态未确认。完整命令与结果见 [C 报告](../../steps/step_01/C_REPORT.md)。
+6. 确认成员 C 文件归属与凭据模式扫描通过，提交并推送 C 分支。创建 PR 时 GraphQL 请求被拒绝，保留实际错误和 GitHub 比较页。
