@@ -1,0 +1,62 @@
+f4d6531f0dcd75650162ea612e84aa9c22b3e48b
+$ npm --prefix frontend run build
+
+> drivemind-cockpit@0.1.0 build
+> npm run typecheck && vite build
+
+
+> drivemind-cockpit@0.1.0 typecheck
+> vue-tsc --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 24 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.40 kB │ gzip:  0.28 kB
+dist/assets/index-D9PWfAqc.css   3.08 kB │ gzip:  1.30 kB
+dist/assets/index-DjQA2Yhn.js   77.61 kB │ gzip: 31.15 kB
+✓ built in 800ms
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+$ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [3612]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+[WebServer] (node:3621) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3634) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:3654) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:53506 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:53528 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/integration/cockpit.spec.ts:3:1 › real chat request persists state and a second tab receives the WebSocket update (850ms)
+
+  1 passed (3.9s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+$ npm --prefix frontend audit --audit-level=high
+found 0 vulnerabilities

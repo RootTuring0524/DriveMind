@@ -1,3 +1,7 @@
-# INTEGRATION
+# 最小闭环集成
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+代码提交 `f4d6531f0dcd75650162ea612e84aa9c22b3e48b`。验证环境为 Debian 13 x86_64、Python 3.12.14、Node.js 24.22.3、npm 11.19.1。共 27 项 Pytest 和 1 项 Chromium Playwright 测试通过。详细命令、实际结果和证据见 [验证报告](VALIDATION.md)。
+
+座舱提交 AgentRequest，经 Runtime、只读片段上下文和 Mock Gateway 得到 ToolCall。DriveGuard 对统一注册表、参数、权限和当前状态进行校验。工具产生候选状态，在 Simulator 事务内验证后更新权威状态并发布 WebSocket 快照。HTTP 返回 AgentResponse，并记录模型、工具及请求三阶段追踪。
+
+运行 `sh scripts/start.sh backend` 及 `sh scripts/start.sh frontend`，实际请求验证了 Vite 到 FastAPI 的代理路径。运行 `npm --prefix frontend run test:e2e` 验证两标签页联动，26°C 写入真实状态并推送给旁观标签页，100°C 不改变状态。运行 `python -m scripts.contracts.validate_contracts` 验证 Pydantic、JSON Schema、OpenAPI 及 TypeScript 同步。Pytest 进一步检验未知工具和错误结果不会产生成功或写入。
