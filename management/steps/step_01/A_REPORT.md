@@ -35,3 +35,43 @@
 ## 遗留与交接
 
 实际多工具调度、服务端会话记忆、版本复检、工具注册扩展、兼容模型多工具执行和前端消费由后续获授权任务实现。真实模型及 Windows 实机沿用 Bootstrap 待验证项。下一步为负责人审查本次契约、样例、兼容回归及托管 CI，再确认 contract gate SHA。
+
+---
+
+# 成员 A 交付报告 · S1-A1 至 S1-A4
+
+## 基线与范围
+
+- 统一基线 `4ed9c2bdc04ae58e1d2ff94e8bd48b32f0e6044a`，冻结契约 `510f3ffd3c16ef2e328e51eb00feb83c2f79157d`，实现提交 `097dc7ddae53cd9f545c7e49a0c78b6106639a5d`。
+- 开发分支 `feature/step01-a-runtime`，PR 目标 `integration/step-01`。远端 main 的正式记录确认 R1 并行开发授权、A0 accepted。批准记录注明 A0 集成 CI 成功，当前基线 GitHub Actions 查询返回 `Forbidden`。[A0 验收记录](A0_ACCEPTANCE.md)
+- 文件集中在 `backend/agent/`、`backend/context/`、模型适配器、`backend/bootstrap.py`、A 的测试与文档。冻结契约、B 业务实现、C 前端和正式任务状态文件的差异检查通过。
+
+## 交付与依赖
+
+| 任务 | 可审查的交付 | 仍待验证 |
+| --- | --- | --- |
+| S1-A1 | 全计划验证、UUID 唯一性、顺序调用 SecureExecutor、结果 ID 与名称以及成功和安全决策的一致性、部分失败和逐步追踪。实际模拟器验证写入递增、拒绝后停止并保留前一步 | B 新增工具的跨域计划，以及针对副驾驶 100°C 的真实范围拒绝 |
+| S1-A2 | 256 会话、30 分钟 TTL、会话串行、UI 与记忆歧义澄清、只读状态附带版本及无模型调用追踪。每次只记忆实际成功的温度目标 | **真实集成阻塞于 B3**。测试替身验证 25→23°C、版本竞争、TTL、交叉会话和容量。A 装配明确拒绝相对写入，等待 B3 锁内版本复检完成后接线 |
+| S1-A3 | Mock 八工具完整子句解析，兼容模型按顺序读取 0–6 个函数调用，严格 JSON 及 ID 校验，保留错误、有限重试和 token。用本地 HTTP 模拟上游驱动真实 Runtime、DriveGuard 和 Simulator，验证全成功及中途拒绝 | 真实商业提供方缺少地址、模型名及密钥，BOOT-RISK-01 仍待验证 |
+| S1-A4 | A 侧装配、HTTP 和 WS 回归、旧响应字段兼容、规范更新。八工具列表的接口形状已用注册表替身验证 | **整体联调阻塞于 B/C**。核对时两分支仍在统一基线。真实八工具清单、B3 复检、新版 UI、跨域/部分失败浏览器用例及评测待两侧交付。BOOT-RISK-02 的 Windows 实机未验证 |
+
+A0 的单工具过渡测试已等价迁移。仍验证原 HTTP/WS 状态流及旧 `tool_result`，同时检查一步结果的真实状态及调用 ID。原兼容适配器拒绝多工具的过渡测试已更新为验证实际顺序、独立服务端 UUID 及版本字段隔离。原协议探测、温度范围及安全断言继续执行，工具元数据按名称定位。
+
+## 实测与证据
+
+环境为 Debian 13 x86_64，Python 3.12.14、Node.js 24.22.3、Chromium 156.0.8078.79。默认使用 Mock。
+
+| 命令或检查 | 实际结果 |
+| --- | --- |
+| 精确基线 `pytest -ra` 与契约校验 | 66 项后端与契约校验通过 |
+| `sh scripts/setup.sh` | 锁定依赖安装成功 |
+| A 范围的 Pytest 命令 | 94 项通过 |
+| 全量 `.venv/bin/python -m pytest -ra` | 103 项通过，较基线新增 37 项，0 失败，0 跳过。保留 Starlette TestClient 弃用提示 |
+| `.venv/bin/python -m scripts.contracts.validate_contracts` | 通过，生成产物和 gate 内容一致 |
+| `npm --prefix frontend run build` | 类型检查和构建通过 |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e` | 1 项 Bootstrap 浏览器用例通过 |
+| Git 差异、路径归属、文件体积与基础凭据特征扫描 | 通过 |
+
+[基线与 CI 查询](../../../reports/tests/A/step01/s1-a-runtime-baseline.log) · [安装、后端与契约](../../../reports/tests/A/step01/s1-a-runtime-backend.log) · [构建及浏览器](../../../reports/tests/A/step01/s1-a-runtime-frontend.log) · [集成输入与环境](../../../reports/tests/A/step01/s1-a-runtime-integration-inputs.log)
+
+B3 提供事务内复检后，先在真实集成装配验证版本竞争与无写入，再开放相对写入并迁移保护断言。B/C 三方齐备后重跑八工具、API/WS、端到端和逐条评测。正式验收仍由负责人依据集成 SHA 和 CI 决定。
