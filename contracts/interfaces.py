@@ -17,16 +17,24 @@ class ModelProvider(Protocol):
 
 
 class ContextManager(Protocol):
+    """Resolve the legacy UI hint without expanding the public request or granting permissions."""
+
     def resolve(self, request: AgentRequest) -> UIContext | None: ...
 
 
 class ToolRegistry(Protocol):
+    """Expose public metadata; the simulator's executable bindings remain internal."""
+
     def list(self) -> list[ToolSpec]: ...
 
 
 class SecureExecutor(Protocol):
+    """Single entry point for each attempted tool call with server-established permissions."""
+
     async def execute(self, call: ToolCall, permissions: frozenset[Permission]) -> ToolResult: ...
 
 
 class VehicleStateStore(Protocol):
+    """Provide the authoritative snapshot without exposing a write capability."""
+
     async def read(self) -> VehicleState: ...

@@ -6,3 +6,9 @@
 
 
 负责人已批准 Bootstrap 有条件通过，真实模型及 Windows 实机仍待补验。详见 [验收](../../steps/bootstrap/ACCEPTANCE.md)。Step 1 未授权。
+
+## Step 1 R1 · S1-A0 · 2026-12-01
+
+契约候选提交 `51252290753c71adf06525466c42cd7db16c4923`。已完成状态、计划、步骤结果、上下文及追踪的扩展契约，生成 JSON Schema、OpenAPI 和 TypeScript，并添加可反序列化样例。准备申请公共契约专项验收。A1–A4 等待授权。
+
+基线和候选的实测结果、证据及托管 CI 可见性见 [S1-A0 报告](../../steps/step_01/A_REPORT.md)。

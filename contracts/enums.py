@@ -33,3 +33,24 @@ class TraceStage(StrEnum):
 
 class EventType(StrEnum):
     VEHICLE_STATE = "vehicle_state"
+
+
+class ToolDomain(StrEnum):
+    VEHICLE = "vehicle"
+    CLIMATE = "climate"
+    MEDIA = "media"
+    SEAT = "seat"
+    LIGHTING = "lighting"
+
+
+class RequestStatus(StrEnum):
+    SUCCESS = "success"
+    PARTIAL = "partial"
+    FAILED = "failed"
+    CLARIFY = "clarify"
+
+
+class OutcomeStatus(StrEnum):
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    SKIPPED = "skipped"

@@ -69,6 +69,11 @@
     "VehicleState": {
       "additionalProperties": false,
       "properties": {
+        "ambient_light_on": {
+          "default": false,
+          "title": "Ambient Light On",
+          "type": "boolean"
+        },
         "battery_percent": {
           "default": 85,
           "maximum": 100,
@@ -76,11 +81,25 @@
           "title": "Battery Percent",
           "type": "integer"
         },
+        "driver_seat_heating_level": {
+          "default": 0,
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Driver Seat Heating Level",
+          "type": "integer"
+        },
         "driver_temperature_c": {
           "default": 22,
           "maximum": 30,
           "minimum": 16,
           "title": "Driver Temperature C",
+          "type": "integer"
+        },
+        "fan_level": {
+          "default": 2,
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Fan Level",
           "type": "integer"
         },
         "gear": {
@@ -91,6 +110,20 @@
           "default": false,
           "title": "Media Playing",
           "type": "boolean"
+        },
+        "media_volume": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Media Volume",
+          "type": "integer"
+        },
+        "passenger_temperature_c": {
+          "default": 22,
+          "maximum": 30,
+          "minimum": 16,
+          "title": "Passenger Temperature C",
+          "type": "integer"
         },
         "speed_kph": {
           "default": 0,

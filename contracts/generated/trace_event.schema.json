@@ -31,6 +31,19 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
+    "call_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Call Id"
+    },
     "completion_tokens": {
       "anyOf": [
         {
@@ -110,6 +123,20 @@
     },
     "stage": {
       "$ref": "#/$defs/TraceStage"
+    },
+    "step_index": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Zero-based plan step index.",
+      "title": "Step Index"
     },
     "success": {
       "title": "Success",

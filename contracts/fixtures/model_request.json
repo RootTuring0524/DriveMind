@@ -1,0 +1,76 @@
+{
+  "request_id": "00000000-0000-0000-0000-000000000001",
+  "session_id": "00000000-0000-0000-0000-000000000002",
+  "message": "再低两度",
+  "tools": [
+    {
+      "name": "set_driver_temperature",
+      "description": "Set driver's temperature.",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "description": "Arguments for set_driver_temperature and set_passenger_temperature.",
+        "properties": {
+          "temperature_c": {
+            "maximum": 30,
+            "minimum": 16,
+            "title": "Temperature C",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "temperature_c"
+        ],
+        "title": "TemperatureArguments",
+        "type": "object"
+      },
+      "required_permission": "vehicle:control",
+      "modifies_state": true,
+      "requires_confirmation": false,
+      "domain": "climate"
+    },
+    {
+      "name": "set_media_playback",
+      "description": "Set media playback.",
+      "parameters_schema": {
+        "additionalProperties": false,
+        "description": "Arguments for set_media_playback.",
+        "properties": {
+          "playing": {
+            "title": "Playing",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "playing"
+        ],
+        "title": "MediaPlaybackArguments",
+        "type": "object"
+      },
+      "required_permission": "vehicle:control",
+      "modifies_state": true,
+      "requires_confirmation": false,
+      "domain": "media"
+    }
+  ],
+  "ui_context": {
+    "screen": "cockpit",
+    "selected_entity": "driver_temperature"
+  },
+  "context": {
+    "temperature_reference": "driver",
+    "vehicle_state": {
+      "speed_kph": 0.0,
+      "gear": "P",
+      "battery_percent": 85,
+      "driver_temperature_c": 22,
+      "media_playing": false,
+      "version": 0,
+      "timestamp": "2026-12-01T01:00:00Z",
+      "passenger_temperature_c": 23,
+      "fan_level": 3,
+      "driver_seat_heating_level": 1,
+      "ambient_light_on": true,
+      "media_volume": 44
+    }
+  }
+}

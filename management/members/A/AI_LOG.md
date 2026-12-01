@@ -8,3 +8,9 @@
 ## 收尾复核 · 2026-12-01
 
 复核远端基线 `f8404e5`。记录负责人确认的 Bootstrap CI 成功和首轮有条件通过意见，同时保留云机 GitHub API 返回 `Forbidden` 的实测结果。27 项 Pytest、1 项浏览器测试、契约和构建回归通过。本地兼容 HTTP 模拟服务触发了实际温度工具更新。使用 Linux PowerShell 解析安装、启动脚本，通过 Windows x64 目标的 Python 依赖 dry run。已记录真实模型和 Windows 实机的验收命令，以及五项后续扩展边界。正式状态保持待负责人验收。[验证及原始证据](../../steps/bootstrap/VALIDATION.md)
+
+## Step 1 R1 · S1-A0 · 2026-12-01
+
+从精确的远端集成基线创建 `feature/step01-a-contracts`。保持通用 ToolCall 接受原始工具提案，由既有安全入口处理未知或越界参数。将八个标准工具的严格参数形状、计划 UUID 唯一性及结果一致性加入公共 Pydantic 契约。保留旧协议方法，验证兼容适配器仍拒绝多工具提案。
+
+重新生成 JSON Schema、OpenAPI 和 TypeScript，确认重生成无差异。新增 39 项后端用例并重跑 Bootstrap 回归。托管基线运行查询返回 `Forbidden`，独立重跑了基线本地检查。命令和证据见 [S1-A0 报告](../../steps/step_01/A_REPORT.md)。

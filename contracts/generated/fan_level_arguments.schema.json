@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Arguments for set_fan_level.",
+  "properties": {
+    "level": {
+      "maximum": 5,
+      "minimum": 0,
+      "title": "Level",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "level"
+  ],
+  "title": "FanLevelArguments",
+  "type": "object"
+}

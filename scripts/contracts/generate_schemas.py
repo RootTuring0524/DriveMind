@@ -7,15 +7,19 @@ from pydantic.json_schema import models_json_schema
 
 from backend.main import create_app
 from contracts.schemas import (
-    AgentRequest, AgentResponse, Confirmation, ExecutionPlan, ModelRequest, ModelResponse,
-    SecurityDecision, ToolCall, ToolResult, ToolSpec, TraceEvent, UIContext, VehicleState, WebSocketEvent,
+    AgentRequest, AgentResponse, AmbientLightArguments, Confirmation, ContextSnapshot, ExecutionPlan,
+    FanLevelArguments, MediaPlaybackArguments, MediaVolumeArguments, ModelRequest, ModelResponse,
+    SeatHeatingArguments, SecurityDecision, TemperatureArguments, ToolCall, ToolOutcome, ToolResult,
+    ToolSpec, TraceEvent, UIContext, VehicleState, VehicleStateArguments, WebSocketEvent,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "contracts/generated"
 MODELS = (
-    AgentRequest, AgentResponse, Confirmation, ExecutionPlan, ModelRequest, ModelResponse,
-    SecurityDecision, ToolCall, ToolResult, ToolSpec, TraceEvent, UIContext, VehicleState, WebSocketEvent,
+    AgentRequest, AgentResponse, AmbientLightArguments, Confirmation, ContextSnapshot, ExecutionPlan,
+    FanLevelArguments, MediaPlaybackArguments, MediaVolumeArguments, ModelRequest, ModelResponse,
+    SeatHeatingArguments, SecurityDecision, TemperatureArguments, ToolCall, ToolOutcome, ToolResult,
+    ToolSpec, TraceEvent, UIContext, VehicleState, VehicleStateArguments, WebSocketEvent,
 )
 
 

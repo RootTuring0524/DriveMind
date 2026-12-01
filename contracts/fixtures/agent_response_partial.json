@@ -1,0 +1,95 @@
+{
+  "request_id": "00000000-0000-0000-0000-000000000001",
+  "session_id": "00000000-0000-0000-0000-000000000002",
+  "success": false,
+  "message": "partial",
+  "model": "mock",
+  "timestamp": "2026-12-01T01:00:00Z",
+  "tool_result": {
+    "call_id": "00000000-0000-0000-0000-000000000005",
+    "name": "set_passenger_temperature",
+    "success": false,
+    "decision": {
+      "decision": "DENY",
+      "code": "invalid_arguments",
+      "state_version": 1
+    },
+    "state": null,
+    "error": {
+      "code": "invalid_arguments",
+      "message": "Temperature must be between 16 and 30 Celsius."
+    }
+  },
+  "error": {
+    "code": "invalid_arguments",
+    "message": "Temperature must be between 16 and 30 Celsius."
+  },
+  "status": "partial",
+  "outcomes": [
+    {
+      "call_id": "00000000-0000-0000-0000-000000000003",
+      "tool_name": "set_driver_temperature",
+      "status": "succeeded",
+      "result": {
+        "call_id": "00000000-0000-0000-0000-000000000003",
+        "name": "set_driver_temperature",
+        "success": true,
+        "decision": {
+          "decision": "ALLOW",
+          "code": "allowed",
+          "state_version": 0
+        },
+        "state": {
+          "speed_kph": 0.0,
+          "gear": "P",
+          "battery_percent": 85,
+          "driver_temperature_c": 26,
+          "media_playing": false,
+          "version": 1,
+          "timestamp": "2026-12-01T01:00:00Z",
+          "passenger_temperature_c": 23,
+          "fan_level": 3,
+          "driver_seat_heating_level": 1,
+          "ambient_light_on": true,
+          "media_volume": 44
+        },
+        "error": null
+      },
+      "error": null
+    },
+    {
+      "call_id": "00000000-0000-0000-0000-000000000005",
+      "tool_name": "set_passenger_temperature",
+      "status": "failed",
+      "result": {
+        "call_id": "00000000-0000-0000-0000-000000000005",
+        "name": "set_passenger_temperature",
+        "success": false,
+        "decision": {
+          "decision": "DENY",
+          "code": "invalid_arguments",
+          "state_version": 1
+        },
+        "state": null,
+        "error": {
+          "code": "invalid_arguments",
+          "message": "Temperature must be between 16 and 30 Celsius."
+        }
+      },
+      "error": {
+        "code": "invalid_arguments",
+        "message": "Temperature must be between 16 and 30 Celsius."
+      }
+    },
+    {
+      "call_id": "00000000-0000-0000-0000-000000000004",
+      "tool_name": "set_media_playback",
+      "status": "skipped",
+      "result": null,
+      "error": {
+        "code": "prior_step_failed",
+        "message": "An earlier plan step failed."
+      }
+    }
+  ]
+}

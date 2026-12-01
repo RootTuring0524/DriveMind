@@ -1,1 +1,99 @@
-null
+{
+  "request_id": "00000000-0000-0000-0000-000000000001",
+  "session_id": "00000000-0000-0000-0000-000000000002",
+  "success": true,
+  "message": "success",
+  "model": "mock",
+  "timestamp": "2026-12-01T01:00:00Z",
+  "tool_result": {
+    "call_id": "00000000-0000-0000-0000-000000000004",
+    "name": "set_media_playback",
+    "success": true,
+    "decision": {
+      "decision": "ALLOW",
+      "code": "allowed",
+      "state_version": 1
+    },
+    "state": {
+      "speed_kph": 0.0,
+      "gear": "P",
+      "battery_percent": 85,
+      "driver_temperature_c": 26,
+      "media_playing": true,
+      "version": 2,
+      "timestamp": "2026-12-01T01:00:00Z",
+      "passenger_temperature_c": 23,
+      "fan_level": 3,
+      "driver_seat_heating_level": 1,
+      "ambient_light_on": true,
+      "media_volume": 44
+    },
+    "error": null
+  },
+  "error": null,
+  "status": "success",
+  "outcomes": [
+    {
+      "call_id": "00000000-0000-0000-0000-000000000003",
+      "tool_name": "set_driver_temperature",
+      "status": "succeeded",
+      "result": {
+        "call_id": "00000000-0000-0000-0000-000000000003",
+        "name": "set_driver_temperature",
+        "success": true,
+        "decision": {
+          "decision": "ALLOW",
+          "code": "allowed",
+          "state_version": 0
+        },
+        "state": {
+          "speed_kph": 0.0,
+          "gear": "P",
+          "battery_percent": 85,
+          "driver_temperature_c": 26,
+          "media_playing": false,
+          "version": 1,
+          "timestamp": "2026-12-01T01:00:00Z",
+          "passenger_temperature_c": 23,
+          "fan_level": 3,
+          "driver_seat_heating_level": 1,
+          "ambient_light_on": true,
+          "media_volume": 44
+        },
+        "error": null
+      },
+      "error": null
+    },
+    {
+      "call_id": "00000000-0000-0000-0000-000000000004",
+      "tool_name": "set_media_playback",
+      "status": "succeeded",
+      "result": {
+        "call_id": "00000000-0000-0000-0000-000000000004",
+        "name": "set_media_playback",
+        "success": true,
+        "decision": {
+          "decision": "ALLOW",
+          "code": "allowed",
+          "state_version": 1
+        },
+        "state": {
+          "speed_kph": 0.0,
+          "gear": "P",
+          "battery_percent": 85,
+          "driver_temperature_c": 26,
+          "media_playing": true,
+          "version": 2,
+          "timestamp": "2026-12-01T01:00:00Z",
+          "passenger_temperature_c": 23,
+          "fan_level": 3,
+          "driver_seat_heating_level": 1,
+          "ambient_light_on": true,
+          "media_volume": 44
+        },
+        "error": null
+      },
+      "error": null
+    }
+  ]
+}
