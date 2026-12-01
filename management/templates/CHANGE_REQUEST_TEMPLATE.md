@@ -1,3 +1,9 @@
-# CHANGE_REQUEST_TEMPLATE
+# CHANGE REQUEST
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 任务 ID 和目标契约
+
+## 变更动机及影响范围
+
+## 测试计划与兼容性
+
+## 负责人决定及发布阶段

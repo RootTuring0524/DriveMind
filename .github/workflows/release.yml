@@ -1,11 +1,18 @@
-# Placeholder: replace during Bootstrap; no automatic triggers or passing checks.
-name: release (scaffold only)
-on:
-  workflow_dispatch:
+name: Bootstrap build artifacts
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  not_implemented:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Workflow not implemented; Bootstrap pending." && exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - run: npm --prefix frontend ci
+      - run: npm --prefix frontend run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: drivemind-cockpit
+          path: frontend/dist/

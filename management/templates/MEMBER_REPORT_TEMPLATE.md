@@ -1,3 +1,11 @@
-# MEMBER_REPORT_TEMPLATE
+# MEMBER REPORT
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 阶段、成员和任务 ID
+
+## 实际成果与变更文件
+
+## Commit SHA、环境、测试命令、结果及证据
+
+## 未完成项、风险与阻塞
+
+## 下一阶段建议与验收申请

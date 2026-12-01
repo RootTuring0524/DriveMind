@@ -1,0 +1,73 @@
+f4d6531f0dcd75650162ea612e84aa9c22b3e48b
+$ sh scripts/setup.sh (fresh git archive)
+Ignoring colorama: markers 'sys_platform == "win32"' don't match your environment
+Collecting annotated-doc==0.0.7 (from -r requirements.lock.txt (line 3))
+  Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+Collecting annotated-types==0.8.0 (from -r requirements.lock.txt (line 7))
+  Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Collecting anyio==4.16.0 (from -r requirements.lock.txt (line 11))
+  Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Collecting certifi==2026.11.20 (from -r requirements.lock.txt (line 19))
+  Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Collecting click==8.5.1 (from -r requirements.lock.txt (line 25))
+  Downloading click-8.5.1-py3-none-any.whl (126 kB)
+Collecting fastapi==0.165.0 (from -r requirements.lock.txt (line 33))
+  Downloading fastapi-0.165.0-py3-none-any.whl (159 kB)
+Collecting h11==0.16.0 (from -r requirements.lock.txt (line 37))
+  Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Collecting httpcore==1.0.9 (from -r requirements.lock.txt (line 43))
+  Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Collecting httptools==0.9.0 (from -r requirements.lock.txt (line 47))
+  Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.8/552.8 kB 643.6 MB/s eta 0:00:00
+Collecting httpx==0.29.0 (from -r requirements.lock.txt (line 167))
+  Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+Collecting idna==3.20 (from -r requirements.lock.txt (line 171))
+  Downloading idna-3.20-py3-none-any.whl (69 kB)
+Collecting iniconfig==2.3.1 (from -r requirements.lock.txt (line 177))
+  Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Collecting opentelemetry-api==1.45.2 (from -r requirements.lock.txt (line 181))
+  Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+Collecting packaging==26.4 (from -r requirements.lock.txt (line 185))
+  Downloading packaging-26.4-py3-none-any.whl (140 kB)
+Collecting pluggy==1.7.0 (from -r requirements.lock.txt (line 189))
+  Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Collecting pydantic==2.14.4 (from -r requirements.lock.txt (line 193))
+  Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+Collecting pydantic-core==2.50.5 (from -r requirements.lock.txt (line 199))
+  Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 67.2 MB/s eta 0:00:00
+Collecting pygments==2.21.0 (from -r requirements.lock.txt (line 341))
+  Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 73.9 MB/s eta 0:00:00
+Collecting pytest==9.2.0 (from -r requirements.lock.txt (line 345))
+  Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Collecting python-dotenv==1.2.4 (from -r requirements.lock.txt (line 349))
+  Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Collecting pyyaml==6.0.4 (from -r requirements.lock.txt (line 355))
+  Downloading pyyaml-6.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (849 kB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 849.2/849.2 kB 78.1 MB/s eta 0:00:00
+Collecting starlette==1.10.0 (from -r requirements.lock.txt (line 432))
+  Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Collecting typing-extensions==4.16.0 (from -r requirements.lock.txt (line 436))
+  Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Collecting typing-inspection==0.4.5 (from -r requirements.lock.txt (line 447))
+  Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Collecting uvicorn==0.55.0 (from -r requirements.lock.txt (line 453))
+  Downloading uvicorn-0.55.0-py3-none-any.whl (87 kB)
+Collecting uvloop==0.23.0 (from -r requirements.lock.txt (line 457))
+  Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 62.5 MB/s eta 0:00:00
+Collecting watchfiles==1.3.0 (from -r requirements.lock.txt (line 520))
+  Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+Collecting websockets==17.4 (from -r requirements.lock.txt (line 555))
+  Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+Installing collected packages: websockets, uvloop, typing-extensions, pyyaml, python-dotenv, pygments, pluggy, packaging, iniconfig, idna, httptools, h11, click, certifi, annotated-types, annotated-doc, uvicorn, typing-inspection, pytest, pydantic-core, opentelemetry-api, httpcore, anyio, watchfiles, starlette, pydantic, httpx, fastapi
+Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 certifi-2026.11.20 click-8.5.1 fastapi-0.165.0 h11-0.16.0 httpcore-1.0.9 httptools-0.9.0 httpx-0.29.0 idna-3.20 iniconfig-2.3.1 opentelemetry-api-1.45.2 packaging-26.4 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pytest-9.2.0 python-dotenv-1.2.4 pyyaml-6.0.4 starlette-1.10.0 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.55.0 uvloop-0.23.0 watchfiles-1.3.0 websockets-17.4
+
+added 96 packages in 2s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+No broken requirements found.

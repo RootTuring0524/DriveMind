@@ -1,2 +1,18 @@
-plan_version: null
-tasks: {}
+plan_version: 1
+tasks:
+  BOOT-01: {owner: A, status: accepted}
+  BOOT-02: {owner: A, status: accepted_with_conditions, verification_pending: BOOT-RISK-02}
+  BOOT-03: {owner: A, status: accepted}
+  BOOT-04: {owner: A, status: accepted}
+  BOOT-05: {owner: A, status: accepted_with_conditions, verification_pending: BOOT-RISK-01}
+  BOOT-06: {owner: A, status: accepted}
+  BOOT-07: {owner: A, status: accepted}
+  BOOT-08: {owner: A, status: accepted}
+  BOOT-09: {owner: A, status: accepted}
+  BOOT-10: {owner: A, status: accepted}
+  BOOT-11: {owner: A, status: accepted}
+  BOOT-12: {owner: A, status: accepted}
+  BOOT-13: {owner: A, status: accepted_with_conditions, verification_pending: BOOT-RISK-02}
+deferred_verifications:
+  BOOT-RISK-01: {owner: A, status: pending, required_before: final_delivery}
+  BOOT-RISK-02: {owner: A, status: pending, required_before: final_delivery}

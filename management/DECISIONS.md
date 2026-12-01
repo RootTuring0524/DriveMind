@@ -1,3 +1,16 @@
-# DECISIONS
+# Bootstrap 架构决定
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+代码提交 `f4d6531f0dcd75650162ea612e84aa9c22b3e48b`。验证环境为 Debian 13 x86_64、Python 3.12.14、Node.js 24.22.3、npm 11.19.1。共 27 项 Pytest 和 1 项 Chromium Playwright 测试通过。详细命令、实际结果和证据见 [验证报告](steps/bootstrap/VALIDATION.md)。
+
+| 决策 | 实现及验证 |
+| --- | --- |
+| 单进程、仅模拟 | 生命周期内初始化唯一内存状态源，启动脚本与浏览器用例验证 |
+| 统一车控执行 | SecureExecutor 内进行事务校验和验证，`python -m pytest -ra` 覆盖拒绝、并发与失败 |
+| Pydantic 权威契约 | `python -m scripts.contracts.validate_contracts` 验证三类生成产物 |
+| 本机单用户、Mock 默认 | 同源 HTTP / WS，服务端确定模拟权限；真实模型显式配置、无降级切换 |
+| 快照式 WebSocket | 版本单调递增，慢订阅者合并更新；Playwright 双标签页检查 |
+| 阶段门控 | 负责人决定验收和推进，正式状态以 YAML 为准 |
+
+
+## 2026-12-01 负责人批准 Bootstrap 有条件通过
+接受真实模型及 Windows 实机验证为未关闭遗留事项（BOOT-RISK-01/02），不降低最终交付验证要求。批准 PR #2 合并及拟冻结 v0.1.0-bootstrap；不批准 Step 1。详见 [验收](steps/bootstrap/ACCEPTANCE.md)。

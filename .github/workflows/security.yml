@@ -1,11 +1,14 @@
-# Placeholder: replace during Bootstrap; no automatic triggers or passing checks.
-name: security (scaffold only)
-on:
-  workflow_dispatch:
+name: DriveGuard regression
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:
-  not_implemented:
+  security:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Workflow not implemented; Bootstrap pending." && exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install --require-hashes -r requirements.lock.txt
+      - run: python -m pytest -q tests/security tests/integration/test_agent_security.py

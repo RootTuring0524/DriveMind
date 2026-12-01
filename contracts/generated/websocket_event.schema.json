@@ -1,1 +1,90 @@
-null
+{
+  "$defs": {
+    "EventType": {
+      "enum": [
+        "vehicle_state"
+      ],
+      "title": "EventType",
+      "type": "string"
+    },
+    "Gear": {
+      "enum": [
+        "P",
+        "R",
+        "N",
+        "D"
+      ],
+      "title": "Gear",
+      "type": "string"
+    },
+    "VehicleState": {
+      "additionalProperties": false,
+      "properties": {
+        "battery_percent": {
+          "default": 85,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Battery Percent",
+          "type": "integer"
+        },
+        "driver_temperature_c": {
+          "default": 22,
+          "maximum": 30,
+          "minimum": 16,
+          "title": "Driver Temperature C",
+          "type": "integer"
+        },
+        "gear": {
+          "$ref": "#/$defs/Gear",
+          "default": "P"
+        },
+        "media_playing": {
+          "default": false,
+          "title": "Media Playing",
+          "type": "boolean"
+        },
+        "speed_kph": {
+          "default": 0,
+          "maximum": 300,
+          "minimum": 0,
+          "title": "Speed Kph",
+          "type": "number"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "version": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "title": "VehicleState",
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "state": {
+      "$ref": "#/$defs/VehicleState"
+    },
+    "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "type": {
+      "$ref": "#/$defs/EventType",
+      "default": "vehicle_state"
+    }
+  },
+  "required": [
+    "state"
+  ],
+  "title": "WebSocketEvent",
+  "type": "object"
+}

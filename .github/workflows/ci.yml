@@ -1,11 +1,26 @@
-# Placeholder: replace during Bootstrap; no automatic triggers or passing checks.
-name: ci (scaffold only)
-on:
-  workflow_dispatch:
+name: Bootstrap CI
+on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  not_implemented:
+  bootstrap:
     runs-on: ubuntu-latest
+    env:
+      MODEL_ADAPTER: mock
     steps:
-      - run: echo "Workflow not implemented; Bootstrap pending." && exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: sh scripts/setup.sh
+      - run: .venv/bin/python -m pytest -q
+      - run: .venv/bin/python -m scripts.contracts.validate_contracts
+      - run: npm --prefix frontend run build
+      - run: npx --no-install playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npm --prefix frontend run test:e2e

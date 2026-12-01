@@ -1,0 +1,11 @@
+f8404e57b631489fde6d55c2ff45e6f3aa18689d
+$ git ls-remote origin refs/heads/main refs/heads/bootstrap/foundation refs/pull/*/head
+f8404e57b631489fde6d55c2ff45e6f3aa18689d	refs/heads/bootstrap/foundation
+907d7f0edefe52a28bd0563454ddce50940b1c96	refs/heads/main
+9f5dd78d2294e207fa961e172897f40cdae20757	refs/pull/1/head
+$ gh run list --repo RootTuring0524/DriveMind --branch bootstrap/foundation --workflow ci.yml --limit 5 --json headSha,status,conclusion,databaseId,url
+Get "https://api.github.com/repos/RootTuring0524/DriveMind/actions/workflows/ci.yml": Forbidden
+Exit 1
+$ gh pr list --repo RootTuring0524/DriveMind --head bootstrap/foundation --base main --state all --json number,state,url,headRefOid
+Post "https://api.github.com/graphql": Forbidden
+Exit 1

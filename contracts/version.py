@@ -1,1 +1,1 @@
-# Scaffold placeholder; not implemented.
+VERSION = "0.1.0"

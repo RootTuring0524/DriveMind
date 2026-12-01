@@ -1,3 +1,9 @@
-# BLOCKER_TEMPLATE
+# BLOCKER
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 任务 ID、发生环境和提交
+
+## 可复现现象、命令及结果
+
+## 影响范围与所需协助
+
+## 解阻验证

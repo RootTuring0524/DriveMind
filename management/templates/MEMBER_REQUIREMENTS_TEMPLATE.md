@@ -1,3 +1,9 @@
-# MEMBER_REQUIREMENTS_TEMPLATE
+# MEMBER REQUIREMENTS
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 已授权阶段、成员及任务 ID
+
+## 目标、职责边界、依赖和接口
+
+## 工作分支及交付文件
+
+## 验收命令、预期与证据

@@ -1,3 +1,3 @@
 # 当前任务
 
-等待 Bootstrap 验收及负责人正式发布 Step 1。暂无授权开发任务。
+在 Bootstrap 分支完成 BOOT-01 至 BOOT-13 的基础工程及验证资料，提交负责人验收。Step 1 未授权。

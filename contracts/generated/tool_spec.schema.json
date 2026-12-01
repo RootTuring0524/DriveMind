@@ -1,1 +1,56 @@
-null
+{
+  "$defs": {
+    "JsonValue": {},
+    "Permission": {
+      "enum": [
+        "vehicle:read",
+        "vehicle:control"
+      ],
+      "title": "Permission",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "modifies_state": {
+      "title": "Modifies State",
+      "type": "boolean"
+    },
+    "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "pattern": "^[a-zA-Z0-9_-]+$",
+      "title": "Name",
+      "type": "string"
+    },
+    "parameters_schema": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Parameters Schema",
+      "type": "object"
+    },
+    "required_permission": {
+      "$ref": "#/$defs/Permission"
+    },
+    "requires_confirmation": {
+      "default": false,
+      "title": "Requires Confirmation",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "parameters_schema",
+    "required_permission",
+    "modifies_state"
+  ],
+  "title": "ToolSpec",
+  "type": "object"
+}
