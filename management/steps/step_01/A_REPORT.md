@@ -75,3 +75,23 @@ A0 的单工具过渡测试已等价迁移。仍验证原 HTTP/WS 状态流及�
 [基线与 CI 查询](../../../reports/tests/A/step01/s1-a-runtime-baseline.log) · [安装、后端与契约](../../../reports/tests/A/step01/s1-a-runtime-backend.log) · [构建及浏览器](../../../reports/tests/A/step01/s1-a-runtime-frontend.log) · [集成输入与环境](../../../reports/tests/A/step01/s1-a-runtime-integration-inputs.log)
 
 B3 提供事务内复检后，先在真实集成装配验证版本竞争与无写入，再开放相对写入并迁移保护断言。B/C 三方齐备后重跑八工具、API/WS、端到端和逐条评测。正式验收仍由负责人依据集成 SHA 和 CI 决定。
+
+## A 独立专项验收收尾 · 2026-12-01
+
+负责人对独立成果的审查意见为有条件通过。受审提交为 `b9e33e68c68d255df5e779f33c85d021551decc2`，本轮修正提交为 `e35713b252de09a4fffdb9b6ef7875eece64c766`。
+
+调度器要求八项 R1 车辆工具的成功结果携带非空且符合冻结模型的 `VehicleState`。缺失或无效时，当前步骤以 `tool_result_invalid` 结束，已确认的前序结果保留，后续步骤跳过。被拒绝的结果和无车辆状态返回要求的扩展工具沿用原行为。
+
+| 实测项 | 结果 |
+| --- | --- |
+| 在受审调度器上执行新缺失状态用例 | 9 项按预期失败，验证原实现接受空状态并继续调度 |
+| 修正后的受影响测试 | 38 项通过 |
+| 修正后的串行全量 Pytest | 114 项通过，新增 11 项，0 跳过 |
+| 冻结契约校验及与 gate SHA 对比 | 通过 |
+| 前端类型检查与构建、Chromium 端到端 | 构建通过，1 项 Bootstrap 浏览器回归通过 |
+
+首次并行验证的全量运行有两项既有 WebSocket 用例在 TestClient 关闭时抛出 `CancelledError`。本轮串行全量通过，受审基线对该两项执行 8 次隔离复测也均通过。取消异常的触发原因未确认，保留首次失败输出，复现与并行日志仅清理行尾空白。
+
+相对写入继续受保护。B3 锁内版本复检、真实八工具、新版座舱和评测均待实际集成。测试替身只作为独立测试证据。PR 目标为 `integration/step-01`，正式验收由负责人在集成后判定。
+
+[问题复现](../../../reports/tests/A/step01/s1-a-closeout-reproduction.log) · [首次并行运行](../../../reports/tests/A/step01/s1-a-closeout-parallel-attempt.log) · [串行后端与契约](../../../reports/tests/A/step01/s1-a-closeout-backend.log) · [构建与浏览器](../../../reports/tests/A/step01/s1-a-closeout-frontend.log) · [受审基线 WebSocket 复测](../../../reports/tests/A/step01/s1-a-closeout-websocket-baseline.log)
