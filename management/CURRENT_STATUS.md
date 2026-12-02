@@ -31,3 +31,8 @@ PR #7 已合并，受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，合并 804f0
 
 
 合并后 CI 46798555180 出现 173 通过、1 WebSocket 退出 CancelledError，已归档 [待处理问题](requests/blockers/S1-A-WS-TEARDOWN.md)。C 开工门槛仍为最新集成CI success；Step 1 总验收前须处理或明确评估遗留，不把偶发失败写成通过。
+
+
+## 2026-12-02 WebSocket专项修复验收与C联调基线更新
+
+PR #8 已合并，受审 484b69ec2318af6b187cf28d80fbc22e3c499f49、合并 b19f0f89ea826baa760b22fa398541a3fce52f81，双CI success。已知退出取消竞争及订阅清理问题经针对性修复和回归，原阻塞归档 resolved，见 [专项验收](steps/step_01/WS_STABILITY_ACCEPTANCE.md)。Vite ECONNRESET 根因/关联未确认，继续观察。C 按更新后的 [最终联调](steps/step_01/C_INTEGRATION_TASK.md)，先确认最新集成CI success，且包含 PR #8；预计189 Pytest、6浏览器、25内部Mock评测。A/B停止独立开发，Step 1 未总验收，Step 2 未授权。
