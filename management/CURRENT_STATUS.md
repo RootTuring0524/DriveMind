@@ -18,3 +18,8 @@ Bootstrap 已由负责人批准有条件通过。受审提交 `66d2357d18aa28e69
 ## 成员 A 独立验收（2026-12-01）
 
 负责人批准 A1–A4 独立成果有条件通过，受审 SHA `7eee8a18b74c67cad431aa0d756e07f986ca3b04`，[PR #5](https://github.com/RootTuring0524/DriveMind/pull/5)，目标 integration/step-01。开发分支 CI success；PR 合并状态及合并后 CI 以 GitHub 实际记录为准。A1/A3 独立通过、A2/A4 等待 B/C 真实集成，不重复独立开发。相对写入保护继续保留。B/C 继续既有授权任务；Step 2 未授权。见 [A 独立验收](steps/step_01/A_INDEPENDENT_ACCEPTANCE.md)。
+
+
+## 2026-12-02 成员 B 验收与 A+B 专项集成
+
+PR #6 已合并至 integration/step-01，最终受审 `53b1306cc5247c611d00a347bd42fa3ca150c3bc`、合并 `3689247b26d845106450fc29a36cc9e2d48e05a8`；双 CI 成功。B1–B4 独立有条件通过，不重复开发。A2 获有限安全接线授权，A4 仅放行 A+B API 回归，完整集成仍待 C。须先核对最新集成 CI 成功；当前相对温度门控尚未启用。C 最新独立收尾 f03b7d1，待 A+B 接线后同步及真实浏览器/25项评测复跑，不提前正式验收。见 [B验收](steps/step_01/B_INDEPENDENT_ACCEPTANCE.md)、[A专项任务](steps/step_01/A_INTEGRATION_TASK.md)。Step 2 未授权。
