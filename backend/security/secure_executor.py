@@ -13,10 +13,11 @@ from contracts.schemas import SecurityDecision, ToolCall, ToolResult, VehicleSta
 
 ERROR_MESSAGES = {
     "unknown_tool": "工具未注册。",
-    "invalid_arguments": "参数不符合工具要求。主驾驶温度范围为 16–30°C。",
+    "invalid_arguments": "参数不符合工具要求。",
     "permission_denied": "当前会话没有执行权限。",
     "confirmation_unavailable": "需要确认，此版本暂不支持确认执行。",
     "vehicle_moving": "仅可在模拟车辆静止时修改状态。",
+    "stale_state_version": "车辆状态已变化，请根据当前状态重新发出指令。",
     "execution_failed": "工具执行或结果验证失败，车辆状态未变更。",
 }
 
@@ -38,25 +39,30 @@ class DriveGuard:
 
         def transition(state: VehicleState) -> VehicleState | None:
             nonlocal result
-            tool = self._registry.get(call.name)
+            tool = self._registry._definition(call.name)
             if tool is None:
                 result = reject(state, "unknown_tool")
                 return None
             try:
-                parameters = tool.arguments.model_validate(call.arguments)
+                parameters = tool.metadata.arguments.model_validate(call.arguments, strict=True)
             except ValidationError:
                 result = reject(state, "invalid_arguments")
                 return None
 
-            decision, code = evaluate(tool.spec, permissions, state)
+            spec = tool.metadata.spec
+            decision, code = evaluate(spec, permissions, state)
             if decision != Decision.ALLOW:
                 result = reject(state, code, decision)
                 return None
+            if call.expected_state_version is not None and call.expected_state_version != state.version:
+                result = reject(state, "stale_state_version")
+                return None
 
             try:
-                candidate = proposed_state(state, parameters)
-                if not verify_result(state, candidate, parameters):
-                    raise ValueError("Invalid tool result")
+                candidate = proposed_state(tool, state, parameters)
+                if not verify_result(tool, state, candidate, parameters):
+                    result = reject(state, "execution_failed")
+                    return None
             except Exception:
                 result = reject(state, "execution_failed")
                 return None
@@ -65,7 +71,7 @@ class DriveGuard:
                 call_id=call.call_id, name=call.name, success=True, state=candidate,
                 decision=SecurityDecision(decision=decision, code=code, state_version=state.version),
             )
-            return candidate if tool.spec.modifies_state else None
+            return candidate if spec.modifies_state else None
 
         await self._transaction(transition)
         assert result is not None
