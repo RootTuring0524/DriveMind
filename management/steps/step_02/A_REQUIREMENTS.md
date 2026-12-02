@@ -1,20 +1,18 @@
-# S2 A · 核心与契约
-> R1 已发布：仅 S2-A0 已获授权；A1–A4 保持 blocked。以正式任务状态为准。
+# Step2 R2 · A 完整任务书
 
-## A0（已单独授权，待开发验收）
-以[正式专项任务书](A0_CONTRACT_TASK.md)为本轮唯一实施边界。
-按[契约提案](../../../docs/V2_CONTRACT_PROPOSAL.md)定0.3.0候选、v1兼容/新v2、状态/错误、模式、模型用量、业务结果、UI、语音、评测协议。生成JSON Schema/OpenAPI/TS，fixture覆盖无工具、条件真/假、失败/拒绝、unknown/0 usage、列表、过期UI、故障/WS；严格校验与非法依赖测试。不得提前写业务或接真实API。A0 CI及负责人验收后才放行其余任务。
-## A1
-实际真实模型（千问首候选），真实工具调用/多轮结果反馈/普通回复/429超时错误及预算；记录每次messages/tools、call_id、attempt/success、真实usage、延迟。未知null且汇总不完整，不能0；普通日志脱敏，受控评测导出合成输入，不泄Key。至少实际单工具、跨域反馈、普通回复；本地HTTP替身非真实API。禁止自动换模型。
-## A2
-有界观察→决策→执行，保留v1语义；v2类型条件、依赖、步骤/调用/时间上限，条件假与失败区分；前步失败不使用缺失结果，既有成功保留，DENY不绕过，未知写入不重试。测试天气真/假/失败、非法计划零执行、跨域、普通回复、clarify/partial/版本过期。
-## A3
-同会话近期对话/事实及来源/角色/地点歌曲/任务/操作前后值，TTL及并发隔离；连续10轮跨域干扰后恢复实体参数，跨会话不得串。读取权威车辆状态，保存真实第10轮input；T0未知不宣称达标。S3再优化30轮。
-## A4
-A唯一装配bootstrap/API、B服务、C语音与评测端口；模式服务端隔离，网络不占车锁。实际LLM/地图/天气/语音/车控闭环、Windows真实安装启动；BOOT-RISK-01/02仅负责人依据实测关闭。与C4共同三方集成。
-## 文件、命令、证据
-A归属见[路线](../../ROADMAP_V2.md)，不改B/C实现；公共锁/CI先申请。执行 python -m scripts.contracts.validate_contracts、python -m pytest -q、pytest tests/contracts、python -m scripts.doctor --check-model（仅探测）；新增命令实际实现后记录。保留实际请求/结果/usage/失败/环境/SHA，A_REPORT、个人PROGRESS/AI_LOG、reports/tests/A/step02/。
-## 授权与交付
-仅负责人另行授权、更新 CURRENT_STEP/task_state/个人 CURRENT_TASK 后可启动；S2 首先只授权 A0，契约与 CI 验收后另行放行 A/B/C。独立分支、独立PR、证据审查、三方联调、干净检出、负责人批准main合并、main同SHA CI通过后冻结Tag；不得自行推进。共享配置/依赖/CI及跨归属修改先申请。
+2026-12-02 R2：负责人批准 S2-A0 最终验收及一次性并行授权。PR #13 受审 acbde5594f806ac1e4c3512960813252c21ca710，合并 527c6e5e9fd7f8211de95d00c16fc23c4897fafc，同SHA集成CI 46867999013 completed/success。0.3.0 公共契约按 gate SHA 冻结，现行 main/v1 0.2.0 与 Step1 Tag 不变。A0 accepted；其余13项 ready/authorized=true，按依赖执行，A4/C4最终联调仍须真实组件齐备。无逐项审批；每人一个业务PR，负责人集中审查合并。音乐授权待决、赛事业务Mock/真实LLM、BOOT风险及未知阈值保留；Step3未授权。
 
-A1–A4 上述内容仅为后续需求，不得实施或预先装配。A0 未验收不得放行。
+先 git fetch origin，核对 main 正式状态、自己的远端分支、集成发布基线及 CI。阅读 AGENTS.md、CURRENT_STEP/task_state、MASTER_SPEC、架构、评分、V2总体及本阶段计划/验收和三份需求。以集成分支冻结的 contracts/v2、contracts/generated/v2、contracts-v2.ts 和 CONTRACT_DRAFT.md 为唯一公共接口；冻结 gate 527c6e5e9fd7f8211de95d00c16fc23c4897fafc。不从仍运行 v1 的 main 切业务分支。保留 v1 原有行为，不修改冻结契约/生成物、其他成员源代码、共享锁/CI、正式状态，跨归属/契约变更先申请。真实API缺Key、语音设备或权限时记录明确阻塞，继续非阻塞任务，不伪造实测。live/contest/dev 服务端隔离，base3仅D01–03，step2_extension仅D01–05，未来D06–10未授权实现。不得自动降级、泄露密钥、绕过Guard。MusicProvider仅合成/合法授权本地，QQ/网易待决。所有成员保存命令、原始结果、失败、SHA、配置/数据集版本、个人PROGRESS/AI_LOG及报告。提交本人成果到指定分支，PR指向 integration/step-02，不自行合并/main/Tag/Step3。
+
+## S2-A1 真实模型及账本
+至少一个实际授权商业模型（千问优先，OpenAI兼容配置），正常对话、真实tool calling、多轮反馈，超时/429/错误与有界预算。逐物理调用记录实际messages/tools、call_id/invocation_id/attempt、实际input/output tokens、耗时和成功状态；供应商0原样保留，unknown=null，不估算冒充；仅合成/明确脱敏评测证据导出。独立模拟HTTP仅协议测试，不代替真实调用。
+## S2-A2 Runtime与执行
+实现v2有界observe/decide/act、依赖及天气条件真/假/失败、地点歧义澄清、普通无工具、部分成功与拒绝。尊重冻结ExecutionReport首失败/拒绝停止语义，真实工具结果后再反馈；不得重试未知写入或绕过DENY。10步/工具上限及实际截止时间。播放派发pending不宣称已播放。相对温度服务端绑定stream/version。模型仅提案，不写状态。
+## S2-A3 记忆
+近期对话、事实及来源/说话人、实体、任务、操作前后值、偏好与UI结果引用；隔离会话、并发/TTL/预算；连续10轮有效跨域记忆、真实第10轮input及失败记录。T0未给定，不宣布达标。
+## S2-A4 系统装配
+A独占backend API/bootstrap/依赖、模型/上下文/agent/observability及所属测试。先基于冻结Protocol/fixture完成适配与端口，真实B/C合并后同步integration完成v2 HTTP/WS、模型、服务、语音及评测同Runtime装配。模式服务端控制、故障隔离、网络/音频不占车锁。真实Windows安装启动、真实LLM/地图/天气/语音/车控最小闭环；缺实机如实保留。A4独立端口与最终联调均已授权，不等待另一次子任务批准；最终验收待B/C真实组件。
+
+## 验收与交付
+保留已冻结349 Pytest（189旧+160契约）、6浏览器、25/25 Step1 Mock核心行为；新增真实功能与反例测试。运行 python -m pytest -q、python -m scripts.contracts.validate_contracts、npm --prefix frontend run build、npm --prefix frontend run test:e2e 及原Mock评测实际命令，记录退出码、真实日志、环境、SHA和dirty；适用项独立运行，最终三方全量。记录真实AI参与、人工审核和修正理由供versions.md；不伪造结果。
+个人交付 A_REPORT.md、reports/tests/A/step02/（C另含reports/benchmark/raw/step02/），一份本人PR。
