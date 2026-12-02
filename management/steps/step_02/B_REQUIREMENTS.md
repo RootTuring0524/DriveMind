@@ -1,3 +1,17 @@
-# B_REQUIREMENTS
+# S2 B · 工具、服务与安全
+> V2.0 规划审核稿，2026-12-02。Step 1 已冻结；本文件不构成开发授权。所有候选任务尚未执行。
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## B1
+扩展可信Registry：D01车控/D02信息/D03娱乐、严格schema/权限/typed结果/来源。base3仅三域，D04/05基础单独配置；原八工具兼容、未知拒绝、确定性筛选排序代码计算。
+## B2
+仿真空调开关/除湿/通风，严格状态范围、版本+1、失败不提交、运动限制、同锁复检/候选验证。保留相对温度和WS回归。测试越界/权限/并发/未知结果。
+## B3
+MapProvider/WeatherProvider及Mock实现；实际高德授权定位/手动起点、地址解析、天气、餐饮/加油/充电POI、驾车路线及距离/ETA。GCJ-02、单位、来源时间，直线/驾车区分、请求有界；异常/无路径/配额明确，未知实时余量/价格不杜撰，网络锁外。测试固定HTTP、429/超时/空结果、跨模式拦截；实测live记录无密钥/私人地址。
+## B4
+MusicProvider及合成曲库（搜索歌名/歌手、选择、播放暂停切歌），与C实际音频回执协作；只用自有/授权音频。QQ/网易授权未确认；提交调查及阻塞，未批准不选替代、不抓取/逆向/盗链。Mock不冒充真实曲库。
+## B5
+统一Guard，外部网络与车辆事务分离，固定HTTPS白名单/SSRF/重定向/参数/来源/权限；外部数据无指令权；隔离工具故障注入，A负责模型故障，live禁用。只读安全有限重试；未知写入不重试、DENY不绕过。测试故障不写、先前成功保留、伪造UI无授权、contest业务不出网。
+## 文件、命令、证据
+B归属见[路线](../../ROADMAP_V2.md)；接口生成由A，播放器C。python -m pytest -q、python -m scripts.contracts.validate_contracts及所属测试；报告真实API与fixture分开。B_REPORT、PROGRESS/AI_LOG、reports/tests/B/step02/。
+## 授权与交付
+仅负责人另行授权、更新 CURRENT_STEP/task_state/个人 CURRENT_TASK 后可启动；S2 首先只授权 A0，契约与 CI 验收后另行放行 A/B/C。独立分支、独立PR、证据审查、三方联调、干净检出、负责人批准main合并、main同SHA CI通过后冻结Tag；不得自行推进。共享配置/依赖/CI及跨归属修改先申请。

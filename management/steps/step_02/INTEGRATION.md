@@ -1,3 +1,6 @@
-# INTEGRATION
+# S2 集成顺序（未执行）
+> V2.0 规划审核稿，2026-12-02。Step 1 已冻结；本文件不构成开发授权。所有候选任务尚未执行。
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+审批规划后另行授权A0，核对main CI，建立integration/step-02和A0分支；A0验收通过后才允许成员分支。A/B/C独立提交及明确fixture/实测边界；负责人审查PR/diff/报告/CI；B注册与安全、A运行时获验收后授权A4最小装配，C接入实际UI/语音/评测；C4完整三方联调与A4共同验证。跨归属修复另行批准，不取消测试。base3与扩展分别验证；音乐阻塞诚实保留。按[验收](ACCEPTANCE.md)干净检出锁定依赖、契约、Pytest、构建、E2E、实际评测，仓库外证据dirty=false。
+## 授权与交付
+仅负责人另行授权、更新 CURRENT_STEP/task_state/个人 CURRENT_TASK 后可启动；S2 首先只授权 A0，契约与 CI 验收后另行放行 A/B/C。独立分支、独立PR、证据审查、三方联调、干净检出、负责人批准main合并、main同SHA CI通过后冻结Tag；不得自行推进。共享配置/依赖/CI及跨归属修改先申请。

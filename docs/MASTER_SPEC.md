@@ -1,7 +1,6 @@
-# 工程总规范
+# DriveMind V2.0 总规范
+> V2.0 规划审核稿（2026-12-02）。原则批准不等于开发授权。Step 1 completed/frozen，Step 2 未授权；以下均为拟实现要求，不是现有功能。
 
-DriveMind 采用单进程模块化单体。规范覆盖 [项目范围](PROJECT_SPEC.md)、[模块边界](ARCHITECTURE.md)、[技术栈](TECH_STACK.md) 和 [验收](ACCEPTANCE.md)。
+[总体技术方案](V2_MASTER_PLAN.md) · [架构](ARCHITECTURE.md) · [联网与授权](LIVE_SERVICE_SPEC.md) · [公共契约提案](V2_CONTRACT_PROPOSAL.md) · [前端与语音](UX_SPEECH_SPEC.md) · [评分矩阵](SCORING_MATRIX.md) · [阶段路线](../management/ROADMAP_V2.md) · [Step 2 计划](../management/steps/step_02/PLAN.md)。
 
-公共接口遵循 [契约](CONTRACTS.md)、[HTTP](API_SPEC.md) 和 [事件](EVENT_SPEC.md) 规范。模型与车辆工具之间运行 [Model Gateway](MODEL_PROVIDER_SPEC.md) 和 [DriveGuard](SECURITY_SPEC.md)。参阅 [威胁模型](THREAT_MODEL.md)、[测试策略](TEST_STRATEGY.md) 和 [评测规范](BENCHMARK_SPEC.md)。
-
-开发从 [阶段入口](../management/CURRENT_STEP.yaml) 开始。A 负责运行时与集成，B 负责安全与模拟器，C 负责前端与端到端验证。任务验收及推进由负责人确认。
+实际运行仍以[现行契约](CONTRACTS.md)、[HTTP](API_SPEC.md)、[事件](EVENT_SPEC.md)、[模型](MODEL_PROVIDER_SPEC.md)、[安全](SECURITY_SPEC.md)、[冻结归档](../management/steps/step_01/FREEZE_RESULT.md)为准。新规划不追溯改写历史验收。开发须先读取 CURRENT_STEP.yaml、task_state.yaml 和个人 CURRENT_TASK；规划文档不能替代正式授权。
