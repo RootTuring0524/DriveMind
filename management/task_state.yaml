@@ -14,18 +14,18 @@ tasks:
   BOOT-12: {owner: A, status: accepted}
   BOOT-13: {owner: A, status: accepted_with_conditions, verification_pending: BOOT-RISK-02}
   S1-A0: {owner: A, status: accepted, gate_sha: 510f3ffd3c16ef2e328e51eb00feb83c2f79157d}
-  S1-A1: {owner: A, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 5}
-  S1-A2: {owner: A, status: accepted_with_conditions, acceptance_scope: AB_integration, integration_pending: true, review_pr: 7, dependency_review_pr: 6}
-  S1-A3: {owner: A, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 5}
-  S1-A4: {owner: A, status: blocked, independent_review: passed, AB_integration: passed, blocked_by: [S1-C1, S1-C2, S1-C3, S1-C4], integration_pending: true, review_pr: 7}
-  S1-B1: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
-  S1-B2: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
-  S1-B3: {owner: B, status: accepted_with_conditions, acceptance_scope: AB_integration, handoff: resolved, integration_pending: true, review_pr: 6, integration_pr: 7}
-  S1-B4: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
-  S1-C1: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
-  S1-C2: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
-  S1-C3: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
-  S1-C4: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
+  S1-A1: {owner: A, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 5}
+  S1-A2: {owner: A, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 7}
+  S1-A3: {owner: A, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 5}
+  S1-A4: {owner: A, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 7, stability_pr: 8}
+  S1-B1: {owner: B, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 6}
+  S1-B2: {owner: B, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 6}
+  S1-B3: {owner: B, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 6, handoff: resolved, integration_pr: 7}
+  S1-B4: {owner: B, status: accepted_with_conditions, acceptance_scope: integrated_review, integration_pending: false, stage_approval_pending: true, review_pr: 6}
+  S1-C1: {owner: C, status: accepted, acceptance_scope: final_ABC, integration_pending: false, stage_approval_pending: true, review_pr: 9}
+  S1-C2: {owner: C, status: accepted, acceptance_scope: final_ABC, integration_pending: false, stage_approval_pending: true, review_pr: 9}
+  S1-C3: {owner: C, status: accepted, acceptance_scope: final_ABC, integration_pending: false, stage_approval_pending: true, review_pr: 9}
+  S1-C4: {owner: C, status: accepted, acceptance_scope: final_ABC, integration_pending: false, stage_approval_pending: true, review_pr: 9}
 deferred_verifications:
   BOOT-RISK-01: {owner: A, status: pending, required_before: final_delivery}
   BOOT-RISK-02: {owner: A, status: pending, required_before: final_delivery}

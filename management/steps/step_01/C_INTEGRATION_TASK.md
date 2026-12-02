@@ -19,3 +19,8 @@
 
 ## 4. 交付并停止
 更新 C_REPORT.md、members/C/PROGRESS.md、AI_LOG.md，保存 reports/tests/C/step01/final-integration/ 原始日志及上述评测原始 JSON，旧失败证据保留。说明集成基线、候选提交、环境、命令、实际通过/失败/未执行、遗留与文件归属检查。执行 git diff --check 和凭据/冻结契约/所有权核查。推送原 C 分支，创建或更新唯一目标 integration/step-01 的 PR；所有门槛通过才申请正式验收，若仍阻塞则 Draft PR 并如实报告。无创建权限给出实际 SHA、错误与比较页。确认候选分支及 PR CI 实际结果，不提前宣称通过。不得自行合并、改正式任务状态、打 Tag、进入 Step 2。完成后停止并返回 Commit、PR、全量测试、浏览器（真实/fixture分开）、25条评测及剩余阻塞。
+
+
+## 最终交付与停止（2026-12-02）
+
+PR #9 已获负责人批准并合并 `58f701b9333f6f9b707be9cf15407667f7ad5679`；189/189、6/6（4真实+2fixture）、25/25、90/90复测；本专项已完成，停止C开发。见 [正式验收](C_FINAL_ACCEPTANCE.md)、[总体意见](ACCEPTANCE.md)。
