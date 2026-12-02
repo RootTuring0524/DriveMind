@@ -1,6 +1,8 @@
+import asyncio
 from uuid import uuid4
 
 import pytest
+from anyio import CancelScope, create_task_group, fail_after, wait_all_tasks_blocked
 from fastapi.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
@@ -144,3 +146,62 @@ def test_relative_command_updates_real_simulator_and_websocket(client, command, 
     assert [event["stage"] for event in relative_events] == ["tool", "request"]
     assert relative_events[0]["call_id"] == str(outcome.call_id)
     assert relative_events[0]["step_index"] == 0 and relative_events[0]["decision"] == "ALLOW"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+@pytest.mark.parametrize("disconnect_first", [True, False], ids=["disconnect", "host-shutdown"])
+async def test_websocket_teardown_releases_subscription_despite_host_cancellation(disconnect_first):
+    app = create_app(ModelConfig())
+    incoming = asyncio.Queue()
+    outgoing = asyncio.Queue()
+    cleanup_waiting = asyncio.Event()
+    finished = asyncio.Event()
+    scope = {
+        "type": "websocket",
+        "scheme": "ws",
+        "path": "/ws/events",
+        "root_path": "",
+        "query_string": b"",
+        "headers": [(b"host", b"127.0.0.1")],
+    }
+
+    async def serve(*, task_status):
+        with CancelScope() as host:
+            task_status.started(host)
+            await app(scope, incoming.get, outgoing.put)
+        finished.set()
+
+    async with app.router.lifespan_context(app):
+        simulator = app.state.services.simulator
+        lock = simulator._lock
+
+        class ObservedLock:
+            async def __aenter__(self):
+                if lock.locked():
+                    cleanup_waiting.set()
+                return await lock.__aenter__()
+
+            async def __aexit__(self, *exc):
+                return await lock.__aexit__(*exc)
+
+        simulator._lock = ObservedLock()
+        with fail_after(5):
+            async with create_task_group() as server:
+                incoming.put_nowait({"type": "websocket.connect"})
+                host = await server.start(serve)
+                assert (await outgoing.get())["type"] == "websocket.accept"
+                assert (await outgoing.get())["type"] == "websocket.send"
+                assert len(simulator._subscribers) == 1
+
+                async with lock:
+                    if disconnect_first:
+                        incoming.put_nowait({"type": "websocket.disconnect", "code": 1000})
+                        await cleanup_waiting.wait()
+                    host.cancel()
+                    await cleanup_waiting.wait()
+                    await wait_all_tasks_blocked()
+                    assert not finished.is_set(), "The subscription must be removed before the connection exits"
+
+                await finished.wait()
+                assert not simulator._subscribers
