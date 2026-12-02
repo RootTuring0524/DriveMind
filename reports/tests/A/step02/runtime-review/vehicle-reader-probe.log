@@ -1,0 +1,2 @@
+{"tree": "reviewed-head", "scope": "synthetic simulator and no reader", "guard_calls": 1, "before_version": 0, "after_version": 1, "status": "succeeded", "attempted": true, "submitted_expected_vehicle": "None"}
+{"tree": "fixed-tree", "scope": "synthetic simulator and no reader", "guard_calls": 0, "before_version": 0, "after_version": 0, "status": "denied", "attempted": false, "submitted_expected_vehicle": "not submitted"}

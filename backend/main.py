@@ -1,4 +1,5 @@
-from contextlib import AsyncExitStack, asynccontextmanager
+from collections.abc import Callable
+from contextlib import AbstractAsyncContextManager, AsyncExitStack, asynccontextmanager
 from typing import Annotated
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -11,16 +12,21 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 from starlette.websockets import WebSocketDisconnect
 
+from backend.api.v2 import install_v2
+from backend.api.v2_ports import V2Ports
 from backend.bootstrap import Services, initialize
+from backend.bootstrap_v2 import RuntimeConfigV2, initialize_v2
 from backend.dependencies import local_simulator_permissions, services
 from backend.providers.config import ModelConfig
 from contracts.enums import Permission
 from contracts.errors import ErrorDetail
 from contracts.schemas import AgentRequest, AgentResponse, ToolSpec, TraceEvent, VehicleState
 from contracts.version import VERSION
+from contracts.v2.core import ErrorCode, ExecutionProfile
 
 ServiceDependency = Annotated[Services, Depends(services)]
 Permissions = Annotated[frozenset[Permission], Depends(local_simulator_permissions)]
+V2PortFactory = Callable[[Services, ExecutionProfile], AbstractAsyncContextManager[V2Ports]]
 
 
 def error_response(status: int, code: str, message: str) -> JSONResponse:
@@ -39,24 +45,40 @@ def allowed_origin(origin: str | None, host: str) -> bool:
         return False
 
 
-def create_app(config: ModelConfig | None = None, *, testing: bool = False) -> FastAPI:
+def create_app(
+    config: ModelConfig | None = None, *, testing: bool = False,
+    v2: RuntimeConfigV2 | None = None, v2_ports: V2Ports | V2PortFactory | None = None,
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         model_config = config if config is not None else ModelConfig.from_environment()
         async with httpx.AsyncClient(follow_redirects=False) as client:
             app.state.services = initialize(model_config, client, testing=testing)
-            yield
+            if v2 is None:
+                yield
+            else:
+                async with AsyncExitStack() as stack:
+                    v2_client = await stack.enter_async_context(httpx.AsyncClient(follow_redirects=False, trust_env=False))
+                    ports = (
+                        await stack.enter_async_context(v2_ports(app.state.services, v2.profile))
+                        if callable(v2_ports) else v2_ports
+                    )
+                    app.state.v2 = initialize_v2(v2, v2_client, ports=ports)
+                    yield
 
     app = FastAPI(title="DriveMind", version=VERSION, lifespan=lifespan)
 
     @app.middleware("http")
     async def check_origin(request: Request, call_next):
         if not allowed_origin(request.headers.get("origin"), request.headers.get("host", "")):
-            return error_response(403, "origin_denied", "使用与服务同源的页面。")
+            code = "permission_denied" if v2 is not None and request.url.path.startswith("/api/v2/") else "origin_denied"
+            return error_response(403, code, "使用与服务同源的页面。")
         return await call_next(request)
 
     @app.exception_handler(RequestValidationError)
-    async def invalid_request(_request: Request, _exc: RequestValidationError):
+    async def invalid_request(request: Request, _exc: RequestValidationError):
+        if v2 is not None and request.url.path.startswith("/api/v2/"):
+            return error_response(400, ErrorCode.INVALID_ARGUMENTS.value, "请求字段不符合公共契约。")
         return error_response(422, "invalid_request", "请求字段不符合公共契约。")
 
     @app.exception_handler(HTTPException)
@@ -119,7 +141,13 @@ def create_app(config: ModelConfig | None = None, *, testing: bool = False) -> F
             with CancelScope(shield=True):
                 await subscription.aclose()
 
+    if v2 is not None:
+        install_v2(app, allowed_origin)
     return app
+
+
+def create_v2_app() -> FastAPI:
+    return create_app(ModelConfig(), v2=RuntimeConfigV2.from_environment())
 
 
 app = create_app()
