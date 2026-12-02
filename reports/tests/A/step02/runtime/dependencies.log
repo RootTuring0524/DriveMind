@@ -1,0 +1,35 @@
+Ignoring colorama: markers 'sys_platform == "win32"' don't match your environment
+Requirement already satisfied: annotated-doc==0.0.7 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 3)) (0.0.7)
+Requirement already satisfied: annotated-types==0.8.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 7)) (0.8.0)
+Requirement already satisfied: anyio==4.16.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 11)) (4.16.0)
+Requirement already satisfied: certifi==2026.11.20 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 19)) (2026.11.20)
+Requirement already satisfied: click==8.5.1 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 25)) (8.5.1)
+Requirement already satisfied: fastapi==0.165.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 33)) (0.165.0)
+Requirement already satisfied: h11==0.16.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 37)) (0.16.0)
+Requirement already satisfied: httpcore==1.0.9 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 43)) (1.0.9)
+Requirement already satisfied: httptools==0.9.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 47)) (0.9.0)
+Requirement already satisfied: httpx==0.29.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 167)) (0.29.0)
+Requirement already satisfied: idna==3.20 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 171)) (3.20)
+Requirement already satisfied: iniconfig==2.3.1 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 177)) (2.3.1)
+Requirement already satisfied: opentelemetry-api==1.45.2 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 181)) (1.45.2)
+Requirement already satisfied: packaging==26.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 185)) (26.4)
+Requirement already satisfied: pluggy==1.7.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 189)) (1.7.0)
+Requirement already satisfied: pydantic==2.14.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 193)) (2.14.4)
+Requirement already satisfied: pydantic-core==2.50.5 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 199)) (2.50.5)
+Requirement already satisfied: pygments==2.21.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 341)) (2.21.0)
+Requirement already satisfied: pytest==9.2.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 345)) (9.2.0)
+Requirement already satisfied: python-dotenv==1.2.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 349)) (1.2.4)
+Requirement already satisfied: pyyaml==6.0.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 355)) (6.0.4)
+Requirement already satisfied: starlette==1.10.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 432)) (1.10.0)
+Requirement already satisfied: typing-extensions==4.16.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 436)) (4.16.0)
+Requirement already satisfied: typing-inspection==0.4.5 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 447)) (0.4.5)
+Requirement already satisfied: uvicorn==0.55.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 453)) (0.55.0)
+Requirement already satisfied: uvloop==0.23.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 457)) (0.23.0)
+Requirement already satisfied: watchfiles==1.3.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 520)) (1.3.0)
+Requirement already satisfied: websockets==17.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 555)) (17.4)
+
+added 96 packages in 2s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.

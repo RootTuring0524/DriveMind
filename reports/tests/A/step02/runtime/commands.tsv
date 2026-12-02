@@ -1,0 +1,25 @@
+check	exit_code	command	output
+integration-ci	0	gh run view 46868962781 --repo RootTuring0524/DriveMind --json status\,conclusion\,headSha\,headBranch\,url 	integration-ci.log
+gate-ci	0	gh run view 46867999013 --repo RootTuring0524/DriveMind --json status\,conclusion\,headSha\,url 	gate-ci.log
+dependencies	0	sh scripts/setup.sh 	dependencies.log
+frozen-diff	0	git diff --exit-code 527c6e5e9fd7f8211de95d00c16fc23c4897fafc HEAD -- contracts scripts/contracts frontend/src/types/generated management/steps/step_02/CONTRACT_DRAFT.md 	frozen-diff.log
+owned-diff	0	git diff --exit-code 10ebcc76e56326a66f1bab4e179c3e7fa229730a HEAD -- backend/tools backend/security backend/simulator backend/speech backend/services frontend scripts/evaluate.py evaluation_adapter benchmark configs mock_data .github requirements.lock.txt pyproject.toml management/task_state.yaml management/CURRENT_STEP.yaml management/members/A/CURRENT_TASK.md 	owned-diff.log
+diff-check	0	git diff --check 10ebcc76e56326a66f1bab4e179c3e7fa229730a HEAD 	diff-check.log
+contract-check	0	.venv/bin/python -m scripts.contracts.validate_contracts 	contract-check.log
+frozen-pytest	0	.venv/bin/python -m pytest -q --ignore=tests/providers/test_v2_gateway.py --ignore=tests/agent/test_runtime_v2.py --ignore=tests/integration/test_api_v2_runtime.py 	frozen-pytest.log
+pytest	0	.venv/bin/python -m pytest -q --basetemp /tmp/drivemind-a-runtime-10ebcc7/final-pytest-output 	pytest.log
+frontend-types	0	npm --prefix frontend run typecheck 	frontend-types.log
+frontend-build	0	npm --prefix frontend run build 	frontend-build.log
+browser	0	env CI=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e 	browser.log
+uvicorn-smoke	0	.venv/bin/python /tmp/drivemind-a-runtime-10ebcc7/smoke.py 	uvicorn-smoke.log
+live-probe	2	env DRIVEMIND_V2_MODE=contest V2_MODEL_PROVIDER=qwen .venv/bin/python -m backend.providers.v2_probe 	live-probe.log
+clean-before-eval	0	git status --porcelain 	clean-before-eval.log
+mock-evaluation	0	.venv/bin/python scripts/evaluate.py --dataset benchmark/datasets/step01.jsonl --provider mock --output /tmp/drivemind-a-runtime-10ebcc7/step01-mock.json 	mock-evaluation.log
+clean-after-eval	0	git status --porcelain 	clean-after-eval.log
+dependencies-remote	0	git ls-remote --heads origin integration/step-02 feature/step02-b-tools-security feature/step02-c-ui-benchmark 	dependencies-remote.log
+first-targeted	0	.venv/bin/python -m pytest -q tests/providers/test_v2_gateway.py tests/agent/test_runtime_v2.py	development/first-targeted.log.gz
+api-first	1	.venv/bin/python -m pytest -q tests/integration/test_api_v2_runtime.py	development/api-first.log.gz
+api-second	1	.venv/bin/python -m pytest -q tests/integration/test_api_v2_runtime.py	development/api-second.log.gz
+targeted	1	.venv/bin/python -m pytest -q tests/providers/test_v2_gateway.py tests/agent/test_runtime_v2.py tests/integration/test_api_v2_runtime.py	development/targeted.log.gz
+targeted-final	0	.venv/bin/python -m pytest -q tests/providers/test_v2_gateway.py tests/agent/test_runtime_v2.py tests/integration/test_api_v2_runtime.py	development/targeted-final.log.gz
+targeted-expanded	0	.venv/bin/python -m pytest -q tests/providers/test_v2_gateway.py tests/agent/test_runtime_v2.py tests/integration/test_api_v2_runtime.py	development/targeted-expanded.log.gz
