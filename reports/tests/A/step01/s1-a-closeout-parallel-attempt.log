@@ -1,0 +1,150 @@
+e35713b252de09a4fffdb9b6ef7875eece64c766
+Python 3.12.14
+$ .venv/bin/python -m pytest tests/agent/test_runtime.py tests/context/test_reference.py tests/integration/test_api.py tests/integration/test_model_gateway.py tests/integration/test_agent_security.py -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 38 items
+
+tests/agent/test_runtime.py ......................                       [ 57%]
+tests/context/test_reference.py .....                                    [ 71%]
+tests/integration/test_api.py ......                                     [ 86%]
+tests/integration/test_model_gateway.py ..                               [ 92%]
+tests/integration/test_agent_security.py ...                             [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 38 passed, 1 warning in 2.36s =========================
+$ .venv/bin/python -m pytest -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 114 items
+
+tests/agent/test_runtime.py ......................                       [ 19%]
+tests/context/test_memory.py ..                                          [ 21%]
+tests/context/test_reference.py .....                                    [ 25%]
+tests/contracts/test_compatibility.py ..................F                [ 42%]
+tests/contracts/test_schemas.py ............................             [ 66%]
+tests/integration/test_agent_security.py ...                             [ 69%]
+tests/integration/test_api.py ....F.                                     [ 74%]
+tests/integration/test_model_gateway.py ..                               [ 76%]
+tests/providers/test_compatible.py .                                     [ 77%]
+tests/providers/test_failures.py ..............                          [ 89%]
+tests/providers/test_mock.py ......                                      [ 94%]
+tests/security/test_vehicle_policy.py ......                             [100%]
+
+=================================== FAILURES ===================================
+_ test_bootstrap_routes_serve_additive_fields_without_changing_tool_execution __
+
+    def test_bootstrap_routes_serve_additive_fields_without_changing_tool_execution():
+        with TestClient(create_app(ModelConfig()), base_url="http://127.0.0.1") as client:
+>           with client.websocket_connect("ws://127.0.0.1/ws/events") as stream:
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/contracts/test_compatibility.py:128:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv/lib/python3.12/site-packages/starlette/testclient.py:124: in __exit__
+    return self.exit_stack.__exit__(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:478: in _exit_wrapper
+    callback(*args, **kwds)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = None, timeout = None
+
+    def result(self, timeout=None):
+        """Return the result of the call that the future represents.
+
+        Args:
+            timeout: The number of seconds to wait for the result if the future
+                isn't done. If None, then there is no limit on the wait time.
+
+        Returns:
+            The result of the call that the future represents.
+
+        Raises:
+            CancelledError: If the future was cancelled.
+            TimeoutError: If the future didn't finish executing before the given
+                timeout.
+            Exception: If the call raised then that exception will be raised.
+        """
+        try:
+            with self._condition:
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+>                   raise CancelledError()
+E                   concurrent.futures._base.CancelledError
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py:447: CancelledError
+________ test_multi_step_mock_updates_real_state_and_websocket_snapshot ________
+
+client = <starlette.testclient.TestClient object at 0x7fa0dc70dbb0>
+
+    def test_multi_step_mock_updates_real_state_and_websocket_snapshot(client):
+        session_id = str(uuid4())
+>       with client.websocket_connect("ws://127.0.0.1/ws/events") as stream:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_api.py:105:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv/lib/python3.12/site-packages/starlette/testclient.py:124: in __exit__
+    return self.exit_stack.__exit__(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:478: in _exit_wrapper
+    callback(*args, **kwds)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = None, timeout = None
+
+    def result(self, timeout=None):
+        """Return the result of the call that the future represents.
+
+        Args:
+            timeout: The number of seconds to wait for the result if the future
+                isn't done. If None, then there is no limit on the wait time.
+
+        Returns:
+            The result of the call that the future represents.
+
+        Raises:
+            CancelledError: If the future was cancelled.
+            TimeoutError: If the future didn't finish executing before the given
+                timeout.
+            Exception: If the call raised then that exception will be raised.
+        """
+        try:
+            with self._condition:
+                if self._state in [CANCELLED, CANCELLED_AND_NOTIFIED]:
+>                   raise CancelledError()
+E                   concurrent.futures._base.CancelledError
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py:447: CancelledError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contracts/test_compatibility.py::test_bootstrap_routes_serve_additive_fields_without_changing_tool_execution
+FAILED tests/integration/test_api.py::test_multi_step_mock_updates_real_state_and_websocket_snapshot
+=================== 2 failed, 112 passed, 1 warning in 3.65s ===================

@@ -1,3 +1,10 @@
-# INTEGRATION
+# Step 1 R1 集成记录
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+## 成员 A 首次集成 · 2026-12-01
+
+- [PR #5](https://github.com/RootTuring0524/DriveMind/pull/5) 经负责人授权，已合并至 integration/step-01。
+- 受审 SHA `7eee8a18b74c67cad431aa0d756e07f986ca3b04`；合并 SHA `5bca547cab1bcd2cfa3b94de3ec7dc31d70b26f9`；合并树与受审树完全一致。
+- [PR CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46662025780) success；合并后 CI [46662396651](https://github.com/RootTuring0524/DriveMind/actions/runs/46662396651)，本次核验时状态 in_progress/pending。最终状态以对应 SHA 的实际运行记录为准。
+- 负责人独立验收结论：[A_INDEPENDENT_ACCEPTANCE.md](A_INDEPENDENT_ACCEPTANCE.md)。本次只同步管理文件，不修改冻结契约或代码。
+- A1/A3 独立有条件通过；A2/A4 等待真实集成。保留相对温度写入禁用，禁止在 B3 锁内复检验证前开启。后续严格八工具、跨域及部分失败、相对指代、WS 偶发取消异常、新版前端和评测仍需真实验证。
+- B/C 尚待交付与独立审查；不批准 Step 1 总验收、不合并业务至 main、不授权 Step 2。

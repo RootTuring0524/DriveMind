@@ -1,0 +1,65 @@
+e35713b252de09a4fffdb9b6ef7875eece64c766
+Python 3.12.14
+$ .venv/bin/python -m pytest tests/agent/test_runtime.py tests/context/test_reference.py tests/integration/test_api.py tests/integration/test_model_gateway.py tests/integration/test_agent_security.py -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 38 items
+
+tests/agent/test_runtime.py ......................                       [ 57%]
+tests/context/test_reference.py .....                                    [ 71%]
+tests/integration/test_api.py ......                                     [ 86%]
+tests/integration/test_model_gateway.py ..                               [ 92%]
+tests/integration/test_agent_security.py ...                             [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 38 passed, 1 warning in 2.26s =========================
+$ .venv/bin/python -m pytest -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 114 items
+
+tests/agent/test_runtime.py ......................                       [ 19%]
+tests/context/test_memory.py ..                                          [ 21%]
+tests/context/test_reference.py .....                                    [ 25%]
+tests/contracts/test_compatibility.py ...................                [ 42%]
+tests/contracts/test_schemas.py ............................             [ 66%]
+tests/integration/test_agent_security.py ...                             [ 69%]
+tests/integration/test_api.py ......                                     [ 74%]
+tests/integration/test_model_gateway.py ..                               [ 76%]
+tests/providers/test_compatible.py .                                     [ 77%]
+tests/providers/test_failures.py ..............                          [ 89%]
+tests/providers/test_mock.py ......                                      [ 94%]
+tests/security/test_vehicle_policy.py ......                             [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 114 passed, 1 warning in 3.28s ========================
+$ .venv/bin/python -m scripts.contracts.validate_contracts
+
+> drivemind-cockpit@0.1.0 contracts
+> openapi-typescript ../contracts/generated/openapi.json -o src/types/generated/contracts.ts --check
+
+✨ openapi-typescript 7.13.0
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+$ git diff --exit-code 510f3ffd3c16ef2e328e51eb00feb83c2f79157d -- contracts scripts/contracts frontend/src/types/generated
+$ git diff --exit-code b9e33e6 -- backend/bootstrap.py backend/context backend/security backend/tools backend/simulator frontend management/CURRENT_STEP.yaml management/task_state.yaml

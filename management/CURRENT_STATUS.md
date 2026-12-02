@@ -13,3 +13,8 @@ Bootstrap 已由负责人批准有条件通过。受审提交 `66d2357d18aa28e69
 ## 2026-12-01 A0 正式验收与并行开发授权
 
 负责人批准 S1-A0，PR #4 已合入 integration/step-01。契约 0.2.0 gate SHA `510f3ffd3c16ef2e328e51eb00feb83c2f79157d`，集成 CI [46639770080](https://github.com/RootTuring0524/DriveMind/actions/runs/46639770080) success。当前以 phase=parallel_development 为准：A1–A4、B1–B4、C1–C4 已获开发授权；具体任务依赖见 PLAN。A0 不重复开发；Step 2 未授权。Bootstrap 风险 BOOT-RISK-01/02 未关闭。正式验收见 [A0_ACCEPTANCE](steps/step_01/A0_ACCEPTANCE.md)。
+
+
+## 成员 A 独立验收（2026-12-01）
+
+负责人批准 A1–A4 独立成果有条件通过，受审 SHA `7eee8a18b74c67cad431aa0d756e07f986ca3b04`，[PR #5](https://github.com/RootTuring0524/DriveMind/pull/5)，目标 integration/step-01。开发分支 CI success；PR 合并状态及合并后 CI 以 GitHub 实际记录为准。A1/A3 独立通过、A2/A4 等待 B/C 真实集成，不重复独立开发。相对写入保护继续保留。B/C 继续既有授权任务；Step 2 未授权。见 [A 独立验收](steps/step_01/A_INDEPENDENT_ACCEPTANCE.md)。
