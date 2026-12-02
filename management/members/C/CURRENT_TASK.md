@@ -1,9 +1,5 @@
 # 当前任务 — C
 
-Step 1 R1 已正式授权：S1-C1 至 S1-C4。S1-A0 已验收（PR #4）。
+Step 1 R1：A/B 已合入 integration/step-01，PR #7 已合并，A+B 专项验收通过，B3 交接完成。负责人仅授权 [C 最终三方集成任务](../../steps/step_01/C_INTEGRATION_TASK.md)。先核对远程授权与最新集成CI success；安全同步原 feature/step01-c-ui-benchmark，保留收尾提交 f03b7d11307e37b2c440fdb515b7454009ec3ded；全量回归、6项浏览器（4真实+2 fixture）和25条内部Mock评测。必要修正仅在 C 所辖范围，真实后端问题提单。提交原分支及面向 integration/step-01 的 PR，等待负责人验收，不自行合并、不进入 Step 2。
 
-- [总体计划](../../steps/step_01/PLAN.md)、[冻结契约](../../steps/step_01/CONTRACT_DRAFT.md)、[专属需求](../../steps/step_01/C_REQUIREMENTS.md)。
-- 契约 gate SHA：510f3ffd3c16ef2e328e51eb00feb83c2f79157d（0.2.0）。
-- 使用远程既定分支 feature/step01-c-ui-benchmark，不重新创建其他分支；基线为 gate 的管理同步后继，核对 Git 祖先及冻结契约不变。
-- 仅执行个人任务和文件归属；依赖未齐时使用明确测试替身、报告阻塞，最终必须真实集成。
-- 提交 PR 至 integration/step-01、个人报告、测试证据后停止。不自行合并，不进入 Step 2。
+[C原需求](../../steps/step_01/C_REQUIREMENTS.md) · [A+B专项验收](../../steps/step_01/A_AB_INTEGRATION_ACCEPTANCE.md)

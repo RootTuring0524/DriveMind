@@ -15,3 +15,10 @@
 - A 前次合并及同步 CI 46662396651、46662496049 已成功。B [PR #6](https://github.com/RootTuring0524/DriveMind/pull/6) 已合并，最终受审 `53b1306cc5247c611d00a347bd42fa3ca150c3bc`，合并 `3689247b26d845106450fc29a36cc9e2d48e05a8`，树完全一致。
 - 双 CI [push 46794276813](https://github.com/RootTuring0524/DriveMind/actions/runs/46794276813) / [PR 46794283752](https://github.com/RootTuring0524/DriveMind/actions/runs/46794283752) success；[合并后 CI 46795053883](https://github.com/RootTuring0524/DriveMind/actions/runs/46795053883) 核验时 completed/success。157 Pytest、1 原回归、契约构建通过。B1–B4 独立有条件通过，见 [验收](B_INDEPENDENT_ACCEPTANCE.md)。
 - B3 交接已批准，当前门控未启用。A 接线前确认最新集成 CI success；C 最新独立收尾 f03b7d1，等待 A+B 接线后同步。临时三方组合 170 Pytest、5/6 浏览器（含2 fixture）、23/25 内部 Mock 评测，未作为正式总验收。剩余相对执行门控，真实三方复测待完成。Step 2 未授权，main 不合并业务。
+
+
+## A+B 专项集成验收 · 2026-12-02
+
+- [PR #7](https://github.com/RootTuring0524/DriveMind/pull/7) 已合并，受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，合并 804f0d18d15a154af8aa75aba830d309b55e844e；受审树与合并树完全一致。双CI [46796367898](https://github.com/RootTuring0524/DriveMind/actions/runs/46796367898) / [46796422432](https://github.com/RootTuring0524/DriveMind/actions/runs/46796422432) success，合并后 [46798555180](https://github.com/RootTuring0524/DriveMind/actions/runs/46798555180) 核验时 completed/failure。
+- 174 Pytest、27专项、1原有浏览器、56次WS复测、契约和构建通过。相对温度经真实 DriveGuard 正常装配启用，事务锁内版本复检与竞争拒绝通过；保留浏览器退出 ECONNRESET 观察事项。B3 交接已归档。见 [专项验收](A_AB_INTEGRATION_ACCEPTANCE.md)。
+- C 最新收尾 f03b7d11307e37b2c440fdb515b7454009ec3ded 待同步及最终真实三方联调，正式授权 [C任务](C_INTEGRATION_TASK.md)。A/B 停止独立开发。最终6浏览器/25条评测及总体验收未完成；Step 2 未授权，main 只更新管理文件。
