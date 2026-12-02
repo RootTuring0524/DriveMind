@@ -1,0 +1,11 @@
+Merge cf7da52f79b7ffcecd376b1a54f03c4e4b94eda3
+Parents 946f3e683375fef640322df9428c99ba78aa60b7 91b63e1af68d036b50d5c83ed914f00951a4a05f
+Tree ce7f58db5f3fcd1171d53f1b77d2c176d3bafc35
+Frozen contract directories, generator and TS: zero byte diffs.
+A implementation, frontend and their tests match integration.
+B implementation and its test suite match the reviewed parent.
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+e5077ae31f21bc3b16e264d2fc808c7a1c8bb1aabbaab8fd5f10ac2576c4a93f  benchmark/datasets/step01.jsonl
+887208fc862936ead857b38c1432dd4f4feb906b65edffbe5568f28f358a1319  mock_data/step02_travel.json
