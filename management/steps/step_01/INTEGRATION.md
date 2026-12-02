@@ -22,3 +22,8 @@
 - [PR #7](https://github.com/RootTuring0524/DriveMind/pull/7) 已合并，受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，合并 804f0d18d15a154af8aa75aba830d309b55e844e；受审树与合并树完全一致。双CI [46796367898](https://github.com/RootTuring0524/DriveMind/actions/runs/46796367898) / [46796422432](https://github.com/RootTuring0524/DriveMind/actions/runs/46796422432) success，合并后 [46798555180](https://github.com/RootTuring0524/DriveMind/actions/runs/46798555180) 核验时 completed/failure。
 - 174 Pytest、27专项、1原有浏览器、56次WS复测、契约和构建通过。相对温度经真实 DriveGuard 正常装配启用，事务锁内版本复检与竞争拒绝通过；保留浏览器退出 ECONNRESET 观察事项。B3 交接已归档。见 [专项验收](A_AB_INTEGRATION_ACCEPTANCE.md)。
 - C 最新收尾 f03b7d11307e37b2c440fdb515b7454009ec3ded 待同步及最终真实三方联调，正式授权 [C任务](C_INTEGRATION_TASK.md)。A/B 停止独立开发。最终6浏览器/25条评测及总体验收未完成；Step 2 未授权，main 只更新管理文件。
+
+
+## 合并后回归异常补记（2026-12-02）
+
+PR #7 合并后的 [CI 46798555180](https://github.com/RootTuring0524/DriveMind/actions/runs/46798555180) 最终 failure，Pytest 173 passed / 1 failed。原始 job 143178740521 显示主驾相对温度用例 test_relative_command_updates_real_simulator_and_websocket 在 Starlette TestClient WebSocket 上下文退出时抛出 concurrent.futures.CancelledError，未报告业务断言失败；根因尚未确认，后续契约/构建/浏览器步骤未运行。不得将该轮写成通过。已开 [S1-A-WS-TEARDOWN](../../requests/blockers/S1-A-WS-TEARDOWN.md)；C 执行前仍需最新集成 CI success，若失败则停止并报告。A+B 接线的技术验收与 B3 交接完成记录保留，阶段总验收前必须调查并处理或由负责人依据实际证据明确接受该未关闭风险。不得仅靠重跑掩盖失败。管理同步 CI 46798835176 本次查询为 completed/success。
