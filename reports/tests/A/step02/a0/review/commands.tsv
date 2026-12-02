@@ -1,0 +1,17 @@
+check	exit_code	command	output
+first-contract	1	.venv/bin/python -m pytest -q tests/contracts	first-contract.log.gz
+expanded-contract	0	.venv/bin/python -m pytest -q tests/contracts	expanded-contract.log
+setup	0	sh scripts/setup.sh 	setup.log
+schemas	0	.venv/bin/python -m scripts.contracts.generate_schemas 	schemas.log
+types	0	.venv/bin/python -m scripts.contracts.generate_frontend_types 	types.log
+generation	0	.venv/bin/python -m scripts.contracts.validate_contracts 	generation.log
+frozen-diff	0	git diff --exit-code 9b6997460286c8b40c5fa5a1bbe6f16244996e40 HEAD -- backend benchmark evaluation_adapter configs mock_data requirements.lock.txt frontend/package-lock.json frontend/package.json .github management/CURRENT_STEP.yaml management/task_state.yaml management/members/A/CURRENT_TASK.md tests/integration tests/unit contracts/schemas.py contracts/interfaces.py contracts/errors.py contracts/enums.py contracts/version.py contracts/__init__.py contracts/fixtures :\(exclude\)contracts/fixtures/v2/\*\* contracts/generated :\(exclude\)contracts/generated/v2/\*\* frontend/src/types/generated/contracts.ts 	frozen-diff.log
+diff-check	0	git diff --check 9b6997460286c8b40c5fa5a1bbe6f16244996e40 HEAD 	diff-check.log
+legacy-pytest	0	.venv/bin/python -m pytest -q --ignore=tests/contracts/test_candidate_v2.py --ignore=tests/contracts/test_candidate_v2_review.py 	legacy-pytest.log
+pytest	0	.venv/bin/python -m pytest -q 	pytest.log
+frontend-types	0	npm --prefix frontend run typecheck 	frontend-types.log
+frontend-build	0	npm --prefix frontend run build 	frontend-build.log
+browser	0	env CI=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e 	browser.log
+clean-before-eval	0	git status --porcelain 	clean-before-eval.log
+mock-evaluation	0	.venv/bin/python scripts/evaluate.py --dataset benchmark/datasets/step01.jsonl --provider mock --output /tmp/drivemind-s2-a0-review-9b69974/step01-mock.json 	mock-evaluation.log
+clean-after-eval	0	git status --porcelain 	clean-after-eval.log

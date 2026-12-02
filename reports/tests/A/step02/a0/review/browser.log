@@ -1,0 +1,37 @@
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [41893]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+[WebServer] (node:41912) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:41932) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:57956 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/integration/cockpit-fixtures.spec.ts:12:1 › fixture only: partial outcomes, audit details and unknown tokens (516ms)
+  ✓  2 tests/integration/cockpit-fixtures.spec.ts:31:1 › fixture only: WebSocket beats initial GET and new connection accepts a lower version (2.2s)
+[WebServer] INFO:     127.0.0.1:58030 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:58060 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  3 tests/integration/cockpit.spec.ts:26:1 › real chat request persists state and a second tab receives the WebSocket update (4.7s)
+[WebServer] INFO:     127.0.0.1:49260 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:49282 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  4 tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs (2.6s)
+[WebServer] INFO:     127.0.0.1:49360 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  5 tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media (447ms)
+[WebServer] INFO:     127.0.0.1:49414 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  6 tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session (708ms)
+
+  6 passed (13.0s)
