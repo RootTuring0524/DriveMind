@@ -15,7 +15,7 @@ from contracts.v2.core import DomainId, DomainProfile, ExecutionProfile
 from contracts.v2.events import AudioUpload, ClientEvent, ServerEvent
 from contracts.v2.results import BusinessResult
 from contracts.v2.schemas import ChatRequest, ChatResponse, EvaluationRequest, EvaluationResponse
-from contracts.v2.tools import CATALOG, AuthorizedCall, ExecutionBudget, ExecutionPlan, ToolSpec
+from contracts.v2.tools import CATALOG, AuthorizedCall, ExecutionBudget, ExecutionPlan, ToolCall, ToolSpec
 from contracts.v2.usage import TurnUsage
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -445,3 +445,23 @@ def test_model_attempt_can_capture_multi_round_tool_messages(message):
     data["attempts"][1]["messages"].append(message)
     ledger = TurnUsage.model_validate(data)
     assert ledger.attempts[1].messages[-1].role == message["role"]
+
+
+@pytest.mark.parametrize("name", fixture("tool_arguments"))
+def test_catalog_each_tool_has_closed_typed_arguments(name):
+    adapter = TypeAdapter(ToolCall)
+    arguments = fixture("tool_arguments")[name]
+    call = {"name": name, "call_id": str(UUID(int=1)), "arguments": arguments}
+    assert adapter.validate_python(call).name == name
+    with pytest.raises(ValidationError, match="Extra inputs"):
+        adapter.validate_python(dict(call, arguments=dict(arguments, injected=True)))
+
+
+@pytest.mark.parametrize(("example", "outcome", "number"), [
+    ("conditional_true", 0, 1), ("partial", 1, 0), ("conditional_false", 1, 0),
+])
+def test_attempted_is_a_strict_flag(example, outcome, number):
+    data = fixture("dialogue")[example]
+    data["execution"]["outcomes"][outcome]["attempted"] = number
+    with pytest.raises(ValidationError, match="expected a JSON boolean"):
+        ChatResponse.model_validate(data)

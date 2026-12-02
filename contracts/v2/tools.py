@@ -13,7 +13,7 @@ from contracts.schemas import (
     MediaVolumeArguments, SeatHeatingArguments, StrictNonnegative, TemperatureArguments, Text,
     VehicleStateArguments,
 )
-from contracts.v2.core import DomainId, DomainProfile, ErrorCode, ErrorDetail
+from contracts.v2.core import DomainId, DomainProfile, ErrorCode, ErrorDetail, FalseFlag, TrueFlag
 from contracts.v2.results import BusinessResult, Coordinates, PlaceCategory, ResultList, SimulationReceipt, WeatherCondition
 
 MAX_PLAN_STEPS = 10
@@ -360,14 +360,14 @@ class ExecutionPlan(Contract):
 
 class ToolSucceeded(Contract):
     status: Literal["succeeded"]
-    attempted: Literal[True]
+    attempted: TrueFlag
     call_id: UUID
     result: BusinessResult
 
 
 class ToolFailed(Contract):
     status: Literal["failed"]
-    attempted: Literal[True]
+    attempted: TrueFlag
     call_id: UUID
     error: ErrorDetail
     write_effect: Literal["none", "unknown"]
@@ -375,7 +375,7 @@ class ToolFailed(Contract):
 
 class ToolDenied(Contract):
     status: Literal["denied"]
-    attempted: Literal[False]
+    attempted: FalseFlag
     call_id: UUID
     error: ErrorDetail
 
@@ -390,7 +390,7 @@ class ToolDenied(Contract):
 
 class ToolSkipped(Contract):
     status: Literal["condition_false", "dependency_failed"]
-    attempted: Literal[False]
+    attempted: FalseFlag
     call_id: UUID
 
 
@@ -459,6 +459,8 @@ class ExecutionReport(Contract):
             if definition.availability == Availability.AUTHORIZATION_PENDING and result.provenance.source != "fixture":
                 raise ValueError("pending music lists must use fixture provenance")
         if isinstance(result, SimulationReceipt):
+            if definition.availability == Availability.AUTHORIZATION_PENDING and result.provenance.source != "fixture":
+                raise ValueError("pending music previews must use fixture provenance")
             operation = definition.operation or call.arguments.operation
             if (result.operation, result.entity_id) != (operation, call.arguments.entity_id):
                 raise ValueError("simulation receipt must match the proposed operation and entity")

@@ -1,0 +1,106 @@
+{
+  "get_vehicle_state": {},
+  "set_driver_temperature": {
+    "temperature_c": 24
+  },
+  "set_passenger_temperature": {
+    "delta_c": -2
+  },
+  "set_media_playback": {
+    "playing": true
+  },
+  "set_fan_level": {
+    "level": 3
+  },
+  "set_driver_seat_heating": {
+    "level": 2
+  },
+  "set_ambient_light": {
+    "enabled": true
+  },
+  "set_media_volume": {
+    "volume": 20
+  },
+  "set_air_conditioning": {
+    "enabled": true
+  },
+  "set_defog": {
+    "enabled": false
+  },
+  "set_window": {
+    "open_percent": 20
+  },
+  "get_weather": {
+    "location": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    }
+  },
+  "find_places": {
+    "location": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "category": "hospital"
+  },
+  "find_songs": {
+    "query": "示例歌曲"
+  },
+  "find_playlists": {
+    "query": "示例歌单"
+  },
+  "preview_song": {
+    "entity_id": "song_demo"
+  },
+  "plan_route": {
+    "origin": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "destination": {
+      "longitude": 116.4,
+      "latitude": 39.8,
+      "crs": "GCJ-02"
+    }
+  },
+  "find_energy_stations": {
+    "location": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "category": "charging",
+    "sort": "eta"
+  },
+  "find_parking": {
+    "location": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "sort": "price"
+  },
+  "list_schedule": {
+    "start_at": "2026-12-02T02:00:00Z",
+    "end_at": "2026-12-02T02:02:00Z"
+  },
+  "find_contacts": {
+    "query": "示例联系人"
+  },
+  "simulate_communication": {
+    "entity_id": "contact_demo",
+    "operation": "message",
+    "message": "示例消息"
+  },
+  "find_tickets": {
+    "query": "示例场次"
+  },
+  "quote_tickets": {
+    "entity_id": "ticket_demo",
+    "seats": 2
+  },
+  "list_diagnostics": {}
+}

@@ -2,9 +2,20 @@ from enum import StrEnum
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, model_validator
+from pydantic import BeforeValidator, Field, model_validator
 
 from contracts.schemas import Contract, Identifier, StrictNonnegative, Text
+
+
+
+def _require_boolean(value: object) -> bool:
+    if not isinstance(value, bool):
+        raise ValueError("expected a JSON boolean")
+    return value
+
+
+TrueFlag = Annotated[Literal[True], BeforeValidator(_require_boolean)]
+FalseFlag = Annotated[Literal[False], BeforeValidator(_require_boolean)]
 
 
 class ErrorCode(StrEnum):

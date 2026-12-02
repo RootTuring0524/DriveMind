@@ -7,6 +7,7 @@ from contracts.enums import Gear
 from contracts.schemas import (
     Contract, FanLevel, Identifier, MediaVolume, SeatHeatingLevel, StrictNonnegative, Temperature, Text,
 )
+from contracts.v2.core import FalseFlag, TrueFlag
 
 
 class Provenance(Contract):
@@ -93,7 +94,7 @@ class Song(Entity):
     artist: Text
     album: Text | None = None
     duration_s: StrictNonnegative | None = None
-    playback_allowed: Literal[False] = False
+    playback_allowed: FalseFlag = False
 
     @model_validator(mode="after")
     def require_fixture(self) -> Self:
@@ -129,7 +130,7 @@ class ScheduleItem(Entity):
 
 class Contact(Entity):
     kind: Literal["contact"]
-    local_only: Literal[True] = True
+    local_only: TrueFlag = True
 
 
 class TicketOption(Entity):
