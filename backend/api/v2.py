@@ -1,5 +1,5 @@
 import asyncio
-from contextlib import AsyncExitStack
+from contextlib import AsyncExitStack, suppress
 from datetime import datetime, timezone
 from email import policy
 from email.parser import BytesParser
@@ -16,6 +16,7 @@ from starlette.websockets import WebSocketDisconnect
 
 from backend.agent.runtime_v2 import Principal
 from backend.api.v2_ports import AccessScope, EventHub, PortError, required
+from backend.services.errors import ServiceError
 from contracts.schemas import Identifier
 from contracts.v2.core import ErrorCode, RunMode
 from contracts.v2.events import (
@@ -31,6 +32,11 @@ CLIENT_EVENT = TypeAdapter(ClientEvent)
 MUSIC_MIME = TypeAdapter(MusicMime)
 MAX_CONTROL_BYTES = 64 * 1024
 MAX_MULTIPART_BYTES = MAX_AUDIO_BYTES + 32 * 1024
+HISTORY_CONFLICTS = {ErrorCode.HISTORY_CURSOR_EXPIRED, ErrorCode.VEHICLE_STREAM_CHANGED}
+PLAYER_REJECTIONS = {
+    ErrorCode.PERMISSION_DENIED, ErrorCode.STATE_VERSION_CONFLICT, ErrorCode.PLAYBACK_ERROR,
+    ErrorCode.WRITE_OUTCOME_UNKNOWN, ErrorCode.QUOTA_EXCEEDED,
+}
 
 
 def application(request: Request):
@@ -101,7 +107,10 @@ async def _vehicle(reader, reason) -> VehicleEvent:
     return VehicleEvent(type="vehicle_state", reason=reason, timestamp=datetime.now(timezone.utc), state=state)
 
 
-async def _socket_receive(socket: WebSocket, runtime, session_id: UUID | None, output: asyncio.Queue) -> None:
+async def _socket_receive(
+    socket: WebSocket, runtime, session_id: UUID | None, output: asyncio.Queue, bindings: AsyncExitStack,
+) -> None:
+    player_id = None
     while True:
         raw = await socket.receive_text()
         if len(raw.encode("utf-8")) > MAX_CONTROL_BYTES:
@@ -117,13 +126,22 @@ async def _socket_receive(socket: WebSocket, runtime, session_id: UUID | None, o
         if isinstance(message, MusicSubscribe):
             await _authorize(runtime, socket, AccessScope("music_subscribe", session_id, player_id=message.player_id),
                              Permission.MUSIC_CONTROL)
-            await required(runtime.ports.bind_player)(session_id, message.player_id)
+            if player_id is not None:
+                raise ValueError("This socket already owns a player binding.")
+            with CancelScope(shield=True):
+                await bindings.enter_async_context(runtime.ports.player_connection(message))
+                player_id = message.player_id
         elif isinstance(message, MusicPlayerReceipt):
             await _authorize(runtime, socket, AccessScope(
                 "music_receipt", session_id, message.target.playback_id, message.target.player_id,
             ), Permission.MUSIC_CONTROL)
+            if player_id != message.target.player_id:
+                raise ValueError("Receipt does not belong to this socket's player.")
             state = await required(runtime.ports.music).record_receipt(message)
-            if state.session_id != session_id or state.last_receipt != message:
+            acknowledged = state.last_receipt
+            # B may replace the untrusted error code and message. All other receipt fields must agree.
+            if (state.session_id != session_id or acknowledged is None
+                    or acknowledged.model_dump(exclude={"error"}) != message.model_dump(exclude={"error"})):
                 raise ValueError("Acknowledged playback does not match the client event.")
             runtime.events.publish(session_id, MediaEvent(
                 **state.model_dump(), type="media_playback", timestamp=datetime.now(timezone.utc),
@@ -154,12 +172,17 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
     ) -> VehicleHistory:
         await _authorize(service, request, AccessScope("vehicle_read", resource_id=stream_id), Permission.VEHICLE_READ)
         reader = required(service.ports.vehicle)
-        current = await reader.snapshot()
-        if current.stream_id != stream_id:
-            raise PortError(409, ErrorCode.VEHICLE_STREAM_CHANGED, "请以当前车辆状态流重新同步。")
-        if after_version > current.version:
-            raise PortError(409, ErrorCode.HISTORY_CURSOR_EXPIRED, "该车辆游标不可用。")
-        return await reader.history(VehicleCursor(stream_id=stream_id, version=after_version), limit)
+        try:
+            current = await reader.snapshot()
+            if current.stream_id != stream_id:
+                raise PortError(409, ErrorCode.VEHICLE_STREAM_CHANGED, "请以当前车辆状态流重新同步。")
+            if after_version > current.version:
+                raise PortError(409, ErrorCode.HISTORY_CURSOR_EXPIRED, "该车辆游标不可用。")
+            return await reader.history(VehicleCursor(stream_id=stream_id, version=after_version), limit)
+        except ServiceError as exc:
+            if exc.code not in HISTORY_CONFLICTS:
+                raise
+            raise PortError(409, exc.code, exc.message) from exc
 
     @router.get("/music/state")
     async def music_state(session_id: UUID, request: Request, service=Depends(application)) -> MusicPlayerState:
@@ -295,17 +318,22 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
                 if feed is not None:
                     connection.start_soon(relay_vehicle)
                 try:
-                    await _socket_receive(socket, service, session_id, output)
+                    await _socket_receive(socket, service, session_id, output, stack)
                 except (WebSocketDisconnect, OSError):
                     pass
+                except ServiceError as exc:
+                    if exc.code not in PLAYER_REJECTIONS:
+                        raise
+                    rejected = True
                 except (ValidationError, ValueError, KeyError, PortError):
                     rejected = True
                 finally:
                     connection.cancel_scope.cancel()
-            if rejected:
-                await socket.close(code=1008)
         except (WebSocketDisconnect, OSError):
             return
         finally:
             with CancelScope(shield=True):
                 await stack.aclose()
+        if rejected:
+            with suppress(WebSocketDisconnect, OSError):
+                await socket.close(code=1008)
