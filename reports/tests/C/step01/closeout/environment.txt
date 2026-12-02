@@ -1,0 +1,5 @@
+Member C code: 1c3aceec4d3f8fcf927df165e8a333be2ae1343c
+Integration base: b665094e7d1b2bdbcbd54d8bd492ba5d8e2e6405
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
