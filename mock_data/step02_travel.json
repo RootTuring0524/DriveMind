@@ -1,0 +1,40 @@
+{
+  "fixture_id": "step2_travel_v1",
+  "observed_at": "2026-12-02T02:00:10Z",
+  "city": "示例城市",
+  "points": {
+    "hub": [116.397126, 39.916527],
+    "east": [116.408, 39.918],
+    "north": [116.398, 39.927],
+    "station_a": [116.398, 39.920],
+    "station_b": [116.411, 39.915],
+    "charge_a": [116.404, 39.907],
+    "charge_b": [116.394, 39.910],
+    "food_a": [116.402, 39.919],
+    "food_b": [116.394, 39.920],
+    "shop": [116.401, 39.915],
+    "hospital": [116.396, 39.911]
+  },
+  "places": [
+    {"id":"fixture_hub", "point":"hub", "type":"address", "name":"示例北门附近的测试地址", "address":"示例城市测试区北门", "aliases":["示例北门","测试起点"]},
+    {"id":"fixture_east", "point":"east", "type":"address", "name":"示例东门", "address":"示例城市测试区东门", "aliases":["测试终点"]},
+    {"id":"fixture_north", "point":"north", "type":"address", "name":"示例北站", "address":"示例城市测试区北站", "aliases":["测试途经点"]},
+    {"id":"fixture_food_a", "point":"food_a", "type":"poi", "category":"food", "name":"示例园区餐厅", "address":"示例城市测试区餐厅东店", "aliases":["示例餐厅","东店"]},
+    {"id":"fixture_food_b", "point":"food_b", "type":"poi", "category":"food", "name":"示例西侧餐厅", "address":"示例城市测试区餐厅西店", "aliases":["示例餐厅","西店"]},
+    {"id":"fixture_shop", "point":"shop", "type":"poi", "category":"shop", "name":"示例便利店", "address":"示例城市测试区便利店"},
+    {"id":"fixture_hospital", "point":"hospital", "type":"poi", "category":"hospital", "name":"示例医院", "address":"示例城市测试区医院"},
+    {"id":"fixture_station_a", "point":"station_a", "type":"poi", "category":"fuel", "name":"示例北侧加油站", "address":"示例城市测试区北侧加油站"},
+    {"id":"fixture_station_b", "point":"station_b", "type":"poi", "category":"fuel", "name":"示例东侧加油站", "address":"示例城市测试区东侧加油站"},
+    {"id":"fixture_charge_a", "point":"charge_a", "type":"poi", "category":"charging", "name":"示例南侧充电站", "address":"示例城市测试区南侧充电站"},
+    {"id":"fixture_charge_b", "point":"charge_b", "type":"poi", "category":"charging", "name":"示例西侧充电站", "address":"示例城市测试区西侧充电站"}
+  ],
+  "routes": [
+    {"stops":["hub","east"], "geometry":["hub","station_a","east"], "distance_m":1700, "duration_s":300},
+    {"stops":["hub","east"], "geometry":["hub","shop","east"], "distance_m":1900, "duration_s":350},
+    {"stops":["hub","north","east"], "geometry":["hub","north","east"], "distance_m":3100, "duration_s":640},
+    {"stops":["hub","station_a"], "geometry":["hub","station_a"], "distance_m":1200, "duration_s":480},
+    {"stops":["hub","station_b"], "geometry":["hub","station_b"], "distance_m":1500, "duration_s":290},
+    {"stops":["hub","charge_a"], "geometry":["hub","charge_a"], "distance_m":2100, "duration_s":390},
+    {"stops":["hub","charge_b"], "geometry":["hub","charge_b"], "distance_m":1300, "duration_s":230}
+  ]
+}
