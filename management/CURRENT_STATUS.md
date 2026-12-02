@@ -23,3 +23,8 @@ Bootstrap 已由负责人批准有条件通过。受审提交 `66d2357d18aa28e69
 ## 2026-12-02 成员 B 验收与 A+B 专项集成
 
 PR #6 已合并至 integration/step-01，最终受审 `53b1306cc5247c611d00a347bd42fa3ca150c3bc`、合并 `3689247b26d845106450fc29a36cc9e2d48e05a8`；双 CI 成功。B1–B4 独立有条件通过，不重复开发。A2 获有限安全接线授权，A4 仅放行 A+B API 回归，完整集成仍待 C。须先核对最新集成 CI 成功；当前相对温度门控尚未启用。C 最新独立收尾 f03b7d1，待 A+B 接线后同步及真实浏览器/25项评测复跑，不提前正式验收。见 [B验收](steps/step_01/B_INDEPENDENT_ACCEPTANCE.md)、[A专项任务](steps/step_01/A_INTEGRATION_TASK.md)。Step 2 未授权。
+
+
+## 2026-12-02 A+B 专项验收及 C 最终联调授权
+
+PR #7 已合并，受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，合并 804f0d18d15a154af8aa75aba830d309b55e844e，双CI success。A2 与 A4 的 A+B 部分通过，B3 交接完成并归档。正常装配已通过真实 DriveGuard 启用相对温度，八工具/并发/权限/WS 安全验证通过。A/B 停止独立开发；C 仅执行 [最终三方联调](steps/step_01/C_INTEGRATION_TASK.md)，先核验最新集成 CI success，再同步分支、全量回归、6浏览器（4真实+2 fixture）、25条内部Mock评测并提交 PR。C 尚未正式验收，A4 整体及 Step 1 总验收待完成。见 [专项验收](steps/step_01/A_AB_INTEGRATION_ACCEPTANCE.md)。Step 2 未授权。
