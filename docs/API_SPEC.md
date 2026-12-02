@@ -15,3 +15,7 @@
 `/tools` 返回正常 A+B 装配注册的八项 R1 工具。相对温度仍通过 `/chat` 执行，服务端绑定的版本在事务锁内复检，过期返回 `stale_state_version`。API 与 WS 继续限制为本机及同源调用。会话 UUID 用于隔离应用内记忆和追踪，当前按单机使用场景设计。
 
 直接写状态、执行工具和测试重置不注册 HTTP 路由。详见 [OpenAPI](../contracts/generated/openapi.json) 与 [事件](EVENT_SPEC.md)。
+
+## 0.3.0 候选 HTTP
+
+[独立候选 OpenAPI](../contracts/generated/v2/openapi.json) 描述聊天、评测 query/reset、转写上传/取消、TTS 播放控制、v2 权威车况/历史、音乐状态/待执行控制及合法本地音频读取。提案操作标记 `x-implemented=false`，实际应用目前只公开现行 v1 API。评测沙盒由服务端提供，live 禁止 reset 和故障注入。[字段及使用限制](../management/steps/step_02/CONTRACT_DRAFT.md)

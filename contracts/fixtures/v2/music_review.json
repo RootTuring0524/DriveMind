@@ -1,0 +1,205 @@
+{
+  "synthetic_track": {
+    "kind": "song",
+    "entity_id": "song_demo",
+    "name": "示例歌曲",
+    "artist": "示例艺人",
+    "provenance": {
+      "provider": "synthetic_music",
+      "source": "fixture",
+      "fixture_id": "synthetic_music_v2",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "asset": {
+      "asset_id": "synthetic_tone",
+      "source": "synthetic",
+      "authorization_id": "fixture_tone",
+      "mime_type": "audio/wav"
+    },
+    "playback_allowed": true
+  },
+  "licensed_local_track": {
+    "kind": "song",
+    "entity_id": "licensed_mock_track",
+    "name": "示例歌曲",
+    "artist": "示例艺人",
+    "provenance": {
+      "provider": "local_inventory",
+      "source": "local",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "asset": {
+      "asset_id": "authorized_local_example",
+      "source": "authorized_local",
+      "authorization_id": "example_license",
+      "mime_type": "audio/wav"
+    },
+    "playback_allowed": true
+  },
+  "select_command": {
+    "request_id": "00000000-0000-4000-8000-000000000064",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "command": {
+      "action": "select",
+      "track_id": "song_demo"
+    }
+  },
+  "dispatch": {
+    "kind": "music_dispatch",
+    "status": "pending",
+    "command_id": "00000000-0000-4000-8000-000000000062",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "based_on_revision": 1,
+    "command": {
+      "action": "play"
+    },
+    "target": {
+      "player_id": "00000000-0000-4000-8000-000000000060",
+      "playback_id": "00000000-0000-4000-8000-000000000061",
+      "track_id": "song_demo"
+    },
+    "track": {
+      "kind": "song",
+      "entity_id": "song_demo",
+      "name": "示例歌曲",
+      "artist": "示例艺人",
+      "provenance": {
+        "provider": "synthetic_music",
+        "source": "fixture",
+        "fixture_id": "synthetic_music_v2",
+        "observed_at": "2026-12-02T02:00:10Z"
+      },
+      "asset": {
+        "asset_id": "synthetic_tone",
+        "source": "synthetic",
+        "authorization_id": "fixture_tone",
+        "mime_type": "audio/wav"
+      },
+      "playback_allowed": true
+    }
+  },
+  "started": {
+    "type": "music_player_receipt",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "command_id": "00000000-0000-4000-8000-000000000062",
+    "target": {
+      "player_id": "00000000-0000-4000-8000-000000000060",
+      "playback_id": "00000000-0000-4000-8000-000000000061",
+      "track_id": "song_demo"
+    },
+    "sequence": 1,
+    "timestamp": "2026-12-02T02:00:10Z",
+    "status": "started",
+    "position_ms": 0
+  },
+  "ended": {
+    "type": "music_player_receipt",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "command_id": "00000000-0000-4000-8000-000000000062",
+    "target": {
+      "player_id": "00000000-0000-4000-8000-000000000060",
+      "playback_id": "00000000-0000-4000-8000-000000000061",
+      "track_id": "song_demo"
+    },
+    "sequence": 2,
+    "timestamp": "2026-12-02T02:00:10Z",
+    "status": "ended",
+    "position_ms": 0
+  },
+  "playing_state": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "revision": 2,
+    "status": "playing",
+    "current_track": {
+      "kind": "song",
+      "entity_id": "song_demo",
+      "name": "示例歌曲",
+      "artist": "示例艺人",
+      "provenance": {
+        "provider": "synthetic_music",
+        "source": "fixture",
+        "fixture_id": "synthetic_music_v2",
+        "observed_at": "2026-12-02T02:00:10Z"
+      },
+      "asset": {
+        "asset_id": "synthetic_tone",
+        "source": "synthetic",
+        "authorization_id": "fixture_tone",
+        "mime_type": "audio/wav"
+      },
+      "playback_allowed": true
+    },
+    "last_receipt": {
+      "type": "music_player_receipt",
+      "session_id": "00000000-0000-4000-8000-000000000001",
+      "command_id": "00000000-0000-4000-8000-000000000062",
+      "target": {
+        "player_id": "00000000-0000-4000-8000-000000000060",
+        "playback_id": "00000000-0000-4000-8000-000000000061",
+        "track_id": "song_demo"
+      },
+      "sequence": 1,
+      "timestamp": "2026-12-02T02:00:10Z",
+      "status": "started",
+      "position_ms": 0
+    }
+  },
+  "invalid_source": {
+    "kind": "song",
+    "entity_id": "song_demo",
+    "name": "示例歌曲",
+    "artist": "示例艺人",
+    "provenance": {
+      "provider": "synthetic_music",
+      "source": "live",
+      "fixture_id": null,
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "asset": {
+      "asset_id": "synthetic_tone",
+      "source": "synthetic",
+      "authorization_id": "fixture_tone",
+      "mime_type": "audio/wav"
+    },
+    "playback_allowed": true
+  },
+  "unacknowledged_playing": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "revision": 2,
+    "status": "playing",
+    "current_track": {
+      "kind": "song",
+      "entity_id": "song_demo",
+      "name": "示例歌曲",
+      "artist": "示例艺人",
+      "provenance": {
+        "provider": "synthetic_music",
+        "source": "fixture",
+        "fixture_id": "synthetic_music_v2",
+        "observed_at": "2026-12-02T02:00:10Z"
+      },
+      "asset": {
+        "asset_id": "synthetic_tone",
+        "source": "synthetic",
+        "authorization_id": "fixture_tone",
+        "mime_type": "audio/wav"
+      },
+      "playback_allowed": true
+    },
+    "last_receipt": null
+  },
+  "forged_track_receipt": {
+    "type": "music_player_receipt",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "command_id": "00000000-0000-4000-8000-000000000062",
+    "target": {
+      "player_id": "00000000-0000-4000-8000-000000000060",
+      "playback_id": "00000000-0000-4000-8000-000000000061",
+      "track_id": "forged_track"
+    },
+    "sequence": 1,
+    "timestamp": "2026-12-02T02:00:10Z",
+    "status": "started",
+    "position_ms": 0
+  }
+}

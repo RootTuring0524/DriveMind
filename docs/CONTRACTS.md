@@ -32,3 +32,7 @@
 在安装依赖的环境与仓库根目录运行 `python -m scripts.contracts.generate_schemas` 和 `python -m scripts.contracts.generate_frontend_types` 更新生成产物。用 `python -m scripts.contracts.validate_contracts` 检查 JSON Schema、OpenAPI 和 TypeScript 同步。 `contracts/fixtures` 中的成功、部分成功、拒绝及 WS 样例由 `pytest tests/contracts` 反序列化验证，供后续成员使用。
 
 变更须保持已有路径、字段含义、枚举及版本语义兼容。破坏性变更经负责人评审并同步升级消费者。
+
+## Step 2 候选
+
+候选 0.3.0 使用独立的 `contracts/v2` 与 [生成目录](../contracts/generated/v2)。v1 中文档、模型、路径及生成文件对应冻结的 0.2.0。B/C 的消费方式、域权限、不变量和 [兼容矩阵](../management/steps/step_02/CONTRACT_DRAFT.md) 一起维护。上述生成与检查命令同时覆盖两个版本。

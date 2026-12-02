@@ -1,0 +1,313 @@
+{
+  "location": {
+    "device": {
+      "status": "available",
+      "coordinates": {
+        "longitude": 116.4,
+        "latitude": 39.9,
+        "crs": "WGS84"
+      },
+      "captured_at": "2026-12-02T02:00:10Z",
+      "accuracy_m": 30
+    },
+    "manual_origin": {
+      "kind": "address",
+      "text": "示例北门附近的测试地址",
+      "city_hint": "示例城市"
+    }
+  },
+  "location_denied_manual": {
+    "device": {
+      "status": "unavailable",
+      "reason": "permission_denied"
+    },
+    "manual_origin": {
+      "kind": "poi",
+      "text": "示例园区餐厅"
+    }
+  },
+  "from_current": {
+    "origin": {
+      "kind": "current_location"
+    },
+    "destination": {
+      "kind": "address",
+      "text": "示例北门附近的测试地址",
+      "city_hint": "示例城市"
+    }
+  },
+  "from_manual": {
+    "origin": {
+      "kind": "manual_origin"
+    },
+    "destination": {
+      "kind": "place_ref",
+      "entity_id": "place_dest"
+    },
+    "max_routes": 2
+  },
+  "resolved": {
+    "kind": "place_resolution",
+    "status": "resolved",
+    "provenance": {
+      "provider": "synthetic_travel",
+      "source": "fixture",
+      "fixture_id": "synthetic_travel_v2",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "candidates": [
+      {
+        "kind": "resolved_place",
+        "entity_id": "place_dest",
+        "name": "示例地点",
+        "formatted_address": "示例城市测试地点",
+        "match_type": "poi",
+        "provenance": {
+          "provider": "synthetic_travel",
+          "source": "fixture",
+          "fixture_id": "synthetic_travel_v2",
+          "observed_at": "2026-12-02T02:00:10Z"
+        },
+        "location": {
+          "longitude": 116.4,
+          "latitude": 39.8,
+          "crs": "GCJ-02"
+        }
+      }
+    ]
+  },
+  "ambiguous": {
+    "kind": "place_resolution",
+    "status": "ambiguous",
+    "provenance": {
+      "provider": "synthetic_travel",
+      "source": "fixture",
+      "fixture_id": "synthetic_travel_v2",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "candidates": [
+      {
+        "kind": "resolved_place",
+        "entity_id": "place_dest",
+        "name": "示例地点",
+        "formatted_address": "示例城市测试地点",
+        "match_type": "poi",
+        "provenance": {
+          "provider": "synthetic_travel",
+          "source": "fixture",
+          "fixture_id": "synthetic_travel_v2",
+          "observed_at": "2026-12-02T02:00:10Z"
+        },
+        "location": {
+          "longitude": 116.4,
+          "latitude": 39.8,
+          "crs": "GCJ-02"
+        }
+      },
+      {
+        "kind": "resolved_place",
+        "entity_id": "place_alt",
+        "name": "示例地点",
+        "formatted_address": "示例城市测试地点",
+        "match_type": "poi",
+        "provenance": {
+          "provider": "synthetic_travel",
+          "source": "fixture",
+          "fixture_id": "synthetic_travel_v2",
+          "observed_at": "2026-12-02T02:00:10Z"
+        },
+        "location": {
+          "longitude": 116.4,
+          "latitude": 39.9,
+          "crs": "GCJ-02"
+        }
+      }
+    ]
+  },
+  "not_found": {
+    "kind": "place_resolution",
+    "status": "not_found",
+    "provenance": {
+      "provider": "synthetic_travel",
+      "source": "fixture",
+      "fixture_id": "synthetic_travel_v2",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "candidates": []
+  },
+  "routes": {
+    "kind": "route_options",
+    "routes": [
+      {
+        "kind": "route",
+        "entity_id": "route_demo",
+        "name": "示例路线",
+        "provenance": {
+          "provider": "synthetic_travel",
+          "source": "fixture",
+          "fixture_id": "synthetic_travel_v2",
+          "observed_at": "2026-12-02T02:00:10Z"
+        },
+        "origin": {
+          "longitude": 116.4,
+          "latitude": 39.9,
+          "crs": "GCJ-02"
+        },
+        "destination": {
+          "longitude": 116.4,
+          "latitude": 39.8,
+          "crs": "GCJ-02"
+        },
+        "distance_m": 7800,
+        "duration_s": 900,
+        "traffic": "unknown",
+        "geometry": [
+          {
+            "longitude": 116.4,
+            "latitude": 39.9,
+            "crs": "GCJ-02"
+          },
+          {
+            "longitude": 116.4,
+            "latitude": 39.8,
+            "crs": "GCJ-02"
+          }
+        ],
+        "segments": [
+          {
+            "from_index": 0,
+            "to_index": 1,
+            "distance_m": 7800,
+            "duration_s": 900,
+            "road_name": "仅用于契约测试的合成路段"
+          }
+        ]
+      },
+      {
+        "kind": "route",
+        "entity_id": "route_alt",
+        "name": "示例路线",
+        "provenance": {
+          "provider": "synthetic_travel",
+          "source": "fixture",
+          "fixture_id": "synthetic_travel_v2",
+          "observed_at": "2026-12-02T02:00:10Z"
+        },
+        "origin": {
+          "longitude": 116.4,
+          "latitude": 39.9,
+          "crs": "GCJ-02"
+        },
+        "destination": {
+          "longitude": 116.4,
+          "latitude": 39.8,
+          "crs": "GCJ-02"
+        },
+        "distance_m": 7800,
+        "duration_s": 940,
+        "traffic": "unknown",
+        "geometry": [
+          {
+            "longitude": 116.4,
+            "latitude": 39.9,
+            "crs": "GCJ-02"
+          },
+          {
+            "longitude": 116.4,
+            "latitude": 39.8,
+            "crs": "GCJ-02"
+          }
+        ],
+        "segments": [
+          {
+            "from_index": 0,
+            "to_index": 1,
+            "distance_m": 7800,
+            "duration_s": 940,
+            "road_name": "仅用于契约测试的合成路段"
+          }
+        ]
+      }
+    ]
+  },
+  "unavailable_geometry": {
+    "kind": "route",
+    "entity_id": "route_demo",
+    "name": "示例路线",
+    "provenance": {
+      "provider": "synthetic_travel",
+      "source": "fixture",
+      "fixture_id": "synthetic_travel_v2",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "origin": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "destination": {
+      "longitude": 116.4,
+      "latitude": 39.8,
+      "crs": "GCJ-02"
+    },
+    "distance_m": 7800,
+    "duration_s": 900,
+    "traffic": "unknown",
+    "geometry": null,
+    "segments": []
+  },
+  "untrusted_coordinate": {
+    "kind": "place_ref",
+    "entity_id": "place_dest",
+    "coordinates": {
+      "longitude": 116.4,
+      "latitude": 39.8,
+      "crs": "GCJ-02"
+    }
+  },
+  "invalid_gap": {
+    "kind": "route",
+    "entity_id": "route_demo",
+    "name": "示例路线",
+    "provenance": {
+      "provider": "synthetic_travel",
+      "source": "fixture",
+      "fixture_id": "synthetic_travel_v2",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "origin": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "destination": {
+      "longitude": 116.4,
+      "latitude": 39.8,
+      "crs": "GCJ-02"
+    },
+    "distance_m": 7800,
+    "duration_s": 900,
+    "traffic": "unknown",
+    "geometry": [
+      {
+        "longitude": 116.4,
+        "latitude": 39.9,
+        "crs": "GCJ-02"
+      },
+      {
+        "longitude": 116.4,
+        "latitude": 39.8,
+        "crs": "GCJ-02"
+      }
+    ],
+    "segments": [
+      {
+        "from_index": 1,
+        "to_index": 2,
+        "distance_m": 7800,
+        "duration_s": 900,
+        "road_name": "仅用于契约测试的合成路段"
+      }
+    ]
+  }
+}

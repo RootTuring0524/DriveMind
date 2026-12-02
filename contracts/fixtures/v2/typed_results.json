@@ -1,0 +1,151 @@
+{
+  "weather": {
+    "kind": "weather",
+    "entity_id": "weather_demo",
+    "name": "示例天气",
+    "provenance": {
+      "provider": "demo_weather",
+      "source": "fixture",
+      "fixture_id": "synthetic_2026",
+      "observed_at": "2026-12-02T02:00:00Z"
+    },
+    "condition": "rain",
+    "temperature_c": 13,
+    "location": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    }
+  },
+  "place": {
+    "kind": "place",
+    "entity_id": "poi_demo",
+    "name": "示例餐厅",
+    "provenance": {
+      "provider": "demo_weather",
+      "source": "fixture",
+      "fixture_id": "synthetic_2026",
+      "observed_at": "2026-12-02T02:00:00Z"
+    },
+    "category": "food",
+    "location": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "straight_line_m": 420
+  },
+  "song": {
+    "kind": "song",
+    "entity_id": "song_demo",
+    "name": "示例歌曲",
+    "artist": "示例艺人",
+    "provenance": {
+      "provider": "demo_weather",
+      "source": "fixture",
+      "fixture_id": "synthetic_2026",
+      "observed_at": "2026-12-02T02:00:00Z"
+    }
+  },
+  "route": {
+    "kind": "route",
+    "entity_id": "route_demo",
+    "name": "示例路线",
+    "provenance": {
+      "provider": "demo_weather",
+      "source": "fixture",
+      "fixture_id": "synthetic_2026",
+      "observed_at": "2026-12-02T02:00:00Z"
+    },
+    "origin": {
+      "longitude": 116.4,
+      "latitude": 39.9,
+      "crs": "GCJ-02"
+    },
+    "destination": {
+      "longitude": 116.4,
+      "latitude": 39.8,
+      "crs": "GCJ-02"
+    },
+    "distance_m": 7800,
+    "duration_s": 900,
+    "traffic": "unknown",
+    "geometry": [
+      {
+        "longitude": 116.4,
+        "latitude": 39.9,
+        "crs": "GCJ-02"
+      },
+      {
+        "longitude": 116.4,
+        "latitude": 39.8,
+        "crs": "GCJ-02"
+      }
+    ],
+    "segments": [
+      {
+        "from_index": 0,
+        "to_index": 1,
+        "distance_m": 7800,
+        "duration_s": 900,
+        "road_name": "仅用于契约测试的合成路段"
+      }
+    ]
+  },
+  "places": {
+    "kind": "list",
+    "provenance": {
+      "provider": "demo_weather",
+      "source": "fixture",
+      "fixture_id": "synthetic_2026",
+      "observed_at": "2026-12-02T02:00:00Z"
+    },
+    "items": [
+      {
+        "kind": "place",
+        "entity_id": "poi_demo",
+        "name": "示例餐厅",
+        "provenance": {
+          "provider": "demo_weather",
+          "source": "fixture",
+          "fixture_id": "synthetic_2026",
+          "observed_at": "2026-12-02T02:00:00Z"
+        },
+        "category": "food",
+        "location": {
+          "longitude": 116.4,
+          "latitude": 39.9,
+          "crs": "GCJ-02"
+        },
+        "straight_line_m": 420
+      }
+    ]
+  },
+  "vehicle": {
+    "kind": "vehicle",
+    "provenance": {
+      "provider": "vehicle_sim",
+      "source": "simulator",
+      "observed_at": "2026-12-02T02:00:10Z"
+    },
+    "state": {
+      "driver_temperature_c": 22,
+      "passenger_temperature_c": 22,
+      "timestamp": "2026-12-02T02:00:10Z",
+      "version": 2,
+      "speed_kph": 0,
+      "gear": "P",
+      "battery_percent": 85,
+      "media_playing": false,
+      "fan_level": 3,
+      "driver_seat_heating_level": 0,
+      "ambient_light_on": false,
+      "media_volume": 30,
+      "stream_id": "00000000-0000-4000-8000-000000000040",
+      "air_conditioning_on": false,
+      "dehumidification_on": false,
+      "defog_on": false,
+      "window_open_percent": null
+    }
+  }
+}

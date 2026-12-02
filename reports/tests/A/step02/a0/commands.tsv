@@ -1,0 +1,20 @@
+check	exit_code	command	output
+setup	0	sh scripts/setup.sh	setup.log
+baseline-ci	0	gh run view 46846149759 --repo RootTuring0524/DriveMind --json databaseId\,headSha\,headBranch\,status\,conclusion\,url\,workflowName 	baseline-ci.log
+frozen-diff	0	git diff --exit-code 4304ac502fe10e33d2e8863847ce85043333de88 HEAD -- backend benchmark evaluation_adapter configs mock_data requirements.lock.txt frontend/package-lock.json frontend/package.json .github management/CURRENT_STEP.yaml management/task_state.yaml management/members/A/CURRENT_TASK.md tests/integration tests/unit contracts/schemas.py contracts/interfaces.py contracts/errors.py contracts/enums.py contracts/version.py contracts/__init__.py contracts/fixtures :\(exclude\)contracts/fixtures/v2/\*\* contracts/generated :\(exclude\)contracts/generated/v2/\*\* frontend/src/types/generated/contracts.ts 	frozen-diff.log
+diff-check	0	git diff --check 4304ac502fe10e33d2e8863847ce85043333de88 HEAD 	diff-check.log
+contract-check	0	.venv/bin/python -m scripts.contracts.validate_contracts 	contract-check.log
+candidate-pytest	0	.venv/bin/python -m pytest -q tests/contracts/test_candidate_v2.py 	candidate-pytest.log
+legacy-pytest	0	.venv/bin/python -m pytest -q --ignore=tests/contracts/test_candidate_v2.py 	legacy-pytest.log
+pytest	0	.venv/bin/python -m pytest -q 	pytest.log
+frontend-typecheck	0	npm --prefix frontend run typecheck 	frontend-typecheck.log
+frontend-build	0	npm --prefix frontend run build 	frontend-build.log
+browser	0	env CI=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e 	browser.log
+clean-before-eval	0	git status --porcelain 	clean-before-eval.log
+mock-evaluation	0	.venv/bin/python scripts/evaluate.py --dataset benchmark/datasets/step01.jsonl --provider mock --output /tmp/drivemind-s2-a0.0llVqU/final/step01-mock.json 	mock-evaluation.log
+clean-after-eval	0	git status --porcelain 	clean-after-eval.log
+contract-first	1	.venv/bin/python -m pytest -q tests/contracts	development/contract-first.log
+contract-second	2	.venv/bin/python -m pytest -q tests/contracts	development/contract-second.log
+contract-third	0	.venv/bin/python -m pytest -q tests/contracts	development/contract-third.log
+contract-precommit	0	.venv/bin/python -m pytest -q tests/contracts	development/contract-precommit.log
+strict-boolean-probe	1	.venv/bin/python - (ToolSkipped validation with attempted=0)	development/strict-boolean-probe.log

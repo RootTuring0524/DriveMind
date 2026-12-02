@@ -1,0 +1,585 @@
+{
+  "tools": [
+    {
+      "availability": "existing_simulator",
+      "description": "get vehicle state",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/GetVehicleStateCall/properties/arguments"
+      },
+      "required_permission": "vehicle:read",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "none",
+      "tool_id": "get_vehicle_state"
+    },
+    {
+      "availability": "existing_simulator",
+      "description": "set driver temperature",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetDriverTemperatureCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_driver_temperature"
+    },
+    {
+      "availability": "existing_simulator",
+      "description": "set passenger temperature",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetPassengerTemperatureCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_passenger_temperature"
+    },
+    {
+      "availability": "existing_simulator",
+      "description": "set media playback",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetMediaPlaybackCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_media_playback"
+    },
+    {
+      "availability": "existing_simulator",
+      "description": "set fan level",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetFanLevelCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_fan_level"
+    },
+    {
+      "availability": "existing_simulator",
+      "description": "set driver seat heating",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetDriverSeatHeatingCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_driver_seat_heating"
+    },
+    {
+      "availability": "existing_simulator",
+      "description": "set ambient light",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetAmbientLightCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_ambient_light"
+    },
+    {
+      "availability": "existing_simulator",
+      "description": "set media volume",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetMediaVolumeCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_media_volume"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "set air conditioning",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetAirConditioningCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_air_conditioning"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "set dehumidification",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetDehumidificationCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_dehumidification"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "set defog",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetDefogCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_defog"
+    },
+    {
+      "availability": "future",
+      "description": "set window",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetWindowCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_window"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "get weather",
+      "domain_id": "D02",
+      "network": "authorized_live",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/GetWeatherCall-Input/properties/arguments"
+      },
+      "required_permission": "information:read",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/Weather-Input"
+      },
+      "side_effect": "none",
+      "tool_id": "get_weather"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "find places",
+      "domain_id": "D02",
+      "network": "authorized_live",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/FindPlacesCall-Input/properties/arguments"
+      },
+      "required_permission": "information:read",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/Place-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "find_places"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "find songs",
+      "domain_id": "D03",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/FindSongsCall-Input/properties/arguments"
+      },
+      "required_permission": "music:read",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/Song-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "find_songs"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "find playlists",
+      "domain_id": "D03",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/FindPlaylistsCall-Input/properties/arguments"
+      },
+      "required_permission": "music:read",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/Playlist-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "find_playlists"
+    },
+    {
+      "availability": "authorization_pending",
+      "description": "preview song",
+      "domain_id": "D03",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/PreviewSongCall/properties/arguments"
+      },
+      "required_permission": "music:preview",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/SimulationReceipt-Input"
+          },
+          {
+            "properties": {
+              "operation": {
+                "const": "music_preview"
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "local_simulation",
+      "tool_id": "preview_song"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "get music state",
+      "domain_id": "D03",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/GetMusicStateCall/properties/arguments"
+      },
+      "required_permission": "music:read",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/MusicStateResult-Input"
+      },
+      "side_effect": "none",
+      "tool_id": "get_music_state"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "control music",
+      "domain_id": "D03",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/ControlMusicCall/properties/arguments"
+      },
+      "required_permission": "music:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/MusicDispatch-Input"
+      },
+      "side_effect": "media_control",
+      "tool_id": "control_music"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "resolve place",
+      "domain_id": "D04",
+      "network": "authorized_live",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/ResolvePlaceCall-Input/properties/arguments"
+      },
+      "required_permission": "navigation:read",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/PlaceResolution-Input"
+      },
+      "side_effect": "none",
+      "tool_id": "resolve_place"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "plan route",
+      "domain_id": "D04",
+      "network": "authorized_live",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/PlanRouteCall-Input/properties/arguments"
+      },
+      "required_permission": "navigation:read",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/RouteOptions-Input"
+      },
+      "side_effect": "none",
+      "tool_id": "plan_route"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "find energy stations",
+      "domain_id": "D05",
+      "network": "authorized_live",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/FindEnergyStationsCall-Input/properties/arguments"
+      },
+      "required_permission": "energy:read",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/Place-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "find_energy_stations"
+    },
+    {
+      "availability": "future",
+      "description": "find parking",
+      "domain_id": "D06",
+      "network": "authorized_live",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/FindParkingCall-Input/properties/arguments"
+      },
+      "required_permission": "parking:read",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/Place-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "find_parking"
+    },
+    {
+      "availability": "future",
+      "description": "list schedule",
+      "domain_id": "D07",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/ListScheduleCall/properties/arguments"
+      },
+      "required_permission": "schedule:read",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/ScheduleItem-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "list_schedule"
+    },
+    {
+      "availability": "future",
+      "description": "find contacts",
+      "domain_id": "D08",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/FindContactsCall-Input/properties/arguments"
+      },
+      "required_permission": "communication:simulate",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/Contact-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "find_contacts"
+    },
+    {
+      "availability": "future",
+      "description": "simulate communication",
+      "domain_id": "D08",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SimulateCommunicationCall-Input/properties/arguments"
+      },
+      "required_permission": "communication:simulate",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SimulationReceipt-Input"
+      },
+      "side_effect": "local_simulation",
+      "tool_id": "simulate_communication"
+    },
+    {
+      "availability": "future",
+      "description": "find tickets",
+      "domain_id": "D09",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/FindTicketsCall-Input/properties/arguments"
+      },
+      "required_permission": "ticketing:simulate",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/TicketOption-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "find_tickets"
+    },
+    {
+      "availability": "future",
+      "description": "quote tickets",
+      "domain_id": "D09",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/QuoteTicketsCall/properties/arguments"
+      },
+      "required_permission": "ticketing:simulate",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/SimulationReceipt-Input"
+          },
+          {
+            "properties": {
+              "operation": {
+                "const": "ticket_quote"
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "local_simulation",
+      "tool_id": "quote_tickets"
+    },
+    {
+      "availability": "future",
+      "description": "list diagnostics",
+      "domain_id": "D10",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/ListDiagnosticsCall/properties/arguments"
+      },
+      "required_permission": "diagnostics:read",
+      "result_schema": {
+        "allOf": [
+          {
+            "$ref": "./contracts.schema.json#/$defs/ResultList-Input"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "./contracts.schema.json#/$defs/Diagnostic-Input"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "side_effect": "none",
+      "tool_id": "list_diagnostics"
+    }
+  ],
+  "x-contract": {
+    "implemented": false,
+    "legacy_version": "0.2.0",
+    "operation": "S2-A0",
+    "status": "candidate",
+    "version": "0.3.0"
+  }
+}

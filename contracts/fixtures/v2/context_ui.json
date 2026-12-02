@@ -1,0 +1,154 @@
+{
+  "context": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "captured_at": "2026-12-02T02:00:10Z",
+    "budget": {
+      "max_records": 6,
+      "ttl_seconds": 60
+    },
+    "recent_turns": [
+      {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "recorded_at": "2026-12-02T02:00:00Z",
+        "turn_id": "00000000-0000-4000-8000-000000000014",
+        "role": "driver",
+        "text": "示例输入"
+      }
+    ],
+    "facts": [
+      {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "recorded_at": "2026-12-02T02:00:00Z",
+        "key": "temperature",
+        "value": "22 C",
+        "role": "service",
+        "source": "simulator",
+        "source_id": "vehicle_sim",
+        "trust": "observed"
+      }
+    ],
+    "entities": [
+      {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "recorded_at": "2026-12-02T02:00:00Z",
+        "entity": {
+          "kind": "place",
+          "entity_id": "poi_demo",
+          "name": "示例餐厅",
+          "provenance": {
+            "provider": "demo_weather",
+            "source": "fixture",
+            "fixture_id": "synthetic_2026",
+            "observed_at": "2026-12-02T02:00:00Z"
+          },
+          "category": "food",
+          "location": {
+            "longitude": 116.4,
+            "latitude": 39.9,
+            "crs": "GCJ-02"
+          },
+          "straight_line_m": 420
+        }
+      }
+    ],
+    "tasks": [
+      {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "recorded_at": "2026-12-02T02:00:00Z",
+        "task_id": "00000000-0000-4000-8000-000000000015",
+        "summary": "示例行程",
+        "status": "pending"
+      }
+    ],
+    "transitions": [
+      {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "recorded_at": "2026-12-02T02:00:00Z",
+        "call_id": "00000000-0000-4000-8000-000000000004",
+        "before": {
+          "driver_temperature_c": 22,
+          "passenger_temperature_c": 22,
+          "timestamp": "2026-12-02T02:00:00Z",
+          "version": 1,
+          "speed_kph": 0,
+          "gear": "P",
+          "battery_percent": 85,
+          "media_playing": false,
+          "fan_level": 2,
+          "driver_seat_heating_level": 0,
+          "ambient_light_on": false,
+          "media_volume": 30,
+          "stream_id": "00000000-0000-4000-8000-000000000040",
+          "air_conditioning_on": false,
+          "dehumidification_on": false,
+          "defog_on": false,
+          "window_open_percent": null
+        },
+        "after": {
+          "driver_temperature_c": 22,
+          "passenger_temperature_c": 22,
+          "timestamp": "2026-12-02T02:00:10Z",
+          "version": 2,
+          "speed_kph": 0,
+          "gear": "P",
+          "battery_percent": 85,
+          "media_playing": false,
+          "fan_level": 3,
+          "driver_seat_heating_level": 0,
+          "ambient_light_on": false,
+          "media_volume": 30,
+          "stream_id": "00000000-0000-4000-8000-000000000040",
+          "air_conditioning_on": false,
+          "dehumidification_on": false,
+          "defog_on": false,
+          "window_open_percent": null
+        },
+        "tool_id": "set_fan_level"
+      }
+    ],
+    "preferences": [
+      {
+        "session_id": "00000000-0000-4000-8000-000000000001",
+        "recorded_at": "2026-12-02T02:00:00Z",
+        "key": "fan_level",
+        "role": "driver",
+        "value": "3",
+        "source_turn_id": "00000000-0000-4000-8000-000000000014"
+      }
+    ]
+  },
+  "result_set": {
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "result_set_id": "00000000-0000-4000-8000-000000000012",
+    "view_id": "00000000-0000-4000-8000-000000000013",
+    "revision": 2,
+    "created_at": "2026-12-02T02:00:00Z",
+    "expires_at": "2026-12-02T02:02:00Z",
+    "visible": [
+      {
+        "entity_id": "poi_demo",
+        "label": "示例餐厅",
+        "properties": [
+          "name",
+          "distance"
+        ]
+      }
+    ]
+  },
+  "reference": {
+    "result_set_id": "00000000-0000-4000-8000-000000000012",
+    "view_id": "00000000-0000-4000-8000-000000000013",
+    "revision": 2,
+    "position": 1,
+    "entity_id": "poi_demo"
+  },
+  "expired_at": "2026-12-02T02:02:00Z",
+  "valid_at": "2026-12-02T02:00:10Z",
+  "forged_reference": {
+    "result_set_id": "00000000-0000-4000-8000-000000000012",
+    "view_id": "00000000-0000-4000-8000-000000000013",
+    "revision": 2,
+    "position": 1,
+    "entity_id": "forged"
+  }
+}
