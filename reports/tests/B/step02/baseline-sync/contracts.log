@@ -1,0 +1,14 @@
+Verified source commit cf7da52f79b7ffcecd376b1a54f03c4e4b94eda3
+MODEL_ADAPTER=mock .venv/bin/python -m scripts.contracts.validate_contracts
+
+> drivemind-cockpit@0.1.0 contracts
+> openapi-typescript ../contracts/generated/openapi.json -o src/types/generated/contracts.ts --check
+
+✨ openapi-typescript 7.13.0
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+✨ openapi-typescript 7.13.0
+Command exit 0

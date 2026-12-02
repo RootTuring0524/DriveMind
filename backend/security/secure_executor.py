@@ -1,9 +1,7 @@
-from collections.abc import Awaitable, Callable
-
 from pydantic import ValidationError
 
 from backend.security.policy_engine import evaluate
-from backend.simulator.state_store import Transition
+from backend.simulator.state_store import LegacyTransaction
 from backend.tools.executor import proposed_state
 from backend.tools.registry import Registry
 from backend.tools.verifier import verify_result
@@ -23,7 +21,7 @@ ERROR_MESSAGES = {
 
 
 class DriveGuard:
-    def __init__(self, registry: Registry, transaction: Callable[[Transition], Awaitable[None]]) -> None:
+    def __init__(self, registry: Registry, transaction: LegacyTransaction) -> None:
         self._registry = registry
         self._transaction = transaction
 
@@ -73,6 +71,6 @@ class DriveGuard:
             )
             return candidate if spec.modifies_state else None
 
-        await self._transaction(transition)
+        await self._transaction(transition, call_id=call.call_id, tool_id=call.name)
         assert result is not None
         return result
