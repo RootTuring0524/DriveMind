@@ -1,0 +1,21 @@
+check	exit_code	command	output
+refs	0	git ls-remote --heads origin main integration/step-02 feature/step02-a-runtime feature/step02-b-tools-security feature/step02-c-ui-benchmark 	refs.log
+integration-ci	0	gh run view 46868962781 --repo RootTuring0524/DriveMind --json status\,conclusion\,headSha\,headBranch\,url 	integration-ci.log
+dependencies	0	sh scripts/setup.sh 	dependencies.log
+frozen-diff	0	git diff --exit-code 527c6e5e9fd7f8211de95d00c16fc23c4897fafc HEAD -- contracts scripts/contracts frontend/src/types/generated management/steps/step_02/CONTRACT_DRAFT.md 	frozen-diff.log
+owned-diff	0	git diff --exit-code f41fc5226b1c2c5a38094c7de9ffb2ef4a0f36b6 HEAD -- backend/tools backend/security backend/simulator backend/speech backend/services frontend scripts/evaluate.py evaluation_adapter benchmark configs mock_data .github requirements.lock.txt pyproject.toml management/task_state.yaml management/CURRENT_STEP.yaml management/members/A/CURRENT_TASK.md tests/contracts 	owned-diff.log
+diff-check	0	git diff --check f41fc5226b1c2c5a38094c7de9ffb2ef4a0f36b6 HEAD 	diff-check.log
+contract-check	0	.venv/bin/python -m scripts.contracts.validate_contracts 	contract-check.log
+pytest	0	.venv/bin/python -m pytest -q --basetemp /tmp/drivemind-a-review-f41fc52/final-pytest-output 	pytest.log
+frontend-types	0	npm --prefix frontend run typecheck 	frontend-types.log
+frontend-build	0	npm --prefix frontend run build 	frontend-build.log
+browser	0	env CI=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e 	browser.log
+live-probe	2	env DRIVEMIND_V2_MODE=contest V2_MODEL_PROVIDER=qwen .venv/bin/python -m backend.providers.v2_probe 	live-probe.log
+clean-before-eval	0	git status --porcelain 	clean-before-eval.log
+mock-evaluation	0	.venv/bin/python scripts/evaluate.py --dataset benchmark/datasets/step01.jsonl --provider mock --output /tmp/drivemind-a-review-f41fc52/step01-mock.json 	mock-evaluation.log
+clean-after-eval	0	git status --porcelain 	clean-after-eval.log
+vehicle-reader-probe	0	PYTHONPATH=. .venv/bin/python /tmp/drivemind-a-review-f41fc52/vehicle_reader_probe.py /tmp/drivemind-a-review-f41fc52/schedule_before.py	vehicle-reader-probe.log
+first-targeted	0	.venv/bin/python -m pytest -q tests/agent/test_runtime_v2.py tests/integration/test_api_v2_runtime.py	first-targeted.log
+review-targeted	0	.venv/bin/python -m pytest -q tests/agent/test_runtime_v2.py tests/agent/test_runtime_v2_review.py tests/integration/test_api_v2_runtime.py	review-targeted.log
+boundary-targeted	0	.venv/bin/python -m pytest -q tests/agent/test_runtime_v2.py tests/agent/test_runtime_v2_review.py tests/integration/test_api_v2_runtime.py	boundary-targeted.log
+targeted-final	0	.venv/bin/python -m pytest -q tests/agent/test_runtime_v2.py tests/agent/test_runtime_v2_review.py tests/integration/test_api_v2_runtime.py	targeted-final.log

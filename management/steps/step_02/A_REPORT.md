@@ -43,3 +43,38 @@ v2 使用 `backend.main:create_v2_app` 显式启动，现行 `backend.main:app` 
 Linux dev 启动使用 `.venv/bin/python -m uvicorn backend.main:create_v2_app --factory --host 127.0.0.1 --port 8765`。Windows 可由负责人先执行仓库 `scripts/setup.ps1`，再用 `.venv\Scripts\python.exe -m uvicorn backend.main:create_v2_app --factory --host 127.0.0.1 --port 8765`。
 
 商业模型验证需要在安全环境设置 `DRIVEMIND_V2_MODE=contest`（或已获准的 `live`）、`V2_MODEL_PROVIDER=qwen`、`MODEL_NAME`、`MODEL_API_KEY`。`MODEL_BASE_URL` 可省略，指定时只能使用已配置供应商端点。运行 `python -m backend.providers.v2_probe` 进行合成文本连通性验证。商业 Function Calling 与 10 轮正式采样、多域闭环需在 B/C 端口接线后执行。音乐商业曲库授权仍待负责人决定。
+
+## PR #14 第一轮审查修复 · 2026-12-02
+
+审查提交 `f41fc5226b1c2c5a38094c7de9ffb2ef4a0f36b6`，本轮干净验证的实现提交 `15d3b7cf5dea726488b3ab6a8e172026cfc85e96`。远端 A1–A4 仍为授权待验收，集成基线为 `10ebcc76e56326a66f1bab4e179c3e7fa229730a`，冻结门为 `527c6e5e9fd7f8211de95d00c16fc23c4897fafc`。继续使用 feature/step02-a-runtime 和 PR #14。[PR #14](https://github.com/RootTuring0524/DriveMind/pull/14)
+
+### 车辆与历史值
+
+- 合成对照探针重现旧绝对写入通道。缺少读取端口时旧调度提交一次 `expected_vehicle=None`，合成车辆版本由 0 变为 1。修复后统一要求所有 `VEHICLE_WRITE` 从可信端口取得完整、校验通过的权威快照，再附 `stream_id+version` 提交。缺失、异常或无效快照按冻结状态版本拒绝，执行器调用和写入均为零。游标获取超时且调用尚未发出时记录请求预算中断。读操作和音乐仍保留原协议。
+- A 调度先绑定，B SecureExecutor 仍在事务锁内复检流、版本、权限、运动状态和结果。B 的未合并 PR #15 中可见锁内游标比较。A 分支使用独立替身验证版本竞争、流变更和提交后回执丢失。返回错误流或版本、写入后连接中断时仅记录一次物理尝试，标为 `write_outcome_unknown`，不重试、不进入可信历史。A 的验证没有将替身当作真实 B 联调。[B 的 PR #15](https://github.com/RootTuring0524/DriveMind/pull/15)
+- 只在 Guard 回执后的可信历史页与该操作 ID、工具和快照一致时入库。模型最多看到最近六条当前角色的可还原设置，包含来源、call ID、流 ID、字段、时间以及前后值和版本。常见恢复指令按同会话、同角色已验证的操作确定原值，通过原有冻结工具和相同 Guard 入口执行。找不到证据、过期、有多个可能目标时澄清。流变化或当前目标值已变化时零提交。主副驾历史、其他会话、连续十轮后保留的版本与温度均有专项断言。冻结工具无法还原的能力不由本轮新增。
+
+### 中断与 C 专项
+
+| 场景 | 冻结机器可读语义及 C 验证重点 |
+| --- | --- |
+| 成功后时限或累计步数/调用预算耗尽 | 返回真实结果前缀。无已失败或拒绝的工具时，冻结 `ChatResponse` 只能保留前缀的 `success` / `error=null`，回复明确任务中断。评测最终 request trace 为 `budget_exceeded` |
+| 成功后发生模型超时、供应商错误或限额 | 同上，评测 request trace 保留 `model_timeout`、`model_error`、`quota_exceeded` 或实际网关代码。仅记录已发出模型调用，失败尝试保留原始用量 |
+| 已成功后收到非法后续计划 | 同上，评测 request trace 为 `invalid_plan`。非法计划没有工具调用或伪造失败结果 |
+| 真实工具已失败或被拒绝 | 沿用冻结 `failed` 或 `partial` 与工具 error，未执行步骤按冻结依赖状态表示。如果仅总结后续中断，在回复和 request trace 说明，同时保留原工具错误 |
+| 首次前置失败、无已报告工具结果 | 保留对应的请求错误 `failed` / `error`。地点只读澄清按冻结 `clarify` 表达 |
+
+A 用内部中断原因将历史任务记录为未完成，沿用冻结历史字段 `failed`。评测 `actual_calls` 仍由真实 `attempted=true` 结局派生。C 联调专项须证明 UI 与评测仅对实际工具标记执行，普通 chat 能展示中断提醒，评测消费最终 request trace，且不会把成功前缀当作全任务完成。标准 chat 的独立机器可读中断字段继续等待负责人处理原变更申请。[S2-A-RUNTIME-TERMINATION](../../requests/changes/S2-A-RUNTIME-TERMINATION.md)
+
+### API 权限交接
+
+- HTTP/WS 的本机模拟器默认 grant 只用于直接回环连接的 dev/contest 固定业务模式，现有 Host/Origin 检查仍生效。请求体、客户端角色、权限、转发地址和 UUID 不会授予权限。该本地演示 grant 是模拟器范围的信任边界，不提供多用户身份验证。live 无默认 grant，接线前由 `V2Ports.authorize(HTTPConnection, AccessScope)` 返回服务端认证的 Principal，否则 HTTP 403、WS 1008。HTTP chat 和评测使用同一个经校验的 grant，车辆和音乐读控入口按权限检查。
+- `session_id` 是范围标识。授权适配必须验证凭据，并校验来访主体对请求会话、车辆流、播放器、音频资产和沙盒等资源的实际绑定。生产部署不能启用伪造连接来源或替身授权。B 的 Guard 仍复检提交权限及版本，音乐分派/回执仍须核对合法资产及播放器归属、序列和目标。
+- C/B 接线分别绑定录音创建、编辑转写、取消、语音播放和回执所属的身份及会话。音乐订阅提交的 player ID、回执 playback ID 与会话都作为请求范围校验。已授权查看会话仍需单独校验具体资源及操作，客户端事件不可自授权。
+- 评测由可信工厂发放 scope，`evaluation_query` 与 `evaluation_reset` 权限分开。B/C 接线须使用独立 Guard、模拟器状态流、上下文与账本，隔离业务 fault 只在测试实例，live 不允许注入或重置。测试已有正确 session 和 sandbox ID 但没有 reset 权限的反例。
+
+### 本轮回归
+
+新增 **40 项** 安全、历史、中断和接线反例，三模块专项 **68 项**，全量 Pytest **428 项**（包含上轮 388 项）。冻结合约生成一致性、冻结门字节差异、归属范围、`git diff --check`、前端类型检查和生产构建均通过。旧 Chromium **6/6**、Step 1 Mock **25/25**，评测写在仓库外，原始报告记录 `working_tree_dirty=false`。本轮保留旧缺口探针、各轮定向结果和完整回归日志。第十轮账本仍使用合成 HTTP，不作为商业用量实测。[本轮证据](../../../reports/tests/A/step02/runtime-review/README.md) · [第十轮合成账本](../../../reports/tests/A/step02/runtime-review/tenth-turn.synthetic.json) · [PR 最新 CI](https://github.com/RootTuring0524/DriveMind/pull/14/checks)
+
+当前环境仍缺 DriveMind 商业模型 Key、Windows、真实地图与语音服务。B/C 三方实际装配、C 的中断显示专项和商业音乐授权仍待后续。冻结契约、B/C 文件、共享锁与 CI、正式状态均保持原样。
