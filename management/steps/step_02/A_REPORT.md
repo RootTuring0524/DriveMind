@@ -78,3 +78,28 @@ A 用内部中断原因将历史任务记录为未完成，沿用冻结历史字
 新增 **40 项** 安全、历史、中断和接线反例，三模块专项 **68 项**，全量 Pytest **428 项**（包含上轮 388 项）。冻结合约生成一致性、冻结门字节差异、归属范围、`git diff --check`、前端类型检查和生产构建均通过。旧 Chromium **6/6**、Step 1 Mock **25/25**，评测写在仓库外，原始报告记录 `working_tree_dirty=false`。本轮保留旧缺口探针、各轮定向结果和完整回归日志。第十轮账本仍使用合成 HTTP，不作为商业用量实测。[本轮证据](../../../reports/tests/A/step02/runtime-review/README.md) · [第十轮合成账本](../../../reports/tests/A/step02/runtime-review/tenth-turn.synthetic.json) · [PR 最新 CI](https://github.com/RootTuring0524/DriveMind/pull/14/checks)
 
 当前环境仍缺 DriveMind 商业模型 Key、Windows、真实地图与语音服务。B/C 三方实际装配、C 的中断显示专项和商业音乐授权仍待后续。冻结契约、B/C 文件、共享锁与 CI、正式状态均保持原样。
+
+## Step 2 R2 · A+B 接口专项修复 · 2026-12-02
+
+远端 main 为 `cea578be8f2d2d603f40f6f94669a3050854687d`。正式状态将 S2-AB-01、S2-AB-02 记为待修，Step 2 最终验收仍待进行。PR #15 已合入 `integration/step-02` 的 `80212a73f44cddc9dc3ed7945d3b49690b087133`，该合并提交 CI 成功。本轮从这个集成基线建立 `feature/step02-a-integration-fixes`，独立验证实现提交 `9767e4b67890d266bb4480ad7c135f67447b31a2`。[PR #15](https://github.com/RootTuring0524/DriveMind/pull/15) · [集成基线 CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46884906990)
+
+| 专项 | 修复及实测 |
+| --- | --- |
+| S2-AB-01 车辆历史 | API 在保留车况读权限及前置游标检查后，仅映射 B 明确提供的 `history_cursor_expired` 和 `vehicle_stream_changed` 为 HTTP 409 及冻结错误体。真实 Simulator 经 257 次 B Guard 提交淘汰最早游标，验证保留页仍可读。使用可重置测试 Simulator 验证读快照之前换流，以及读到旧快照后、进真实历史方法前换流。无权限时零快照读取，未知异常和其他业务异常保持 HTTP 500 |
+| S2-AB-02 音乐错误回执 | A 先校验独立会话与当前 WebSocket 所绑定的播放器，再由 B MusicService 核对当前命令、目标、时间窗及递增序号。A 比较 B 规范化回执与客户端回执的全部非错误字段，包括 session、player、command、playback、track、sequence、status、timestamp 和 position。广播 B 的权威媒体状态。合法错误回执仍走该连接，原始错误文本不进入广播或音乐状态接口 |
+| 播放器生命周期 | WebSocket 连接拥有一次播放器绑定，已有绑定时其他连接不得确认或夺取。A 支持直接使用 B 的 bind/unbind，也支持成对接线。服务未具备释放能力时拒绝绑定。正常断开或策略关闭均释放本连接拥有的播放器，B 撤销待处理命令和资产授权。重连可绑定新播放器；C 应在重连后重新选择曲目 |
+
+在合并基线用 B 的 `reports/tests/B/step02/ab-smoke.py` 实际复现两个原发现。新增严格断言在基线上另确认了流切换窗的 HTTP 500，共 3 项预期失败，已有的前置换流路径通过。修复后，A 新增测试复用原 Harness、Runtime、Guard、Simulator 和 MusicService。音频使用 B 的合成 WAV，原 smoke 仍通过实际 Chromium 的受信任加载与播放事件驱动回执，B 原件保持原样。
+
+| 验证 | 结果 |
+| --- | --- |
+| A/A+B 接口专项 | 42 项通过，其中新增 23 项 |
+| 全量 Pytest | 544 项通过 |
+| B 原 A+B smoke | 6 组运行，0 个 A 接口遗留发现 |
+| 锁定安装、契约一致性、冻结字节与归属检查、`git diff --check` | 通过 |
+| 前端类型检查、生产构建及旧 Chromium | 通过，浏览器 6/6 |
+| Step 1 Mock | 25/25，原始报告 `working_tree_dirty=false` |
+
+[原始失败、命令与通过证据](../../../reports/tests/A/step02/ab-interface-fixes/README.md) · [Mock 原始报告](../../../reports/tests/A/step02/ab-interface-fixes/step01-mock.json)
+
+本轮为 A+B 专项验证。真实商业模型、真实高德、Windows 与 C 正式接线仍留待最终验收，商业音乐授权仍待负责人决定。冻结合约、B/C 归属内容、共享 CI 及锁文件、正式验收状态保持原样。
