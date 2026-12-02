@@ -69,7 +69,28 @@
     },
     "distance_m": 7800,
     "duration_s": 900,
-    "traffic": "unknown"
+    "traffic": "unknown",
+    "geometry": [
+      {
+        "longitude": 116.4,
+        "latitude": 39.9,
+        "crs": "GCJ-02"
+      },
+      {
+        "longitude": 116.4,
+        "latitude": 39.8,
+        "crs": "GCJ-02"
+      }
+    ],
+    "segments": [
+      {
+        "from_index": 0,
+        "to_index": 1,
+        "distance_m": 7800,
+        "duration_s": 900,
+        "road_name": "仅用于契约测试的合成路段"
+      }
+    ]
   },
   "places": {
     "kind": "list",
@@ -119,7 +140,12 @@
       "fan_level": 3,
       "driver_seat_heating_level": 0,
       "ambient_light_on": false,
-      "media_volume": 30
+      "media_volume": 30,
+      "stream_id": "00000000-0000-4000-8000-000000000040",
+      "air_conditioning_on": false,
+      "dehumidification_on": false,
+      "defog_on": false,
+      "window_open_percent": null
     }
   }
 }

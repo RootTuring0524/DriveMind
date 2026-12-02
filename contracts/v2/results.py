@@ -3,37 +3,11 @@ from typing import Annotated, Literal, Self
 
 from pydantic import AwareDatetime, Field, StrictBool, model_validator
 
-from contracts.enums import Gear
-from contracts.schemas import (
-    Contract, FanLevel, Identifier, MediaVolume, SeatHeatingLevel, StrictNonnegative, Temperature, Text,
-)
-from contracts.v2.core import FalseFlag, TrueFlag
-
-
-class Provenance(Contract):
-    provider: Identifier
-    source: Literal["simulator", "live", "fixture", "local"]
-    observed_at: AwareDatetime
-    fixture_id: Identifier | None = None
-    cache_age_ms: StrictNonnegative | None = None
-
-    @model_validator(mode="after")
-    def check_fixture_id(self) -> Self:
-        if (self.source == "fixture") != (self.fixture_id is not None):
-            raise ValueError("fixture provenance requires a fixture ID")
-        return self
-
-
-class Coordinates(Contract):
-    longitude: Annotated[float, Field(strict=True, ge=-180, le=180)]
-    latitude: Annotated[float, Field(strict=True, ge=-90, le=90)]
-    crs: Literal["GCJ-02"]
-
-
-class Entity(Contract):
-    entity_id: Identifier
-    name: Text
-    provenance: Provenance
+from contracts.schemas import Contract, Identifier, StrictNonnegative, Text
+from contracts.v2.core import Entity, Provenance, TrueFlag
+from contracts.v2.music import MusicDispatch, MusicStateResult, Playlist, Song
+from contracts.v2.places import Coordinates, PlaceResolution, ResolvedPlace, Route, RouteOptions
+from contracts.v2.vehicle import VehicleSnapshot
 
 
 class PlaceCategory(StrEnum):
@@ -79,43 +53,6 @@ class Weather(Entity):
     location: Coordinates
 
 
-class Route(Entity):
-    kind: Literal["route"]
-    origin: Coordinates
-    destination: Coordinates
-    waypoints: tuple[Coordinates, ...] = Field(default=(), max_length=5)
-    distance_m: StrictNonnegative
-    duration_s: StrictNonnegative
-    traffic: Literal["unknown", "clear", "slow", "congested"]
-
-
-class Song(Entity):
-    kind: Literal["song"]
-    artist: Text
-    album: Text | None = None
-    duration_s: StrictNonnegative | None = None
-    playback_allowed: FalseFlag = False
-
-    @model_validator(mode="after")
-    def require_fixture(self) -> Self:
-        if self.provenance.source != "fixture":
-            raise ValueError("music metadata remains fixture-only while authorization is pending")
-        return self
-
-
-class Playlist(Entity):
-    kind: Literal["playlist"]
-    songs: tuple[Song, ...] = Field(max_length=30)
-
-    @model_validator(mode="after")
-    def require_fixture(self) -> Self:
-        if self.provenance.source != "fixture":
-            raise ValueError("playlists remain fixture-only while authorization is pending")
-        if len({song.entity_id for song in self.songs}) != len(self.songs):
-            raise ValueError("playlist song IDs must be unique")
-        return self
-
-
 class ScheduleItem(Entity):
     kind: Literal["schedule"]
     departure_at: AwareDatetime
@@ -153,7 +90,7 @@ class Diagnostic(Entity):
 
 
 BusinessEntity = Annotated[
-    Place | Weather | Route | Song | Playlist | ScheduleItem | Contact | TicketOption | Diagnostic,
+    Place | ResolvedPlace | Weather | Route | Song | Playlist | ScheduleItem | Contact | TicketOption | Diagnostic,
     Field(discriminator="kind"),
 ]
 
@@ -170,30 +107,10 @@ class ResultList(Contract):
         return self
 
 
-class VehicleSnapshot(Contract):
-    """Full authoritative wire snapshot, with the same public fields as v1."""
-
-    speed_kph: Annotated[float, Field(strict=True, ge=0, le=300)]
-    gear: Gear
-    battery_percent: Annotated[int, Field(strict=True, ge=0, le=100)]
-    driver_temperature_c: Temperature
-    passenger_temperature_c: Temperature
-    media_playing: StrictBool
-    version: StrictNonnegative
-    timestamp: AwareDatetime
-    fan_level: FanLevel
-    driver_seat_heating_level: SeatHeatingLevel
-    ambient_light_on: StrictBool
-    media_volume: MediaVolume
-
-
 class VehicleResult(Contract):
     kind: Literal["vehicle"]
     provenance: Provenance
     state: VehicleSnapshot
-    air_conditioning_on: StrictBool | None = None
-    defog_on: StrictBool | None = None
-    window_open_percent: Annotated[int, Field(strict=True, ge=0, le=100)] | None = None
 
     @model_validator(mode="after")
     def check_source(self) -> Self:
@@ -223,7 +140,7 @@ class SimulationReceipt(Contract):
 
 
 BusinessResult = Annotated[
-    VehicleResult | Weather | Place | Route | Song | Playlist | ScheduleItem | Contact | TicketOption
-    | Diagnostic | ResultList | SimulationReceipt,
+    VehicleResult | Weather | Place | ResolvedPlace | PlaceResolution | Route | RouteOptions | Song | Playlist | ScheduleItem | Contact | TicketOption
+    | Diagnostic | ResultList | SimulationReceipt | MusicDispatch | MusicStateResult,
     Field(discriminator="kind"),
 ]

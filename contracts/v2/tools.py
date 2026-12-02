@@ -14,7 +14,10 @@ from contracts.schemas import (
     VehicleStateArguments,
 )
 from contracts.v2.core import DomainId, DomainProfile, ErrorCode, ErrorDetail, FalseFlag, TrueFlag
-from contracts.v2.results import BusinessResult, Coordinates, PlaceCategory, ResultList, SimulationReceipt, WeatherCondition
+from contracts.v2.music import MusicAction, MusicDispatch
+from contracts.v2.places import LocationSelector, PlaceResolution, ResolvePlaceArguments, RouteArguments, RouteOptions
+from contracts.v2.results import BusinessResult, PlaceCategory, ResultList, SimulationReceipt, VehicleResult, WeatherCondition
+from contracts.v2.vehicle import VehicleCursor
 
 MAX_PLAN_STEPS = 10
 MAX_CALL_ATTEMPTS = MAX_PLAN_STEPS
@@ -27,6 +30,7 @@ class Permission(StrEnum):
     INFORMATION_READ = "information:read"
     MUSIC_READ = "music:read"
     MUSIC_PREVIEW = "music:preview"
+    MUSIC_CONTROL = "music:control"
     NAVIGATION_READ = "navigation:read"
     ENERGY_READ = "energy:read"
     PARKING_READ = "parking:read"
@@ -39,6 +43,7 @@ class Permission(StrEnum):
 class SideEffect(StrEnum):
     NONE = "none"
     VEHICLE_WRITE = "vehicle_write"
+    MEDIA_CONTROL = "media_control"
     LOCAL_SIMULATION = "local_simulation"
 
 
@@ -73,20 +78,14 @@ class WindowArguments(Contract):
 
 
 class LocationArguments(Contract):
-    location: Coordinates
+    location: LocationSelector
 
 
 class PlaceSearchArguments(Contract):
-    location: Coordinates
+    location: LocationSelector
     category: Literal[PlaceCategory.FOOD, PlaceCategory.SHOP, PlaceCategory.HOSPITAL]
     radius_m: Annotated[int, Field(strict=True, ge=50, le=20_000)] = 3000
     limit: Annotated[int, Field(strict=True, ge=1, le=20)] = 5
-
-
-class RouteArguments(Contract):
-    origin: Coordinates
-    destination: Coordinates
-    waypoints: tuple[Coordinates, ...] = Field(default=(), max_length=5)
 
 
 class SearchArguments(Contract):
@@ -99,14 +98,14 @@ class EntityArguments(Contract):
 
 
 class EnergySearchArguments(Contract):
-    location: Coordinates
+    location: LocationSelector
     category: Literal[PlaceCategory.FUEL, PlaceCategory.CHARGING]
     sort: Literal["distance", "eta"]
     limit: Annotated[int, Field(strict=True, ge=1, le=20)] = 5
 
 
 class ParkingSearchArguments(Contract):
-    location: Coordinates
+    location: LocationSelector
     sort: Literal["distance", "price"]
     limit: Annotated[int, Field(strict=True, ge=1, le=20)] = 5
 
@@ -150,6 +149,7 @@ class ToolDefinition:
     network: NetworkPolicy = NetworkPolicy.NONE
     item_kind: str | None = None
     operation: str | None = None
+    switch_field: str | None = None
 
 
 D = DomainId
@@ -184,9 +184,15 @@ CATALOG = MappingProxyType({
     ),
     "set_air_conditioning": ToolDefinition(
         D.VEHICLE, SwitchArguments, "vehicle", P.VEHICLE_CONTROL, A.STEP2_PROPOSED, S.VEHICLE_WRITE,
+        switch_field="air_conditioning_on",
+    ),
+    "set_dehumidification": ToolDefinition(
+        D.VEHICLE, SwitchArguments, "vehicle", P.VEHICLE_CONTROL, A.STEP2_PROPOSED, S.VEHICLE_WRITE,
+        switch_field="dehumidification_on",
     ),
     "set_defog": ToolDefinition(
         D.VEHICLE, SwitchArguments, "vehicle", P.VEHICLE_CONTROL, A.STEP2_PROPOSED, S.VEHICLE_WRITE,
+        switch_field="defog_on",
     ),
     "set_window": ToolDefinition(
         D.VEHICLE, WindowArguments, "vehicle", P.VEHICLE_CONTROL, A.FUTURE, S.VEHICLE_WRITE,
@@ -199,17 +205,26 @@ CATALOG = MappingProxyType({
         network=N.AUTHORIZED_LIVE, item_kind="place",
     ),
     "find_songs": ToolDefinition(
-        D.ENTERTAINMENT, SearchArguments, "list", P.MUSIC_READ, A.AUTHORIZATION_PENDING, item_kind="song",
+        D.ENTERTAINMENT, SearchArguments, "list", P.MUSIC_READ, A.STEP2_PROPOSED, item_kind="song",
     ),
     "find_playlists": ToolDefinition(
-        D.ENTERTAINMENT, SearchArguments, "list", P.MUSIC_READ, A.AUTHORIZATION_PENDING, item_kind="playlist",
+        D.ENTERTAINMENT, SearchArguments, "list", P.MUSIC_READ, A.STEP2_PROPOSED, item_kind="playlist",
     ),
     "preview_song": ToolDefinition(
         D.ENTERTAINMENT, EntityArguments, "simulation", P.MUSIC_PREVIEW, A.AUTHORIZATION_PENDING,
         S.LOCAL_SIMULATION, operation="music_preview",
     ),
+    "get_music_state": ToolDefinition(
+        D.ENTERTAINMENT, VehicleStateArguments, "music_state", P.MUSIC_READ, A.STEP2_PROPOSED,
+    ),
+    "control_music": ToolDefinition(
+        D.ENTERTAINMENT, MusicAction, "music_dispatch", P.MUSIC_CONTROL, A.STEP2_PROPOSED, S.MEDIA_CONTROL,
+    ),
+    "resolve_place": ToolDefinition(
+        D.NAVIGATION, ResolvePlaceArguments, "place_resolution", P.NAVIGATION_READ, A.STEP2_PROPOSED, network=N.AUTHORIZED_LIVE,
+    ),
     "plan_route": ToolDefinition(
-        D.NAVIGATION, RouteArguments, "route", P.NAVIGATION_READ, A.STEP2_PROPOSED, network=N.AUTHORIZED_LIVE,
+        D.NAVIGATION, RouteArguments, "route_options", P.NAVIGATION_READ, A.STEP2_PROPOSED, network=N.AUTHORIZED_LIVE,
     ),
     "find_energy_stations": ToolDefinition(
         D.ENERGY, EnergySearchArguments, "list", P.ENERGY_READ, A.STEP2_PROPOSED,
@@ -287,17 +302,17 @@ class AuthorizedCall(Contract):
 
     proposal: ToolCall
     permissions: frozenset[Permission]
-    expected_state_version: StrictNonnegative | None = None
+    expected_vehicle: VehicleCursor | None = None
 
     @model_validator(mode="after")
     def check_server_binding(self) -> Self:
         definition = CATALOG[self.proposal.name]
         if definition.permission not in self.permissions:
             raise ValueError("the server grant does not authorize the tool")
-        if self.expected_state_version is not None and definition.side_effect != SideEffect.VEHICLE_WRITE:
+        if self.expected_vehicle is not None and definition.side_effect != SideEffect.VEHICLE_WRITE:
             raise ValueError("only vehicle writes accept a server-bound state version")
-        if isinstance(self.proposal.arguments, RelativeTemperatureArguments) and self.expected_state_version is None:
-            raise ValueError("relative temperature writes require a server-bound state version")
+        if isinstance(self.proposal.arguments, RelativeTemperatureArguments) and self.expected_vehicle is None:
+            raise ValueError("relative temperature writes require a server-bound state version and stream")
         return self
 
 
@@ -409,7 +424,7 @@ class ExecutionReport(Contract):
         prior = {}
         for step, outcome in zip(self.plan.steps, self.outcomes, strict=True):
             definition = CATALOG[step.call.name]
-            dependency_failed = any(prior[call_id].status != "succeeded" for call_id in step.depends_on)
+            dependency_failed = any(self._unusable_dependency(prior[call_id]) for call_id in step.depends_on)
             if isinstance(step.condition, WeatherConditionPredicate) and not dependency_failed:
                 source = prior[step.condition.source_call_id]
                 dependency_failed = source.result.condition == WeatherCondition.UNKNOWN
@@ -427,12 +442,18 @@ class ExecutionReport(Contract):
             if isinstance(outcome, ToolFailed):
                 unknown_write = outcome.write_effect == "unknown"
                 if unknown_write != (outcome.error.code == ErrorCode.WRITE_OUTCOME_UNKNOWN) or (
-                    unknown_write and definition.side_effect != SideEffect.VEHICLE_WRITE
+                    unknown_write and definition.side_effect not in {SideEffect.VEHICLE_WRITE, SideEffect.MEDIA_CONTROL}
                 ):
-                    raise ValueError("unknown write effect is valid only for vehicle writes with the matching error")
+                    raise ValueError("unknown write effect is valid only for vehicle writes or media control with the matching error")
             stopped = stopped or outcome.status in {"failed", "denied"}
             prior[outcome.call_id] = outcome
         return self
+
+    @staticmethod
+    def _unusable_dependency(outcome: ToolOutcome) -> bool:
+        return not isinstance(outcome, ToolSucceeded) or (
+            isinstance(outcome.result, PlaceResolution) and outcome.result.status != "resolved"
+        )
 
     @staticmethod
     def _check_predicate(condition: Condition, source: ToolSucceeded, outcome: ToolOutcome) -> None:
@@ -453,11 +474,18 @@ class ExecutionReport(Contract):
     def _check_result(definition: ToolDefinition, result: BusinessResult, call: ToolCall) -> None:
         if result.kind != definition.result_kind:
             raise ValueError("result kind must match the catalog")
+        if isinstance(result, VehicleResult) and definition.switch_field is not None:
+            if getattr(result.state, definition.switch_field) != call.arguments.enabled:
+                raise ValueError("authoritative state must reflect the requested climate switch")
+        if isinstance(result, MusicDispatch) and result.command != call.arguments:
+            raise ValueError("dispatched music command must match the proposed action")
+        if isinstance(result, RouteOptions) and len(result.routes) > call.arguments.max_routes:
+            raise ValueError("route result exceeds the requested number of alternatives")
         if isinstance(result, ResultList):
             if any(item.kind != definition.item_kind for item in result.items):
                 raise ValueError("list item kind must match the catalog")
-            if definition.availability == Availability.AUTHORIZATION_PENDING and result.provenance.source != "fixture":
-                raise ValueError("pending music lists must use fixture provenance")
+            if definition.item_kind in {"song", "playlist"} and result.provenance.source not in {"fixture", "local"}:
+                raise ValueError("music lists must use fixture or licensed local provenance")
         if isinstance(result, SimulationReceipt):
             if definition.availability == Availability.AUTHORIZATION_PENDING and result.provenance.source != "fixture":
                 raise ValueError("pending music previews must use fixture provenance")

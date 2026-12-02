@@ -76,5 +76,43 @@
     "llm_calls": 0,
     "successful_calls": 0,
     "usage_complete": true
+  },
+  "provider_zero_output": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "attempts": [
+      {
+        "invocation_id": "00000000-0000-4000-8000-000000000011",
+        "call_id": "00000000-0000-4000-8000-000000000010",
+        "attempt": 1,
+        "provider": "synthetic_provider",
+        "model": "synthetic-model",
+        "messages": [
+          {
+            "role": "user",
+            "content": "示例输入"
+          }
+        ],
+        "tools": [
+          {
+            "tool_id": "get_weather",
+            "description": "合成工具定义",
+            "parameters_schema": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          }
+        ],
+        "success": true,
+        "latency_ms": 40,
+        "input_tokens": 15,
+        "output_tokens": 0,
+        "error": null
+      }
+    ],
+    "input_tokens": 15,
+    "output_tokens": 0,
+    "llm_calls": 1,
+    "successful_calls": 1,
+    "usage_complete": true
   }
 }

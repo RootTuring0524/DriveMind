@@ -6,9 +6,11 @@ from pydantic import Field, model_validator
 from contracts.schemas import Contract, Identifier, StrictBool, StrictNonnegative, Text
 from contracts.v2.context import UIReference
 from contracts.v2.core import DomainProfile, ErrorCode, ErrorDetail, EvaluationSandbox, ExecutionProfile
-from contracts.v2.results import VehicleSnapshot
 from contracts.v2.events import SpokenReply
-from contracts.v2.tools import CATALOG, MAX_PLAN_STEPS, ExecutionReport, ToolCall, ToolFailed, ToolSucceeded
+from contracts.v2.music import MusicDispatch, MusicStateResult
+from contracts.v2.places import LocationContext, PlaceResolution
+from contracts.v2.vehicle import VehicleInitialState, VehicleSnapshot
+from contracts.v2.tools import CATALOG, MAX_PLAN_STEPS, ExecutionReport, SideEffect, ToolCall, ToolFailed, ToolSucceeded
 from contracts.v2.usage import TurnUsage
 
 
@@ -19,6 +21,7 @@ class ChatRequest(Contract):
     input_source: Literal["text", "edited_transcript"]
     recording_id: UUID | None = None
     ui: UIReference | None = None
+    location: LocationContext | None = None
 
     @model_validator(mode="after")
     def check_input(self) -> Self:
@@ -49,13 +52,34 @@ class ChatResponse(Contract):
             if self.error is not None:
                 raise ValueError("a successful reply cannot carry an error")
         elif self.status == "clarify":
-            if outcomes or self.error is None or self.error.code not in {
-                ErrorCode.CLARIFICATION_REQUIRED, ErrorCode.UI_CONTEXT_INVALID,
+            if self.error is None or self.error.code not in {
+                ErrorCode.CLARIFICATION_REQUIRED, ErrorCode.UI_CONTEXT_INVALID, ErrorCode.LOCATION_UNAVAILABLE,
             }:
-                raise ValueError("clarification requires a clarification error before execution")
+                raise ValueError("clarification requires a clarification error")
+            if outcomes and not self._unresolved_location():
+                raise ValueError("clarification after execution requires unresolved location and read-only outcomes")
         elif self.status != "failed" or outcomes or self.error is None:
             raise ValueError("an error before execution requires failed status and an error")
+        for outcome in outcomes:
+            if isinstance(outcome, ToolSucceeded):
+                result = outcome.result
+                if isinstance(result, MusicDispatch) and result.session_id != self.session_id:
+                    raise ValueError("music dispatch must belong to the chat session")
+                if isinstance(result, MusicStateResult) and result.state.session_id != self.session_id:
+                    raise ValueError("music state must belong to the chat session")
         return self
+
+    def _unresolved_location(self) -> bool:
+        return self.execution is not None and all(
+            CATALOG[step.call.name].side_effect == SideEffect.NONE
+            for step, outcome in zip(self.execution.plan.steps, self.execution.outcomes, strict=True)
+            if outcome.attempted
+        ) and any(
+            isinstance(outcome, ToolSucceeded)
+            and isinstance(outcome.result, PlaceResolution)
+            and outcome.result.status != "resolved"
+            for outcome in self.execution.outcomes
+        )
 
 
 class ToolFailureFault(Contract):
@@ -110,7 +134,7 @@ class EvaluationReset(Contract):
     profile: Literal["contest", "dev"]
     domain_profile: DomainProfile
     sandbox: EvaluationSandbox
-    initial_state: VehicleSnapshot | None = None
+    initial_state: VehicleInitialState | None = None
 
     def validate_for(self, server_profile: ExecutionProfile, sandbox: EvaluationSandbox) -> None:
         if self.sandbox != sandbox or (self.profile, self.domain_profile) != (
@@ -145,6 +169,7 @@ class EvaluationResult(ChatResponse):
     action: Literal["query"]
     actual_calls: tuple[ActualToolCall, ...] = Field(max_length=MAX_PLAN_STEPS)
     input_tokens: StrictNonnegative | None
+    output_tokens: StrictNonnegative | None
     llm_calls: StrictNonnegative
     usage_complete: StrictBool
     trace: tuple[EvaluationTrace, ...] = Field(max_length=64)
@@ -159,17 +184,22 @@ class EvaluationResult(ChatResponse):
         )
         if tuple((entry.call, entry.outcome) for entry in self.actual_calls) != attempted:
             raise ValueError("actual_calls must match attempted tool outcomes in order")
-        if self.llm_calls == 0 and (self.input_tokens != 0 or not self.usage_complete):
-            raise ValueError("no model calls must report complete zero usage")
-        if self.llm_calls and (self.input_tokens == 0 or (self.input_tokens is None and self.usage_complete)):
-            raise ValueError("unknown model counts cannot be reported as complete or zero")
+        if self.llm_calls == 0 and (
+            self.input_tokens != 0 or self.output_tokens != 0 or not self.usage_complete
+            or any(event.stage == "model" for event in self.trace)
+        ):
+            raise ValueError("no model calls must report complete zero usage and no model invocation trace")
+        if self.usage_complete != (self.input_tokens is not None and self.output_tokens is not None):
+            raise ValueError("usage completeness must reflect both provider token counts")
         if any(event.request_id != self.request_id for event in self.trace):
             raise ValueError("trace entries must belong to the evaluation request")
         return self
 
     def validate_usage(self, ledger: TurnUsage) -> None:
-        if (self.request_id, self.input_tokens, self.llm_calls, self.usage_complete) != (
-            ledger.request_id, ledger.input_tokens, ledger.llm_calls, ledger.usage_complete,
+        if self.llm_calls != len(ledger.attempts):
+            raise ValueError("evaluation call count must match the actual turn ledger attempts")
+        if (self.request_id, self.input_tokens, self.output_tokens, self.llm_calls, self.usage_complete) != (
+            ledger.request_id, ledger.input_tokens, ledger.output_tokens, ledger.llm_calls, ledger.usage_complete,
         ):
             raise ValueError("evaluation usage must match the actual turn ledger")
 

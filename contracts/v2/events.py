@@ -6,7 +6,8 @@ from pydantic import AwareDatetime, Field, model_validator
 from contracts.schemas import Contract, StrictNonnegative, Text
 from contracts.v2.context import ServerResultSet
 from contracts.v2.core import ErrorDetail
-from contracts.v2.results import VehicleSnapshot
+from contracts.v2.music import MusicPlayerReceipt, MusicPlayerState, MusicSubscribe
+from contracts.v2.vehicle import VehicleCursor, VehicleSnapshot
 
 MAX_AUDIO_BYTES = 5 * 1024 * 1024
 MAX_AUDIO_MS = 30_000
@@ -78,10 +79,22 @@ class PlaybackReceipt(Contract):
         return self
 
 
+class VehicleSubscribe(Contract):
+    type: Literal["vehicle_subscribe"]
+    after: VehicleCursor | None = None
+
+
 class VehicleEvent(Contract):
     type: Literal["vehicle_state"]
+    reason: Literal["initial", "reconnect", "update"]
     timestamp: AwareDatetime
     state: VehicleSnapshot
+
+    @model_validator(mode="after")
+    def check_snapshot_time(self) -> Self:
+        if self.timestamp < self.state.timestamp or (self.reason == "update" and self.state.version == 0):
+            raise ValueError("vehicle event must describe an existing snapshot or a committed update")
+        return self
 
 
 class UIEvent(Contract):
@@ -90,20 +103,10 @@ class UIEvent(Contract):
     result_set: ServerResultSet
 
 
-class MediaEvent(Contract):
+class MediaEvent(MusicPlayerState):
     type: Literal["media_playback"]
-    session_id: UUID
-    revision: StrictNonnegative
     timestamp: AwareDatetime
-    status: Literal["idle", "playing", "paused", "error"]
-    error: ErrorDetail | None = None
-
-    @model_validator(mode="after")
-    def check_error(self) -> Self:
-        if (self.status == "error") != (self.error is not None):
-            raise ValueError("only media errors carry an error")
-        return self
 
 
 ServerEvent = Annotated[VehicleEvent | UIEvent | MediaEvent | SpeechEvent, Field(discriminator="type")]
-ClientEvent = PlaybackReceipt
+ClientEvent = Annotated[PlaybackReceipt | MusicPlayerReceipt | MusicSubscribe | VehicleSubscribe, Field(discriminator="type")]

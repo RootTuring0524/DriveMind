@@ -4,11 +4,14 @@ from uuid import UUID
 from contracts.v2.context import ContextSnapshot
 from contracts.v2.core import ExecutionProfile, ServiceGrant
 from contracts.v2.events import AudioUpload, CancelRecording, PlaybackControl, PlaybackReceipt, SpeechEvent
+from contracts.v2.music import MusicControlRequest, MusicDispatch, MusicPlayerReceipt, MusicPlayerState
+from contracts.v2.places import LocationContext, PlaceResolution, ResolvePlaceArguments, RouteArguments, RouteOptions
 from contracts.v2.schemas import (
     ChatRequest, ChatResponse, EvaluationQuery, EvaluationReset, EvaluationResetResult, EvaluationResult,
 )
 from contracts.v2.tools import AuthorizedCall, ToolOutcome, ToolSpec
 from contracts.v2.usage import TurnUsage
+from contracts.v2.vehicle import VehicleCursor, VehicleHistory, VehicleSnapshot
 
 
 class Runtime(Protocol):
@@ -39,6 +42,30 @@ class BusinessService(Protocol):
     """Server-issued grants restrict authorized live traffic to approved HTTPS hosts."""
 
     async def call(self, call: AuthorizedCall, profile: ExecutionProfile, grant: ServiceGrant | None) -> ToolOutcome: ...
+
+
+class TravelService(Protocol):
+    """Location context is bound to the authorized session before any provider access."""
+
+    async def resolve(
+        self, query: ResolvePlaceArguments, profile: ExecutionProfile, grant: ServiceGrant | None,
+    ) -> PlaceResolution: ...
+
+    async def route(
+        self, query: RouteArguments, location: LocationContext | None,
+        profile: ExecutionProfile, grant: ServiceGrant | None,
+    ) -> RouteOptions: ...
+
+
+class VehicleStateReader(Protocol):
+    async def snapshot(self) -> VehicleSnapshot: ...
+    async def history(self, after: VehicleCursor, limit: int) -> VehicleHistory: ...
+
+
+class MusicService(Protocol):
+    async def state(self, session_id: UUID) -> MusicPlayerState: ...
+    async def dispatch(self, request: MusicControlRequest) -> MusicDispatch: ...
+    async def record_receipt(self, receipt: MusicPlayerReceipt) -> MusicPlayerState: ...
 
 
 class SpeechService(Protocol):

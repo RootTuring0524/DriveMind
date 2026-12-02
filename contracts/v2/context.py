@@ -6,7 +6,8 @@ from uuid import UUID
 from pydantic import AwareDatetime, Field, model_validator
 
 from contracts.schemas import Contract, Identifier, StrictNonnegative, Text
-from contracts.v2.results import BusinessEntity, VehicleSnapshot
+from contracts.v2.results import BusinessEntity
+from contracts.v2.vehicle import VehicleOperation
 
 
 class ActorRole(StrEnum):
@@ -52,16 +53,8 @@ class RememberedTask(ContextRecord):
     status: Literal["pending", "completed", "failed", "cancelled"]
 
 
-class VehicleTransition(ContextRecord):
-    call_id: UUID
-    before: VehicleSnapshot
-    after: VehicleSnapshot
-
-    @model_validator(mode="after")
-    def check_versions(self) -> Self:
-        if self.after.version <= self.before.version or self.after.timestamp < self.before.timestamp:
-            raise ValueError("committed vehicle transitions must advance version and preserve time order")
-        return self
+class VehicleTransition(ContextRecord, VehicleOperation):
+    pass
 
 
 class Preference(ContextRecord):
@@ -110,7 +103,7 @@ class UIReference(Contract):
 class VisibleEntity(Contract):
     entity_id: Identifier
     label: Text
-    properties: frozenset[Literal["name", "distance", "eta", "price", "artist", "category"]]
+    properties: frozenset[Literal["name", "distance", "eta", "price", "artist", "category", "address"]]
 
 
 class ServerResultSet(Contract):

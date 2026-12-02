@@ -77,7 +77,12 @@
           "fan_level": 2,
           "driver_seat_heating_level": 0,
           "ambient_light_on": false,
-          "media_volume": 30
+          "media_volume": 30,
+          "stream_id": "00000000-0000-4000-8000-000000000040",
+          "air_conditioning_on": false,
+          "dehumidification_on": false,
+          "defog_on": false,
+          "window_open_percent": null
         },
         "after": {
           "driver_temperature_c": 22,
@@ -91,8 +96,14 @@
           "fan_level": 3,
           "driver_seat_heating_level": 0,
           "ambient_light_on": false,
-          "media_volume": 30
-        }
+          "media_volume": 30,
+          "stream_id": "00000000-0000-4000-8000-000000000040",
+          "air_conditioning_on": false,
+          "dehumidification_on": false,
+          "defog_on": false,
+          "window_open_percent": null
+        },
+        "tool_id": "set_fan_level"
       }
     ],
     "preferences": [

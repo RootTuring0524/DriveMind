@@ -11,7 +11,7 @@
 |Request/Response|会话ID、query、语音转写、UI revision、无工具正常回复、spoken_text及实际结果|
 |Context|事实来源/角色/近期原文/实体/任务/前后状态/偏好/预算/隔离|
 |UIContext|服务端结果集ID、view_id/revision、可见顺序、对象属性；不授予权限|
-|ModelUsage|实际messages/tools schema、call_id、供应商、attempt、延迟、实际usage，轮次汇总及完整性；真实0与unknown区别|
+|ModelUsage|实际messages/tools schema、call_id、供应商、attempt、延迟、实际usage，轮次汇总及完整性；供应商报告的0与unknown区分，零调用以空账本为证|
 |ServiceResult|provider、source、observed_at、fixture/cache标记、错误|
 |Evaluation|query/session/隔离reset、域配置、回复、有序实际调用、input tokens/LLM次数/trace；故障仅受控实例|
 |Speech/Event|音频限长、取消/转写/播放回执、独立媒体/UI版本；车状态权威WS版本不变|

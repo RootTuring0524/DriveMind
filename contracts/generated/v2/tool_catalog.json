@@ -137,6 +137,21 @@
     },
     {
       "availability": "step2_proposed",
+      "description": "set dehumidification",
+      "domain_id": "D01",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/SetDehumidificationCall/properties/arguments"
+      },
+      "required_permission": "vehicle:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/VehicleResult-Input"
+      },
+      "side_effect": "vehicle_write",
+      "tool_id": "set_dehumidification"
+    },
+    {
+      "availability": "step2_proposed",
       "description": "set defog",
       "domain_id": "D01",
       "network": "none",
@@ -171,7 +186,7 @@
       "domain_id": "D02",
       "network": "authorized_live",
       "parameters_schema": {
-        "$ref": "./contracts.schema.json#/$defs/GetWeatherCall/properties/arguments"
+        "$ref": "./contracts.schema.json#/$defs/GetWeatherCall-Input/properties/arguments"
       },
       "required_permission": "information:read",
       "result_schema": {
@@ -209,7 +224,7 @@
       "tool_id": "find_places"
     },
     {
-      "availability": "authorization_pending",
+      "availability": "step2_proposed",
       "description": "find songs",
       "domain_id": "D03",
       "network": "none",
@@ -237,7 +252,7 @@
       "tool_id": "find_songs"
     },
     {
-      "availability": "authorization_pending",
+      "availability": "step2_proposed",
       "description": "find playlists",
       "domain_id": "D03",
       "network": "none",
@@ -292,6 +307,51 @@
     },
     {
       "availability": "step2_proposed",
+      "description": "get music state",
+      "domain_id": "D03",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/GetMusicStateCall/properties/arguments"
+      },
+      "required_permission": "music:read",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/MusicStateResult-Input"
+      },
+      "side_effect": "none",
+      "tool_id": "get_music_state"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "control music",
+      "domain_id": "D03",
+      "network": "none",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/ControlMusicCall/properties/arguments"
+      },
+      "required_permission": "music:control",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/MusicDispatch-Input"
+      },
+      "side_effect": "media_control",
+      "tool_id": "control_music"
+    },
+    {
+      "availability": "step2_proposed",
+      "description": "resolve place",
+      "domain_id": "D04",
+      "network": "authorized_live",
+      "parameters_schema": {
+        "$ref": "./contracts.schema.json#/$defs/ResolvePlaceCall-Input/properties/arguments"
+      },
+      "required_permission": "navigation:read",
+      "result_schema": {
+        "$ref": "./contracts.schema.json#/$defs/PlaceResolution-Input"
+      },
+      "side_effect": "none",
+      "tool_id": "resolve_place"
+    },
+    {
+      "availability": "step2_proposed",
       "description": "plan route",
       "domain_id": "D04",
       "network": "authorized_live",
@@ -300,7 +360,7 @@
       },
       "required_permission": "navigation:read",
       "result_schema": {
-        "$ref": "./contracts.schema.json#/$defs/Route-Input"
+        "$ref": "./contracts.schema.json#/$defs/RouteOptions-Input"
       },
       "side_effect": "none",
       "tool_id": "plan_route"

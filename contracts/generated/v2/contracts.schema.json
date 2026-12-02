@@ -16,6 +16,7 @@
         "call": {
           "discriminator": {
             "mapping": {
+              "control_music": "#/$defs/ControlMusicCall",
               "find_contacts": "#/$defs/FindContactsCall-Input",
               "find_energy_stations": "#/$defs/FindEnergyStationsCall-Input",
               "find_parking": "#/$defs/FindParkingCall-Input",
@@ -23,16 +24,19 @@
               "find_playlists": "#/$defs/FindPlaylistsCall-Input",
               "find_songs": "#/$defs/FindSongsCall-Input",
               "find_tickets": "#/$defs/FindTicketsCall-Input",
+              "get_music_state": "#/$defs/GetMusicStateCall",
               "get_vehicle_state": "#/$defs/GetVehicleStateCall",
-              "get_weather": "#/$defs/GetWeatherCall",
+              "get_weather": "#/$defs/GetWeatherCall-Input",
               "list_diagnostics": "#/$defs/ListDiagnosticsCall",
               "list_schedule": "#/$defs/ListScheduleCall",
               "plan_route": "#/$defs/PlanRouteCall-Input",
               "preview_song": "#/$defs/PreviewSongCall",
               "quote_tickets": "#/$defs/QuoteTicketsCall",
+              "resolve_place": "#/$defs/ResolvePlaceCall-Input",
               "set_air_conditioning": "#/$defs/SetAirConditioningCall",
               "set_ambient_light": "#/$defs/SetAmbientLightCall",
               "set_defog": "#/$defs/SetDefogCall",
+              "set_dehumidification": "#/$defs/SetDehumidificationCall",
               "set_driver_seat_heating": "#/$defs/SetDriverSeatHeatingCall",
               "set_driver_temperature": "#/$defs/SetDriverTemperatureCall",
               "set_fan_level": "#/$defs/SetFanLevelCall",
@@ -73,13 +77,16 @@
               "$ref": "#/$defs/SetAirConditioningCall"
             },
             {
+              "$ref": "#/$defs/SetDehumidificationCall"
+            },
+            {
               "$ref": "#/$defs/SetDefogCall"
             },
             {
               "$ref": "#/$defs/SetWindowCall"
             },
             {
-              "$ref": "#/$defs/GetWeatherCall"
+              "$ref": "#/$defs/GetWeatherCall-Input"
             },
             {
               "$ref": "#/$defs/FindPlacesCall-Input"
@@ -92,6 +99,15 @@
             },
             {
               "$ref": "#/$defs/PreviewSongCall"
+            },
+            {
+              "$ref": "#/$defs/GetMusicStateCall"
+            },
+            {
+              "$ref": "#/$defs/ControlMusicCall"
+            },
+            {
+              "$ref": "#/$defs/ResolvePlaceCall-Input"
             },
             {
               "$ref": "#/$defs/PlanRouteCall-Input"
@@ -155,6 +171,7 @@
         "call": {
           "discriminator": {
             "mapping": {
+              "control_music": "#/$defs/ControlMusicCall",
               "find_contacts": "#/$defs/FindContactsCall-Output",
               "find_energy_stations": "#/$defs/FindEnergyStationsCall-Output",
               "find_parking": "#/$defs/FindParkingCall-Output",
@@ -162,16 +179,19 @@
               "find_playlists": "#/$defs/FindPlaylistsCall-Output",
               "find_songs": "#/$defs/FindSongsCall-Output",
               "find_tickets": "#/$defs/FindTicketsCall-Output",
+              "get_music_state": "#/$defs/GetMusicStateCall",
               "get_vehicle_state": "#/$defs/GetVehicleStateCall",
-              "get_weather": "#/$defs/GetWeatherCall",
+              "get_weather": "#/$defs/GetWeatherCall-Output",
               "list_diagnostics": "#/$defs/ListDiagnosticsCall",
               "list_schedule": "#/$defs/ListScheduleCall",
               "plan_route": "#/$defs/PlanRouteCall-Output",
               "preview_song": "#/$defs/PreviewSongCall",
               "quote_tickets": "#/$defs/QuoteTicketsCall",
+              "resolve_place": "#/$defs/ResolvePlaceCall-Output",
               "set_air_conditioning": "#/$defs/SetAirConditioningCall",
               "set_ambient_light": "#/$defs/SetAmbientLightCall",
               "set_defog": "#/$defs/SetDefogCall",
+              "set_dehumidification": "#/$defs/SetDehumidificationCall",
               "set_driver_seat_heating": "#/$defs/SetDriverSeatHeatingCall",
               "set_driver_temperature": "#/$defs/SetDriverTemperatureCall",
               "set_fan_level": "#/$defs/SetFanLevelCall",
@@ -212,13 +232,16 @@
               "$ref": "#/$defs/SetAirConditioningCall"
             },
             {
+              "$ref": "#/$defs/SetDehumidificationCall"
+            },
+            {
               "$ref": "#/$defs/SetDefogCall"
             },
             {
               "$ref": "#/$defs/SetWindowCall"
             },
             {
-              "$ref": "#/$defs/GetWeatherCall"
+              "$ref": "#/$defs/GetWeatherCall-Output"
             },
             {
               "$ref": "#/$defs/FindPlacesCall-Output"
@@ -231,6 +254,15 @@
             },
             {
               "$ref": "#/$defs/PreviewSongCall"
+            },
+            {
+              "$ref": "#/$defs/GetMusicStateCall"
+            },
+            {
+              "$ref": "#/$defs/ControlMusicCall"
+            },
+            {
+              "$ref": "#/$defs/ResolvePlaceCall-Output"
             },
             {
               "$ref": "#/$defs/PlanRouteCall-Output"
@@ -286,6 +318,79 @@
         "outcome"
       ],
       "title": "ActualToolCall",
+      "type": "object"
+    },
+    "AddressQuery-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "city_hint": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City Hint"
+        },
+        "kind": {
+          "const": "address",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "AddressQuery",
+      "type": "object"
+    },
+    "AddressQuery-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "city_hint": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City Hint"
+        },
+        "kind": {
+          "const": "address",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "city_hint"
+      ],
+      "title": "AddressQuery",
       "type": "object"
     },
     "AmbientLightArguments": {
@@ -353,18 +458,16 @@
       "additionalProperties": false,
       "description": "Internal execution envelope. Authority and versions come from the server.",
       "properties": {
-        "expected_state_version": {
+        "expected_vehicle": {
           "anyOf": [
             {
-              "minimum": 0,
-              "type": "integer"
+              "$ref": "#/$defs/VehicleCursor"
             },
             {
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Expected State Version"
+          "default": null
         },
         "permissions": {
           "items": {
@@ -377,6 +480,7 @@
         "proposal": {
           "discriminator": {
             "mapping": {
+              "control_music": "#/$defs/ControlMusicCall",
               "find_contacts": "#/$defs/FindContactsCall-Input",
               "find_energy_stations": "#/$defs/FindEnergyStationsCall-Input",
               "find_parking": "#/$defs/FindParkingCall-Input",
@@ -384,16 +488,19 @@
               "find_playlists": "#/$defs/FindPlaylistsCall-Input",
               "find_songs": "#/$defs/FindSongsCall-Input",
               "find_tickets": "#/$defs/FindTicketsCall-Input",
+              "get_music_state": "#/$defs/GetMusicStateCall",
               "get_vehicle_state": "#/$defs/GetVehicleStateCall",
-              "get_weather": "#/$defs/GetWeatherCall",
+              "get_weather": "#/$defs/GetWeatherCall-Input",
               "list_diagnostics": "#/$defs/ListDiagnosticsCall",
               "list_schedule": "#/$defs/ListScheduleCall",
               "plan_route": "#/$defs/PlanRouteCall-Input",
               "preview_song": "#/$defs/PreviewSongCall",
               "quote_tickets": "#/$defs/QuoteTicketsCall",
+              "resolve_place": "#/$defs/ResolvePlaceCall-Input",
               "set_air_conditioning": "#/$defs/SetAirConditioningCall",
               "set_ambient_light": "#/$defs/SetAmbientLightCall",
               "set_defog": "#/$defs/SetDefogCall",
+              "set_dehumidification": "#/$defs/SetDehumidificationCall",
               "set_driver_seat_heating": "#/$defs/SetDriverSeatHeatingCall",
               "set_driver_temperature": "#/$defs/SetDriverTemperatureCall",
               "set_fan_level": "#/$defs/SetFanLevelCall",
@@ -434,13 +541,16 @@
               "$ref": "#/$defs/SetAirConditioningCall"
             },
             {
+              "$ref": "#/$defs/SetDehumidificationCall"
+            },
+            {
               "$ref": "#/$defs/SetDefogCall"
             },
             {
               "$ref": "#/$defs/SetWindowCall"
             },
             {
-              "$ref": "#/$defs/GetWeatherCall"
+              "$ref": "#/$defs/GetWeatherCall-Input"
             },
             {
               "$ref": "#/$defs/FindPlacesCall-Input"
@@ -453,6 +563,15 @@
             },
             {
               "$ref": "#/$defs/PreviewSongCall"
+            },
+            {
+              "$ref": "#/$defs/GetMusicStateCall"
+            },
+            {
+              "$ref": "#/$defs/ControlMusicCall"
+            },
+            {
+              "$ref": "#/$defs/ResolvePlaceCall-Input"
             },
             {
               "$ref": "#/$defs/PlanRouteCall-Input"
@@ -496,18 +615,16 @@
       "additionalProperties": false,
       "description": "Internal execution envelope. Authority and versions come from the server.",
       "properties": {
-        "expected_state_version": {
+        "expected_vehicle": {
           "anyOf": [
             {
-              "minimum": 0,
-              "type": "integer"
+              "$ref": "#/$defs/VehicleCursor"
             },
             {
               "type": "null"
             }
           ],
-          "default": null,
-          "title": "Expected State Version"
+          "default": null
         },
         "permissions": {
           "items": {
@@ -520,6 +637,7 @@
         "proposal": {
           "discriminator": {
             "mapping": {
+              "control_music": "#/$defs/ControlMusicCall",
               "find_contacts": "#/$defs/FindContactsCall-Output",
               "find_energy_stations": "#/$defs/FindEnergyStationsCall-Output",
               "find_parking": "#/$defs/FindParkingCall-Output",
@@ -527,16 +645,19 @@
               "find_playlists": "#/$defs/FindPlaylistsCall-Output",
               "find_songs": "#/$defs/FindSongsCall-Output",
               "find_tickets": "#/$defs/FindTicketsCall-Output",
+              "get_music_state": "#/$defs/GetMusicStateCall",
               "get_vehicle_state": "#/$defs/GetVehicleStateCall",
-              "get_weather": "#/$defs/GetWeatherCall",
+              "get_weather": "#/$defs/GetWeatherCall-Output",
               "list_diagnostics": "#/$defs/ListDiagnosticsCall",
               "list_schedule": "#/$defs/ListScheduleCall",
               "plan_route": "#/$defs/PlanRouteCall-Output",
               "preview_song": "#/$defs/PreviewSongCall",
               "quote_tickets": "#/$defs/QuoteTicketsCall",
+              "resolve_place": "#/$defs/ResolvePlaceCall-Output",
               "set_air_conditioning": "#/$defs/SetAirConditioningCall",
               "set_ambient_light": "#/$defs/SetAmbientLightCall",
               "set_defog": "#/$defs/SetDefogCall",
+              "set_dehumidification": "#/$defs/SetDehumidificationCall",
               "set_driver_seat_heating": "#/$defs/SetDriverSeatHeatingCall",
               "set_driver_temperature": "#/$defs/SetDriverTemperatureCall",
               "set_fan_level": "#/$defs/SetFanLevelCall",
@@ -577,13 +698,16 @@
               "$ref": "#/$defs/SetAirConditioningCall"
             },
             {
+              "$ref": "#/$defs/SetDehumidificationCall"
+            },
+            {
               "$ref": "#/$defs/SetDefogCall"
             },
             {
               "$ref": "#/$defs/SetWindowCall"
             },
             {
-              "$ref": "#/$defs/GetWeatherCall"
+              "$ref": "#/$defs/GetWeatherCall-Output"
             },
             {
               "$ref": "#/$defs/FindPlacesCall-Output"
@@ -596,6 +720,15 @@
             },
             {
               "$ref": "#/$defs/PreviewSongCall"
+            },
+            {
+              "$ref": "#/$defs/GetMusicStateCall"
+            },
+            {
+              "$ref": "#/$defs/ControlMusicCall"
+            },
+            {
+              "$ref": "#/$defs/ResolvePlaceCall-Output"
             },
             {
               "$ref": "#/$defs/PlanRouteCall-Output"
@@ -631,7 +764,7 @@
       "required": [
         "proposal",
         "permissions",
-        "expected_state_version"
+        "expected_vehicle"
       ],
       "title": "AuthorizedCall",
       "type": "object"
@@ -677,6 +810,17 @@
           ],
           "title": "Input Source",
           "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationContext-Input"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "query": {
           "maxLength": 2000,
@@ -739,6 +883,17 @@
           "title": "Input Source",
           "type": "string"
         },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationContext-Output"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "query": {
           "maxLength": 2000,
           "minLength": 1,
@@ -786,7 +941,8 @@
         "query",
         "input_source",
         "recording_id",
-        "ui"
+        "ui",
+        "location"
       ],
       "title": "ChatRequest",
       "type": "object"
@@ -1281,6 +1437,49 @@
       "title": "ContextSnapshot",
       "type": "object"
     },
+    "ControlMusicCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "discriminator": {
+            "mapping": {
+              "next": "#/$defs/MusicTransport",
+              "pause": "#/$defs/MusicTransport",
+              "play": "#/$defs/MusicTransport",
+              "previous": "#/$defs/MusicTransport",
+              "select": "#/$defs/SelectTrack"
+            },
+            "propertyName": "action"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SelectTrack"
+            },
+            {
+              "$ref": "#/$defs/MusicTransport"
+            }
+          ],
+          "title": "Arguments"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "name": {
+          "const": "control_music",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "name",
+        "arguments"
+      ],
+      "title": "ControlMusicCall",
+      "type": "object"
+    },
     "Coordinates": {
       "additionalProperties": false,
       "properties": {
@@ -1308,6 +1507,67 @@
         "crs"
       ],
       "title": "Coordinates",
+      "type": "object"
+    },
+    "CurrentLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "current_location",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "CurrentLocation",
+      "type": "object"
+    },
+    "DeviceLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "accuracy_m": {
+          "minimum": 0,
+          "title": "Accuracy M",
+          "type": "number"
+        },
+        "captured_at": {
+          "format": "date-time",
+          "title": "Captured At",
+          "type": "string"
+        },
+        "coordinates": {
+          "discriminator": {
+            "mapping": {
+              "GCJ-02": "#/$defs/Coordinates",
+              "WGS84": "#/$defs/WGS84Coordinates"
+            },
+            "propertyName": "crs"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Coordinates"
+            },
+            {
+              "$ref": "#/$defs/WGS84Coordinates"
+            }
+          ],
+          "title": "Coordinates"
+        },
+        "status": {
+          "const": "available",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "coordinates",
+        "captured_at",
+        "accuracy_m"
+      ],
+      "title": "DeviceLocation",
       "type": "object"
     },
     "Diagnostic-Input": {
@@ -1452,7 +1712,34 @@
           "type": "integer"
         },
         "location": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Input",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Input"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
         },
         "sort": {
           "enum": [
@@ -1490,7 +1777,34 @@
           "type": "integer"
         },
         "location": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Output",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Output"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
         },
         "sort": {
           "enum": [
@@ -1544,6 +1858,9 @@
         "quota_exceeded",
         "not_found",
         "no_route",
+        "location_unavailable",
+        "vehicle_stream_changed",
+        "history_cursor_expired",
         "tool_failure",
         "clarification_required",
         "ui_context_invalid",
@@ -1625,6 +1942,17 @@
           ],
           "title": "Input Source",
           "type": "string"
+        },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationContext-Input"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
         },
         "profile": {
           "enum": [
@@ -1748,6 +2076,17 @@
           "title": "Input Source",
           "type": "string"
         },
+        "location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LocationContext-Output"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "profile": {
           "enum": [
             "live",
@@ -1816,6 +2155,7 @@
         "input_source",
         "recording_id",
         "ui",
+        "location",
         "action",
         "profile",
         "domain_profile",
@@ -1839,7 +2179,7 @@
         "initial_state": {
           "anyOf": [
             {
-              "$ref": "#/$defs/VehicleSnapshot"
+              "$ref": "#/$defs/VehicleInitialState"
             },
             {
               "type": "null"
@@ -1888,7 +2228,7 @@
         "initial_state": {
           "anyOf": [
             {
-              "$ref": "#/$defs/VehicleSnapshot"
+              "$ref": "#/$defs/VehicleInitialState"
             },
             {
               "type": "null"
@@ -2013,6 +2353,18 @@
           "title": "Llm Calls",
           "type": "integer"
         },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Tokens"
+        },
         "reply": {
           "maxLength": 2000,
           "minLength": 1,
@@ -2071,6 +2423,7 @@
         "action",
         "actual_calls",
         "input_tokens",
+        "output_tokens",
         "llm_calls",
         "usage_complete",
         "trace",
@@ -2139,6 +2492,18 @@
           "title": "Llm Calls",
           "type": "integer"
         },
+        "output_tokens": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Output Tokens"
+        },
         "reply": {
           "maxLength": 2000,
           "minLength": 1,
@@ -2200,6 +2565,7 @@
         "action",
         "actual_calls",
         "input_tokens",
+        "output_tokens",
         "llm_calls",
         "usage_complete",
         "trace",
@@ -2990,6 +3356,31 @@
       "title": "Gear",
       "type": "string"
     },
+    "GetMusicStateCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/VehicleStateArguments"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "name": {
+          "const": "get_music_state",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "name",
+        "arguments"
+      ],
+      "title": "GetMusicStateCall",
+      "type": "object"
+    },
     "GetVehicleStateCall": {
       "additionalProperties": false,
       "properties": {
@@ -3015,11 +3406,36 @@
       "title": "GetVehicleStateCall",
       "type": "object"
     },
-    "GetWeatherCall": {
+    "GetWeatherCall-Input": {
       "additionalProperties": false,
       "properties": {
         "arguments": {
-          "$ref": "#/$defs/LocationArguments"
+          "$ref": "#/$defs/LocationArguments-Input"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "name": {
+          "const": "get_weather",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "name",
+        "arguments"
+      ],
+      "title": "GetWeatherCall",
+      "type": "object"
+    },
+    "GetWeatherCall-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/LocationArguments-Output"
         },
         "call_id": {
           "format": "uuid",
@@ -3091,11 +3507,38 @@
       "title": "ListScheduleCall",
       "type": "object"
     },
-    "LocationArguments": {
+    "LocationArguments-Input": {
       "additionalProperties": false,
       "properties": {
         "location": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Input",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Input"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
         }
       },
       "required": [
@@ -3104,19 +3547,282 @@
       "title": "LocationArguments",
       "type": "object"
     },
-    "MediaEvent-Input": {
+    "LocationArguments-Output": {
       "additionalProperties": false,
       "properties": {
-        "error": {
+        "location": {
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Output",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Output"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
+        }
+      },
+      "required": [
+        "location"
+      ],
+      "title": "LocationArguments",
+      "type": "object"
+    },
+    "LocationContext-Input": {
+      "additionalProperties": false,
+      "description": "Session-scoped user hints, supplied through a trusted UI path after consent.",
+      "properties": {
+        "device": {
           "anyOf": [
             {
-              "$ref": "#/$defs/ErrorDetail"
+              "discriminator": {
+                "mapping": {
+                  "available": "#/$defs/DeviceLocation",
+                  "unavailable": "#/$defs/LocationUnavailable"
+                },
+                "propertyName": "status"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/DeviceLocation"
+                },
+                {
+                  "$ref": "#/$defs/LocationUnavailable"
+                }
+              ]
             },
             {
               "type": "null"
             }
           ],
-          "default": null
+          "default": null,
+          "title": "Device"
+        },
+        "manual_origin": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "address": "#/$defs/AddressQuery-Input",
+                  "map_pin": "#/$defs/ManualPin",
+                  "place_ref": "#/$defs/PlaceReference",
+                  "poi": "#/$defs/PoiQuery-Input"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AddressQuery-Input"
+                },
+                {
+                  "$ref": "#/$defs/PoiQuery-Input"
+                },
+                {
+                  "$ref": "#/$defs/PlaceReference"
+                },
+                {
+                  "$ref": "#/$defs/ManualPin"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manual Origin"
+        }
+      },
+      "title": "LocationContext",
+      "type": "object"
+    },
+    "LocationContext-Output": {
+      "additionalProperties": false,
+      "description": "Session-scoped user hints, supplied through a trusted UI path after consent.",
+      "properties": {
+        "device": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "available": "#/$defs/DeviceLocation",
+                  "unavailable": "#/$defs/LocationUnavailable"
+                },
+                "propertyName": "status"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/DeviceLocation"
+                },
+                {
+                  "$ref": "#/$defs/LocationUnavailable"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device"
+        },
+        "manual_origin": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "address": "#/$defs/AddressQuery-Output",
+                  "map_pin": "#/$defs/ManualPin",
+                  "place_ref": "#/$defs/PlaceReference",
+                  "poi": "#/$defs/PoiQuery-Output"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/AddressQuery-Output"
+                },
+                {
+                  "$ref": "#/$defs/PoiQuery-Output"
+                },
+                {
+                  "$ref": "#/$defs/PlaceReference"
+                },
+                {
+                  "$ref": "#/$defs/ManualPin"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Manual Origin"
+        }
+      },
+      "required": [
+        "device",
+        "manual_origin"
+      ],
+      "title": "LocationContext",
+      "type": "object"
+    },
+    "LocationUnavailable": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "enum": [
+            "permission_denied",
+            "unavailable",
+            "timeout"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "const": "unavailable",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "title": "LocationUnavailable",
+      "type": "object"
+    },
+    "ManualOrigin": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "manual_origin",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "title": "ManualOrigin",
+      "type": "object"
+    },
+    "ManualPin": {
+      "additionalProperties": false,
+      "properties": {
+        "coordinates": {
+          "discriminator": {
+            "mapping": {
+              "GCJ-02": "#/$defs/Coordinates",
+              "WGS84": "#/$defs/WGS84Coordinates"
+            },
+            "propertyName": "crs"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/Coordinates"
+            },
+            {
+              "$ref": "#/$defs/WGS84Coordinates"
+            }
+          ],
+          "title": "Coordinates"
+        },
+        "kind": {
+          "const": "map_pin",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "coordinates"
+      ],
+      "title": "ManualPin",
+      "type": "object"
+    },
+    "MediaEvent-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "current_track": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Song-Input"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicPlayerReceipt-Input"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "revision": {
           "minimum": 0,
@@ -3131,8 +3837,10 @@
         "status": {
           "enum": [
             "idle",
+            "ready",
             "playing",
             "paused",
+            "ended",
             "error"
           ],
           "title": "Status",
@@ -3150,11 +3858,13 @@
         }
       },
       "required": [
-        "type",
         "session_id",
         "revision",
-        "timestamp",
-        "status"
+        "status",
+        "current_track",
+        "last_receipt",
+        "type",
+        "timestamp"
       ],
       "title": "MediaEvent",
       "type": "object"
@@ -3162,16 +3872,25 @@
     "MediaEvent-Output": {
       "additionalProperties": false,
       "properties": {
-        "error": {
+        "current_track": {
           "anyOf": [
             {
-              "$ref": "#/$defs/ErrorDetail"
+              "$ref": "#/$defs/Song-Output"
             },
             {
               "type": "null"
             }
-          ],
-          "default": null
+          ]
+        },
+        "last_receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicPlayerReceipt-Output"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "revision": {
           "minimum": 0,
@@ -3186,8 +3905,10 @@
         "status": {
           "enum": [
             "idle",
+            "ready",
             "playing",
             "paused",
+            "ended",
             "error"
           ],
           "title": "Status",
@@ -3205,12 +3926,13 @@
         }
       },
       "required": [
-        "type",
         "session_id",
         "revision",
-        "timestamp",
         "status",
-        "error"
+        "current_track",
+        "last_receipt",
+        "type",
+        "timestamp"
       ],
       "title": "MediaEvent",
       "type": "object"
@@ -3684,6 +4406,591 @@
       "title": "ModelToolSchema",
       "type": "object"
     },
+    "MusicAsset": {
+      "additionalProperties": false,
+      "description": "Opaque server inventory handle. Registration verifies local rights or synthetic origin.",
+      "properties": {
+        "asset_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "authorization_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Authorization Id",
+          "type": "string"
+        },
+        "mime_type": {
+          "enum": [
+            "audio/wav",
+            "audio/ogg",
+            "audio/mpeg"
+          ],
+          "title": "Mime Type",
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "authorized_local",
+            "synthetic"
+          ],
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset_id",
+        "source",
+        "authorization_id",
+        "mime_type"
+      ],
+      "title": "MusicAsset",
+      "type": "object"
+    },
+    "MusicControlRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "command": {
+          "discriminator": {
+            "mapping": {
+              "next": "#/$defs/MusicTransport",
+              "pause": "#/$defs/MusicTransport",
+              "play": "#/$defs/MusicTransport",
+              "previous": "#/$defs/MusicTransport",
+              "select": "#/$defs/SelectTrack"
+            },
+            "propertyName": "action"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SelectTrack"
+            },
+            {
+              "$ref": "#/$defs/MusicTransport"
+            }
+          ],
+          "title": "Command"
+        },
+        "request_id": {
+          "format": "uuid",
+          "title": "Request Id",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "request_id",
+        "session_id",
+        "command"
+      ],
+      "title": "MusicControlRequest",
+      "type": "object"
+    },
+    "MusicDispatch-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "based_on_revision": {
+          "minimum": 0,
+          "title": "Based On Revision",
+          "type": "integer"
+        },
+        "command": {
+          "discriminator": {
+            "mapping": {
+              "next": "#/$defs/MusicTransport",
+              "pause": "#/$defs/MusicTransport",
+              "play": "#/$defs/MusicTransport",
+              "previous": "#/$defs/MusicTransport",
+              "select": "#/$defs/SelectTrack"
+            },
+            "propertyName": "action"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SelectTrack"
+            },
+            {
+              "$ref": "#/$defs/MusicTransport"
+            }
+          ],
+          "title": "Command"
+        },
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "music_dispatch",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "pending",
+          "title": "Status",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/PlayerTarget"
+        },
+        "track": {
+          "$ref": "#/$defs/Song-Input"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "command_id",
+        "session_id",
+        "based_on_revision",
+        "command",
+        "target",
+        "track"
+      ],
+      "title": "MusicDispatch",
+      "type": "object"
+    },
+    "MusicDispatch-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "based_on_revision": {
+          "minimum": 0,
+          "title": "Based On Revision",
+          "type": "integer"
+        },
+        "command": {
+          "discriminator": {
+            "mapping": {
+              "next": "#/$defs/MusicTransport",
+              "pause": "#/$defs/MusicTransport",
+              "play": "#/$defs/MusicTransport",
+              "previous": "#/$defs/MusicTransport",
+              "select": "#/$defs/SelectTrack"
+            },
+            "propertyName": "action"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/SelectTrack"
+            },
+            {
+              "$ref": "#/$defs/MusicTransport"
+            }
+          ],
+          "title": "Command"
+        },
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "music_dispatch",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "pending",
+          "title": "Status",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/PlayerTarget"
+        },
+        "track": {
+          "$ref": "#/$defs/Song-Output"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "command_id",
+        "session_id",
+        "based_on_revision",
+        "command",
+        "target",
+        "track"
+      ],
+      "title": "MusicDispatch",
+      "type": "object"
+    },
+    "MusicPlayerReceipt-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "position_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Ms"
+        },
+        "sequence": {
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "loaded",
+            "started",
+            "resumed",
+            "paused",
+            "ended",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/PlayerTarget"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "type": {
+          "const": "music_player_receipt",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "session_id",
+        "command_id",
+        "target",
+        "sequence",
+        "timestamp",
+        "status"
+      ],
+      "title": "MusicPlayerReceipt",
+      "type": "object"
+    },
+    "MusicPlayerReceipt-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "command_id": {
+          "format": "uuid",
+          "title": "Command Id",
+          "type": "string"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "position_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Ms"
+        },
+        "sequence": {
+          "minimum": 0,
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "loaded",
+            "started",
+            "resumed",
+            "paused",
+            "ended",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/PlayerTarget"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "type": {
+          "const": "music_player_receipt",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "session_id",
+        "command_id",
+        "target",
+        "sequence",
+        "timestamp",
+        "status",
+        "position_ms",
+        "error"
+      ],
+      "title": "MusicPlayerReceipt",
+      "type": "object"
+    },
+    "MusicPlayerState-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "current_track": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Song-Input"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicPlayerReceipt-Input"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "idle",
+            "ready",
+            "playing",
+            "paused",
+            "ended",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "revision",
+        "status",
+        "current_track",
+        "last_receipt"
+      ],
+      "title": "MusicPlayerState",
+      "type": "object"
+    },
+    "MusicPlayerState-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "current_track": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Song-Output"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicPlayerReceipt-Output"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "minimum": 0,
+          "title": "Revision",
+          "type": "integer"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "idle",
+            "ready",
+            "playing",
+            "paused",
+            "ended",
+            "error"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "revision",
+        "status",
+        "current_track",
+        "last_receipt"
+      ],
+      "title": "MusicPlayerState",
+      "type": "object"
+    },
+    "MusicStateResult-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "music_state",
+          "title": "Kind",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/MusicPlayerState-Input"
+        }
+      },
+      "required": [
+        "kind",
+        "state"
+      ],
+      "title": "MusicStateResult",
+      "type": "object"
+    },
+    "MusicStateResult-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "music_state",
+          "title": "Kind",
+          "type": "string"
+        },
+        "state": {
+          "$ref": "#/$defs/MusicPlayerState-Output"
+        }
+      },
+      "required": [
+        "kind",
+        "state"
+      ],
+      "title": "MusicStateResult",
+      "type": "object"
+    },
+    "MusicSubscribe": {
+      "additionalProperties": false,
+      "properties": {
+        "player_id": {
+          "format": "uuid",
+          "title": "Player Id",
+          "type": "string"
+        },
+        "session_id": {
+          "format": "uuid",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "music_subscribe",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "session_id",
+        "player_id"
+      ],
+      "title": "MusicSubscribe",
+      "type": "object"
+    },
+    "MusicTransport": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "enum": [
+            "play",
+            "pause",
+            "previous",
+            "next"
+          ],
+          "title": "Action",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action"
+      ],
+      "title": "MusicTransport",
+      "type": "object"
+    },
     "NetworkPolicy": {
       "enum": [
         "none",
@@ -3703,7 +5010,34 @@
           "type": "integer"
         },
         "location": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Input",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Input"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
         },
         "sort": {
           "enum": [
@@ -3732,7 +5066,34 @@
           "type": "integer"
         },
         "location": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Output",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Output"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
         },
         "sort": {
           "enum": [
@@ -3758,6 +5119,7 @@
         "information:read",
         "music:read",
         "music:preview",
+        "music:control",
         "navigation:read",
         "energy:read",
         "parking:read",
@@ -4027,6 +5389,105 @@
       "title": "PlaceCategory",
       "type": "string"
     },
+    "PlaceReference": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "place_ref",
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "entity_id"
+      ],
+      "title": "PlaceReference",
+      "type": "object"
+    },
+    "PlaceResolution-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/ResolvedPlace-Input"
+          },
+          "maxItems": 10,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "kind": {
+          "const": "place_resolution",
+          "title": "Kind",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance-Input"
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "ambiguous",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "provenance",
+        "candidates"
+      ],
+      "title": "PlaceResolution",
+      "type": "object"
+    },
+    "PlaceResolution-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/ResolvedPlace-Output"
+          },
+          "maxItems": 10,
+          "title": "Candidates",
+          "type": "array"
+        },
+        "kind": {
+          "const": "place_resolution",
+          "title": "Kind",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance-Output"
+        },
+        "status": {
+          "enum": [
+            "resolved",
+            "ambiguous",
+            "not_found"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "status",
+        "provenance",
+        "candidates"
+      ],
+      "title": "PlaceResolution",
+      "type": "object"
+    },
     "PlaceSearchArguments-Input": {
       "additionalProperties": false,
       "properties": {
@@ -4047,7 +5508,34 @@
           "type": "integer"
         },
         "location": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Input",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Input"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
         },
         "radius_m": {
           "default": 3000,
@@ -4084,7 +5572,34 @@
           "type": "integer"
         },
         "location": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Output",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Output"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Location"
         },
         "radius_m": {
           "default": 3000,
@@ -4159,6 +5674,7 @@
         "call": {
           "discriminator": {
             "mapping": {
+              "control_music": "#/$defs/ControlMusicCall",
               "find_contacts": "#/$defs/FindContactsCall-Input",
               "find_energy_stations": "#/$defs/FindEnergyStationsCall-Input",
               "find_parking": "#/$defs/FindParkingCall-Input",
@@ -4166,16 +5682,19 @@
               "find_playlists": "#/$defs/FindPlaylistsCall-Input",
               "find_songs": "#/$defs/FindSongsCall-Input",
               "find_tickets": "#/$defs/FindTicketsCall-Input",
+              "get_music_state": "#/$defs/GetMusicStateCall",
               "get_vehicle_state": "#/$defs/GetVehicleStateCall",
-              "get_weather": "#/$defs/GetWeatherCall",
+              "get_weather": "#/$defs/GetWeatherCall-Input",
               "list_diagnostics": "#/$defs/ListDiagnosticsCall",
               "list_schedule": "#/$defs/ListScheduleCall",
               "plan_route": "#/$defs/PlanRouteCall-Input",
               "preview_song": "#/$defs/PreviewSongCall",
               "quote_tickets": "#/$defs/QuoteTicketsCall",
+              "resolve_place": "#/$defs/ResolvePlaceCall-Input",
               "set_air_conditioning": "#/$defs/SetAirConditioningCall",
               "set_ambient_light": "#/$defs/SetAmbientLightCall",
               "set_defog": "#/$defs/SetDefogCall",
+              "set_dehumidification": "#/$defs/SetDehumidificationCall",
               "set_driver_seat_heating": "#/$defs/SetDriverSeatHeatingCall",
               "set_driver_temperature": "#/$defs/SetDriverTemperatureCall",
               "set_fan_level": "#/$defs/SetFanLevelCall",
@@ -4216,13 +5735,16 @@
               "$ref": "#/$defs/SetAirConditioningCall"
             },
             {
+              "$ref": "#/$defs/SetDehumidificationCall"
+            },
+            {
               "$ref": "#/$defs/SetDefogCall"
             },
             {
               "$ref": "#/$defs/SetWindowCall"
             },
             {
-              "$ref": "#/$defs/GetWeatherCall"
+              "$ref": "#/$defs/GetWeatherCall-Input"
             },
             {
               "$ref": "#/$defs/FindPlacesCall-Input"
@@ -4235,6 +5757,15 @@
             },
             {
               "$ref": "#/$defs/PreviewSongCall"
+            },
+            {
+              "$ref": "#/$defs/GetMusicStateCall"
+            },
+            {
+              "$ref": "#/$defs/ControlMusicCall"
+            },
+            {
+              "$ref": "#/$defs/ResolvePlaceCall-Input"
             },
             {
               "$ref": "#/$defs/PlanRouteCall-Input"
@@ -4315,6 +5846,7 @@
         "call": {
           "discriminator": {
             "mapping": {
+              "control_music": "#/$defs/ControlMusicCall",
               "find_contacts": "#/$defs/FindContactsCall-Output",
               "find_energy_stations": "#/$defs/FindEnergyStationsCall-Output",
               "find_parking": "#/$defs/FindParkingCall-Output",
@@ -4322,16 +5854,19 @@
               "find_playlists": "#/$defs/FindPlaylistsCall-Output",
               "find_songs": "#/$defs/FindSongsCall-Output",
               "find_tickets": "#/$defs/FindTicketsCall-Output",
+              "get_music_state": "#/$defs/GetMusicStateCall",
               "get_vehicle_state": "#/$defs/GetVehicleStateCall",
-              "get_weather": "#/$defs/GetWeatherCall",
+              "get_weather": "#/$defs/GetWeatherCall-Output",
               "list_diagnostics": "#/$defs/ListDiagnosticsCall",
               "list_schedule": "#/$defs/ListScheduleCall",
               "plan_route": "#/$defs/PlanRouteCall-Output",
               "preview_song": "#/$defs/PreviewSongCall",
               "quote_tickets": "#/$defs/QuoteTicketsCall",
+              "resolve_place": "#/$defs/ResolvePlaceCall-Output",
               "set_air_conditioning": "#/$defs/SetAirConditioningCall",
               "set_ambient_light": "#/$defs/SetAmbientLightCall",
               "set_defog": "#/$defs/SetDefogCall",
+              "set_dehumidification": "#/$defs/SetDehumidificationCall",
               "set_driver_seat_heating": "#/$defs/SetDriverSeatHeatingCall",
               "set_driver_temperature": "#/$defs/SetDriverTemperatureCall",
               "set_fan_level": "#/$defs/SetFanLevelCall",
@@ -4372,13 +5907,16 @@
               "$ref": "#/$defs/SetAirConditioningCall"
             },
             {
+              "$ref": "#/$defs/SetDehumidificationCall"
+            },
+            {
               "$ref": "#/$defs/SetDefogCall"
             },
             {
               "$ref": "#/$defs/SetWindowCall"
             },
             {
-              "$ref": "#/$defs/GetWeatherCall"
+              "$ref": "#/$defs/GetWeatherCall-Output"
             },
             {
               "$ref": "#/$defs/FindPlacesCall-Output"
@@ -4391,6 +5929,15 @@
             },
             {
               "$ref": "#/$defs/PreviewSongCall"
+            },
+            {
+              "$ref": "#/$defs/GetMusicStateCall"
+            },
+            {
+              "$ref": "#/$defs/ControlMusicCall"
+            },
+            {
+              "$ref": "#/$defs/ResolvePlaceCall-Output"
             },
             {
               "$ref": "#/$defs/PlanRouteCall-Output"
@@ -4622,6 +6169,35 @@
       "title": "PlaybackReceipt",
       "type": "object"
     },
+    "PlayerTarget": {
+      "additionalProperties": false,
+      "properties": {
+        "playback_id": {
+          "format": "uuid",
+          "title": "Playback Id",
+          "type": "string"
+        },
+        "player_id": {
+          "format": "uuid",
+          "title": "Player Id",
+          "type": "string"
+        },
+        "track_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Track Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "player_id",
+        "playback_id",
+        "track_id"
+      ],
+      "title": "PlayerTarget",
+      "type": "object"
+    },
     "Playlist-Input": {
       "additionalProperties": false,
       "properties": {
@@ -4706,6 +6282,79 @@
         "songs"
       ],
       "title": "Playlist",
+      "type": "object"
+    },
+    "PoiQuery-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "city_hint": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City Hint"
+        },
+        "kind": {
+          "const": "poi",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text"
+      ],
+      "title": "PoiQuery",
+      "type": "object"
+    },
+    "PoiQuery-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "city_hint": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "City Hint"
+        },
+        "kind": {
+          "const": "poi",
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "city_hint"
+      ],
+      "title": "PoiQuery",
       "type": "object"
     },
     "Preference": {
@@ -5023,6 +6672,7 @@
               "diagnostic": "#/$defs/Diagnostic-Input",
               "place": "#/$defs/Place-Input",
               "playlist": "#/$defs/Playlist-Input",
+              "resolved_place": "#/$defs/ResolvedPlace-Input",
               "route": "#/$defs/Route-Input",
               "schedule": "#/$defs/ScheduleItem-Input",
               "song": "#/$defs/Song-Input",
@@ -5034,6 +6684,9 @@
           "oneOf": [
             {
               "$ref": "#/$defs/Place-Input"
+            },
+            {
+              "$ref": "#/$defs/ResolvedPlace-Input"
             },
             {
               "$ref": "#/$defs/Weather-Input"
@@ -5091,6 +6744,7 @@
               "diagnostic": "#/$defs/Diagnostic-Output",
               "place": "#/$defs/Place-Output",
               "playlist": "#/$defs/Playlist-Output",
+              "resolved_place": "#/$defs/ResolvedPlace-Output",
               "route": "#/$defs/Route-Output",
               "schedule": "#/$defs/ScheduleItem-Output",
               "song": "#/$defs/Song-Output",
@@ -5102,6 +6756,9 @@
           "oneOf": [
             {
               "$ref": "#/$defs/Place-Output"
+            },
+            {
+              "$ref": "#/$defs/ResolvedPlace-Output"
             },
             {
               "$ref": "#/$defs/Weather-Output"
@@ -5194,6 +6851,228 @@
       "title": "RememberedTask",
       "type": "object"
     },
+    "ResolvePlaceArguments-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Input",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Input"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            }
+          ],
+          "title": "Query"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "ResolvePlaceArguments",
+      "type": "object"
+    },
+    "ResolvePlaceArguments-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Output",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Output"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            }
+          ],
+          "title": "Query"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "ResolvePlaceArguments",
+      "type": "object"
+    },
+    "ResolvePlaceCall-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/ResolvePlaceArguments-Input"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "name": {
+          "const": "resolve_place",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "name",
+        "arguments"
+      ],
+      "title": "ResolvePlaceCall",
+      "type": "object"
+    },
+    "ResolvePlaceCall-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/ResolvePlaceArguments-Output"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "name": {
+          "const": "resolve_place",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "name",
+        "arguments"
+      ],
+      "title": "ResolvePlaceCall",
+      "type": "object"
+    },
+    "ResolvedPlace-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "formatted_address": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Formatted Address",
+          "type": "string"
+        },
+        "kind": {
+          "const": "resolved_place",
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/Coordinates"
+        },
+        "match_type": {
+          "enum": [
+            "address",
+            "poi"
+          ],
+          "title": "Match Type",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance-Input"
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "provenance",
+        "kind",
+        "match_type",
+        "formatted_address",
+        "location"
+      ],
+      "title": "ResolvedPlace",
+      "type": "object"
+    },
+    "ResolvedPlace-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "formatted_address": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Formatted Address",
+          "type": "string"
+        },
+        "kind": {
+          "const": "resolved_place",
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "$ref": "#/$defs/Coordinates"
+        },
+        "match_type": {
+          "enum": [
+            "address",
+            "poi"
+          ],
+          "title": "Match Type",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance-Output"
+        }
+      },
+      "required": [
+        "entity_id",
+        "name",
+        "provenance",
+        "kind",
+        "match_type",
+        "formatted_address",
+        "location"
+      ],
+      "title": "ResolvedPlace",
+      "type": "object"
+    },
     "ResultList-Input": {
       "additionalProperties": false,
       "properties": {
@@ -5205,6 +7084,7 @@
                 "diagnostic": "#/$defs/Diagnostic-Input",
                 "place": "#/$defs/Place-Input",
                 "playlist": "#/$defs/Playlist-Input",
+                "resolved_place": "#/$defs/ResolvedPlace-Input",
                 "route": "#/$defs/Route-Input",
                 "schedule": "#/$defs/ScheduleItem-Input",
                 "song": "#/$defs/Song-Input",
@@ -5216,6 +7096,9 @@
             "oneOf": [
               {
                 "$ref": "#/$defs/Place-Input"
+              },
+              {
+                "$ref": "#/$defs/ResolvedPlace-Input"
               },
               {
                 "$ref": "#/$defs/Weather-Input"
@@ -5275,6 +7158,7 @@
                 "diagnostic": "#/$defs/Diagnostic-Output",
                 "place": "#/$defs/Place-Output",
                 "playlist": "#/$defs/Playlist-Output",
+                "resolved_place": "#/$defs/ResolvedPlace-Output",
                 "route": "#/$defs/Route-Output",
                 "schedule": "#/$defs/ScheduleItem-Output",
                 "song": "#/$defs/Song-Output",
@@ -5286,6 +7170,9 @@
             "oneOf": [
               {
                 "$ref": "#/$defs/Place-Output"
+              },
+              {
+                "$ref": "#/$defs/ResolvedPlace-Output"
               },
               {
                 "$ref": "#/$defs/Weather-Output"
@@ -5357,6 +7244,22 @@
           "title": "Entity Id",
           "type": "string"
         },
+        "geometry": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Coordinates"
+              },
+              "maxItems": 20000,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Geometry"
+        },
         "kind": {
           "const": "route",
           "title": "Kind",
@@ -5374,6 +7277,15 @@
         "provenance": {
           "$ref": "#/$defs/Provenance-Input"
         },
+        "segments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RouteSegment-Input"
+          },
+          "maxItems": 512,
+          "title": "Segments",
+          "type": "array"
+        },
         "traffic": {
           "enum": [
             "unknown",
@@ -5383,6 +7295,19 @@
           ],
           "title": "Traffic",
           "type": "string"
+        },
+        "traffic_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Traffic Observed At"
         },
         "waypoints": {
           "default": [],
@@ -5403,7 +7328,8 @@
         "destination",
         "distance_m",
         "duration_s",
-        "traffic"
+        "traffic",
+        "geometry"
       ],
       "title": "Route",
       "type": "object"
@@ -5431,6 +7357,22 @@
           "title": "Entity Id",
           "type": "string"
         },
+        "geometry": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Coordinates"
+              },
+              "maxItems": 20000,
+              "minItems": 2,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Geometry"
+        },
         "kind": {
           "const": "route",
           "title": "Kind",
@@ -5448,6 +7390,15 @@
         "provenance": {
           "$ref": "#/$defs/Provenance-Output"
         },
+        "segments": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RouteSegment-Output"
+          },
+          "maxItems": 512,
+          "title": "Segments",
+          "type": "array"
+        },
         "traffic": {
           "enum": [
             "unknown",
@@ -5457,6 +7408,19 @@
           ],
           "title": "Traffic",
           "type": "string"
+        },
+        "traffic_observed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Traffic Observed At"
         },
         "waypoints": {
           "default": [],
@@ -5478,7 +7442,10 @@
         "waypoints",
         "distance_m",
         "duration_s",
-        "traffic"
+        "traffic",
+        "geometry",
+        "segments",
+        "traffic_observed_at"
       ],
       "title": "Route",
       "type": "object"
@@ -5487,15 +7454,86 @@
       "additionalProperties": false,
       "properties": {
         "destination": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Input",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Input"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            }
+          ],
+          "title": "Destination"
+        },
+        "max_routes": {
+          "default": 1,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Routes",
+          "type": "integer"
         },
         "origin": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Input",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Input"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Origin"
         },
         "waypoints": {
           "default": [],
           "items": {
-            "$ref": "#/$defs/Coordinates"
+            "discriminator": {
+              "mapping": {
+                "address": "#/$defs/AddressQuery-Input",
+                "place_ref": "#/$defs/PlaceReference",
+                "poi": "#/$defs/PoiQuery-Input"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AddressQuery-Input"
+              },
+              {
+                "$ref": "#/$defs/PoiQuery-Input"
+              },
+              {
+                "$ref": "#/$defs/PlaceReference"
+              }
+            ]
           },
           "maxItems": 5,
           "title": "Waypoints",
@@ -5513,15 +7551,86 @@
       "additionalProperties": false,
       "properties": {
         "destination": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Output",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Output"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            }
+          ],
+          "title": "Destination"
+        },
+        "max_routes": {
+          "default": 1,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Routes",
+          "type": "integer"
         },
         "origin": {
-          "$ref": "#/$defs/Coordinates"
+          "discriminator": {
+            "mapping": {
+              "address": "#/$defs/AddressQuery-Output",
+              "current_location": "#/$defs/CurrentLocation",
+              "manual_origin": "#/$defs/ManualOrigin",
+              "place_ref": "#/$defs/PlaceReference",
+              "poi": "#/$defs/PoiQuery-Output"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/AddressQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PoiQuery-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceReference"
+            },
+            {
+              "$ref": "#/$defs/CurrentLocation"
+            },
+            {
+              "$ref": "#/$defs/ManualOrigin"
+            }
+          ],
+          "title": "Origin"
         },
         "waypoints": {
           "default": [],
           "items": {
-            "$ref": "#/$defs/Coordinates"
+            "discriminator": {
+              "mapping": {
+                "address": "#/$defs/AddressQuery-Output",
+                "place_ref": "#/$defs/PlaceReference",
+                "poi": "#/$defs/PoiQuery-Output"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/AddressQuery-Output"
+              },
+              {
+                "$ref": "#/$defs/PoiQuery-Output"
+              },
+              {
+                "$ref": "#/$defs/PlaceReference"
+              }
+            ]
           },
           "maxItems": 5,
           "title": "Waypoints",
@@ -5531,9 +7640,251 @@
       "required": [
         "origin",
         "destination",
-        "waypoints"
+        "waypoints",
+        "max_routes"
       ],
       "title": "RouteArguments",
+      "type": "object"
+    },
+    "RouteOptions-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "route_options",
+          "title": "Kind",
+          "type": "string"
+        },
+        "routes": {
+          "items": {
+            "$ref": "#/$defs/Route-Input"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Routes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "routes"
+      ],
+      "title": "RouteOptions",
+      "type": "object"
+    },
+    "RouteOptions-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "route_options",
+          "title": "Kind",
+          "type": "string"
+        },
+        "routes": {
+          "items": {
+            "$ref": "#/$defs/Route-Output"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Routes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "routes"
+      ],
+      "title": "RouteOptions",
+      "type": "object"
+    },
+    "RouteSegment-Input": {
+      "additionalProperties": false,
+      "description": "Inclusive point indices into the provider's ordered geometry.",
+      "properties": {
+        "distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distance M"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration S"
+        },
+        "from_index": {
+          "minimum": 0,
+          "title": "From Index",
+          "type": "integer"
+        },
+        "instruction": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instruction"
+        },
+        "road_name": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Road Name"
+        },
+        "to_index": {
+          "minimum": 0,
+          "title": "To Index",
+          "type": "integer"
+        },
+        "traffic": {
+          "anyOf": [
+            {
+              "enum": [
+                "unknown",
+                "clear",
+                "slow",
+                "congested"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Traffic"
+        }
+      },
+      "required": [
+        "from_index",
+        "to_index",
+        "distance_m",
+        "duration_s"
+      ],
+      "title": "RouteSegment",
+      "type": "object"
+    },
+    "RouteSegment-Output": {
+      "additionalProperties": false,
+      "description": "Inclusive point indices into the provider's ordered geometry.",
+      "properties": {
+        "distance_m": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Distance M"
+        },
+        "duration_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Duration S"
+        },
+        "from_index": {
+          "minimum": 0,
+          "title": "From Index",
+          "type": "integer"
+        },
+        "instruction": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Instruction"
+        },
+        "road_name": {
+          "anyOf": [
+            {
+              "maxLength": 2000,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Road Name"
+        },
+        "to_index": {
+          "minimum": 0,
+          "title": "To Index",
+          "type": "integer"
+        },
+        "traffic": {
+          "anyOf": [
+            {
+              "enum": [
+                "unknown",
+                "clear",
+                "slow",
+                "congested"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Traffic"
+        }
+      },
+      "required": [
+        "from_index",
+        "to_index",
+        "distance_m",
+        "duration_s",
+        "road_name",
+        "instruction",
+        "traffic"
+      ],
+      "title": "RouteSegment",
       "type": "object"
     },
     "RunMode": {
@@ -5836,6 +8187,29 @@
       "title": "SeatHeatingArguments",
       "type": "object"
     },
+    "SelectTrack": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "const": "select",
+          "title": "Action",
+          "type": "string"
+        },
+        "track_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Track Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "action",
+        "track_id"
+      ],
+      "title": "SelectTrack",
+      "type": "object"
+    },
     "ServerResultSet": {
       "additionalProperties": false,
       "properties": {
@@ -5993,6 +8367,31 @@
         "arguments"
       ],
       "title": "SetDefogCall",
+      "type": "object"
+    },
+    "SetDehumidificationCall": {
+      "additionalProperties": false,
+      "properties": {
+        "arguments": {
+          "$ref": "#/$defs/SwitchArguments"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "name": {
+          "const": "set_dehumidification",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "name",
+        "arguments"
+      ],
+      "title": "SetDehumidificationCall",
       "type": "object"
     },
     "SetDriverSeatHeatingCall": {
@@ -6190,6 +8589,7 @@
       "enum": [
         "none",
         "vehicle_write",
+        "media_control",
         "local_simulation"
       ],
       "title": "SideEffect",
@@ -6398,6 +8798,17 @@
           "title": "Artist",
           "type": "string"
         },
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicAsset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "duration_s": {
           "anyOf": [
             {
@@ -6430,7 +8841,6 @@
           "type": "string"
         },
         "playback_allowed": {
-          "const": false,
           "default": false,
           "title": "Playback Allowed",
           "type": "boolean"
@@ -6472,6 +8882,17 @@
           "title": "Artist",
           "type": "string"
         },
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MusicAsset"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
         "duration_s": {
           "anyOf": [
             {
@@ -6504,7 +8925,6 @@
           "type": "string"
         },
         "playback_allowed": {
-          "const": false,
           "default": false,
           "title": "Playback Allowed",
           "type": "boolean"
@@ -6521,7 +8941,8 @@
         "artist",
         "album",
         "duration_s",
-        "playback_allowed"
+        "playback_allowed",
+        "asset"
       ],
       "title": "Song",
       "type": "object"
@@ -7069,9 +9490,14 @@
               "contact": "#/$defs/Contact-Input",
               "diagnostic": "#/$defs/Diagnostic-Input",
               "list": "#/$defs/ResultList-Input",
+              "music_dispatch": "#/$defs/MusicDispatch-Input",
+              "music_state": "#/$defs/MusicStateResult-Input",
               "place": "#/$defs/Place-Input",
+              "place_resolution": "#/$defs/PlaceResolution-Input",
               "playlist": "#/$defs/Playlist-Input",
+              "resolved_place": "#/$defs/ResolvedPlace-Input",
               "route": "#/$defs/Route-Input",
+              "route_options": "#/$defs/RouteOptions-Input",
               "schedule": "#/$defs/ScheduleItem-Input",
               "simulation": "#/$defs/SimulationReceipt-Input",
               "song": "#/$defs/Song-Input",
@@ -7092,7 +9518,16 @@
               "$ref": "#/$defs/Place-Input"
             },
             {
+              "$ref": "#/$defs/ResolvedPlace-Input"
+            },
+            {
+              "$ref": "#/$defs/PlaceResolution-Input"
+            },
+            {
               "$ref": "#/$defs/Route-Input"
+            },
+            {
+              "$ref": "#/$defs/RouteOptions-Input"
             },
             {
               "$ref": "#/$defs/Song-Input"
@@ -7117,6 +9552,12 @@
             },
             {
               "$ref": "#/$defs/SimulationReceipt-Input"
+            },
+            {
+              "$ref": "#/$defs/MusicDispatch-Input"
+            },
+            {
+              "$ref": "#/$defs/MusicStateResult-Input"
             }
           ],
           "title": "Result"
@@ -7155,9 +9596,14 @@
               "contact": "#/$defs/Contact-Output",
               "diagnostic": "#/$defs/Diagnostic-Output",
               "list": "#/$defs/ResultList-Output",
+              "music_dispatch": "#/$defs/MusicDispatch-Output",
+              "music_state": "#/$defs/MusicStateResult-Output",
               "place": "#/$defs/Place-Output",
+              "place_resolution": "#/$defs/PlaceResolution-Output",
               "playlist": "#/$defs/Playlist-Output",
+              "resolved_place": "#/$defs/ResolvedPlace-Output",
               "route": "#/$defs/Route-Output",
+              "route_options": "#/$defs/RouteOptions-Output",
               "schedule": "#/$defs/ScheduleItem-Output",
               "simulation": "#/$defs/SimulationReceipt-Output",
               "song": "#/$defs/Song-Output",
@@ -7178,7 +9624,16 @@
               "$ref": "#/$defs/Place-Output"
             },
             {
+              "$ref": "#/$defs/ResolvedPlace-Output"
+            },
+            {
+              "$ref": "#/$defs/PlaceResolution-Output"
+            },
+            {
               "$ref": "#/$defs/Route-Output"
+            },
+            {
+              "$ref": "#/$defs/RouteOptions-Output"
             },
             {
               "$ref": "#/$defs/Song-Output"
@@ -7203,6 +9658,12 @@
             },
             {
               "$ref": "#/$defs/SimulationReceipt-Output"
+            },
+            {
+              "$ref": "#/$defs/MusicDispatch-Output"
+            },
+            {
+              "$ref": "#/$defs/MusicStateResult-Output"
             }
           ],
           "title": "Result"
@@ -7423,9 +9884,39 @@
       "title": "UIReference",
       "type": "object"
     },
+    "VehicleCursor": {
+      "additionalProperties": false,
+      "properties": {
+        "stream_id": {
+          "format": "uuid",
+          "title": "Stream Id",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "stream_id",
+        "version"
+      ],
+      "title": "VehicleCursor",
+      "type": "object"
+    },
     "VehicleEvent": {
       "additionalProperties": false,
       "properties": {
+        "reason": {
+          "enum": [
+            "initial",
+            "reconnect",
+            "update"
+          ],
+          "title": "Reason",
+          "type": "string"
+        },
         "state": {
           "$ref": "#/$defs/VehicleSnapshot"
         },
@@ -7442,141 +9933,59 @@
       },
       "required": [
         "type",
+        "reason",
         "timestamp",
         "state"
       ],
       "title": "VehicleEvent",
       "type": "object"
     },
-    "VehicleResult-Input": {
+    "VehicleHistory": {
       "additionalProperties": false,
+      "description": "An ordered retained page after the supplied cursor, ending at or before the current snapshot.",
       "properties": {
-        "air_conditioning_on": {
+        "after": {
+          "$ref": "#/$defs/VehicleCursor"
+        },
+        "next_after": {
           "anyOf": [
             {
-              "type": "boolean"
+              "$ref": "#/$defs/VehicleCursor"
             },
             {
               "type": "null"
             }
-          ],
-          "default": null,
-          "title": "Air Conditioning On"
+          ]
         },
-        "defog_on": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Defog On"
-        },
-        "kind": {
-          "const": "vehicle",
-          "title": "Kind",
-          "type": "string"
-        },
-        "provenance": {
-          "$ref": "#/$defs/Provenance-Input"
+        "operations": {
+          "items": {
+            "$ref": "#/$defs/VehicleOperation"
+          },
+          "maxItems": 100,
+          "title": "Operations",
+          "type": "array"
         },
         "state": {
           "$ref": "#/$defs/VehicleSnapshot"
-        },
-        "window_open_percent": {
-          "anyOf": [
-            {
-              "maximum": 100,
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Window Open Percent"
         }
       },
       "required": [
-        "kind",
-        "provenance",
-        "state"
-      ],
-      "title": "VehicleResult",
-      "type": "object"
-    },
-    "VehicleResult-Output": {
-      "additionalProperties": false,
-      "properties": {
-        "air_conditioning_on": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Air Conditioning On"
-        },
-        "defog_on": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Defog On"
-        },
-        "kind": {
-          "const": "vehicle",
-          "title": "Kind",
-          "type": "string"
-        },
-        "provenance": {
-          "$ref": "#/$defs/Provenance-Output"
-        },
-        "state": {
-          "$ref": "#/$defs/VehicleSnapshot"
-        },
-        "window_open_percent": {
-          "anyOf": [
-            {
-              "maximum": 100,
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Window Open Percent"
-        }
-      },
-      "required": [
-        "kind",
-        "provenance",
+        "after",
         "state",
-        "air_conditioning_on",
-        "defog_on",
-        "window_open_percent"
+        "operations",
+        "next_after"
       ],
-      "title": "VehicleResult",
+      "title": "VehicleHistory",
       "type": "object"
     },
-    "VehicleSnapshot": {
+    "VehicleInitialState": {
       "additionalProperties": false,
-      "description": "Full authoritative wire snapshot, with the same public fields as v1.",
+      "description": "State values only. A sandbox can propose them, and only the server assigns identity and version.",
       "properties": {
+        "air_conditioning_on": {
+          "title": "Air Conditioning On",
+          "type": "boolean"
+        },
         "ambient_light_on": {
           "title": "Ambient Light On",
           "type": "boolean"
@@ -7586,6 +9995,14 @@
           "minimum": 0,
           "title": "Battery Percent",
           "type": "integer"
+        },
+        "defog_on": {
+          "title": "Defog On",
+          "type": "boolean"
+        },
+        "dehumidification_on": {
+          "title": "Dehumidification On",
+          "type": "boolean"
         },
         "driver_seat_heating_level": {
           "maximum": 3,
@@ -7630,15 +10047,18 @@
           "title": "Speed Kph",
           "type": "number"
         },
-        "timestamp": {
-          "format": "date-time",
-          "title": "Timestamp",
-          "type": "string"
-        },
-        "version": {
-          "minimum": 0,
-          "title": "Version",
-          "type": "integer"
+        "window_open_percent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Window Open Percent"
         }
       },
       "required": [
@@ -7648,12 +10068,211 @@
         "driver_temperature_c",
         "passenger_temperature_c",
         "media_playing",
-        "version",
-        "timestamp",
         "fan_level",
         "driver_seat_heating_level",
         "ambient_light_on",
-        "media_volume"
+        "media_volume",
+        "air_conditioning_on",
+        "dehumidification_on",
+        "defog_on",
+        "window_open_percent"
+      ],
+      "title": "VehicleInitialState",
+      "type": "object"
+    },
+    "VehicleOperation": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "$ref": "#/$defs/VehicleSnapshot"
+        },
+        "before": {
+          "$ref": "#/$defs/VehicleSnapshot"
+        },
+        "call_id": {
+          "format": "uuid",
+          "title": "Call Id",
+          "type": "string"
+        },
+        "tool_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Tool Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "tool_id",
+        "before",
+        "after"
+      ],
+      "title": "VehicleOperation",
+      "type": "object"
+    },
+    "VehicleResult-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "vehicle",
+          "title": "Kind",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance-Input"
+        },
+        "state": {
+          "$ref": "#/$defs/VehicleSnapshot"
+        }
+      },
+      "required": [
+        "kind",
+        "provenance",
+        "state"
+      ],
+      "title": "VehicleResult",
+      "type": "object"
+    },
+    "VehicleResult-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "vehicle",
+          "title": "Kind",
+          "type": "string"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance-Output"
+        },
+        "state": {
+          "$ref": "#/$defs/VehicleSnapshot"
+        }
+      },
+      "required": [
+        "kind",
+        "provenance",
+        "state"
+      ],
+      "title": "VehicleResult",
+      "type": "object"
+    },
+    "VehicleSnapshot": {
+      "additionalProperties": false,
+      "description": "One full authoritative v2 state, including at initialization and reconnect.",
+      "properties": {
+        "air_conditioning_on": {
+          "title": "Air Conditioning On",
+          "type": "boolean"
+        },
+        "ambient_light_on": {
+          "title": "Ambient Light On",
+          "type": "boolean"
+        },
+        "battery_percent": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Battery Percent",
+          "type": "integer"
+        },
+        "defog_on": {
+          "title": "Defog On",
+          "type": "boolean"
+        },
+        "dehumidification_on": {
+          "title": "Dehumidification On",
+          "type": "boolean"
+        },
+        "driver_seat_heating_level": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Driver Seat Heating Level",
+          "type": "integer"
+        },
+        "driver_temperature_c": {
+          "maximum": 30,
+          "minimum": 16,
+          "title": "Driver Temperature C",
+          "type": "integer"
+        },
+        "fan_level": {
+          "maximum": 5,
+          "minimum": 0,
+          "title": "Fan Level",
+          "type": "integer"
+        },
+        "gear": {
+          "$ref": "#/$defs/Gear"
+        },
+        "media_playing": {
+          "title": "Media Playing",
+          "type": "boolean"
+        },
+        "media_volume": {
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Media Volume",
+          "type": "integer"
+        },
+        "passenger_temperature_c": {
+          "maximum": 30,
+          "minimum": 16,
+          "title": "Passenger Temperature C",
+          "type": "integer"
+        },
+        "speed_kph": {
+          "maximum": 300,
+          "minimum": 0,
+          "title": "Speed Kph",
+          "type": "number"
+        },
+        "stream_id": {
+          "format": "uuid",
+          "title": "Stream Id",
+          "type": "string"
+        },
+        "timestamp": {
+          "format": "date-time",
+          "title": "Timestamp",
+          "type": "string"
+        },
+        "version": {
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        },
+        "window_open_percent": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Window Open Percent"
+        }
+      },
+      "required": [
+        "stream_id",
+        "version",
+        "speed_kph",
+        "gear",
+        "battery_percent",
+        "driver_temperature_c",
+        "passenger_temperature_c",
+        "media_playing",
+        "fan_level",
+        "driver_seat_heating_level",
+        "ambient_light_on",
+        "media_volume",
+        "air_conditioning_on",
+        "dehumidification_on",
+        "defog_on",
+        "window_open_percent",
+        "timestamp"
       ],
       "title": "VehicleSnapshot",
       "type": "object"
@@ -7663,6 +10282,59 @@
       "description": "Arguments for get_vehicle_state.",
       "properties": {},
       "title": "VehicleStateArguments",
+      "type": "object"
+    },
+    "VehicleSubscribe-Input": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VehicleCursor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "type": {
+          "const": "vehicle_subscribe",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "VehicleSubscribe",
+      "type": "object"
+    },
+    "VehicleSubscribe-Output": {
+      "additionalProperties": false,
+      "properties": {
+        "after": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/VehicleCursor"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "type": {
+          "const": "vehicle_subscribe",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "after"
+      ],
+      "title": "VehicleSubscribe",
       "type": "object"
     },
     "VehicleTransition": {
@@ -7688,14 +10360,22 @@
           "format": "uuid",
           "title": "Session Id",
           "type": "string"
+        },
+        "tool_id": {
+          "maxLength": 80,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "title": "Tool Id",
+          "type": "string"
         }
       },
       "required": [
-        "session_id",
-        "recorded_at",
         "call_id",
+        "tool_id",
         "before",
-        "after"
+        "after",
+        "session_id",
+        "recorded_at"
       ],
       "title": "VehicleTransition",
       "type": "object"
@@ -7724,7 +10404,8 @@
               "eta",
               "price",
               "artist",
-              "category"
+              "category",
+              "address"
             ],
             "type": "string"
           },
@@ -7739,6 +10420,35 @@
         "properties"
       ],
       "title": "VisibleEntity",
+      "type": "object"
+    },
+    "WGS84Coordinates": {
+      "additionalProperties": false,
+      "properties": {
+        "crs": {
+          "const": "WGS84",
+          "title": "Crs",
+          "type": "string"
+        },
+        "latitude": {
+          "maximum": 90,
+          "minimum": -90,
+          "title": "Latitude",
+          "type": "number"
+        },
+        "longitude": {
+          "maximum": 180,
+          "minimum": -180,
+          "title": "Longitude",
+          "type": "number"
+        }
+      },
+      "required": [
+        "longitude",
+        "latitude",
+        "crs"
+      ],
+      "title": "WGS84Coordinates",
       "type": "object"
     },
     "Weather-Input": {

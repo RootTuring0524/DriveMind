@@ -32,16 +32,12 @@
   },
   "get_weather": {
     "location": {
-      "longitude": 116.4,
-      "latitude": 39.9,
-      "crs": "GCJ-02"
+      "kind": "current_location"
     }
   },
   "find_places": {
     "location": {
-      "longitude": 116.4,
-      "latitude": 39.9,
-      "crs": "GCJ-02"
+      "kind": "current_location"
     },
     "category": "hospital"
   },
@@ -56,30 +52,24 @@
   },
   "plan_route": {
     "origin": {
-      "longitude": 116.4,
-      "latitude": 39.9,
-      "crs": "GCJ-02"
+      "kind": "manual_origin"
     },
     "destination": {
-      "longitude": 116.4,
-      "latitude": 39.8,
-      "crs": "GCJ-02"
-    }
+      "kind": "place_ref",
+      "entity_id": "place_dest"
+    },
+    "max_routes": 2
   },
   "find_energy_stations": {
     "location": {
-      "longitude": 116.4,
-      "latitude": 39.9,
-      "crs": "GCJ-02"
+      "kind": "current_location"
     },
     "category": "charging",
     "sort": "eta"
   },
   "find_parking": {
     "location": {
-      "longitude": 116.4,
-      "latitude": 39.9,
-      "crs": "GCJ-02"
+      "kind": "current_location"
     },
     "sort": "price"
   },
@@ -102,5 +92,20 @@
     "entity_id": "ticket_demo",
     "seats": 2
   },
-  "list_diagnostics": {}
+  "list_diagnostics": {},
+  "set_dehumidification": {
+    "enabled": true
+  },
+  "get_music_state": {},
+  "control_music": {
+    "action": "select",
+    "track_id": "song_demo"
+  },
+  "resolve_place": {
+    "query": {
+      "kind": "address",
+      "text": "示例北门附近的测试地址",
+      "city_hint": "示例城市"
+    }
+  }
 }

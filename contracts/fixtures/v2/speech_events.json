@@ -46,7 +46,40 @@
     "session_id": "00000000-0000-4000-8000-000000000001",
     "revision": 2,
     "timestamp": "2026-12-02T02:00:10Z",
-    "status": "playing"
+    "status": "playing",
+    "current_track": {
+      "kind": "song",
+      "entity_id": "song_demo",
+      "name": "示例歌曲",
+      "artist": "示例艺人",
+      "provenance": {
+        "provider": "synthetic_music",
+        "source": "fixture",
+        "fixture_id": "synthetic_music_v2",
+        "observed_at": "2026-12-02T02:00:10Z"
+      },
+      "asset": {
+        "asset_id": "synthetic_tone",
+        "source": "synthetic",
+        "authorization_id": "fixture_tone",
+        "mime_type": "audio/wav"
+      },
+      "playback_allowed": true
+    },
+    "last_receipt": {
+      "type": "music_player_receipt",
+      "session_id": "00000000-0000-4000-8000-000000000001",
+      "command_id": "00000000-0000-4000-8000-000000000062",
+      "target": {
+        "player_id": "00000000-0000-4000-8000-000000000060",
+        "playback_id": "00000000-0000-4000-8000-000000000061",
+        "track_id": "song_demo"
+      },
+      "sequence": 1,
+      "timestamp": "2026-12-02T02:00:10Z",
+      "status": "started",
+      "position_ms": 0
+    }
   },
   "ui": {
     "type": "ui_result_set",
@@ -84,8 +117,14 @@
       "fan_level": 3,
       "driver_seat_heating_level": 0,
       "ambient_light_on": false,
-      "media_volume": 30
+      "media_volume": 30,
+      "stream_id": "00000000-0000-4000-8000-000000000040",
+      "air_conditioning_on": false,
+      "dehumidification_on": false,
+      "defog_on": false,
+      "window_open_percent": null
     },
-    "timestamp": "2026-12-02T02:00:10Z"
+    "timestamp": "2026-12-02T02:00:10Z",
+    "reason": "update"
   }
 }

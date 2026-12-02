@@ -38,6 +38,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/music/assets/{asset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a session-authorized local or synthetic asset */
+        get: operations["candidateMusicAsset"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/music/control": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Dispatch a music command and wait for a client receipt on WS */
+        post: operations["candidateMusicControl"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/music/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the observed music player state */
+        get: operations["candidateMusicState"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v2/speech/playback/control": {
         parameters: {
             query?: never;
@@ -89,6 +140,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v2/vehicle/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read a page of committed vehicle operations */
+        get: operations["candidateVehicleHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v2/vehicle/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read the authoritative v2 snapshot */
+        get: operations["candidateVehicleSnapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -101,16 +186,46 @@ export interface components {
         /** ActualToolCall */
         "ActualToolCall-Input": {
             /** Call */
-            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall"] | components["schemas"]["FindPlacesCall-Input"] | components["schemas"]["FindSongsCall-Input"] | components["schemas"]["FindPlaylistsCall-Input"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["PlanRouteCall-Input"] | components["schemas"]["FindEnergyStationsCall-Input"] | components["schemas"]["FindParkingCall-Input"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Input"] | components["schemas"]["SimulateCommunicationCall-Input"] | components["schemas"]["FindTicketsCall-Input"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
+            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDehumidificationCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall-Input"] | components["schemas"]["FindPlacesCall-Input"] | components["schemas"]["FindSongsCall-Input"] | components["schemas"]["FindPlaylistsCall-Input"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["GetMusicStateCall"] | components["schemas"]["ControlMusicCall"] | components["schemas"]["ResolvePlaceCall-Input"] | components["schemas"]["PlanRouteCall-Input"] | components["schemas"]["FindEnergyStationsCall-Input"] | components["schemas"]["FindParkingCall-Input"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Input"] | components["schemas"]["SimulateCommunicationCall-Input"] | components["schemas"]["FindTicketsCall-Input"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
             /** Outcome */
             outcome: components["schemas"]["ToolSucceeded-Input"] | components["schemas"]["ToolFailed"];
         };
         /** ActualToolCall */
         "ActualToolCall-Output": {
             /** Call */
-            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall"] | components["schemas"]["FindPlacesCall-Output"] | components["schemas"]["FindSongsCall-Output"] | components["schemas"]["FindPlaylistsCall-Output"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["PlanRouteCall-Output"] | components["schemas"]["FindEnergyStationsCall-Output"] | components["schemas"]["FindParkingCall-Output"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Output"] | components["schemas"]["SimulateCommunicationCall-Output"] | components["schemas"]["FindTicketsCall-Output"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
+            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDehumidificationCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall-Output"] | components["schemas"]["FindPlacesCall-Output"] | components["schemas"]["FindSongsCall-Output"] | components["schemas"]["FindPlaylistsCall-Output"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["GetMusicStateCall"] | components["schemas"]["ControlMusicCall"] | components["schemas"]["ResolvePlaceCall-Output"] | components["schemas"]["PlanRouteCall-Output"] | components["schemas"]["FindEnergyStationsCall-Output"] | components["schemas"]["FindParkingCall-Output"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Output"] | components["schemas"]["SimulateCommunicationCall-Output"] | components["schemas"]["FindTicketsCall-Output"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
             /** Outcome */
             outcome: components["schemas"]["ToolSucceeded-Output"] | components["schemas"]["ToolFailed"];
+        };
+        /** AddressQuery */
+        "AddressQuery-Input": {
+            /**
+             * City Hint
+             * @default null
+             */
+            city_hint: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "address";
+            /** Text */
+            text: string;
+        };
+        /** AddressQuery */
+        "AddressQuery-Output": {
+            /**
+             * City Hint
+             * @default null
+             */
+            city_hint: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "address";
+            /** Text */
+            text: string;
         };
         /**
          * AmbientLightArguments
@@ -150,30 +265,24 @@ export interface components {
          * @description Internal execution envelope. Authority and versions come from the server.
          */
         "AuthorizedCall-Input": {
-            /**
-             * Expected State Version
-             * @default null
-             */
-            expected_state_version: number | null;
+            /** @default null */
+            expected_vehicle: components["schemas"]["VehicleCursor"] | null;
             /** Permissions */
             permissions: components["schemas"]["Permission"][];
             /** Proposal */
-            proposal: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall"] | components["schemas"]["FindPlacesCall-Input"] | components["schemas"]["FindSongsCall-Input"] | components["schemas"]["FindPlaylistsCall-Input"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["PlanRouteCall-Input"] | components["schemas"]["FindEnergyStationsCall-Input"] | components["schemas"]["FindParkingCall-Input"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Input"] | components["schemas"]["SimulateCommunicationCall-Input"] | components["schemas"]["FindTicketsCall-Input"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
+            proposal: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDehumidificationCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall-Input"] | components["schemas"]["FindPlacesCall-Input"] | components["schemas"]["FindSongsCall-Input"] | components["schemas"]["FindPlaylistsCall-Input"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["GetMusicStateCall"] | components["schemas"]["ControlMusicCall"] | components["schemas"]["ResolvePlaceCall-Input"] | components["schemas"]["PlanRouteCall-Input"] | components["schemas"]["FindEnergyStationsCall-Input"] | components["schemas"]["FindParkingCall-Input"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Input"] | components["schemas"]["SimulateCommunicationCall-Input"] | components["schemas"]["FindTicketsCall-Input"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
         };
         /**
          * AuthorizedCall
          * @description Internal execution envelope. Authority and versions come from the server.
          */
         "AuthorizedCall-Output": {
-            /**
-             * Expected State Version
-             * @default null
-             */
-            expected_state_version: number | null;
+            /** @default null */
+            expected_vehicle: components["schemas"]["VehicleCursor"] | null;
             /** Permissions */
             permissions: components["schemas"]["Permission"][];
             /** Proposal */
-            proposal: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall"] | components["schemas"]["FindPlacesCall-Output"] | components["schemas"]["FindSongsCall-Output"] | components["schemas"]["FindPlaylistsCall-Output"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["PlanRouteCall-Output"] | components["schemas"]["FindEnergyStationsCall-Output"] | components["schemas"]["FindParkingCall-Output"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Output"] | components["schemas"]["SimulateCommunicationCall-Output"] | components["schemas"]["FindTicketsCall-Output"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
+            proposal: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDehumidificationCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall-Output"] | components["schemas"]["FindPlacesCall-Output"] | components["schemas"]["FindSongsCall-Output"] | components["schemas"]["FindPlaylistsCall-Output"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["GetMusicStateCall"] | components["schemas"]["ControlMusicCall"] | components["schemas"]["ResolvePlaceCall-Output"] | components["schemas"]["PlanRouteCall-Output"] | components["schemas"]["FindEnergyStationsCall-Output"] | components["schemas"]["FindParkingCall-Output"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Output"] | components["schemas"]["SimulateCommunicationCall-Output"] | components["schemas"]["FindTicketsCall-Output"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
         };
         /**
          * Availability
@@ -200,6 +309,8 @@ export interface components {
              * @enum {string}
              */
             input_source: "text" | "edited_transcript";
+            /** @default null */
+            location: components["schemas"]["LocationContext-Input"] | null;
             /** Query */
             query: string;
             /**
@@ -227,6 +338,8 @@ export interface components {
              * @enum {string}
              */
             input_source: "text" | "edited_transcript";
+            /** @default null */
+            location: components["schemas"]["LocationContext-Output"] | null;
             /** Query */
             query: string;
             /**
@@ -426,17 +539,57 @@ export interface components {
             /** Transitions */
             transitions: components["schemas"]["VehicleTransition"][];
         };
+        /** ControlMusicCall */
+        ControlMusicCall: {
+            /** Arguments */
+            arguments: components["schemas"]["SelectTrack"] | components["schemas"]["MusicTransport"];
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "control_music";
+        };
         /** Coordinates */
         Coordinates: {
             /**
-             * Crs
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
             crs: "GCJ-02";
             /** Latitude */
             latitude: number;
             /** Longitude */
             longitude: number;
+        };
+        /** CurrentLocation */
+        CurrentLocation: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "current_location";
+        };
+        /** DeviceLocation */
+        DeviceLocation: {
+            /** Accuracy M */
+            accuracy_m: number;
+            /**
+             * Captured At
+             * Format: date-time
+             */
+            captured_at: string;
+            /** Coordinates */
+            coordinates: components["schemas"]["Coordinates"] | components["schemas"]["WGS84Coordinates"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "available";
         };
         /** Diagnostic */
         "Diagnostic-Input": {
@@ -500,7 +653,8 @@ export interface components {
              * @default 5
              */
             limit: number;
-            location: components["schemas"]["Coordinates"];
+            /** Location */
+            location: components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Sort
              * @enum {string}
@@ -519,7 +673,8 @@ export interface components {
              * @default 5
              */
             limit: number;
-            location: components["schemas"]["Coordinates"];
+            /** Location */
+            location: components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Sort
              * @enum {string}
@@ -535,7 +690,7 @@ export interface components {
          * ErrorCode
          * @enum {string}
          */
-        ErrorCode: "invalid_plan" | "invalid_arguments" | "tool_unavailable" | "permission_denied" | "confirmation_required" | "state_version_conflict" | "write_outcome_unknown" | "budget_exceeded" | "model_timeout" | "model_error" | "provider_timeout" | "provider_error" | "quota_exceeded" | "not_found" | "no_route" | "tool_failure" | "clarification_required" | "ui_context_invalid" | "audio_permission_denied" | "audio_too_large" | "audio_unsupported" | "audio_timeout" | "asr_error" | "playback_error";
+        ErrorCode: "invalid_plan" | "invalid_arguments" | "tool_unavailable" | "permission_denied" | "confirmation_required" | "state_version_conflict" | "write_outcome_unknown" | "budget_exceeded" | "model_timeout" | "model_error" | "provider_timeout" | "provider_error" | "quota_exceeded" | "not_found" | "no_route" | "location_unavailable" | "vehicle_stream_changed" | "history_cursor_expired" | "tool_failure" | "clarification_required" | "ui_context_invalid" | "audio_permission_denied" | "audio_too_large" | "audio_unsupported" | "audio_timeout" | "asr_error" | "playback_error";
         /** ErrorDetail */
         ErrorDetail: {
             code: components["schemas"]["ErrorCode"];
@@ -560,6 +715,8 @@ export interface components {
              * @enum {string}
              */
             input_source: "text" | "edited_transcript";
+            /** @default null */
+            location: components["schemas"]["LocationContext-Input"] | null;
             /**
              * Profile
              * @enum {string}
@@ -605,6 +762,8 @@ export interface components {
              * @enum {string}
              */
             input_source: "text" | "edited_transcript";
+            /** @default null */
+            location: components["schemas"]["LocationContext-Output"] | null;
             /**
              * Profile
              * @enum {string}
@@ -641,7 +800,7 @@ export interface components {
             action: "reset";
             domain_profile: components["schemas"]["DomainProfile"];
             /** @default null */
-            initial_state: components["schemas"]["VehicleSnapshot"] | null;
+            initial_state: components["schemas"]["VehicleInitialState"] | null;
             /**
              * Profile
              * @enum {string}
@@ -663,7 +822,7 @@ export interface components {
             action: "reset";
             domain_profile: components["schemas"]["DomainProfile"];
             /** @default null */
-            initial_state: components["schemas"]["VehicleSnapshot"] | null;
+            initial_state: components["schemas"]["VehicleInitialState"] | null;
             /**
              * Profile
              * @enum {string}
@@ -710,6 +869,8 @@ export interface components {
             latency_ms: number;
             /** Llm Calls */
             llm_calls: number;
+            /** Output Tokens */
+            output_tokens: number | null;
             /** Reply */
             reply: string;
             /**
@@ -753,6 +914,8 @@ export interface components {
             latency_ms: number;
             /** Llm Calls */
             llm_calls: number;
+            /** Output Tokens */
+            output_tokens: number | null;
             /** Reply */
             reply: string;
             /**
@@ -1136,6 +1299,20 @@ export interface components {
          * @enum {string}
          */
         Gear: "P" | "R" | "N" | "D";
+        /** GetMusicStateCall */
+        GetMusicStateCall: {
+            arguments: components["schemas"]["VehicleStateArguments"];
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "get_music_state";
+        };
         /** GetVehicleStateCall */
         GetVehicleStateCall: {
             arguments: components["schemas"]["VehicleStateArguments"];
@@ -1151,8 +1328,22 @@ export interface components {
             name: "get_vehicle_state";
         };
         /** GetWeatherCall */
-        GetWeatherCall: {
-            arguments: components["schemas"]["LocationArguments"];
+        "GetWeatherCall-Input": {
+            arguments: components["schemas"]["LocationArguments-Input"];
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "get_weather";
+        };
+        /** GetWeatherCall */
+        "GetWeatherCall-Output": {
+            arguments: components["schemas"]["LocationArguments-Output"];
             /**
              * Call Id
              * Format: uuid
@@ -1194,13 +1385,82 @@ export interface components {
             name: "list_schedule";
         };
         /** LocationArguments */
-        LocationArguments: {
-            location: components["schemas"]["Coordinates"];
+        "LocationArguments-Input": {
+            /** Location */
+            location: components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
+        };
+        /** LocationArguments */
+        "LocationArguments-Output": {
+            /** Location */
+            location: components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
+        };
+        /**
+         * LocationContext
+         * @description Session-scoped user hints, supplied through a trusted UI path after consent.
+         */
+        "LocationContext-Input": {
+            /**
+             * Device
+             * @default null
+             */
+            device: (components["schemas"]["DeviceLocation"] | components["schemas"]["LocationUnavailable"]) | null;
+            /**
+             * Manual Origin
+             * @default null
+             */
+            manual_origin: (components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"] | components["schemas"]["ManualPin"]) | null;
+        };
+        /**
+         * LocationContext
+         * @description Session-scoped user hints, supplied through a trusted UI path after consent.
+         */
+        "LocationContext-Output": {
+            /**
+             * Device
+             * @default null
+             */
+            device: (components["schemas"]["DeviceLocation"] | components["schemas"]["LocationUnavailable"]) | null;
+            /**
+             * Manual Origin
+             * @default null
+             */
+            manual_origin: (components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"] | components["schemas"]["ManualPin"]) | null;
+        };
+        /** LocationUnavailable */
+        LocationUnavailable: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "permission_denied" | "unavailable" | "timeout";
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            status: "unavailable";
+        };
+        /** ManualOrigin */
+        ManualOrigin: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "manual_origin";
+        };
+        /** ManualPin */
+        ManualPin: {
+            /** Coordinates */
+            coordinates: components["schemas"]["Coordinates"] | components["schemas"]["WGS84Coordinates"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "map_pin";
         };
         /** MediaEvent */
         "MediaEvent-Input": {
-            /** @default null */
-            error: components["schemas"]["ErrorDetail"] | null;
+            current_track: components["schemas"]["Song-Input"] | null;
+            last_receipt: components["schemas"]["MusicPlayerReceipt-Input"] | null;
             /** Revision */
             revision: number;
             /**
@@ -1212,7 +1472,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "idle" | "playing" | "paused" | "error";
+            status: "idle" | "ready" | "playing" | "paused" | "ended" | "error";
             /**
              * Timestamp
              * Format: date-time
@@ -1226,8 +1486,8 @@ export interface components {
         };
         /** MediaEvent */
         "MediaEvent-Output": {
-            /** @default null */
-            error: components["schemas"]["ErrorDetail"] | null;
+            current_track: components["schemas"]["Song-Output"] | null;
+            last_receipt: components["schemas"]["MusicPlayerReceipt-Output"] | null;
             /** Revision */
             revision: number;
             /**
@@ -1239,7 +1499,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "idle" | "playing" | "paused" | "error";
+            status: "idle" | "ready" | "playing" | "paused" | "ended" | "error";
             /**
              * Timestamp
              * Format: date-time
@@ -1416,6 +1676,253 @@ export interface components {
             tool_id: string;
         };
         /**
+         * MusicAsset
+         * @description Opaque server inventory handle. Registration verifies local rights or synthetic origin.
+         */
+        MusicAsset: {
+            /** Asset Id */
+            asset_id: string;
+            /** Authorization Id */
+            authorization_id: string;
+            /**
+             * Mime Type
+             * @enum {string}
+             */
+            mime_type: "audio/wav" | "audio/ogg" | "audio/mpeg";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "authorized_local" | "synthetic";
+        };
+        /** MusicControlRequest */
+        MusicControlRequest: {
+            /** Command */
+            command: components["schemas"]["SelectTrack"] | components["schemas"]["MusicTransport"];
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+        };
+        /** MusicDispatch */
+        "MusicDispatch-Input": {
+            /** Based On Revision */
+            based_on_revision: number;
+            /** Command */
+            command: components["schemas"]["SelectTrack"] | components["schemas"]["MusicTransport"];
+            /**
+             * Command Id
+             * Format: uuid
+             */
+            command_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "music_dispatch";
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "pending";
+            target: components["schemas"]["PlayerTarget"];
+            track: components["schemas"]["Song-Input"];
+        };
+        /** MusicDispatch */
+        "MusicDispatch-Output": {
+            /** Based On Revision */
+            based_on_revision: number;
+            /** Command */
+            command: components["schemas"]["SelectTrack"] | components["schemas"]["MusicTransport"];
+            /**
+             * Command Id
+             * Format: uuid
+             */
+            command_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "music_dispatch";
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "pending";
+            target: components["schemas"]["PlayerTarget"];
+            track: components["schemas"]["Song-Output"];
+        };
+        /** MusicPlayerReceipt */
+        "MusicPlayerReceipt-Input": {
+            /**
+             * Command Id
+             * Format: uuid
+             */
+            command_id: string;
+            /** @default null */
+            error: components["schemas"]["ErrorDetail"] | null;
+            /**
+             * Position Ms
+             * @default null
+             */
+            position_ms: number | null;
+            /** Sequence */
+            sequence: number;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "loaded" | "started" | "resumed" | "paused" | "ended" | "error";
+            target: components["schemas"]["PlayerTarget"];
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp: string;
+            /**
+             * Type
+             * @constant
+             */
+            type: "music_player_receipt";
+        };
+        /** MusicPlayerReceipt */
+        "MusicPlayerReceipt-Output": {
+            /**
+             * Command Id
+             * Format: uuid
+             */
+            command_id: string;
+            /** @default null */
+            error: components["schemas"]["ErrorDetail"] | null;
+            /**
+             * Position Ms
+             * @default null
+             */
+            position_ms: number | null;
+            /** Sequence */
+            sequence: number;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "loaded" | "started" | "resumed" | "paused" | "ended" | "error";
+            target: components["schemas"]["PlayerTarget"];
+            /**
+             * Timestamp
+             * Format: date-time
+             */
+            timestamp: string;
+            /**
+             * Type
+             * @constant
+             */
+            type: "music_player_receipt";
+        };
+        /** MusicPlayerState */
+        "MusicPlayerState-Input": {
+            current_track: components["schemas"]["Song-Input"] | null;
+            last_receipt: components["schemas"]["MusicPlayerReceipt-Input"] | null;
+            /** Revision */
+            revision: number;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idle" | "ready" | "playing" | "paused" | "ended" | "error";
+        };
+        /** MusicPlayerState */
+        "MusicPlayerState-Output": {
+            current_track: components["schemas"]["Song-Output"] | null;
+            last_receipt: components["schemas"]["MusicPlayerReceipt-Output"] | null;
+            /** Revision */
+            revision: number;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "idle" | "ready" | "playing" | "paused" | "ended" | "error";
+        };
+        /** MusicStateResult */
+        "MusicStateResult-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "music_state";
+            state: components["schemas"]["MusicPlayerState-Input"];
+        };
+        /** MusicStateResult */
+        "MusicStateResult-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "music_state";
+            state: components["schemas"]["MusicPlayerState-Output"];
+        };
+        /** MusicSubscribe */
+        MusicSubscribe: {
+            /**
+             * Player Id
+             * Format: uuid
+             */
+            player_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Type
+             * @constant
+             */
+            type: "music_subscribe";
+        };
+        /** MusicTransport */
+        MusicTransport: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "next" | "pause" | "play" | "previous";
+        };
+        /**
          * NetworkPolicy
          * @enum {string}
          */
@@ -1427,7 +1934,8 @@ export interface components {
              * @default 5
              */
             limit: number;
-            location: components["schemas"]["Coordinates"];
+            /** Location */
+            location: components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Sort
              * @enum {string}
@@ -1441,7 +1949,8 @@ export interface components {
              * @default 5
              */
             limit: number;
-            location: components["schemas"]["Coordinates"];
+            /** Location */
+            location: components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Sort
              * @enum {string}
@@ -1452,7 +1961,7 @@ export interface components {
          * Permission
          * @enum {string}
          */
-        Permission: "vehicle:read" | "vehicle:control" | "information:read" | "music:read" | "music:preview" | "navigation:read" | "energy:read" | "parking:read" | "schedule:read" | "communication:simulate" | "ticketing:simulate" | "diagnostics:read";
+        Permission: "vehicle:read" | "vehicle:control" | "information:read" | "music:read" | "music:preview" | "music:control" | "navigation:read" | "energy:read" | "parking:read" | "schedule:read" | "communication:simulate" | "ticketing:simulate" | "diagnostics:read";
         /** Place */
         "Place-Input": {
             /**
@@ -1548,6 +2057,48 @@ export interface components {
          * @enum {string}
          */
         PlaceCategory: "food" | "shop" | "hospital" | "fuel" | "charging" | "parking";
+        /** PlaceReference */
+        PlaceReference: {
+            /** Entity Id */
+            entity_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "place_ref";
+        };
+        /** PlaceResolution */
+        "PlaceResolution-Input": {
+            /** Candidates */
+            candidates: components["schemas"]["ResolvedPlace-Input"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "place_resolution";
+            provenance: components["schemas"]["Provenance-Input"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "resolved" | "ambiguous" | "not_found";
+        };
+        /** PlaceResolution */
+        "PlaceResolution-Output": {
+            /** Candidates */
+            candidates: components["schemas"]["ResolvedPlace-Output"][];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "place_resolution";
+            provenance: components["schemas"]["Provenance-Output"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "resolved" | "ambiguous" | "not_found";
+        };
         /** PlaceSearchArguments */
         "PlaceSearchArguments-Input": {
             /**
@@ -1560,7 +2111,8 @@ export interface components {
              * @default 5
              */
             limit: number;
-            location: components["schemas"]["Coordinates"];
+            /** Location */
+            location: components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Radius M
              * @default 3000
@@ -1579,7 +2131,8 @@ export interface components {
              * @default 5
              */
             limit: number;
-            location: components["schemas"]["Coordinates"];
+            /** Location */
+            location: components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Radius M
              * @default 3000
@@ -1617,7 +2170,7 @@ export interface components {
         /** PlanStep */
         "PlanStep-Input": {
             /** Call */
-            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall"] | components["schemas"]["FindPlacesCall-Input"] | components["schemas"]["FindSongsCall-Input"] | components["schemas"]["FindPlaylistsCall-Input"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["PlanRouteCall-Input"] | components["schemas"]["FindEnergyStationsCall-Input"] | components["schemas"]["FindParkingCall-Input"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Input"] | components["schemas"]["SimulateCommunicationCall-Input"] | components["schemas"]["FindTicketsCall-Input"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
+            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDehumidificationCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall-Input"] | components["schemas"]["FindPlacesCall-Input"] | components["schemas"]["FindSongsCall-Input"] | components["schemas"]["FindPlaylistsCall-Input"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["GetMusicStateCall"] | components["schemas"]["ControlMusicCall"] | components["schemas"]["ResolvePlaceCall-Input"] | components["schemas"]["PlanRouteCall-Input"] | components["schemas"]["FindEnergyStationsCall-Input"] | components["schemas"]["FindParkingCall-Input"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Input"] | components["schemas"]["SimulateCommunicationCall-Input"] | components["schemas"]["FindTicketsCall-Input"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
             /**
              * Condition
              * @default null
@@ -1632,7 +2185,7 @@ export interface components {
         /** PlanStep */
         "PlanStep-Output": {
             /** Call */
-            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall"] | components["schemas"]["FindPlacesCall-Output"] | components["schemas"]["FindSongsCall-Output"] | components["schemas"]["FindPlaylistsCall-Output"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["PlanRouteCall-Output"] | components["schemas"]["FindEnergyStationsCall-Output"] | components["schemas"]["FindParkingCall-Output"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Output"] | components["schemas"]["SimulateCommunicationCall-Output"] | components["schemas"]["FindTicketsCall-Output"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
+            call: components["schemas"]["GetVehicleStateCall"] | components["schemas"]["SetDriverTemperatureCall"] | components["schemas"]["SetPassengerTemperatureCall"] | components["schemas"]["SetMediaPlaybackCall"] | components["schemas"]["SetFanLevelCall"] | components["schemas"]["SetDriverSeatHeatingCall"] | components["schemas"]["SetAmbientLightCall"] | components["schemas"]["SetMediaVolumeCall"] | components["schemas"]["SetAirConditioningCall"] | components["schemas"]["SetDehumidificationCall"] | components["schemas"]["SetDefogCall"] | components["schemas"]["SetWindowCall"] | components["schemas"]["GetWeatherCall-Output"] | components["schemas"]["FindPlacesCall-Output"] | components["schemas"]["FindSongsCall-Output"] | components["schemas"]["FindPlaylistsCall-Output"] | components["schemas"]["PreviewSongCall"] | components["schemas"]["GetMusicStateCall"] | components["schemas"]["ControlMusicCall"] | components["schemas"]["ResolvePlaceCall-Output"] | components["schemas"]["PlanRouteCall-Output"] | components["schemas"]["FindEnergyStationsCall-Output"] | components["schemas"]["FindParkingCall-Output"] | components["schemas"]["ListScheduleCall"] | components["schemas"]["FindContactsCall-Output"] | components["schemas"]["SimulateCommunicationCall-Output"] | components["schemas"]["FindTicketsCall-Output"] | components["schemas"]["QuoteTicketsCall"] | components["schemas"]["ListDiagnosticsCall"];
             /**
              * Condition
              * @default null
@@ -1726,6 +2279,21 @@ export interface components {
              */
             type: "playback_receipt";
         };
+        /** PlayerTarget */
+        PlayerTarget: {
+            /**
+             * Playback Id
+             * Format: uuid
+             */
+            playback_id: string;
+            /**
+             * Player Id
+             * Format: uuid
+             */
+            player_id: string;
+            /** Track Id */
+            track_id: string;
+        };
         /** Playlist */
         "Playlist-Input": {
             /** Entity Id */
@@ -1755,6 +2323,36 @@ export interface components {
             provenance: components["schemas"]["Provenance-Output"];
             /** Songs */
             songs: components["schemas"]["Song-Output"][];
+        };
+        /** PoiQuery */
+        "PoiQuery-Input": {
+            /**
+             * City Hint
+             * @default null
+             */
+            city_hint: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "poi";
+            /** Text */
+            text: string;
+        };
+        /** PoiQuery */
+        "PoiQuery-Output": {
+            /**
+             * City Hint
+             * @default null
+             */
+            city_hint: string | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "poi";
+            /** Text */
+            text: string;
         };
         /** Preference */
         Preference: {
@@ -1897,7 +2495,7 @@ export interface components {
         /** RememberedEntity */
         "RememberedEntity-Input": {
             /** Entity */
-            entity: components["schemas"]["Place-Input"] | components["schemas"]["Weather-Input"] | components["schemas"]["Route-Input"] | components["schemas"]["Song-Input"] | components["schemas"]["Playlist-Input"] | components["schemas"]["ScheduleItem-Input"] | components["schemas"]["Contact-Input"] | components["schemas"]["TicketOption-Input"] | components["schemas"]["Diagnostic-Input"];
+            entity: components["schemas"]["Place-Input"] | components["schemas"]["ResolvedPlace-Input"] | components["schemas"]["Weather-Input"] | components["schemas"]["Route-Input"] | components["schemas"]["Song-Input"] | components["schemas"]["Playlist-Input"] | components["schemas"]["ScheduleItem-Input"] | components["schemas"]["Contact-Input"] | components["schemas"]["TicketOption-Input"] | components["schemas"]["Diagnostic-Input"];
             /**
              * Recorded At
              * Format: date-time
@@ -1912,7 +2510,7 @@ export interface components {
         /** RememberedEntity */
         "RememberedEntity-Output": {
             /** Entity */
-            entity: components["schemas"]["Place-Output"] | components["schemas"]["Weather-Output"] | components["schemas"]["Route-Output"] | components["schemas"]["Song-Output"] | components["schemas"]["Playlist-Output"] | components["schemas"]["ScheduleItem-Output"] | components["schemas"]["Contact-Output"] | components["schemas"]["TicketOption-Output"] | components["schemas"]["Diagnostic-Output"];
+            entity: components["schemas"]["Place-Output"] | components["schemas"]["ResolvedPlace-Output"] | components["schemas"]["Weather-Output"] | components["schemas"]["Route-Output"] | components["schemas"]["Song-Output"] | components["schemas"]["Playlist-Output"] | components["schemas"]["ScheduleItem-Output"] | components["schemas"]["Contact-Output"] | components["schemas"]["TicketOption-Output"] | components["schemas"]["Diagnostic-Output"];
             /**
              * Recorded At
              * Format: date-time
@@ -1949,10 +2547,90 @@ export interface components {
              */
             task_id: string;
         };
+        /** ResolvePlaceArguments */
+        "ResolvePlaceArguments-Input": {
+            /** Query */
+            query: components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"];
+        };
+        /** ResolvePlaceArguments */
+        "ResolvePlaceArguments-Output": {
+            /** Query */
+            query: components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"];
+        };
+        /** ResolvePlaceCall */
+        "ResolvePlaceCall-Input": {
+            arguments: components["schemas"]["ResolvePlaceArguments-Input"];
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "resolve_place";
+        };
+        /** ResolvePlaceCall */
+        "ResolvePlaceCall-Output": {
+            arguments: components["schemas"]["ResolvePlaceArguments-Output"];
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "resolve_place";
+        };
+        /** ResolvedPlace */
+        "ResolvedPlace-Input": {
+            /** Entity Id */
+            entity_id: string;
+            /** Formatted Address */
+            formatted_address: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "resolved_place";
+            location: components["schemas"]["Coordinates"];
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "address" | "poi";
+            /** Name */
+            name: string;
+            provenance: components["schemas"]["Provenance-Input"];
+        };
+        /** ResolvedPlace */
+        "ResolvedPlace-Output": {
+            /** Entity Id */
+            entity_id: string;
+            /** Formatted Address */
+            formatted_address: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "resolved_place";
+            location: components["schemas"]["Coordinates"];
+            /**
+             * Match Type
+             * @enum {string}
+             */
+            match_type: "address" | "poi";
+            /** Name */
+            name: string;
+            provenance: components["schemas"]["Provenance-Output"];
+        };
         /** ResultList */
         "ResultList-Input": {
             /** Items */
-            items: (components["schemas"]["Place-Input"] | components["schemas"]["Weather-Input"] | components["schemas"]["Route-Input"] | components["schemas"]["Song-Input"] | components["schemas"]["Playlist-Input"] | components["schemas"]["ScheduleItem-Input"] | components["schemas"]["Contact-Input"] | components["schemas"]["TicketOption-Input"] | components["schemas"]["Diagnostic-Input"])[];
+            items: (components["schemas"]["Place-Input"] | components["schemas"]["ResolvedPlace-Input"] | components["schemas"]["Weather-Input"] | components["schemas"]["Route-Input"] | components["schemas"]["Song-Input"] | components["schemas"]["Playlist-Input"] | components["schemas"]["ScheduleItem-Input"] | components["schemas"]["Contact-Input"] | components["schemas"]["TicketOption-Input"] | components["schemas"]["Diagnostic-Input"])[];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1963,7 +2641,7 @@ export interface components {
         /** ResultList */
         "ResultList-Output": {
             /** Items */
-            items: (components["schemas"]["Place-Output"] | components["schemas"]["Weather-Output"] | components["schemas"]["Route-Output"] | components["schemas"]["Song-Output"] | components["schemas"]["Playlist-Output"] | components["schemas"]["ScheduleItem-Output"] | components["schemas"]["Contact-Output"] | components["schemas"]["TicketOption-Output"] | components["schemas"]["Diagnostic-Output"])[];
+            items: (components["schemas"]["Place-Output"] | components["schemas"]["ResolvedPlace-Output"] | components["schemas"]["Weather-Output"] | components["schemas"]["Route-Output"] | components["schemas"]["Song-Output"] | components["schemas"]["Playlist-Output"] | components["schemas"]["ScheduleItem-Output"] | components["schemas"]["Contact-Output"] | components["schemas"]["TicketOption-Output"] | components["schemas"]["Diagnostic-Output"])[];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1980,6 +2658,8 @@ export interface components {
             duration_s: number;
             /** Entity Id */
             entity_id: string;
+            /** Geometry */
+            geometry: components["schemas"]["Coordinates"][] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -1990,10 +2670,20 @@ export interface components {
             origin: components["schemas"]["Coordinates"];
             provenance: components["schemas"]["Provenance-Input"];
             /**
+             * Segments
+             * @default []
+             */
+            segments: components["schemas"]["RouteSegment-Input"][];
+            /**
              * Traffic
              * @enum {string}
              */
             traffic: "unknown" | "clear" | "slow" | "congested";
+            /**
+             * Traffic Observed At
+             * @default null
+             */
+            traffic_observed_at: string | null;
             /**
              * Waypoints
              * @default []
@@ -2009,6 +2699,8 @@ export interface components {
             duration_s: number;
             /** Entity Id */
             entity_id: string;
+            /** Geometry */
+            geometry: components["schemas"]["Coordinates"][] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2019,10 +2711,20 @@ export interface components {
             origin: components["schemas"]["Coordinates"];
             provenance: components["schemas"]["Provenance-Output"];
             /**
+             * Segments
+             * @default []
+             */
+            segments: components["schemas"]["RouteSegment-Output"][];
+            /**
              * Traffic
              * @enum {string}
              */
             traffic: "unknown" | "clear" | "slow" | "congested";
+            /**
+             * Traffic Observed At
+             * @default null
+             */
+            traffic_observed_at: string | null;
             /**
              * Waypoints
              * @default []
@@ -2031,23 +2733,115 @@ export interface components {
         };
         /** RouteArguments */
         "RouteArguments-Input": {
-            destination: components["schemas"]["Coordinates"];
-            origin: components["schemas"]["Coordinates"];
+            /** Destination */
+            destination: components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"];
+            /**
+             * Max Routes
+             * @default 1
+             */
+            max_routes: number;
+            /** Origin */
+            origin: components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Waypoints
              * @default []
              */
-            waypoints: components["schemas"]["Coordinates"][];
+            waypoints: (components["schemas"]["AddressQuery-Input"] | components["schemas"]["PoiQuery-Input"] | components["schemas"]["PlaceReference"])[];
         };
         /** RouteArguments */
         "RouteArguments-Output": {
-            destination: components["schemas"]["Coordinates"];
-            origin: components["schemas"]["Coordinates"];
+            /** Destination */
+            destination: components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"];
+            /**
+             * Max Routes
+             * @default 1
+             */
+            max_routes: number;
+            /** Origin */
+            origin: components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"] | components["schemas"]["CurrentLocation"] | components["schemas"]["ManualOrigin"];
             /**
              * Waypoints
              * @default []
              */
-            waypoints: components["schemas"]["Coordinates"][];
+            waypoints: (components["schemas"]["AddressQuery-Output"] | components["schemas"]["PoiQuery-Output"] | components["schemas"]["PlaceReference"])[];
+        };
+        /** RouteOptions */
+        "RouteOptions-Input": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "route_options";
+            /** Routes */
+            routes: components["schemas"]["Route-Input"][];
+        };
+        /** RouteOptions */
+        "RouteOptions-Output": {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "route_options";
+            /** Routes */
+            routes: components["schemas"]["Route-Output"][];
+        };
+        /**
+         * RouteSegment
+         * @description Inclusive point indices into the provider's ordered geometry.
+         */
+        "RouteSegment-Input": {
+            /** Distance M */
+            distance_m: number | null;
+            /** Duration S */
+            duration_s: number | null;
+            /** From Index */
+            from_index: number;
+            /**
+             * Instruction
+             * @default null
+             */
+            instruction: string | null;
+            /**
+             * Road Name
+             * @default null
+             */
+            road_name: string | null;
+            /** To Index */
+            to_index: number;
+            /**
+             * Traffic
+             * @default null
+             */
+            traffic: ("unknown" | "clear" | "slow" | "congested") | null;
+        };
+        /**
+         * RouteSegment
+         * @description Inclusive point indices into the provider's ordered geometry.
+         */
+        "RouteSegment-Output": {
+            /** Distance M */
+            distance_m: number | null;
+            /** Duration S */
+            duration_s: number | null;
+            /** From Index */
+            from_index: number;
+            /**
+             * Instruction
+             * @default null
+             */
+            instruction: string | null;
+            /**
+             * Road Name
+             * @default null
+             */
+            road_name: string | null;
+            /** To Index */
+            to_index: number;
+            /**
+             * Traffic
+             * @default null
+             */
+            traffic: ("unknown" | "clear" | "slow" | "congested") | null;
         };
         /**
          * RunMode
@@ -2183,6 +2977,16 @@ export interface components {
             /** Level */
             level: number;
         };
+        /** SelectTrack */
+        SelectTrack: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            action: "select";
+            /** Track Id */
+            track_id: string;
+        };
         /** ServerResultSet */
         ServerResultSet: {
             /**
@@ -2266,6 +3070,20 @@ export interface components {
              * @enum {string}
              */
             name: "set_defog";
+        };
+        /** SetDehumidificationCall */
+        SetDehumidificationCall: {
+            arguments: components["schemas"]["SwitchArguments"];
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "set_dehumidification";
         };
         /** SetDriverSeatHeatingCall */
         SetDriverSeatHeatingCall: {
@@ -2371,7 +3189,7 @@ export interface components {
          * SideEffect
          * @enum {string}
          */
-        SideEffect: "none" | "vehicle_write" | "local_simulation";
+        SideEffect: "none" | "vehicle_write" | "media_control" | "local_simulation";
         /** SimulateCommunicationCall */
         "SimulateCommunicationCall-Input": {
             arguments: components["schemas"]["CommunicationArguments-Input"];
@@ -2461,6 +3279,8 @@ export interface components {
             album: string | null;
             /** Artist */
             artist: string;
+            /** @default null */
+            asset: components["schemas"]["MusicAsset"] | null;
             /**
              * Duration S
              * @default null
@@ -2478,9 +3298,8 @@ export interface components {
             /**
              * Playback Allowed
              * @default false
-             * @constant
              */
-            playback_allowed: false;
+            playback_allowed: boolean;
             provenance: components["schemas"]["Provenance-Input"];
         };
         /** Song */
@@ -2492,6 +3311,8 @@ export interface components {
             album: string | null;
             /** Artist */
             artist: string;
+            /** @default null */
+            asset: components["schemas"]["MusicAsset"] | null;
             /**
              * Duration S
              * @default null
@@ -2509,9 +3330,8 @@ export interface components {
             /**
              * Playback Allowed
              * @default false
-             * @constant
              */
-            playback_allowed: false;
+            playback_allowed: boolean;
             provenance: components["schemas"]["Provenance-Output"];
         };
         /** SpeechEvent */
@@ -2769,7 +3589,7 @@ export interface components {
              */
             call_id: string;
             /** Result */
-            result: components["schemas"]["VehicleResult-Input"] | components["schemas"]["Weather-Input"] | components["schemas"]["Place-Input"] | components["schemas"]["Route-Input"] | components["schemas"]["Song-Input"] | components["schemas"]["Playlist-Input"] | components["schemas"]["ScheduleItem-Input"] | components["schemas"]["Contact-Input"] | components["schemas"]["TicketOption-Input"] | components["schemas"]["Diagnostic-Input"] | components["schemas"]["ResultList-Input"] | components["schemas"]["SimulationReceipt-Input"];
+            result: components["schemas"]["VehicleResult-Input"] | components["schemas"]["Weather-Input"] | components["schemas"]["Place-Input"] | components["schemas"]["ResolvedPlace-Input"] | components["schemas"]["PlaceResolution-Input"] | components["schemas"]["Route-Input"] | components["schemas"]["RouteOptions-Input"] | components["schemas"]["Song-Input"] | components["schemas"]["Playlist-Input"] | components["schemas"]["ScheduleItem-Input"] | components["schemas"]["Contact-Input"] | components["schemas"]["TicketOption-Input"] | components["schemas"]["Diagnostic-Input"] | components["schemas"]["ResultList-Input"] | components["schemas"]["SimulationReceipt-Input"] | components["schemas"]["MusicDispatch-Input"] | components["schemas"]["MusicStateResult-Input"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2789,7 +3609,7 @@ export interface components {
              */
             call_id: string;
             /** Result */
-            result: components["schemas"]["VehicleResult-Output"] | components["schemas"]["Weather-Output"] | components["schemas"]["Place-Output"] | components["schemas"]["Route-Output"] | components["schemas"]["Song-Output"] | components["schemas"]["Playlist-Output"] | components["schemas"]["ScheduleItem-Output"] | components["schemas"]["Contact-Output"] | components["schemas"]["TicketOption-Output"] | components["schemas"]["Diagnostic-Output"] | components["schemas"]["ResultList-Output"] | components["schemas"]["SimulationReceipt-Output"];
+            result: components["schemas"]["VehicleResult-Output"] | components["schemas"]["Weather-Output"] | components["schemas"]["Place-Output"] | components["schemas"]["ResolvedPlace-Output"] | components["schemas"]["PlaceResolution-Output"] | components["schemas"]["Route-Output"] | components["schemas"]["RouteOptions-Output"] | components["schemas"]["Song-Output"] | components["schemas"]["Playlist-Output"] | components["schemas"]["ScheduleItem-Output"] | components["schemas"]["Contact-Output"] | components["schemas"]["TicketOption-Output"] | components["schemas"]["Diagnostic-Output"] | components["schemas"]["ResultList-Output"] | components["schemas"]["SimulationReceipt-Output"] | components["schemas"]["MusicDispatch-Output"] | components["schemas"]["MusicStateResult-Output"];
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2869,8 +3689,23 @@ export interface components {
              */
             view_id: string;
         };
+        /** VehicleCursor */
+        VehicleCursor: {
+            /**
+             * Stream Id
+             * Format: uuid
+             */
+            stream_id: string;
+            /** Version */
+            version: number;
+        };
         /** VehicleEvent */
         VehicleEvent: {
+            /**
+             * Reason
+             * @enum {string}
+             */
+            reason: "initial" | "reconnect" | "update";
             state: components["schemas"]["VehicleSnapshot"];
             /**
              * Timestamp
@@ -2883,18 +3718,64 @@ export interface components {
              */
             type: "vehicle_state";
         };
+        /**
+         * VehicleHistory
+         * @description An ordered retained page after the supplied cursor, ending at or before the current snapshot.
+         */
+        VehicleHistory: {
+            after: components["schemas"]["VehicleCursor"];
+            next_after: components["schemas"]["VehicleCursor"] | null;
+            /** Operations */
+            operations: components["schemas"]["VehicleOperation"][];
+            state: components["schemas"]["VehicleSnapshot"];
+        };
+        /**
+         * VehicleInitialState
+         * @description State values only. A sandbox can propose them, and only the server assigns identity and version.
+         */
+        VehicleInitialState: {
+            /** Air Conditioning On */
+            air_conditioning_on: boolean;
+            /** Ambient Light On */
+            ambient_light_on: boolean;
+            /** Battery Percent */
+            battery_percent: number;
+            /** Defog On */
+            defog_on: boolean;
+            /** Dehumidification On */
+            dehumidification_on: boolean;
+            /** Driver Seat Heating Level */
+            driver_seat_heating_level: number;
+            /** Driver Temperature C */
+            driver_temperature_c: number;
+            /** Fan Level */
+            fan_level: number;
+            gear: components["schemas"]["Gear"];
+            /** Media Playing */
+            media_playing: boolean;
+            /** Media Volume */
+            media_volume: number;
+            /** Passenger Temperature C */
+            passenger_temperature_c: number;
+            /** Speed Kph */
+            speed_kph: number;
+            /** Window Open Percent */
+            window_open_percent: number | null;
+        };
+        /** VehicleOperation */
+        VehicleOperation: {
+            after: components["schemas"]["VehicleSnapshot"];
+            before: components["schemas"]["VehicleSnapshot"];
+            /**
+             * Call Id
+             * Format: uuid
+             */
+            call_id: string;
+            /** Tool Id */
+            tool_id: string;
+        };
         /** VehicleResult */
         "VehicleResult-Input": {
-            /**
-             * Air Conditioning On
-             * @default null
-             */
-            air_conditioning_on: boolean | null;
-            /**
-             * Defog On
-             * @default null
-             */
-            defog_on: boolean | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2902,24 +3783,9 @@ export interface components {
             kind: "vehicle";
             provenance: components["schemas"]["Provenance-Input"];
             state: components["schemas"]["VehicleSnapshot"];
-            /**
-             * Window Open Percent
-             * @default null
-             */
-            window_open_percent: number | null;
         };
         /** VehicleResult */
         "VehicleResult-Output": {
-            /**
-             * Air Conditioning On
-             * @default null
-             */
-            air_conditioning_on: boolean | null;
-            /**
-             * Defog On
-             * @default null
-             */
-            defog_on: boolean | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -2927,21 +3793,22 @@ export interface components {
             kind: "vehicle";
             provenance: components["schemas"]["Provenance-Output"];
             state: components["schemas"]["VehicleSnapshot"];
-            /**
-             * Window Open Percent
-             * @default null
-             */
-            window_open_percent: number | null;
         };
         /**
          * VehicleSnapshot
-         * @description Full authoritative wire snapshot, with the same public fields as v1.
+         * @description One full authoritative v2 state, including at initialization and reconnect.
          */
         VehicleSnapshot: {
+            /** Air Conditioning On */
+            air_conditioning_on: boolean;
             /** Ambient Light On */
             ambient_light_on: boolean;
             /** Battery Percent */
             battery_percent: number;
+            /** Defog On */
+            defog_on: boolean;
+            /** Dehumidification On */
+            dehumidification_on: boolean;
             /** Driver Seat Heating Level */
             driver_seat_heating_level: number;
             /** Driver Temperature C */
@@ -2958,18 +3825,45 @@ export interface components {
             /** Speed Kph */
             speed_kph: number;
             /**
+             * Stream Id
+             * Format: uuid
+             */
+            stream_id: string;
+            /**
              * Timestamp
              * Format: date-time
              */
             timestamp: string;
             /** Version */
             version: number;
+            /** Window Open Percent */
+            window_open_percent: number | null;
         };
         /**
          * VehicleStateArguments
          * @description Arguments for get_vehicle_state.
          */
         VehicleStateArguments: Record<string, never>;
+        /** VehicleSubscribe */
+        "VehicleSubscribe-Input": {
+            /** @default null */
+            after: components["schemas"]["VehicleCursor"] | null;
+            /**
+             * Type
+             * @constant
+             */
+            type: "vehicle_subscribe";
+        };
+        /** VehicleSubscribe */
+        "VehicleSubscribe-Output": {
+            /** @default null */
+            after: components["schemas"]["VehicleCursor"] | null;
+            /**
+             * Type
+             * @constant
+             */
+            type: "vehicle_subscribe";
+        };
         /** VehicleTransition */
         VehicleTransition: {
             after: components["schemas"]["VehicleSnapshot"];
@@ -2989,6 +3883,8 @@ export interface components {
              * Format: uuid
              */
             session_id: string;
+            /** Tool Id */
+            tool_id: string;
         };
         /** VisibleEntity */
         VisibleEntity: {
@@ -2997,7 +3893,19 @@ export interface components {
             /** Label */
             label: string;
             /** Properties */
-            properties: ("name" | "distance" | "eta" | "price" | "artist" | "category")[];
+            properties: ("name" | "distance" | "eta" | "price" | "artist" | "category" | "address")[];
+        };
+        /** WGS84Coordinates */
+        WGS84Coordinates: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            crs: "WGS84";
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
         };
         /** Weather */
         "Weather-Input": {
@@ -3161,6 +4069,105 @@ export interface operations {
             };
         };
     };
+    candidateMusicAsset: {
+        parameters: {
+            query: {
+                session_id: string;
+            };
+            header?: never;
+            path: {
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proposed audio response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": string;
+                    "audio/ogg": string;
+                    "audio/wav": string;
+                };
+            };
+            /** @description Proposed candidate response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    candidateMusicControl: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MusicControlRequest"];
+            };
+        };
+        responses: {
+            /** @description Proposed candidate response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicDispatch-Output"];
+                };
+            };
+            /** @description Proposed candidate response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    candidateMusicState: {
+        parameters: {
+            query: {
+                session_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proposed candidate response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MusicPlayerState-Output"];
+                };
+            };
+            /** @description Proposed candidate response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
     candidatePlaybackControl: {
         parameters: {
             query?: never;
@@ -3249,6 +4256,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SpeechEvent-Output"];
+                };
+            };
+            /** @description Proposed candidate response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    candidateVehicleHistory: {
+        parameters: {
+            query: {
+                stream_id: string;
+                after_version: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proposed candidate response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleHistory"];
+                };
+            };
+            /** @description Proposed candidate response */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+            /** @description Proposed candidate response */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorDetail"];
+                };
+            };
+        };
+    };
+    candidateVehicleSnapshot: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proposed candidate response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleSnapshot"];
                 };
             };
             /** @description Proposed candidate response */

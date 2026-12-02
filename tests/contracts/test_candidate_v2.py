@@ -146,10 +146,12 @@ def test_temperature_predicate_is_numeric_and_permission_binding_is_server_only(
     fields = {"proposal": call, "permissions": ["vehicle:control"]}
     with pytest.raises(ValidationError, match="server-bound"):
         AuthorizedCall.model_validate(fields)
-    bound = AuthorizedCall.model_validate(dict(fields, expected_state_version=3))
-    assert bound.expected_state_version == 3
+    initial = fixture("vehicle_review")["initial"]["state"]
+    expected_vehicle = {"stream_id": initial["stream_id"], "version": 3}
+    bound = AuthorizedCall.model_validate(dict(fields, expected_vehicle=expected_vehicle))
+    assert bound.expected_vehicle.version == 3 and str(bound.expected_vehicle.stream_id) == initial["stream_id"]
     with pytest.raises(ValidationError, match="grant"):
-        AuthorizedCall.model_validate(dict(fields, permissions=["vehicle:read"], expected_state_version=3))
+        AuthorizedCall.model_validate(dict(fields, permissions=["vehicle:read"], expected_vehicle=expected_vehicle))
 
 
 def test_catalog_domain_scope_and_server_budget():
@@ -163,8 +165,7 @@ def test_catalog_domain_scope_and_server_budget():
     plan.validate_for(DomainProfile.BASE3, budget)
     with pytest.raises(ValueError, match="budget"):
         plan.validate_for(DomainProfile.BASE3, ExecutionBudget(max_steps=4, max_tool_calls=2, deadline_ms=5000))
-    route = fixture("typed_results")["route"]
-    data["steps"][2]["call"].update(name="plan_route", arguments={key: route[key] for key in ("origin", "destination")})
+    data["steps"][2]["call"].update(name="plan_route", arguments=fixture("tool_arguments")["plan_route"])
     plan = ExecutionPlan.model_validate(data)
     plan.validate_for(DomainProfile.STEP2_EXTENSION, budget)
     with pytest.raises(ValueError, match="domain"):

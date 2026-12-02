@@ -18,4 +18,4 @@
 
 ## 0.3.0 候选 HTTP
 
-[独立候选 OpenAPI](../contracts/generated/v2/openapi.json) 描述聊天、评测 query/reset、转写上传/取消和播放控制。提案操作标记 `x-implemented=false`，实际应用目前只公开现行 v1 API。评测沙盒由服务端提供，live 禁止 reset 和故障注入。[字段及使用限制](../management/steps/step_02/CONTRACT_DRAFT.md)
+[独立候选 OpenAPI](../contracts/generated/v2/openapi.json) 描述聊天、评测 query/reset、转写上传/取消、TTS 播放控制、v2 权威车况/历史、音乐状态/待执行控制及合法本地音频读取。提案操作标记 `x-implemented=false`，实际应用目前只公开现行 v1 API。评测沙盒由服务端提供，live 禁止 reset 和故障注入。[字段及使用限制](../management/steps/step_02/CONTRACT_DRAFT.md)

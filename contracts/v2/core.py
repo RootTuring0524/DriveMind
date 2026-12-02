@@ -2,10 +2,9 @@ from enum import StrEnum
 from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import BeforeValidator, Field, model_validator
+from pydantic import AwareDatetime, BeforeValidator, Field, model_validator
 
 from contracts.schemas import Contract, Identifier, StrictNonnegative, Text
-
 
 
 def _require_boolean(value: object) -> bool:
@@ -16,6 +15,26 @@ def _require_boolean(value: object) -> bool:
 
 TrueFlag = Annotated[Literal[True], BeforeValidator(_require_boolean)]
 FalseFlag = Annotated[Literal[False], BeforeValidator(_require_boolean)]
+
+
+class Provenance(Contract):
+    provider: Identifier
+    source: Literal["simulator", "live", "fixture", "local"]
+    observed_at: AwareDatetime
+    fixture_id: Identifier | None = None
+    cache_age_ms: StrictNonnegative | None = None
+
+    @model_validator(mode="after")
+    def check_fixture_id(self) -> Self:
+        if (self.source == "fixture") != (self.fixture_id is not None):
+            raise ValueError("fixture provenance requires a fixture ID")
+        return self
+
+
+class Entity(Contract):
+    entity_id: Identifier
+    name: Text
+    provenance: Provenance
 
 
 class ErrorCode(StrEnum):
@@ -34,6 +53,9 @@ class ErrorCode(StrEnum):
     QUOTA_EXCEEDED = "quota_exceeded"
     NOT_FOUND = "not_found"
     NO_ROUTE = "no_route"
+    LOCATION_UNAVAILABLE = "location_unavailable"
+    VEHICLE_STREAM_CHANGED = "vehicle_stream_changed"
+    HISTORY_CURSOR_EXPIRED = "history_cursor_expired"
     TOOL_FAILURE = "tool_failure"
     CLARIFICATION_REQUIRED = "clarification_required"
     UI_CONTEXT_INVALID = "ui_context_invalid"

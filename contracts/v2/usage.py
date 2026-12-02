@@ -59,8 +59,6 @@ class ModelAttempt(Contract):
     def check_attempt(self) -> Self:
         if self.success == (self.error is not None):
             raise ValueError("failed attempts require an error and successful attempts must omit it")
-        if 0 in {self.input_tokens, self.output_tokens}:
-            raise ValueError("invocation usage is a positive provider count or unknown; zero is reserved for no call")
         if len({tool.tool_id for tool in self.tools}) != len(self.tools):
             raise ValueError("sent tool schemas must have unique IDs")
         return self

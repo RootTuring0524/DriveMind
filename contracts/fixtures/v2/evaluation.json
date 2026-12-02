@@ -101,9 +101,7 @@
               "name": "get_weather",
               "arguments": {
                 "location": {
-                  "longitude": 116.4,
-                  "latitude": 39.9,
-                  "crs": "GCJ-02"
+                  "kind": "current_location"
                 }
               }
             }
@@ -189,9 +187,7 @@
           "name": "get_weather",
           "arguments": {
             "location": {
-              "longitude": 116.4,
-              "latitude": 39.9,
-              "crs": "GCJ-02"
+              "kind": "current_location"
             }
           }
         },
@@ -232,6 +228,7 @@
         "error_code": "model_timeout"
       }
     ],
-    "latency_ms": 180
+    "latency_ms": 180,
+    "output_tokens": null
   }
 }
