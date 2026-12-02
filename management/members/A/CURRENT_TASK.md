@@ -1,7 +1,5 @@
 # 当前任务 — A
 
-Step 1 R1：PR #5、#7、#8 已合并，A+B 专项验收通过，A2 安全接线完成，A4 的 A+B 部分通过；完整 A4 等待 C。WebSocket 专项修复已验收，原阻塞 resolved；Vite ECONNRESET 保留独立观察。停止独立开发，等待负责人最终三方验收或明确修正通知。不重复 A0/A1–A4，不自行合并或进入 Step 2。
+Step 1 R1 A/B/C 全部成果已合并集成分支，PR #9 已合并。A+B安全接线及WebSocket专项均验收通过，13项P0总体技术审查通过，等待负责人批准冻结。停止独立开发；仅在负责人明确授权后执行最终干净检出验证或具体修正。不自行合并main、不打Tag、不推进 Step 2。
 
-[A+B 专项验收](../../steps/step_01/A_AB_INTEGRATION_ACCEPTANCE.md) · [B3 归档](../../requests/resolved/S1-B-B3.md) · [C 最终联调](../../steps/step_01/C_INTEGRATION_TASK.md)
-
-[WebSocket专项验收](../../steps/step_01/WS_STABILITY_ACCEPTANCE.md)
+[总体意见](../../steps/step_01/ACCEPTANCE.md) · [冻结方案](../../steps/step_01/FREEZE_PLAN.md)

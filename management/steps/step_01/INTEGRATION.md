@@ -32,3 +32,8 @@ PR #7 合并后的 [CI 46798555180](https://github.com/RootTuring0524/DriveMind/
 ## WebSocket 稳定性专项验收 · 2026-12-02
 
 [PR #8](https://github.com/RootTuring0524/DriveMind/pull/8) 已合并，受审 484b69ec2318af6b187cf28d80fbc22e3c499f49，合并 b19f0f89ea826baa760b22fa398541a3fce52f81，树一致。独立CI 46804684182 / PR CI 46804724231 success；合并后 [46805539380](https://github.com/RootTuring0524/DriveMind/actions/runs/46805539380) 核验时 completed/success。旧实现复现、两项确定性回归、修复后450专项/1760全量/500探针零失败及真实TCP关闭通过；详见 [验收](WS_STABILITY_ACCEPTANCE.md)。原阻塞 [resolved](../../requests/resolved/S1-A-WS-TEARDOWN.md)，Vite ECONNRESET 单独观察。C 须同步包含 PR #8 的最新集成分支并确认CI success，预计189 Pytest、6浏览器、25 Mock评测；真实结果待验。A/B停止独立开发，Step 2 未授权。
+
+
+## C 最终三方联调正式验收 · 2026-12-02
+
+PR #9 已合并，受审 f800c3861b75c2d02947ef7097ca3172ca6076d7、合并 58f701b9333f6f9b707be9cf15407667f7ad5679，树完全一致。分支CI 46808662418、PR CI 46808696396 success；合并后CI 46810952127 核验 in_progress/pending。189 Pytest、6浏览器、25/25 Mock、90 API复测；冻结47文件无差异。C最终专项获批，三方停止开发。见 [C验收](C_FINAL_ACCEPTANCE.md)、[总体阶段意见](ACCEPTANCE.md)、[冻结方案](FREEZE_PLAN.md)。总体批准与main合并/Tag仍待负责人，Step 2 未授权。

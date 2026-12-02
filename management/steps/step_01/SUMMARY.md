@@ -1,3 +1,5 @@
-# SUMMARY
+# Step 1 R1 — 阶段总结（待负责人冻结批准）
 
-> Scaffold placeholder — 尚未实现或发布。由负责人在对应阶段填充；不代表验收通过。
+完成八工具、四控制域+车辆查询、有序计划、相对温度、受控注册、DriveGuard、模块化座舱、真实端到端与独立内部评测。13项开发任务P0技术审查均通过，C最终专项获负责人批准；三人开发停止。合并代码 `58f701b9333f6f9b707be9cf15407667f7ad5679`，189 Pytest、4真实浏览器+2fixture、25/25 Mock（30轮）、90/90 API复测。历史评测0→12→23→25，非官方比赛成绩。WebSocket已知取消竞争已修复；原失败保留。冻结版本建议 v0.2.0-step01；当前尚无 main 业务合并及Tag。真实商业模型、Windows、官方协议、P1 UI选择和独立Vite观察保留。后续阶段不得自动授权。
+
+详见 [总体意见](ACCEPTANCE.md)、[C验收](C_FINAL_ACCEPTANCE.md)、[冻结方案](FREEZE_PLAN.md)。

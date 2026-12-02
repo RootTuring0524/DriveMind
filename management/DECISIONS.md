@@ -44,3 +44,8 @@ PR #7 受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，双CI success、合并 8
 ## 2026-12-02 负责人批准WebSocket专项修复及C基线更新
 
 批准 PR #8（484b69ec2318af6b187cf28d80fbc22e3c499f49）专项验收，双CI success，已合并 b19f0f89ea826baa760b22fa398541a3fce52f81。原 S1-A-WS-TEARDOWN resolved 并归档，保留原失败证据及独立 Vite ECONNRESET 观察。C 最终联调须以含 PR #8 的最新集成CI成功基线执行。A/B无需继续开发，未批准 Step 1 总验收、main业务合并或 Step 2。
+
+
+## 2026-12-02 C最终验收与总体意见提交
+
+负责人批准C最终专项并授权PR #9，受审 f800c3861b75c2d02947ef7097ca3172ca6076d7、合并 58f701b9333f6f9b707be9cf15407667f7ad5679，双CI success。总体P0技术审查通过，提交有条件冻结意见，未获总体合并/Tag批准，不推进Step 2。评测dirty标记保留，建议冻结前干净检出复验。main仅更新管理文件。
