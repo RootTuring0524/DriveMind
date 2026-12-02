@@ -1,0 +1,12 @@
+Verified source commit f7b4a2dc92b1ce920fa8c809a1f4a9c883f8f545
+Git status (porcelain):
+node reports/tests/B/step02/music-browser/browser.mjs /workspace/DriveMind
+{"event":"loadeddata","receipt":"loaded","observedState":"ready","track":"song_demo","revision":1,"positionMs":0}
+{"event":"playing","receipt":"started","observedState":"playing","track":"song_demo","revision":2,"positionMs":0}
+{"event":"pause","receipt":"paused","observedState":"paused","track":"song_demo","revision":3,"positionMs":166}
+{"event":"playing","receipt":"resumed","observedState":"playing","track":"song_demo","revision":4,"positionMs":177}
+{"event":"ended","receipt":"ended","observedState":"ended","track":"song_demo","revision":5,"positionMs":2000}
+{"event":"loadeddata","receipt":"loaded","observedState":"ready","track":"song_dawn","revision":6,"positionMs":0}
+{"event":"loadeddata","receipt":"loaded","observedState":"ready","track":"song_demo","revision":7,"positionMs":0}
+PASS: chromium audio observations reached MusicService through select/load, start, pause, resume, end, next and previous.
+Command exit 0

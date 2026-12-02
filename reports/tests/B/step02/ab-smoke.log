@@ -1,0 +1,8 @@
+A f41fc5226b1c2c5a38094c7de9ffb2ef4a0f36b6
+B f7b4a2dc92b1ce920fa8c809a1f4a9c883f8f545
+Temporary merge tree 4e09dd1502f0a04b31b457f1480b62991cffb73a
+/tmp/drivemind-step02-ab.r3fzyE/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+PASS A HTTP/Runtime + B Guard/Simulator: 25 C -> 23 C, v1/v2 share authority.
+PASS A submitted plan + B: fixture weather and route, defog, consecutive real vehicle history.
+Command exit 0

@@ -1,0 +1,48 @@
+Verified source commit f7b4a2dc92b1ce920fa8c809a1f4a9c883f8f545
+Git status (porcelain):
+MODEL_ADAPTER=mock PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [4527]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+[WebServer] (node:4668) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:4705) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:4747) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:47124 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/integration/cockpit-fixtures.spec.ts:12:1 › fixture only: partial outcomes, audit details and unknown tokens (534ms)
+  ✓  2 tests/integration/cockpit-fixtures.spec.ts:31:1 › fixture only: WebSocket beats initial GET and new connection accepts a lower version (2.2s)
+[WebServer] INFO:     127.0.0.1:48144 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:48180 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  3 tests/integration/cockpit.spec.ts:26:1 › real chat request persists state and a second tab receives the WebSocket update (4.7s)
+[WebServer] INFO:     127.0.0.1:48278 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:48302 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  4 tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs (2.5s)
+[WebServer] INFO:     127.0.0.1:48384 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  5 tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media (577ms)
+[WebServer] INFO:     127.0.0.1:48476 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  6 tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session (702ms)
+
+  6 passed (15.6s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Command exit 0

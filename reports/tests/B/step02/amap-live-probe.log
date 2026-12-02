@@ -1,0 +1,7 @@
+Credential check: AMAP_WEB_SERVICE_KEY is absent; no .env or configured environment secret binding.
+Runtime policy: restricted, enforced; restapi.amap.com not in the effective allowlist.
+Read-only reachability probe: GET https://restapi.amap.com/v3/weather/weatherInfo?city=110101 (public district code, no secret)
+curl: (56) CONNECT tunnel failed, response 403
+HTTP status 000
+curl exit 56
+Result: authenticated AMap API checks were not run.
