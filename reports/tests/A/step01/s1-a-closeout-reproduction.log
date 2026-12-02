@@ -1,0 +1,225 @@
+b9e33e68c68d255df5e779f33c85d021551decc2
+Regression reproduction with new tests and reviewed scheduler implementation.
+$ MODEL_ADAPTER=mock .venv/bin/python -m pytest tests/agent/test_runtime.py -q -k "require_valid_state_on_success or missing-state"
+FFFFFFFFF                                                                [100%]
+=================================== FAILURES ===================================
+_ test_runtime_stops_at_failure_and_keeps_actual_order[missing-state-tool_result_invalid] _
+
+failure = 'missing-state', code = 'tool_result_invalid'
+
+    @pytest.mark.parametrize(("failure", "code"), [
+        ("deny", "invalid_arguments"),
+        ("exception", "tool_execution_uncertain"),
+        ("id", "tool_result_invalid"),
+        ("name", "tool_result_invalid"),
+        ("security", "tool_result_invalid"),
+        ("missing-state", "tool_result_invalid"),
+        ("invalid-state", "tool_result_invalid"),
+    ])
+    def test_runtime_stops_at_failure_and_keeps_actual_order(failure, code):
+        calls = [ToolCall(name="get_vehicle_state") for _ in range(3)]
+        executor = RecordingExecutor(failure)
+        result, traces = invoke(ExecutionPlan(calls=calls), executor)
+>       assert [call for call, _ in executor.recorded] == calls[:2]
+E       AssertionError: assert [ToolCall(cal...version=None)] == [ToolCall(cal...version=None)]
+E
+E         Left contains one more item: ToolCall(call_id=UUID('55389103-7e3d-458c-bad4-969a79877703'), name='get_vehicle_state', arguments={}, expected_state_version=None)
+E         Use -v to get more diff
+
+tests/agent/test_runtime.py:83: AssertionError
+_ test_step_one_vehicle_tools_require_valid_state_on_success[get_vehicle_state] _
+
+tool_name = 'get_vehicle_state'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+_ test_step_one_vehicle_tools_require_valid_state_on_success[set_driver_temperature] _
+
+tool_name = 'set_driver_temperature'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+_ test_step_one_vehicle_tools_require_valid_state_on_success[set_media_playback] _
+
+tool_name = 'set_media_playback'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+_ test_step_one_vehicle_tools_require_valid_state_on_success[set_passenger_temperature] _
+
+tool_name = 'set_passenger_temperature'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+__ test_step_one_vehicle_tools_require_valid_state_on_success[set_fan_level] ___
+
+tool_name = 'set_fan_level'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+_ test_step_one_vehicle_tools_require_valid_state_on_success[set_driver_seat_heating] _
+
+tool_name = 'set_driver_seat_heating'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+_ test_step_one_vehicle_tools_require_valid_state_on_success[set_ambient_light] _
+
+tool_name = 'set_ambient_light'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+_ test_step_one_vehicle_tools_require_valid_state_on_success[set_media_volume] _
+
+tool_name = 'set_media_volume'
+
+    @pytest.mark.parametrize("tool_name", [
+        "get_vehicle_state",
+        "set_driver_temperature",
+        "set_media_playback",
+        "set_passenger_temperature",
+        "set_fan_level",
+        "set_driver_seat_heating",
+        "set_ambient_light",
+        "set_media_volume",
+    ])
+    def test_step_one_vehicle_tools_require_valid_state_on_success(tool_name):
+        call = ToolCall(name=tool_name)
+        decision = SecurityDecision(decision=Decision.ALLOW, code="allowed", state_version=0)
+        result = ToolResult(call_id=call.call_id, name=call.name, success=True, decision=decision)
+>       with pytest.raises(ValueError, match="vehicle state"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/agent/test_runtime.py:121: Failed
+=========================== short test summary info ============================
+FAILED tests/agent/test_runtime.py::test_runtime_stops_at_failure_and_keeps_actual_order[missing-state-tool_result_invalid]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[get_vehicle_state]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[set_driver_temperature]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[set_media_playback]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[set_passenger_temperature]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[set_fan_level]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[set_driver_seat_heating]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[set_ambient_light]
+FAILED tests/agent/test_runtime.py::test_step_one_vehicle_tools_require_valid_state_on_success[set_media_volume]
+9 failed, 13 deselected in 0.25s
+Pytest exit code: 1

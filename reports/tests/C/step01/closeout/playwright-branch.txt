@@ -1,0 +1,130 @@
+$ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [1419]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+[WebServer] (node:1478) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1509) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:1562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:35204 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/integration/cockpit-fixtures.spec.ts:12:1 › fixture only: partial outcomes, audit details and unknown tokens (728ms)
+  ✓  2 tests/integration/cockpit-fixtures.spec.ts:31:1 › fixture only: WebSocket beats initial GET and new connection accepts a lower version (2.3s)
+[WebServer] INFO:     127.0.0.1:35252 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:35286 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  3 tests/integration/cockpit.spec.ts:26:1 › real chat request persists state and a second tab receives the WebSocket update (4.8s)
+[WebServer] INFO:     127.0.0.1:35396 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:35410 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✘  4 tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs (7.5s)
+(node:1962) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:50654 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✘  5 tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media (5.5s)
+(node:2124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:39624 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✘  6 tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session (5.5s)
+
+
+  1) tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs ───────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('request-status')
+    Expected: "全部成功"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('request-status') with timeout 5000ms
+      - waiting for getByTestId('request-status')
+
+
+      61 |   const before = await state(page)
+      62 |   await send(page, '将主驾驶空调调到26度，并播放媒体')
+    > 63 |   await expect(page.getByTestId('request-status')).toHaveText('全部成功')
+         |                                                    ^
+      64 |   const steps = page.getByTestId('execution-step')
+      65 |   await expect(steps).toHaveCount(2)
+      66 |   await expect(steps.nth(0)).toHaveAttribute('data-status', 'succeeded')
+        at /workspace/DriveMind/frontend/tests/integration/cockpit.spec.ts:63:52
+
+    Error Context: test-results/cockpit-Step-1-real-cross-domain-plan-updates-two-tabs/error-context.md
+
+  2) tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('request-status')
+    Expected: "部分成功"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('request-status') with timeout 5000ms
+      - waiting for getByTestId('request-status')
+
+
+      80 |   const before = await state(page)
+      81 |   await send(page, '将主驾驶空调调到26度，并将副驾驶空调调到100度，并播放媒体')
+    > 82 |   await expect(page.getByTestId('request-status')).toHaveText('部分成功')
+         |                                                    ^
+      83 |   const steps = page.getByTestId('execution-step')
+      84 |   await expect(steps).toHaveCount(3)
+      85 |   for (const [index, status] of ['succeeded', 'failed', 'skipped'].entries()) {
+        at /workspace/DriveMind/frontend/tests/integration/cockpit.spec.ts:82:52
+
+    Error Context: test-results/cockpit-Step-1-real-partia-2af74-first-write-and-skips-media/error-context.md
+
+  3) tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('request-status').last()
+    Expected: "全部成功"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('request-status').last() with timeout 5000ms
+      - waiting for getByTestId('request-status').last()
+
+
+      101 |   const before = await state(page)
+      102 |   await send(page, '将主驾驶空调调到25度')
+    > 103 |   await expect(page.getByTestId('request-status').last()).toHaveText('全部成功')
+          |                                                           ^
+      104 |   await send(page, '再低两度')
+      105 |   const statuses = page.getByTestId('request-status')
+      106 |   await expect(statuses).toHaveCount(2)
+        at /workspace/DriveMind/frontend/tests/integration/cockpit.spec.ts:103:59
+
+    Error Context: test-results/cockpit-Step-1-real-relati-ee72a-s-memory-within-its-session/error-context.md
+
+  3 failed
+    tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs ────────
+    tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media
+    tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session
+  3 passed (32.0s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit status: 1

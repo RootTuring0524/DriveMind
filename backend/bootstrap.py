@@ -28,5 +28,8 @@ def initialize(config: ModelConfig, client: httpx.AsyncClient, *, testing: bool 
     gateway = create_gateway(config, client)
     traces = TraceBuffer()
     executor = DriveGuard(registry, simulator._transaction)
-    runtime = AgentRuntime(RequestContext(), gateway, registry, executor, traces)
+    # DriveGuard checks the bound state version in the same simulator transaction as the write.
+    runtime = AgentRuntime(
+        RequestContext(), gateway, registry, executor, traces, vehicle=simulator, relative_execution_enabled=True,
+    )
     return Services(simulator, registry, gateway, traces, runtime)

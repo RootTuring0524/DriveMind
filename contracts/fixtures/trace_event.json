@@ -1,0 +1,17 @@
+{
+  "request_id": "00000000-0000-0000-0000-000000000001",
+  "session_id": "00000000-0000-0000-0000-000000000002",
+  "timestamp": "2026-12-01T01:00:00Z",
+  "stage": "tool",
+  "model_name": "fixture-mock",
+  "mode": "mock",
+  "duration_ms": 1.25,
+  "success": true,
+  "tool_name": "set_media_playback",
+  "decision": "ALLOW",
+  "error_code": null,
+  "prompt_tokens": null,
+  "completion_tokens": null,
+  "call_id": "00000000-0000-0000-0000-000000000004",
+  "step_index": 1
+}

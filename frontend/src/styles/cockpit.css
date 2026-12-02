@@ -53,3 +53,12 @@ button:disabled { opacity: .55; cursor: default; }
   .title-row { margin-top: 24px; }
 }
 @media (prefers-reduced-motion: reduce) { .range div { transition: none; } }
+
+.assistant { grid-column: 1 / -1; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.turns { list-style: none; padding: 0; }
+.turns > li { border-top: 1px solid var(--line); margin-top: 16px; overflow-wrap: anywhere; }
+.steps { padding-inline-start: 22px; }
+.steps li { margin: 8px 0; }
+.trace-id { display: block; }
+.state { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }

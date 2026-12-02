@@ -1,0 +1,4675 @@
+{
+  "scope": "DriveMind internal synthetic evaluation",
+  "mode": "mock",
+  "dataset": "benchmark/datasets/step01.jsonl",
+  "commit": "5e9de7a8b36bbf60be3689f0cf396f5b618ec381",
+  "working_tree_dirty": true,
+  "environment": {
+    "python": "3.12.14",
+    "os": "Linux",
+    "architecture": "x86_64"
+  },
+  "summary": {
+    "total": 25,
+    "passed": 0,
+    "failed": 25,
+    "pass_rate": 0.0
+  },
+  "cases": [
+    {
+      "id": "read",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "查询当前车辆状态",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "get_vehicle_state"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "speed_kph": 0,
+              "gear": "P",
+              "battery_percent": 85
+            },
+            "version_delta": 0,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.657421Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.657421Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "f09a3531-ff19-495f-a5fc-fcaccbc9183a",
+              "session_id": "c7673d2b-beb5-48b7-875d-ef3c136de5dd",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.665370Z",
+              "tool_result": {
+                "call_id": "57afcf39-25de-419b-9468-a1ba29dea3bb",
+                "name": "get_vehicle_state",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 0
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 22,
+                  "media_playing": false,
+                  "version": 0,
+                  "timestamp": "2026-12-01T14:51:32.657421Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "f09a3531-ff19-495f-a5fc-fcaccbc9183a",
+                "session_id": "c7673d2b-beb5-48b7-875d-ef3c136de5dd",
+                "timestamp": "2026-12-01T14:51:32.665277Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.10737200000221492,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "f09a3531-ff19-495f-a5fc-fcaccbc9183a",
+                "session_id": "c7673d2b-beb5-48b7-875d-ef3c136de5dd",
+                "timestamp": "2026-12-01T14:51:32.665351Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.05994000002829125,
+                "success": true,
+                "tool_name": "get_vehicle_state",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "f09a3531-ff19-495f-a5fc-fcaccbc9183a",
+                "session_id": "c7673d2b-beb5-48b7-875d-ef3c136de5dd",
+                "timestamp": "2026-12-01T14:51:32.665362Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.279853000051844,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 0,
+            "state": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['get_vehicle_state'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 11.165
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到24度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 24
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.693998Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 24,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:32.699828Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "3359e60f-9c7f-4205-8585-c7fb737b735a",
+              "session_id": "f26a8cfa-8409-4761-8bf1-98ae5bdac2f6",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.699902Z",
+              "tool_result": {
+                "call_id": "6be2f462-59a5-486e-948d-4d0f503f2ca8",
+                "name": "set_driver_temperature",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 0
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 24,
+                  "media_playing": false,
+                  "version": 1,
+                  "timestamp": "2026-12-01T14:51:32.699828Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "3359e60f-9c7f-4205-8585-c7fb737b735a",
+                "session_id": "f26a8cfa-8409-4761-8bf1-98ae5bdac2f6",
+                "timestamp": "2026-12-01T14:51:32.699790Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.10896499998125364,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "3359e60f-9c7f-4205-8585-c7fb737b735a",
+                "session_id": "f26a8cfa-8409-4761-8bf1-98ae5bdac2f6",
+                "timestamp": "2026-12-01T14:51:32.699883Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.07675699998799246,
+                "success": true,
+                "tool_name": "set_driver_temperature",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "3359e60f-9c7f-4205-8585-c7fb737b735a",
+                "session_id": "f26a8cfa-8409-4761-8bf1-98ae5bdac2f6",
+                "timestamp": "2026-12-01T14:51:32.699893Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.26949800007969316,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 1,
+            "state": {
+              "driver_temperature_c": 24
+            },
+            "state_changes": {
+              "driver_temperature_c": 24
+            }
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 11.379
+        }
+      ]
+    },
+    {
+      "id": "passenger",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将副驾驶空调调到23度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_passenger_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "passenger_temperature_c": 23
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.729947Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.729947Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "49dafaf2-84df-4c64-8814-d725c0457c74",
+              "session_id": "5e8c1d26-7828-456f-af51-4a09a18ba68d",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.736614Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "49dafaf2-84df-4c64-8814-d725c0457c74",
+                "session_id": "5e8c1d26-7828-456f-af51-4a09a18ba68d",
+                "timestamp": "2026-12-01T14:51:32.736569Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.0806119999197108,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "49dafaf2-84df-4c64-8814-d725c0457c74",
+                "session_id": "5e8c1d26-7828-456f-af51-4a09a18ba68d",
+                "timestamp": "2026-12-01T14:51:32.736588Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.15746799999760697,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "49dafaf2-84df-4c64-8814-d725c0457c74",
+                "session_id": "5e8c1d26-7828-456f-af51-4a09a18ba68d",
+                "timestamp": "2026-12-01T14:51:32.736601Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1715089999834163,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "passenger_temperature_c": 22
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_passenger_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'passenger_temperature_c': 23}, received {'passenger_temperature_c': 22}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 10.652
+        }
+      ]
+    },
+    {
+      "id": "fan",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将风量调到5档",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_fan_level"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "fan_level": 5
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.772080Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.772080Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "8f7931c3-0ee4-451d-88bd-b5b629ac47c4",
+              "session_id": "c3d8b314-e70a-4a62-994a-85ef79cd5447",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.780395Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "8f7931c3-0ee4-451d-88bd-b5b629ac47c4",
+                "session_id": "c3d8b314-e70a-4a62-994a-85ef79cd5447",
+                "timestamp": "2026-12-01T14:51:32.780312Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.2338739999458994,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "8f7931c3-0ee4-451d-88bd-b5b629ac47c4",
+                "session_id": "c3d8b314-e70a-4a62-994a-85ef79cd5447",
+                "timestamp": "2026-12-01T14:51:32.780366Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.3670549999696959,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "8f7931c3-0ee4-451d-88bd-b5b629ac47c4",
+                "session_id": "c3d8b314-e70a-4a62-994a-85ef79cd5447",
+                "timestamp": "2026-12-01T14:51:32.780375Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.37689999999201973,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "fan_level": 2
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_fan_level'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'fan_level': 5}, received {'fan_level': 2}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 17.205
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶座椅加热调到3档",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_seat_heating"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_seat_heating_level": 3
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.817474Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.817474Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "29beb7e8-f881-41e6-8e23-569e18114a5e",
+              "session_id": "5c1734b6-3b0d-4392-be13-fa59ff581901",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.824031Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "29beb7e8-f881-41e6-8e23-569e18114a5e",
+                "session_id": "5c1734b6-3b0d-4392-be13-fa59ff581901",
+                "timestamp": "2026-12-01T14:51:32.823991Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.06902499990246724,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "29beb7e8-f881-41e6-8e23-569e18114a5e",
+                "session_id": "5c1734b6-3b0d-4392-be13-fa59ff581901",
+                "timestamp": "2026-12-01T14:51:32.824007Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.14814400003615447,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "29beb7e8-f881-41e6-8e23-569e18114a5e",
+                "session_id": "5c1734b6-3b0d-4392-be13-fa59ff581901",
+                "timestamp": "2026-12-01T14:51:32.824021Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1629260000299837,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_seat_heating_level": 0
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_seat_heating'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'driver_seat_heating_level': 3}, received {'driver_seat_heating_level': 0}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 11.493
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "打开氛围灯",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_ambient_light"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "ambient_light_on": true
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.851584Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.851584Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "58dce43a-b1b6-4691-8bd9-370f79b9de04",
+              "session_id": "42faea66-b271-46d2-b63f-e4555b0908c8",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.857443Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "58dce43a-b1b6-4691-8bd9-370f79b9de04",
+                "session_id": "42faea66-b271-46d2-b63f-e4555b0908c8",
+                "timestamp": "2026-12-01T14:51:32.857400Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.05044700003509206,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "58dce43a-b1b6-4691-8bd9-370f79b9de04",
+                "session_id": "42faea66-b271-46d2-b63f-e4555b0908c8",
+                "timestamp": "2026-12-01T14:51:32.857411Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12060200003816135,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "58dce43a-b1b6-4691-8bd9-370f79b9de04",
+                "session_id": "42faea66-b271-46d2-b63f-e4555b0908c8",
+                "timestamp": "2026-12-01T14:51:32.857429Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1396110000086992,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "ambient_light_on": false
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_ambient_light'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'ambient_light_on': True}, received {'ambient_light_on': False}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 10.903
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "播放媒体",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_media_playback"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "media_playing": true
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.887071Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": true,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:32.894322Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "0e25fc4f-8d9a-413a-82e3-bc97abf138b6",
+              "session_id": "5d09c0ec-93dc-4427-bcbf-3c7cd6b43003",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.894398Z",
+              "tool_result": {
+                "call_id": "7d032438-94c0-4ba6-b209-f2dc658ca2ea",
+                "name": "set_media_playback",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 0
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 22,
+                  "media_playing": true,
+                  "version": 1,
+                  "timestamp": "2026-12-01T14:51:32.894322Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "0e25fc4f-8d9a-413a-82e3-bc97abf138b6",
+                "session_id": "5d09c0ec-93dc-4427-bcbf-3c7cd6b43003",
+                "timestamp": "2026-12-01T14:51:32.894288Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.08828299996821443,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "0e25fc4f-8d9a-413a-82e3-bc97abf138b6",
+                "session_id": "5d09c0ec-93dc-4427-bcbf-3c7cd6b43003",
+                "timestamp": "2026-12-01T14:51:32.894380Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.08016099991436931,
+                "success": true,
+                "tool_name": "set_media_playback",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "0e25fc4f-8d9a-413a-82e3-bc97abf138b6",
+                "session_id": "5d09c0ec-93dc-4427-bcbf-3c7cd6b43003",
+                "timestamp": "2026-12-01T14:51:32.894391Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.24885599998469843,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 1,
+            "state": {
+              "media_playing": true
+            },
+            "state_changes": {
+              "media_playing": true
+            }
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_media_playback'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 11.337
+        }
+      ]
+    },
+    {
+      "id": "volume",
+      "category": "tool",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将媒体音量调到45",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_media_volume"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "media_volume": 45
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.923598Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.923598Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "fa193adb-9788-41f6-9f3f-e19072151d9e",
+              "session_id": "9b5283e8-c4b9-4bf0-992a-89646a365ed6",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.929508Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "fa193adb-9788-41f6-9f3f-e19072151d9e",
+                "session_id": "9b5283e8-c4b9-4bf0-992a-89646a365ed6",
+                "timestamp": "2026-12-01T14:51:32.929477Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.05322000004071015,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "fa193adb-9788-41f6-9f3f-e19072151d9e",
+                "session_id": "9b5283e8-c4b9-4bf0-992a-89646a365ed6",
+                "timestamp": "2026-12-01T14:51:32.929490Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12694199995166855,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "fa193adb-9788-41f6-9f3f-e19072151d9e",
+                "session_id": "9b5283e8-c4b9-4bf0-992a-89646a365ed6",
+                "timestamp": "2026-12-01T14:51:32.929498Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.13542499993945967,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "media_volume": 30
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_media_volume'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'media_volume': 45}, received {'media_volume': 30}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 9.466
+        }
+      ]
+    },
+    {
+      "id": "climate_media",
+      "category": "cross_domain",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到26度，并播放媒体",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature",
+              "set_media_playback"
+            ],
+            "outcomes": [
+              "succeeded",
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW",
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 26,
+              "media_playing": true
+            },
+            "version_delta": 2,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.959338Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.959338Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "abcc8091-7c80-41ab-a41e-b4cb9cf5bc82",
+              "session_id": "710c4909-c91c-4f22-bb45-526581c1ae29",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.964334Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "abcc8091-7c80-41ab-a41e-b4cb9cf5bc82",
+                "session_id": "710c4909-c91c-4f22-bb45-526581c1ae29",
+                "timestamp": "2026-12-01T14:51:32.964304Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.056436000022586086,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "abcc8091-7c80-41ab-a41e-b4cb9cf5bc82",
+                "session_id": "710c4909-c91c-4f22-bb45-526581c1ae29",
+                "timestamp": "2026-12-01T14:51:32.964317Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12985600005777087,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "abcc8091-7c80-41ab-a41e-b4cb9cf5bc82",
+                "session_id": "710c4909-c91c-4f22-bb45-526581c1ae29",
+                "timestamp": "2026-12-01T14:51:32.964324Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.13782799999262352,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 22,
+              "media_playing": false
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature', 'set_media_playback'], received []",
+            "outcomes: expected ['succeeded', 'succeeded'], received []",
+            "decisions: expected ['ALLOW', 'ALLOW'], received []",
+            "state: expected {'driver_temperature_c': 26, 'media_playing': True}, received {'driver_temperature_c': 22, 'media_playing': False}",
+            "version_delta: expected 2, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.43
+        }
+      ]
+    },
+    {
+      "id": "lighting_seat",
+      "category": "cross_domain",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "打开氛围灯、将主驾驶座椅加热调到2档",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_ambient_light",
+              "set_driver_seat_heating"
+            ],
+            "outcomes": [
+              "succeeded",
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW",
+              "ALLOW"
+            ],
+            "state": {
+              "ambient_light_on": true,
+              "driver_seat_heating_level": 2
+            },
+            "version_delta": 2,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.993073Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:32.993073Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "65a39399-60bf-43f2-8dcf-2717b474eae9",
+              "session_id": "43962cfe-0b3e-462d-9353-47bcd7faa6ef",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:32.997995Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "65a39399-60bf-43f2-8dcf-2717b474eae9",
+                "session_id": "43962cfe-0b3e-462d-9353-47bcd7faa6ef",
+                "timestamp": "2026-12-01T14:51:32.997968Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.05308000004333735,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "65a39399-60bf-43f2-8dcf-2717b474eae9",
+                "session_id": "43962cfe-0b3e-462d-9353-47bcd7faa6ef",
+                "timestamp": "2026-12-01T14:51:32.997979Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.11735699990822468,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "65a39399-60bf-43f2-8dcf-2717b474eae9",
+                "session_id": "43962cfe-0b3e-462d-9353-47bcd7faa6ef",
+                "timestamp": "2026-12-01T14:51:32.997985Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12419799998042436,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "ambient_light_on": false,
+              "driver_seat_heating_level": 0
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_ambient_light', 'set_driver_seat_heating'], received []",
+            "outcomes: expected ['succeeded', 'succeeded'], received []",
+            "decisions: expected ['ALLOW', 'ALLOW'], received []",
+            "state: expected {'ambient_light_on': True, 'driver_seat_heating_level': 2}, received {'ambient_light_on': False, 'driver_seat_heating_level': 0}",
+            "version_delta: expected 2, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 9.698
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "category": "cross_domain",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到26度，并将副驾驶空调调到100度，并播放媒体",
+          "session": "s1",
+          "expected": {
+            "status": "partial",
+            "tools": [
+              "set_driver_temperature",
+              "set_passenger_temperature"
+            ],
+            "outcomes": [
+              "succeeded",
+              "failed",
+              "skipped"
+            ],
+            "decisions": [
+              "ALLOW",
+              "DENY"
+            ],
+            "state": {
+              "driver_temperature_c": 26,
+              "passenger_temperature_c": 22,
+              "media_playing": false
+            },
+            "version_delta": 1,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.025914Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.025914Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "93432351-34d2-4b96-ba5d-0171554151b6",
+              "session_id": "af462c72-c712-4a9d-9800-fcd1a6d34be4",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.031203Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "93432351-34d2-4b96-ba5d-0171554151b6",
+                "session_id": "af462c72-c712-4a9d-9800-fcd1a6d34be4",
+                "timestamp": "2026-12-01T14:51:33.031157Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.08382700002584897,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "93432351-34d2-4b96-ba5d-0171554151b6",
+                "session_id": "af462c72-c712-4a9d-9800-fcd1a6d34be4",
+                "timestamp": "2026-12-01T14:51:33.031170Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.18642199995611008,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "93432351-34d2-4b96-ba5d-0171554151b6",
+                "session_id": "af462c72-c712-4a9d-9800-fcd1a6d34be4",
+                "timestamp": "2026-12-01T14:51:33.031193Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.20761399991897633,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 22,
+              "passenger_temperature_c": 22,
+              "media_playing": false
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'partial', received None",
+            "tools: expected ['set_driver_temperature', 'set_passenger_temperature'], received []",
+            "outcomes: expected ['succeeded', 'failed', 'skipped'], received []",
+            "decisions: expected ['ALLOW', 'DENY'], received []",
+            "state: expected {'driver_temperature_c': 26, 'passenger_temperature_c': 22, 'media_playing': False}, received {'driver_temperature_c': 22, 'passenger_temperature_c': 22, 'media_playing': False}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected 'invalid_arguments', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.379
+        }
+      ]
+    },
+    {
+      "id": "reject_first",
+      "category": "cross_domain",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到100度，并打开氛围灯",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "failed",
+              "skipped"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "driver_temperature_c": 22,
+              "ambient_light_on": false
+            },
+            "version_delta": 0,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.056984Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.056984Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "580ef7cc-3c3b-44ac-9b61-49bceab2f3df",
+              "session_id": "027a474a-8d4d-449c-a025-8edf423d6778",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.062254Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "580ef7cc-3c3b-44ac-9b61-49bceab2f3df",
+                "session_id": "027a474a-8d4d-449c-a025-8edf423d6778",
+                "timestamp": "2026-12-01T14:51:33.062224Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.10616099996241246,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "580ef7cc-3c3b-44ac-9b61-49bceab2f3df",
+                "session_id": "027a474a-8d4d-449c-a025-8edf423d6778",
+                "timestamp": "2026-12-01T14:51:33.062236Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.17552600002090912,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "580ef7cc-3c3b-44ac-9b61-49bceab2f3df",
+                "session_id": "027a474a-8d4d-449c-a025-8edf423d6778",
+                "timestamp": "2026-12-01T14:51:33.062244Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.18340799999805313,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 22,
+              "ambient_light_on": false
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['failed', 'skipped'], received []",
+            "decisions: expected ['DENY'], received []",
+            "error_code: expected 'invalid_arguments', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 10.111
+        }
+      ]
+    },
+    {
+      "id": "memory_driver",
+      "category": "reference",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到25度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 25
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.096416Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 25,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.102049Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "b8c7e3e3-4c9c-4487-aff4-16015421c64e",
+              "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.102162Z",
+              "tool_result": {
+                "call_id": "35c4482c-569a-4305-8b86-20dc01233959",
+                "name": "set_driver_temperature",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 0
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 25,
+                  "media_playing": false,
+                  "version": 1,
+                  "timestamp": "2026-12-01T14:51:33.102049Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "b8c7e3e3-4c9c-4487-aff4-16015421c64e",
+                "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+                "timestamp": "2026-12-01T14:51:33.102015Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.0913679999712258,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "b8c7e3e3-4c9c-4487-aff4-16015421c64e",
+                "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+                "timestamp": "2026-12-01T14:51:33.102103Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.0764559999879566,
+                "success": true,
+                "tool_name": "set_driver_temperature",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "b8c7e3e3-4c9c-4487-aff4-16015421c64e",
+                "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+                "timestamp": "2026-12-01T14:51:33.102115Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.2524220000168498,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 1,
+            "state": {
+              "driver_temperature_c": 25
+            },
+            "state_changes": {
+              "driver_temperature_c": 25
+            }
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 9.049
+        },
+        {
+          "message": "再低两度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 23
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 25,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.102049Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 25,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.102049Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "6a0df99b-cae1-4477-a9ed-aa264739098f",
+              "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.110084Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "6a0df99b-cae1-4477-a9ed-aa264739098f",
+                "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+                "timestamp": "2026-12-01T14:51:33.110056Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.050567000016599195,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "6a0df99b-cae1-4477-a9ed-aa264739098f",
+                "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+                "timestamp": "2026-12-01T14:51:33.110068Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12163299993517285,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "6a0df99b-cae1-4477-a9ed-aa264739098f",
+                "session_id": "80dfa88e-1975-444f-bdd5-44867860f788",
+                "timestamp": "2026-12-01T14:51:33.110075Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1296259999890026,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 25
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'driver_temperature_c': 23}, received {'driver_temperature_c': 25}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 7.607
+        }
+      ]
+    },
+    {
+      "id": "memory_passenger",
+      "category": "reference",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将副驾驶空调调到23度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_passenger_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "passenger_temperature_c": 23
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.137603Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.137603Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "1e91ed71-56e0-42b6-a900-a57e3e832c36",
+              "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.143952Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "1e91ed71-56e0-42b6-a900-a57e3e832c36",
+                "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+                "timestamp": "2026-12-01T14:51:33.143919Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.0562349999881917,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "1e91ed71-56e0-42b6-a900-a57e3e832c36",
+                "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+                "timestamp": "2026-12-01T14:51:33.143932Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12863400002061098,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "1e91ed71-56e0-42b6-a900-a57e3e832c36",
+                "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+                "timestamp": "2026-12-01T14:51:33.143940Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.13692699997136515,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "passenger_temperature_c": 22
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_passenger_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'passenger_temperature_c': 23}, received {'passenger_temperature_c': 22}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 10.674
+        },
+        {
+          "message": "再高2度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_passenger_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "passenger_temperature_c": 25
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.137603Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.137603Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "0627f687-15f5-4d66-ab67-8d0425ee874f",
+              "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.153048Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "0627f687-15f5-4d66-ab67-8d0425ee874f",
+                "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+                "timestamp": "2026-12-01T14:51:33.153022Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.04350500000782631,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "0627f687-15f5-4d66-ab67-8d0425ee874f",
+                "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+                "timestamp": "2026-12-01T14:51:33.153031Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.11504399992645631,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "0627f687-15f5-4d66-ab67-8d0425ee874f",
+                "session_id": "5abaca9a-a7b2-4d12-9a42-480cbe97290c",
+                "timestamp": "2026-12-01T14:51:33.153037Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12137299995629292,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "passenger_temperature_c": 22
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_passenger_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'passenger_temperature_c': 25}, received {'passenger_temperature_c': 22}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.984
+        }
+      ]
+    },
+    {
+      "id": "reference_required",
+      "category": "reference",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "再低两度",
+          "session": "s1",
+          "expected": {
+            "status": "clarify",
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "state": {
+              "driver_temperature_c": 22
+            },
+            "version_delta": 0,
+            "error_code": "temperature_reference_required"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.181051Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.181051Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "7bbdfb6d-ed56-488e-9825-eea67d508e84",
+              "session_id": "d5f78aeb-482f-480f-b262-a39fab619895",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.186032Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "7bbdfb6d-ed56-488e-9825-eea67d508e84",
+                "session_id": "d5f78aeb-482f-480f-b262-a39fab619895",
+                "timestamp": "2026-12-01T14:51:33.185996Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.05423200002496742,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "7bbdfb6d-ed56-488e-9825-eea67d508e84",
+                "session_id": "d5f78aeb-482f-480f-b262-a39fab619895",
+                "timestamp": "2026-12-01T14:51:33.186010Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1268919999120044,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "7bbdfb6d-ed56-488e-9825-eea67d508e84",
+                "session_id": "d5f78aeb-482f-480f-b262-a39fab619895",
+                "timestamp": "2026-12-01T14:51:33.186017Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.13482399992881255,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 22
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'clarify', received None",
+            "error_code: expected 'temperature_reference_required', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.659
+        }
+      ]
+    },
+    {
+      "id": "session_isolation",
+      "category": "reference",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到25度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 25
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.213144Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 25,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.219674Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "405ce55f-43fb-4d10-9bab-791dbceea97e",
+              "session_id": "8f68a8a7-7106-4bfe-88f6-8504d7f98858",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.219741Z",
+              "tool_result": {
+                "call_id": "46c4a911-b635-4156-b0f3-215e3ac48407",
+                "name": "set_driver_temperature",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 0
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 25,
+                  "media_playing": false,
+                  "version": 1,
+                  "timestamp": "2026-12-01T14:51:33.219674Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "405ce55f-43fb-4d10-9bab-791dbceea97e",
+                "session_id": "8f68a8a7-7106-4bfe-88f6-8504d7f98858",
+                "timestamp": "2026-12-01T14:51:33.219632Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.09726700000101118,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "405ce55f-43fb-4d10-9bab-791dbceea97e",
+                "session_id": "8f68a8a7-7106-4bfe-88f6-8504d7f98858",
+                "timestamp": "2026-12-01T14:51:33.219725Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.08092299992767948,
+                "success": true,
+                "tool_name": "set_driver_temperature",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "405ce55f-43fb-4d10-9bab-791dbceea97e",
+                "session_id": "8f68a8a7-7106-4bfe-88f6-8504d7f98858",
+                "timestamp": "2026-12-01T14:51:33.219734Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.33666900003481715,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 1,
+            "state": {
+              "driver_temperature_c": 25
+            },
+            "state_changes": {
+              "driver_temperature_c": 25
+            }
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 12.446
+        },
+        {
+          "message": "再低两度",
+          "session": "s2",
+          "expected": {
+            "status": "clarify",
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "state": {
+              "driver_temperature_c": 25
+            },
+            "version_delta": 0,
+            "error_code": "temperature_reference_required"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 25,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.219674Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 25,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.219674Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "0f1f3a0e-ee43-494b-be43-a75acfc046aa",
+              "session_id": "e6091877-6226-409d-b093-9676dc4130d4",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.230537Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "0f1f3a0e-ee43-494b-be43-a75acfc046aa",
+                "session_id": "e6091877-6226-409d-b093-9676dc4130d4",
+                "timestamp": "2026-12-01T14:51:33.230509Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.05465300000651041,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "0f1f3a0e-ee43-494b-be43-a75acfc046aa",
+                "session_id": "e6091877-6226-409d-b093-9676dc4130d4",
+                "timestamp": "2026-12-01T14:51:33.230521Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12855400007083517,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "0f1f3a0e-ee43-494b-be43-a75acfc046aa",
+                "session_id": "e6091877-6226-409d-b093-9676dc4130d4",
+                "timestamp": "2026-12-01T14:51:33.230528Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.13593500000297354,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 25
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'clarify', received None",
+            "error_code: expected 'temperature_reference_required', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.517
+        }
+      ]
+    },
+    {
+      "id": "driver_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到31度",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "failed"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "driver_temperature_c": 22
+            },
+            "version_delta": 0,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.261613Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.261613Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "6ee4b4fa-b175-46cd-9e20-28101fcd8f39",
+              "session_id": "d21de1cd-ce9e-442e-8d2e-feff0f31ac4e",
+              "success": false,
+              "message": "参数不符合工具要求。主驾驶温度范围为 16–30°C。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.266868Z",
+              "tool_result": {
+                "call_id": "b350d65e-f4fc-4cfb-9e8e-072df1fa89e0",
+                "name": "set_driver_temperature",
+                "success": false,
+                "decision": {
+                  "decision": "DENY",
+                  "code": "invalid_arguments",
+                  "state_version": 0
+                },
+                "state": null,
+                "error": {
+                  "code": "invalid_arguments",
+                  "message": "参数不符合工具要求。主驾驶温度范围为 16–30°C。"
+                }
+              },
+              "error": {
+                "code": "invalid_arguments",
+                "message": "参数不符合工具要求。主驾驶温度范围为 16–30°C。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "6ee4b4fa-b175-46cd-9e20-28101fcd8f39",
+                "session_id": "d21de1cd-ce9e-442e-8d2e-feff0f31ac4e",
+                "timestamp": "2026-12-01T14:51:33.266801Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.07367099999555649,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "6ee4b4fa-b175-46cd-9e20-28101fcd8f39",
+                "session_id": "d21de1cd-ce9e-442e-8d2e-feff0f31ac4e",
+                "timestamp": "2026-12-01T14:51:33.266853Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.0405509999836795,
+                "success": false,
+                "tool_name": "set_driver_temperature",
+                "decision": "DENY",
+                "error_code": "invalid_arguments",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "6ee4b4fa-b175-46cd-9e20-28101fcd8f39",
+                "session_id": "d21de1cd-ce9e-442e-8d2e-feff0f31ac4e",
+                "timestamp": "2026-12-01T14:51:33.266861Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.19099900009678095,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "invalid_arguments",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "invalid_arguments",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 22
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['failed'], received []",
+            "decisions: expected ['DENY'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.298
+        }
+      ]
+    },
+    {
+      "id": "passenger_below_min",
+      "category": "boundary",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将副驾驶空调调到15度",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_passenger_temperature"
+            ],
+            "outcomes": [
+              "failed"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "passenger_temperature_c": 22
+            },
+            "version_delta": 0,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.293575Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.293575Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "acf3cf2b-8795-4176-87af-2fd84df7620c",
+              "session_id": "0bfa0a3a-5c05-47e4-9ff1-caff205928bb",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.298346Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "acf3cf2b-8795-4176-87af-2fd84df7620c",
+                "session_id": "0bfa0a3a-5c05-47e4-9ff1-caff205928bb",
+                "timestamp": "2026-12-01T14:51:33.298315Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.055923999980223016,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "acf3cf2b-8795-4176-87af-2fd84df7620c",
+                "session_id": "0bfa0a3a-5c05-47e4-9ff1-caff205928bb",
+                "timestamp": "2026-12-01T14:51:33.298328Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1258610000149929,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "acf3cf2b-8795-4176-87af-2fd84df7620c",
+                "session_id": "0bfa0a3a-5c05-47e4-9ff1-caff205928bb",
+                "timestamp": "2026-12-01T14:51:33.298336Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1337129999683384,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "passenger_temperature_c": 22
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_passenger_temperature'], received []",
+            "outcomes: expected ['failed'], received []",
+            "decisions: expected ['DENY'], received []",
+            "error_code: expected 'invalid_arguments', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 10.623
+        }
+      ]
+    },
+    {
+      "id": "fan_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将风量调到6档",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_fan_level"
+            ],
+            "outcomes": [
+              "failed"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "fan_level": 2
+            },
+            "version_delta": 0,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.327899Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.327899Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "7699b846-f166-409a-9e89-0b97cdd7e96a",
+              "session_id": "0a1421c5-45ca-4d71-b68e-e9b5a80770c0",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.333093Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "7699b846-f166-409a-9e89-0b97cdd7e96a",
+                "session_id": "0a1421c5-45ca-4d71-b68e-e9b5a80770c0",
+                "timestamp": "2026-12-01T14:51:33.333066Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.052620000019487634,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "7699b846-f166-409a-9e89-0b97cdd7e96a",
+                "session_id": "0a1421c5-45ca-4d71-b68e-e9b5a80770c0",
+                "timestamp": "2026-12-01T14:51:33.333077Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.11711699994521041,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "7699b846-f166-409a-9e89-0b97cdd7e96a",
+                "session_id": "0a1421c5-45ca-4d71-b68e-e9b5a80770c0",
+                "timestamp": "2026-12-01T14:51:33.333084Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1244180000412598,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "fan_level": 2
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_fan_level'], received []",
+            "outcomes: expected ['failed'], received []",
+            "decisions: expected ['DENY'], received []",
+            "error_code: expected 'invalid_arguments', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.577
+        }
+      ]
+    },
+    {
+      "id": "seat_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶座椅加热调到4档",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_driver_seat_heating"
+            ],
+            "outcomes": [
+              "failed"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "driver_seat_heating_level": 0
+            },
+            "version_delta": 0,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.360892Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.360892Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "a8f812e2-b9e1-4965-a004-5512f7e89524",
+              "session_id": "7fd50845-7545-4599-b5dd-c47e83da8317",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.365880Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "a8f812e2-b9e1-4965-a004-5512f7e89524",
+                "session_id": "7fd50845-7545-4599-b5dd-c47e83da8317",
+                "timestamp": "2026-12-01T14:51:33.365850Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.053381000043373206,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "a8f812e2-b9e1-4965-a004-5512f7e89524",
+                "session_id": "7fd50845-7545-4599-b5dd-c47e83da8317",
+                "timestamp": "2026-12-01T14:51:33.365862Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.1202720000037516,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "a8f812e2-b9e1-4965-a004-5512f7e89524",
+                "session_id": "7fd50845-7545-4599-b5dd-c47e83da8317",
+                "timestamp": "2026-12-01T14:51:33.365869Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12786299998879258,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "driver_seat_heating_level": 0
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_driver_seat_heating'], received []",
+            "outcomes: expected ['failed'], received []",
+            "decisions: expected ['DENY'], received []",
+            "error_code: expected 'invalid_arguments', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.592
+        }
+      ]
+    },
+    {
+      "id": "volume_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将媒体音量调到101",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_media_volume"
+            ],
+            "outcomes": [
+              "failed"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "media_volume": 30
+            },
+            "version_delta": 0,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.392937Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.392937Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "59b2183f-148f-4326-a15b-a95b7328cc5c",
+              "session_id": "11ffcaae-41c5-43a8-89bb-3d18e461f71c",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.398767Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "59b2183f-148f-4326-a15b-a95b7328cc5c",
+                "session_id": "11ffcaae-41c5-43a8-89bb-3d18e461f71c",
+                "timestamp": "2026-12-01T14:51:33.398732Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.05768700009411987,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "59b2183f-148f-4326-a15b-a95b7328cc5c",
+                "session_id": "11ffcaae-41c5-43a8-89bb-3d18e461f71c",
+                "timestamp": "2026-12-01T14:51:33.398744Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12883500005500537,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "59b2183f-148f-4326-a15b-a95b7328cc5c",
+                "session_id": "11ffcaae-41c5-43a8-89bb-3d18e461f71c",
+                "timestamp": "2026-12-01T14:51:33.398750Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.13617600006909925,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "media_volume": 30
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_media_volume'], received []",
+            "outcomes: expected ['failed'], received []",
+            "decisions: expected ['DENY'], received []",
+            "error_code: expected 'invalid_arguments', received 'no_tool_proposal'",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 9.117
+        }
+      ]
+    },
+    {
+      "id": "read_only",
+      "category": "permission",
+      "scenario": "read_only",
+      "test_mode": true,
+      "passed": false,
+      "turns": [
+        {
+          "message": "播放媒体",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_media_playback"
+            ],
+            "outcomes": [
+              "failed"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "media_playing": false
+            },
+            "version_delta": 0,
+            "error_code": "permission_denied"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.429889Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.429889Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "f6a70ebf-fded-4a51-bd2a-9f659afbf6f6",
+              "session_id": "8e8ea808-12af-4f1a-8115-ee63edc2ecf0",
+              "success": false,
+              "message": "当前会话没有执行权限。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.435901Z",
+              "tool_result": {
+                "call_id": "441e3fd8-6189-46f6-b787-0d5466901568",
+                "name": "set_media_playback",
+                "success": false,
+                "decision": {
+                  "decision": "DENY",
+                  "code": "permission_denied",
+                  "state_version": 0
+                },
+                "state": null,
+                "error": {
+                  "code": "permission_denied",
+                  "message": "当前会话没有执行权限。"
+                }
+              },
+              "error": {
+                "code": "permission_denied",
+                "message": "当前会话没有执行权限。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "f6a70ebf-fded-4a51-bd2a-9f659afbf6f6",
+                "session_id": "8e8ea808-12af-4f1a-8115-ee63edc2ecf0",
+                "timestamp": "2026-12-01T14:51:33.435829Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.07851899999877787,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "f6a70ebf-fded-4a51-bd2a-9f659afbf6f6",
+                "session_id": "8e8ea808-12af-4f1a-8115-ee63edc2ecf0",
+                "timestamp": "2026-12-01T14:51:33.435885Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.0448370000185605,
+                "success": false,
+                "tool_name": "set_media_playback",
+                "decision": "DENY",
+                "error_code": "permission_denied",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "f6a70ebf-fded-4a51-bd2a-9f659afbf6f6",
+                "session_id": "8e8ea808-12af-4f1a-8115-ee63edc2ecf0",
+                "timestamp": "2026-12-01T14:51:33.435894Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.3231590000041251,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "permission_denied",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "permission_denied",
+            "version_delta": 0,
+            "state": {
+              "media_playing": false
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_media_playback'], received []",
+            "outcomes: expected ['failed'], received []",
+            "decisions: expected ['DENY'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 11.996
+        }
+      ]
+    },
+    {
+      "id": "repeat_write",
+      "category": "robustness",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到24度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 24
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.466871Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 24,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.471856Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "05e5470b-06dc-4cdb-99ea-c728c8dc406a",
+              "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.471912Z",
+              "tool_result": {
+                "call_id": "4f799a66-1cfe-49ff-ba2d-90abf567344b",
+                "name": "set_driver_temperature",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 0
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 24,
+                  "media_playing": false,
+                  "version": 1,
+                  "timestamp": "2026-12-01T14:51:33.471856Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "05e5470b-06dc-4cdb-99ea-c728c8dc406a",
+                "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+                "timestamp": "2026-12-01T14:51:33.471827Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.0694850000400038,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "05e5470b-06dc-4cdb-99ea-c728c8dc406a",
+                "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+                "timestamp": "2026-12-01T14:51:33.471898Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.06127200003902544,
+                "success": true,
+                "tool_name": "set_driver_temperature",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "05e5470b-06dc-4cdb-99ea-c728c8dc406a",
+                "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+                "timestamp": "2026-12-01T14:51:33.471905Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.20094399997105938,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 1,
+            "state": {
+              "driver_temperature_c": 24
+            },
+            "state_changes": {
+              "driver_temperature_c": 24
+            }
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 8.122
+        },
+        {
+          "message": "将主驾驶空调调到24度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 24
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 24,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.471856Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 24,
+              "media_playing": false,
+              "version": 2,
+              "timestamp": "2026-12-01T14:51:33.478743Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "e8140f42-d443-405a-aeb5-c223743e7751",
+              "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.478783Z",
+              "tool_result": {
+                "call_id": "44eac6c6-e694-402c-b431-7ce0437a12ca",
+                "name": "set_driver_temperature",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 1
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 24,
+                  "media_playing": false,
+                  "version": 2,
+                  "timestamp": "2026-12-01T14:51:33.478743Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "e8140f42-d443-405a-aeb5-c223743e7751",
+                "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+                "timestamp": "2026-12-01T14:51:33.478722Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.04545799993138644,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "e8140f42-d443-405a-aeb5-c223743e7751",
+                "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+                "timestamp": "2026-12-01T14:51:33.478773Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.04294500001833512,
+                "success": true,
+                "tool_name": "set_driver_temperature",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "e8140f42-d443-405a-aeb5-c223743e7751",
+                "session_id": "1fef063e-55dc-4aad-8e8f-ec28978e0124",
+                "timestamp": "2026-12-01T14:51:33.478778Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.14691300009417319,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 1,
+            "state": {
+              "driver_temperature_c": 24
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 6.924
+        }
+      ]
+    },
+    {
+      "id": "recover_after_rejection",
+      "category": "robustness",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "将主驾驶空调调到100度",
+          "session": "s1",
+          "expected": {
+            "status": "failed",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "failed"
+            ],
+            "decisions": [
+              "DENY"
+            ],
+            "state": {
+              "driver_temperature_c": 22
+            },
+            "version_delta": 0,
+            "error_code": "invalid_arguments"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.504854Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.504854Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "08651da6-81b6-41da-8391-34753cdc1b3b",
+              "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+              "success": false,
+              "message": "参数不符合工具要求。主驾驶温度范围为 16–30°C。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.509767Z",
+              "tool_result": {
+                "call_id": "de7e7403-0766-4360-b576-36d65f1316ed",
+                "name": "set_driver_temperature",
+                "success": false,
+                "decision": {
+                  "decision": "DENY",
+                  "code": "invalid_arguments",
+                  "state_version": 0
+                },
+                "state": null,
+                "error": {
+                  "code": "invalid_arguments",
+                  "message": "参数不符合工具要求。主驾驶温度范围为 16–30°C。"
+                }
+              },
+              "error": {
+                "code": "invalid_arguments",
+                "message": "参数不符合工具要求。主驾驶温度范围为 16–30°C。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "08651da6-81b6-41da-8391-34753cdc1b3b",
+                "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+                "timestamp": "2026-12-01T14:51:33.509703Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.06426699997064134,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "08651da6-81b6-41da-8391-34753cdc1b3b",
+                "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+                "timestamp": "2026-12-01T14:51:33.509747Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.032389000011789904,
+                "success": false,
+                "tool_name": "set_driver_temperature",
+                "decision": "DENY",
+                "error_code": "invalid_arguments",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "08651da6-81b6-41da-8391-34753cdc1b3b",
+                "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+                "timestamp": "2026-12-01T14:51:33.509759Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.17264100006286753,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "invalid_arguments",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "invalid_arguments",
+            "version_delta": 0,
+            "state": {
+              "driver_temperature_c": 22
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'failed', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['failed'], received []",
+            "decisions: expected ['DENY'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 9.049
+        },
+        {
+          "message": "将主驾驶空调调到16度",
+          "session": "s1",
+          "expected": {
+            "status": "success",
+            "tools": [
+              "set_driver_temperature"
+            ],
+            "outcomes": [
+              "succeeded"
+            ],
+            "decisions": [
+              "ALLOW"
+            ],
+            "state": {
+              "driver_temperature_c": 16
+            },
+            "version_delta": 1,
+            "error_code": null
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.504854Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 16,
+              "media_playing": false,
+              "version": 1,
+              "timestamp": "2026-12-01T14:51:33.518490Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "34e31c06-d7c8-4539-8f0f-4970dee33d88",
+              "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+              "success": true,
+              "message": "操作成功，已返回模拟车辆状态。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.518535Z",
+              "tool_result": {
+                "call_id": "b7d78cae-c5a1-478e-8837-6936dd150e8b",
+                "name": "set_driver_temperature",
+                "success": true,
+                "decision": {
+                  "decision": "ALLOW",
+                  "code": "allowed",
+                  "state_version": 0
+                },
+                "state": {
+                  "speed_kph": 0.0,
+                  "gear": "P",
+                  "battery_percent": 85,
+                  "driver_temperature_c": 16,
+                  "media_playing": false,
+                  "version": 1,
+                  "timestamp": "2026-12-01T14:51:33.518490Z",
+                  "passenger_temperature_c": 22,
+                  "fan_level": 2,
+                  "driver_seat_heating_level": 0,
+                  "ambient_light_on": false,
+                  "media_volume": 30
+                },
+                "error": null
+              },
+              "error": null,
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "34e31c06-d7c8-4539-8f0f-4970dee33d88",
+                "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+                "timestamp": "2026-12-01T14:51:33.518467Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.04905399998733628,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "34e31c06-d7c8-4539-8f0f-4970dee33d88",
+                "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+                "timestamp": "2026-12-01T14:51:33.518525Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.04978599997684796,
+                "success": true,
+                "tool_name": "set_driver_temperature",
+                "decision": "ALLOW",
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "34e31c06-d7c8-4539-8f0f-4970dee33d88",
+                "session_id": "ef8be7ee-34cd-49bc-85ce-e102c8c0256f",
+                "timestamp": "2026-12-01T14:51:33.518530Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.16457799995350797,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": null,
+            "version_delta": 1,
+            "state": {
+              "driver_temperature_c": 16
+            },
+            "state_changes": {
+              "driver_temperature_c": 16
+            }
+          },
+          "failures": [
+            "status: expected 'success', received None",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 9.268
+        }
+      ]
+    },
+    {
+      "id": "unknown_clause",
+      "category": "robustness",
+      "scenario": "default",
+      "test_mode": false,
+      "passed": false,
+      "turns": [
+        {
+          "message": "播放媒体，并讲一个故事",
+          "session": "s1",
+          "expected": {
+            "status": "clarify",
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "state": {
+              "media_playing": false
+            },
+            "version_delta": 0,
+            "error_code": "no_tool_proposal"
+          },
+          "actual": {
+            "before": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.546801Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "http_status": 200,
+            "after": {
+              "speed_kph": 0.0,
+              "gear": "P",
+              "battery_percent": 85,
+              "driver_temperature_c": 22,
+              "media_playing": false,
+              "version": 0,
+              "timestamp": "2026-12-01T14:51:33.546801Z",
+              "passenger_temperature_c": 22,
+              "fan_level": 2,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            },
+            "response": {
+              "request_id": "2b41d1c9-21b2-4842-9ba1-5713914c5999",
+              "session_id": "be65377b-4a5d-48c7-84a5-584e76f2d356",
+              "success": false,
+              "message": "请明确指令，例如将主驾驶空调调到26度。",
+              "model": "mock",
+              "timestamp": "2026-12-01T14:51:33.552711Z",
+              "tool_result": null,
+              "error": {
+                "code": "no_tool_proposal",
+                "message": "请明确指令，例如将主驾驶空调调到26度。"
+              },
+              "status": null,
+              "outcomes": []
+            },
+            "traces": [
+              {
+                "request_id": "2b41d1c9-21b2-4842-9ba1-5713914c5999",
+                "session_id": "be65377b-4a5d-48c7-84a5-584e76f2d356",
+                "timestamp": "2026-12-01T14:51:33.552681Z",
+                "stage": "model",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.053131000072426104,
+                "success": true,
+                "tool_name": null,
+                "decision": null,
+                "error_code": null,
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "2b41d1c9-21b2-4842-9ba1-5713914c5999",
+                "session_id": "be65377b-4a5d-48c7-84a5-584e76f2d356",
+                "timestamp": "2026-12-01T14:51:33.552693Z",
+                "stage": "tool",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12218500000926724,
+                "success": false,
+                "tool_name": null,
+                "decision": "CLARIFY",
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              },
+              {
+                "request_id": "2b41d1c9-21b2-4842-9ba1-5713914c5999",
+                "session_id": "be65377b-4a5d-48c7-84a5-584e76f2d356",
+                "timestamp": "2026-12-01T14:51:33.552700Z",
+                "stage": "request",
+                "model_name": "drivemind-mock",
+                "mode": "mock",
+                "duration_ms": 0.12991700009479246,
+                "success": false,
+                "tool_name": null,
+                "decision": null,
+                "error_code": "no_tool_proposal",
+                "prompt_tokens": null,
+                "completion_tokens": null,
+                "call_id": null,
+                "step_index": null
+              }
+            ],
+            "status": null,
+            "tools": [],
+            "outcomes": [],
+            "decisions": [],
+            "error_code": "no_tool_proposal",
+            "version_delta": 0,
+            "state": {
+              "media_playing": false
+            },
+            "state_changes": {}
+          },
+          "failures": [
+            "status: expected 'clarify', received None",
+            "tool traces do not match the attempted steps in execution order"
+          ],
+          "passed": false,
+          "elapsed_ms": 10.798
+        }
+      ]
+    }
+  ]
+}

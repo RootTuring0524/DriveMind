@@ -1,3 +1,4 @@
+from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -6,6 +7,7 @@ from fastapi.testclient import TestClient
 from backend.main import create_app
 from backend.providers.adapters.mock import MockProvider
 from backend.providers.config import ModelConfig
+from backend.tools.domains import climate
 from contracts.enums import ModelMode
 from contracts.schemas import ExecutionPlan, ModelResponse, ToolCall
 
@@ -35,13 +37,16 @@ def test_tool_failure_does_not_report_success_or_commit(monkeypatch, defect):
             raise RuntimeError("private upstream detail")
         return state
 
-    monkeypatch.setattr("backend.security.secure_executor.proposed_state", failing_tool)
+    monkeypatch.setattr(
+        climate, "SET_DRIVER_TEMPERATURE", replace(climate.SET_DRIVER_TEMPERATURE, handler=failing_tool),
+    )
     with TestClient(create_app(ModelConfig()), base_url="http://127.0.0.1") as client:
         before = client.get("/api/v1/vehicle/state").json()
-        result = client.post("/api/v1/chat", json={
-            "session_id": str(uuid4()), "message": "将主驾驶空调调到26度",
-        })
+        session = str(uuid4())
+        result = client.post("/api/v1/chat", json={"session_id": session, "message": "将主驾驶空调调到26度"})
         assert result.json()["success"] is False
         assert result.json()["error"]["code"] == "execution_failed"
         assert "private upstream detail" not in result.text
         assert client.get("/api/v1/vehicle/state").json() == before
+        traces = client.get("/api/v1/traces", params={"session_id": session}).text
+        assert "execution_failed" in traces and "private upstream detail" not in traces

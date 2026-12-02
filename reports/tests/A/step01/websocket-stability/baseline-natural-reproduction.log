@@ -1,0 +1,131 @@
+1375c55cfd457f4769f1d08f6db9f372b4b0bc79
+$ PYTHONPATH=. .venv/bin/python /tmp/drivemind-ws-natural.py
+/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+Python: 3.12.14 | FastAPI: 0.165.0 | Starlette: 1.10.0 | AnyIO: 4.16.0
+
+Excerpts: first scoped cancellation, all unscoped cancellations and client failures, and the original summary.
+
+WebSocket ASGI exit: CancelledError("Cancelled via cancel scope 7f4449fa0a50 by <Task pending name='anyio.from_thread.BlockingPortal._call_func' coro=<TaskHandle._run_coro() running at /workspace/DriveMind/.venv/lib/python3.12/site-packages/anyio/_core/_tasks.py:327> cb=[TaskGroup._spawn.<locals>.task_done() at /workspace/DriveMind/.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:894]>"); registered subscribers=0
+
+WebSocket ASGI exit: CancelledError(); registered subscribers=0
+Traceback (most recent call last):
+  File "/tmp/drivemind-ws-natural.py", line 20, in instrumented_app
+    await app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/routing.py", line 363, in handle
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 201, in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 198, in app
+    await func(session)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 866, in app
+    await dependant.call(**solved_result.values)
+  File "/workspace/DriveMind/backend/main.py", line 112, in vehicle_events
+    await asyncio.gather(receive, next_event, return_exceptions=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/queues.py", line 158, in get
+    await getter
+asyncio.exceptions.CancelledError
+Iteration 116: client teardown CancelledError after state assertions
+Traceback (most recent call last):
+  File "/tmp/drivemind-ws-natural.py", line 37, in <module>
+    with client.websocket_connect("ws://127.0.0.1/ws/events") as ws:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/testclient.py", line 124, in __exit__
+    return self.exit_stack.__exit__(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 610, in __exit__
+    raise exc_details[1]
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 595, in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 478, in _exit_wrapper
+    callback(*args, **kwds)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 454, in result
+    raise CancelledError()
+concurrent.futures._base.CancelledError
+
+WebSocket ASGI exit: CancelledError(); registered subscribers=0
+Traceback (most recent call last):
+  File "/tmp/drivemind-ws-natural.py", line 20, in instrumented_app
+    await app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/applications.py", line 1224, in __call__
+    await super().__call__(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/applications.py", line 96, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py", line 151, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/_body_limit.py", line 80, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/middleware/base.py", line 103, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/routing.py", line 683, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 2929, in app
+    await route.handle(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/routing.py", line 363, in handle
+    await self.app(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 201, in app
+    await wrap_app_handling_exceptions(app, session)(scope, receive, send)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 198, in app
+    await func(session)
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/routing.py", line 866, in app
+    await dependant.call(**solved_result.values)
+  File "/workspace/DriveMind/backend/main.py", line 112, in vehicle_events
+    await asyncio.gather(receive, next_event, return_exceptions=True)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/queues.py", line 158, in get
+    await getter
+asyncio.exceptions.CancelledError
+Iteration 382: client teardown CancelledError after state assertions
+Traceback (most recent call last):
+  File "/tmp/drivemind-ws-natural.py", line 37, in <module>
+    with client.websocket_connect("ws://127.0.0.1/ws/events") as ws:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/DriveMind/.venv/lib/python3.12/site-packages/starlette/testclient.py", line 124, in __exit__
+    return self.exit_stack.__exit__(*args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 610, in __exit__
+    raise exc_details[1]
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 595, in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py", line 478, in _exit_wrapper
+    callback(*args, **kwds)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/concurrent/futures/_base.py", line 454, in result
+    raise CancelledError()
+concurrent.futures._base.CancelledError
+
+Completed iterations=500, client teardown cancellations=2, ASGI cancellations=281

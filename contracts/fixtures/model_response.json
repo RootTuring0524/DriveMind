@@ -1,1 +1,26 @@
-null
+{
+  "model_name": "fixture-mock",
+  "mode": "mock",
+  "plan": {
+    "calls": [
+      {
+        "call_id": "00000000-0000-0000-0000-000000000003",
+        "name": "set_driver_temperature",
+        "arguments": {
+          "temperature_c": 26
+        },
+        "expected_state_version": null
+      },
+      {
+        "call_id": "00000000-0000-0000-0000-000000000004",
+        "name": "set_media_playback",
+        "arguments": {
+          "playing": true
+        },
+        "expected_state_version": null
+      }
+    ]
+  },
+  "prompt_tokens": null,
+  "completion_tokens": null
+}
