@@ -7,3 +7,8 @@
 请在 B3 获验收且进入集成分支后，由 A 在装配层显式启用 `relative_execution_enabled`。保持 `ToolCall.expected_state_version` 仅由服务器绑定，无需变更公共契约。保留 DriveGuard 在原事务锁内复检版本、冲突时返回 `DENY/stale_state_version` 的行为。
 
 请等价迁移 A 的默认阻断集成测试，使用正常应用装配复验同会话 25°C → 23°C、无明确依据澄清、并发版本冲突无写入和无重试。请协调 C 复验实际浏览器和 25 条 Mock 评测。B 已在临时合成树用默认装配复现阻断，并在显式启用的测试装配中通过 25°C → 23°C 及跨会话隔离。合成验证未改变任何共享分支，等待负责人决定何时接线。
+
+
+## 负责人审批（2026-12-02）
+
+已批准交接，B3 独立有条件通过，PR #6 合并 SHA `3689247b26d845106450fc29a36cc9e2d48e05a8`。A 在最新集成 CI success 后按 [专项任务](../../steps/step_01/A_INTEGRATION_TASK.md) 安全接线；申请状态 approved / pending implementation and verification，不关闭、不移入 resolved，直到实际验证通过。冻结契约不变，当前相对写入门控仍关闭。见 [B验收](../../steps/step_01/B_INDEPENDENT_ACCEPTANCE.md)。

@@ -8,3 +8,10 @@
 - 负责人独立验收结论：[A_INDEPENDENT_ACCEPTANCE.md](A_INDEPENDENT_ACCEPTANCE.md)。本次只同步管理文件，不修改冻结契约或代码。
 - A1/A3 独立有条件通过；A2/A4 等待真实集成。保留相对温度写入禁用，禁止在 B3 锁内复检验证前开启。后续严格八工具、跨域及部分失败、相对指代、WS 偶发取消异常、新版前端和评测仍需真实验证。
 - B/C 尚待交付与独立审查；不批准 Step 1 总验收、不合并业务至 main、不授权 Step 2。
+
+
+## 成员 B 集成 · 2026-12-02
+
+- A 前次合并及同步 CI 46662396651、46662496049 已成功。B [PR #6](https://github.com/RootTuring0524/DriveMind/pull/6) 已合并，最终受审 `53b1306cc5247c611d00a347bd42fa3ca150c3bc`，合并 `3689247b26d845106450fc29a36cc9e2d48e05a8`，树完全一致。
+- 双 CI [push 46794276813](https://github.com/RootTuring0524/DriveMind/actions/runs/46794276813) / [PR 46794283752](https://github.com/RootTuring0524/DriveMind/actions/runs/46794283752) success；[合并后 CI 46795053883](https://github.com/RootTuring0524/DriveMind/actions/runs/46795053883) 核验时 completed/success。157 Pytest、1 原回归、契约构建通过。B1–B4 独立有条件通过，见 [验收](B_INDEPENDENT_ACCEPTANCE.md)。
+- B3 交接已批准，当前门控未启用。A 接线前确认最新集成 CI success；C 最新独立收尾 f03b7d1，等待 A+B 接线后同步。临时三方组合 170 Pytest、5/6 浏览器（含2 fixture）、23/25 内部 Mock 评测，未作为正式总验收。剩余相对执行门控，真实三方复测待完成。Step 2 未授权，main 不合并业务。

@@ -15,13 +15,13 @@ tasks:
   BOOT-13: {owner: A, status: accepted_with_conditions, verification_pending: BOOT-RISK-02}
   S1-A0: {owner: A, status: accepted, gate_sha: 510f3ffd3c16ef2e328e51eb00feb83c2f79157d}
   S1-A1: {owner: A, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 5}
-  S1-A2: {owner: A, status: blocked, independent_review: passed, blocked_by: [S1-B3], integration_pending: true, review_pr: 5}
+  S1-A2: {owner: A, status: ready, authorized: true, independent_review: passed, integration_pending: true, integration_scope: B3_relative_wiring, review_pr: 5, dependency_review_pr: 6}
   S1-A3: {owner: A, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 5}
-  S1-A4: {owner: A, status: blocked, independent_review: passed, blocked_by: [S1-B1, S1-B2, S1-B3, S1-B4, S1-C1, S1-C2, S1-C3, S1-C4], integration_pending: true, review_pr: 5}
-  S1-B1: {owner: B, status: ready, authorized: true, depends_on: S1-A0}
-  S1-B2: {owner: B, status: ready, authorized: true, depends_on: S1-A0}
-  S1-B3: {owner: B, status: ready, authorized: true, depends_on: S1-A0}
-  S1-B4: {owner: B, status: ready, authorized: true, depends_on: S1-A0}
+  S1-A4: {owner: A, status: blocked, independent_review: passed, blocked_by: [S1-C1, S1-C2, S1-C3, S1-C4], integration_pending: true, authorized_partial_scope: AB_api_regression, review_pr: 5}
+  S1-B1: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
+  S1-B2: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
+  S1-B3: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
+  S1-B4: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
   S1-C1: {owner: C, status: ready, authorized: true, depends_on: S1-A0}
   S1-C2: {owner: C, status: ready, authorized: true, depends_on: S1-A0}
   S1-C3: {owner: C, status: ready, authorized: true, depends_on: S1-A0}
