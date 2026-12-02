@@ -1,0 +1,24 @@
+d167ddfd366d174662a5af7cfd16f527e814c374
+$ PYTHONPATH=. .venv/bin/python reports/tests/A/step01/websocket-stability/probe.py testclient --rounds 500
+/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+FastAPI 0.165.0, Starlette 1.10.0, AnyIO 4.16.0
+Rounds=500, client errors=0, untagged ASGI cancellations=0, host-scoped ASGI cancellations=2, subscription leaks=0
+$ PYTHONPATH=. .venv/bin/python reports/tests/A/step01/websocket-stability/probe.py uvicorn
+/workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient as TestClient  # noqa
+INFO:     Started server process [9979]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:35032 - "WebSocket /ws/events" [accepted]
+INFO:     connection open
+INFO:     127.0.0.1:35038 - "WebSocket /ws/events" [accepted]
+INFO:     connection open
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [9979]
+FastAPI 0.165.0, Starlette 1.10.0, AnyIO 4.16.0
+TCP client close 1000: subscription released
+Active client during server shutdown: close code 1012
+Uvicorn shutdown complete: no remaining subscription or asyncio task

@@ -119,3 +119,35 @@ B3 提供事务内复检后，先在真实集成装配验证版本竞争与无�
 **后续交接**。C 尚未进入本分支。完整 A4、C 侧 6 项浏览器场景及 25 条评测留待三方集成时，以实际座舱验证相对温度、失败后跳过和状态重连。真实模型及 Windows 实机继续作为 BOOT-RISK-01/02。PR 目标为 `integration/step-01`，正式阶段状态仍由负责人维护。
 
 [基线 CI 和 B3 回归](../../../reports/tests/A/step01/s1-ab-baseline-b3.log) · [A+B 全量回归](../../../reports/tests/A/step01/s1-ab-regression.log) · [WebSocket 重复验证](../../../reports/tests/A/step01/s1-ab-websocket-repeat.log)
+
+---
+
+## S1-A-WS-TEARDOWN · WebSocket 稳定性专项 · 2026-12-02
+
+快进原 `feature/step01-a-runtime` 至集成基线 `1375c55cfd457f4769f1d08f6db9f372b4b0bc79`。修复提交 `d167ddfd366d174662a5af7cfd16f527e814c374`。GitHub API 核实 [失败 CI 46798555180](https://github.com/RootTuring0524/DriveMind/actions/runs/46798555180) 的合并 SHA 是 `804f0d18d15a154af8aa75aba830d309b55e844e`，Pytest 步骤失败且后续检查跳过。日志下载主机返回 `Forbidden`，CI 用例和退出栈行取自负责人阻塞记录。API 元数据和读取限制已保存。
+
+### 根因及证据
+
+- 在同一锁定依赖上以正常应用装配重复 500 次主驾 25→23°C WebSocket 流程。旧实现两次在业务断言通过后抛出 `concurrent.futures.CancelledError`。这两次应用堆栈都停在连接的 `asyncio.gather(..., return_exceptions=True)`，退出异常为空参数的 `asyncio.CancelledError`。常规框架取消则带有 AnyIO cancel scope 标记。
+- 已安装的 Starlette TestClient 退出时先发送 disconnect，再取消自己的 AnyIO scope，最后等待 portal Future。旧连接同时直接取消两个 asyncio 子任务并等待 gather。CPython 的 gather 自身被取消时会用完成子任务的取消异常传播，可能丢掉原 scope 标记。AnyIO 按标记识别 scope 内的取消，未标记的异常传到了 TestClient 的 Future。证据支持应用清理方式与测试框架取消时序发生竞争，未发现单独的依赖版本回归证据。
+- 独立的 ASGI 可控测试覆盖先收到 disconnect 和先收到宿主取消。让模拟器锁在注销时仍被占用后，旧实现两种时序都在未注销时退出。这确认了独立于 TestClient 异常表现的应用资源清理缺口。
+- 本机异常复现走 TestClient 的进程内 ASGI 路径，没有 Vite 或浏览器。此次 Chromium 回归也未重现先前的代理 `ECONNRESET`。现有结果不能确定那次代理重置的根因或它与本次异常的关系。
+
+### 修复与实测
+
+`backend/main.py` 改用同一 AnyIO 任务组管理收发并等待结束，退出阶段仅屏蔽模拟器订阅注销期间的外层取消。仍只处理已有的正常断开及传输错误，其他异常照常传播。`tests/integration/test_api.py` 新增两种确定性取消测试，原有业务和状态断言全部保留。冻结契约、DriveGuard、A+B 接线、B/C 源码、依赖锁与 CI 配置通过差异检查。
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 旧实现自然复现 | 500 次中 2 次 TestClient 退出异常，已保留 ASGI 和客户端栈节选 |
+| 确定性回归 | 旧实现 2 项均失败，修复后两项均通过 |
+| WebSocket 重复回归 | 50 轮，每轮 9 项，共 450 次执行，0 失败 |
+| 连续全量 Pytest | 10 轮，每轮 176 项，共 1,760 次执行，0 失败 |
+| 修复后 TestClient 探针 | 500 次，0 客户端取消异常，0 未标记 ASGI 取消，0 订阅泄漏 |
+| 真实 Uvicorn TCP | 客户端正常断开 1000，宿主带连接退出返回 1012，退出后无剩余订阅或任务 |
+| 契约一致性、前端类型检查及生产构建 | 通过 |
+| 原有真实 Chromium 回归 | 1 项通过，未出现 Vite 代理重置 |
+
+环境为 Debian 13、Python 3.12.14、FastAPI 0.165.0、Starlette 1.10.0、AnyIO 4.16.0、Node.js 24.22.3、Chromium 156。HTTPX 后端弃用提醒仍存在，未观察到它导致本次失败。结果验证了已知取消时序，在后续集成和其他运行环境中仍需观察。阻塞单保持开放，由负责人审核决定。三方真实座舱及评测、BOOT-RISK-01/02 仍待验证。
+
+[CI 元数据与读取限制](../../../reports/tests/A/step01/websocket-stability) · [50 轮专项](../../../reports/tests/A/step01/websocket-stability/pytest-websocket-50.log) · [10 轮全量](../../../reports/tests/A/step01/websocket-stability/pytest-full-10.log)
