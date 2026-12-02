@@ -1,0 +1,39 @@
+.....................................................................FF. [ 61%]
+..............................................                           [100%]
+=================================== FAILURES ===================================
+______ test_generated_catalog_and_all_candidate_schema_references_resolve ______
+
+    def test_generated_catalog_and_all_candidate_schema_references_resolve():
+        generated = ROOT / "contracts/generated/v2"
+        bundle, openapi, catalog = (
+            json.loads((generated / name).read_text(encoding="utf-8"))
+            for name in ("contracts.schema.json", "openapi.json", "tool_catalog.json")
+        )
+        for document in (bundle, openapi):
+            assert document["x-contract"]["implemented"] is False
+            assert document["x-contract"]["version"] == CANDIDATE_VERSION
+            for reference in _pointers(document):
+>               assert _resolve(document, reference)
+E               AssertionError: assert {}
+E                +  where {} = _resolve({'$defs': {'ActorRole': {'enum': ['driver', 'passenger', 'assistant', 'service'], 'title': 'ActorRole', 'type': 'strin...ns', 'x-contract': {'implemented': False, 'legacy_version': '0.2.0', 'operation': 'S2-A0', 'status': 'candidate', ...}}, '#/$defs/JsonValue')
+
+tests/contracts/test_candidate_v2.py:394: AssertionError
+_______ test_live_v1_health_tools_and_openapi_do_not_advertise_candidate _______
+
+    def test_live_v1_health_tools_and_openapi_do_not_advertise_candidate():
+        with TestClient(create_app()) as client:
+>           assert client.get("/api/v1/health").json()["version"] == "0.2.0"
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'version'
+
+tests/contracts/test_candidate_v2.py:407: KeyError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/contracts/test_candidate_v2.py::test_generated_catalog_and_all_candidate_schema_references_resolve
+FAILED tests/contracts/test_candidate_v2.py::test_live_v1_health_tools_and_openapi_do_not_advertise_candidate
+2 failed, 116 passed, 1 warning in 0.83s
