@@ -1,0 +1,6 @@
+{"action":"reset"}
+{"query":"将主驾驶空调调到25度"}
+{"query":"再低两度"}
+{"query":"将主驾驶空调调到26度，并播放媒体","fault":{"kind":"tool_failure","tool_id":"set_driver_temperature"}}
+{"query":"你好","fault":{"kind":"model_timeout"}}
+{"query":"你好","fault":{"kind":"model_error"}}

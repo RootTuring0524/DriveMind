@@ -1,0 +1,10 @@
+$ .venv/bin/python -m evaluation_adapter.entrypoint --profile dev < probe-input.jsonl > probe-results.jsonl
+/workspace/DriveMind/evaluation_adapter/entrypoint.py:9: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient
+Exit status: 1
+reset None None None [] None
+query success 2 None ['set_driver_temperature'] None
+query success 0 0 ['set_driver_temperature'] None
+query failed 2 None ['set_driver_temperature'] tool_failure
+query failed 0 0 [] model_timeout
+query failed 0 0 [] model_error
