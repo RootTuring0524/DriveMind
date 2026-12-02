@@ -57,3 +57,20 @@ C 分支已通过 Git HTTPS 推送。随后执行 `gh pr create --base integrati
 等待 B 的五个工具及相关安全策略交付、B3 锁内版本复检验收，以及 A 启用相对温度执行。后续由负责人安排统一联调。
 
 专项证据已推送至 C 分支。面向 `integration/step-01` 的 Draft PR 创建请求返回 `Post "https://api.github.com/graphql": Forbidden`，交由负责人处理。
+
+## 最终三方联调
+
+- 2026-12-02 依据远端 main `b012dfac843dcd9481cf983695226c2a70847079` 的专项任务执行。集成基线 `cf8320436bdb572d154fba54f737d259282a715b` 包含 PR #5–#8，其中 PR #8 合并提交为 `b19f0f89ea826baa760b22fa398541a3fce52f81`。[基线 CI 46805763628](https://github.com/RootTuring0524/DriveMind/actions/runs/46805763628)
+- 原 C 分支保留独立收尾 `f03b7d11307e37b2c440fdb515b7454009ec3ded`，通过合并得到测试候选 `cbb74b2c200fd2d0d5951e10a7ae1ae8d62998e1`。本次联调仅生成证据及报告，业务与测试源码无需调整。A/B 源码及回归与集成基线一致，冻结契约和生成类型与冻结提交一致，C 评测数据集保持 25 条。[测试环境](../../../reports/tests/C/step01/final-integration/environment.txt)
+
+| 检查 | 实际结果 |
+| --- | --- |
+| 全量 Pytest | 189/189 通过，含 C 专项 13 项和 PR #8 两项确定性关闭回归。[原始日志](../../../reports/tests/C/step01/final-integration/pytest.txt) |
+| 锁定依赖、契约、类型和生产构建 | `npm ci`、公共契约一致性校验、`vue-tsc`、Vite 构建通过。[原始日志](../../../reports/tests/C/step01/final-integration/frontend-contract.txt) |
+| Playwright Chromium | 4/4 真实浏览器、2/2 fixture 通过。两项 fixture 验证部分成功呈现及重连后的低版本状态。[原始日志](../../../reports/tests/C/step01/final-integration/playwright.txt) |
+| 内部 Mock 评测 | 25/25、30 轮全部通过，通过率 100%，退出 0。[执行日志](../../../reports/tests/C/step01/final-integration/evaluation.txt) · [完整实际结果](../../../reports/benchmark/raw/step01/final-integration/results.json) |
+| WebSocket 稳定性复测 | `tests/integration/test_api.py` 9 项 × 10 轮，共 90/90，通过每轮的两项确定性关闭回归。本地日志未出现 WebSocket 退出 `CancelledError` 或 Vite `ECONNRESET`。[复测日志](../../../reports/tests/C/step01/final-integration/websocket-repeat.txt) |
+
+正常后端装配下，主驾相对温度 25→23°C、副驾 23→25°C，多轮状态写入每次版本加一；独立会话缺少依据时澄清且版本不变。空调与媒体按顺序成功，版本加二，两个真实标签页通过 WebSocket 同步。副驾 100°C 在部分执行中返回 `DENY/invalid_arguments`，媒体跳过，已完成的主驾写入保留，版本只加一。权限拒绝及首步失败均未写入状态。
+
+本地 P0 无阻塞，申请负责人总验收。此前 Vite `ECONNRESET` 还是独立观察项，根因未确认。P1 UI 选择语义、真实商业模型、Windows 实机及官方评测协议延续既有遗留。

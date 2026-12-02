@@ -1,0 +1,69 @@
+
+$ npm --prefix frontend ci --cache /tmp/drivemind-c-final-npm --no-audit --no-fund
+
+added 96 packages in 2s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit status: 0
+
+$ env MODEL_ADAPTER=mock .venv/bin/python -m scripts.contracts.validate_contracts
+
+> drivemind-cockpit@0.1.0 contracts
+> openapi-typescript ../contracts/generated/openapi.json -o src/types/generated/contracts.ts --check
+
+✨ openapi-typescript 7.13.0
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit status: 0
+
+$ npm --prefix frontend run typecheck
+
+> drivemind-cockpit@0.1.0 typecheck
+> vue-tsc --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit status: 0
+
+$ npm --prefix frontend run build
+
+> drivemind-cockpit@0.1.0 build
+> npm run typecheck && vite build
+
+
+> drivemind-cockpit@0.1.0 typecheck
+> vue-tsc --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 35 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.40 kB │ gzip:  0.28 kB
+dist/assets/index-DW_SV0mE.css   3.41 kB │ gzip:  1.39 kB
+dist/assets/index-DjUEWjE1.js   81.80 kB │ gzip: 32.51 kB
+✓ built in 730ms
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit status: 0
