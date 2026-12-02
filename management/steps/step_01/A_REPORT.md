@@ -95,3 +95,27 @@ B3 提供事务内复检后，先在真实集成装配验证版本竞争与无�
 相对写入继续受保护。B3 锁内版本复检、真实八工具、新版座舱和评测均待实际集成。测试替身只作为独立测试证据。PR 目标为 `integration/step-01`，正式验收由负责人在集成后判定。
 
 [问题复现](../../../reports/tests/A/step01/s1-a-closeout-reproduction.log) · [首次并行运行](../../../reports/tests/A/step01/s1-a-closeout-parallel-attempt.log) · [串行后端与契约](../../../reports/tests/A/step01/s1-a-closeout-backend.log) · [构建与浏览器](../../../reports/tests/A/step01/s1-a-closeout-frontend.log) · [受审基线 WebSocket 复测](../../../reports/tests/A/step01/s1-a-closeout-websocket-baseline.log)
+
+---
+
+## S1-A2 / S1-A4 · A+B 专项集成 · 2026-12-02
+
+- 集成基线 `f0b814b37fec23cbc86ab51bd759d22f92a6d4f6`，B 合并 SHA `3689247b26d845106450fc29a36cc9e2d48e05a8`，冻结 gate `510f3ffd3c16ef2e328e51eb00feb83c2f79157d`。在原 `feature/step01-a-runtime` 快进同步。已通过 GitHub API 核实 [PR #6](https://github.com/RootTuring0524/DriveMind/pull/6) 及精确基线 [CI 46795293416](https://github.com/RootTuring0524/DriveMind/actions/runs/46795293416) 的成功结论。
+- 实现提交 `90ce24bd2cf60598fc716cb7b7b4aa17de8c1a2c`。核查 B3 在 `Simulator._transaction` 的同一锁内比较当前版本、验证候选、提交及发布。先重跑 52 项 B 相关测试，再在 A 的装配层启用相对写入。
+- 正常 `create_app` 实测 `/tools` 恰好八项，逐个经 `/chat` 执行。七项写入每次恰好增加一个版本，只读查询不修改状态。实测主驾 25→23°C、副驾 23→25°C，旧会话按当前状态计算，新会话无依据时澄清。
+- 正常装配实测主驾 26°C 加媒体播放两步成功，以及主驾成功、副驾 100°C 拒绝、媒体跳过。验证完整快照、逐步追踪、权限、移动状态与越界拒绝。竞争和过期测试只插入时序同步与观测，使用实际 API、DriveGuard、Simulator。竞争恰好一次提交和一次发布，失败方 `DENY/stale_state_version`，无重试。独立过期测试在中间写入后确认拒绝未发布新快照。
+
+| 实测项 | 结果 |
+| --- | --- |
+| 基线 B 安全、工具、模拟器和 API 安全回归 | 52 项通过 |
+| 候选专项定向回归 | 27 项通过 |
+| 全量 Pytest | 174 项通过 |
+| 依赖安装、冻结契约一致性、前端类型及构建 | 通过 |
+| 原有 Chromium 浏览器回归 | 1 项通过 |
+| WebSocket 复测 | 7 项分别重复 8 轮，56 次均通过，未复现此前 TestClient 的 `CancelledError` |
+
+运行环境为 Debian 13、Python 3.12.14、Node.js 24.22.3 与 Chromium 156，使用 Mock。保留已存在的 Starlette TestClient 弃用提示。浏览器断言通过后的退出阶段出现 Vite WS 代理 `ECONNRESET`，未出现测试失败，日志保留供复验。
+
+**后续交接**。C 尚未进入本分支。完整 A4、C 侧 6 项浏览器场景及 25 条评测留待三方集成时，以实际座舱验证相对温度、失败后跳过和状态重连。真实模型及 Windows 实机继续作为 BOOT-RISK-01/02。PR 目标为 `integration/step-01`，正式阶段状态仍由负责人维护。
+
+[基线 CI 和 B3 回归](../../../reports/tests/A/step01/s1-ab-baseline-b3.log) · [A+B 全量回归](../../../reports/tests/A/step01/s1-ab-regression.log) · [WebSocket 重复验证](../../../reports/tests/A/step01/s1-ab-websocket-repeat.log)

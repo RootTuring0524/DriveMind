@@ -25,7 +25,7 @@
 | `set_ambient_light` | `AmbientLightArguments` | `ambient_light_on` |
 | `set_media_volume` | `MediaVolumeArguments` | `media_volume` |
 
-只读工具使用 `vehicle:read`，写工具使用 `vehicle:control`。当前运行的三个 Bootstrap 工具继续走原安全入口。A 分支的 Mock 能生成五个扩展工具的提案，真实注册、策略和执行由 B 集成。查看 [已批准草案](../management/steps/step_01/CONTRACT_DRAFT.md)。
+只读工具使用 `vehicle:read`，写工具使用 `vehicle:control`。A+B 正常装配下，八项 R1 工具统一经过既有安全入口。B 提供真实注册、策略和执行。查看 [已批准草案](../management/steps/step_01/CONTRACT_DRAFT.md)。
 
 ## 生成和验证
 

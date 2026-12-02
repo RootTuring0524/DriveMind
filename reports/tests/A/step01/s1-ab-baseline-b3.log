@@ -1,0 +1,29 @@
+f0b814b37fec23cbc86ab51bd759d22f92a6d4f6
+$ gh run view 46795293416 --repo RootTuring0524/DriveMind --json databaseId,headSha,status,conclusion,jobs,url
+{"conclusion":"success","databaseId":46795293416,"headSha":"f0b814b37fec23cbc86ab51bd759d22f92a6d4f6","jobs":[{"completedAt":"2026-12-02T02:29:14Z","conclusion":"success","databaseId":143167793510,"name":"bootstrap","startedAt":"2026-12-02T02:28:25Z","status":"completed","steps":[{"conclusion":"success","name":"Set up job","number":1,"status":"completed"},{"conclusion":"success","name":"Run actions/checkout@v4","number":2,"status":"completed"},{"conclusion":"success","name":"Run actions/setup-python@v5","number":3,"status":"completed"},{"conclusion":"success","name":"Run actions/setup-node@v4","number":4,"status":"completed"},{"conclusion":"success","name":"Run sh scripts/setup.sh","number":5,"status":"completed"},{"conclusion":"success","name":"Run .venv/bin/python -m pytest -q","number":6,"status":"completed"},{"conclusion":"success","name":"Run .venv/bin/python -m scripts.contracts.validate_contracts","number":7,"status":"completed"},{"conclusion":"success","name":"Run npm --prefix frontend run build","number":8,"status":"completed"},{"conclusion":"success","name":"Run npx --no-install playwright install --with-deps chromium","number":9,"status":"completed"},{"conclusion":"success","name":"Run npm --prefix frontend run test:e2e","number":10,"status":"completed"},{"conclusion":"success","name":"Post Run actions/setup-node@v4","number":18,"status":"completed"},{"conclusion":"success","name":"Post Run actions/setup-python@v5","number":19,"status":"completed"},{"conclusion":"success","name":"Post Run actions/checkout@v4","number":20,"status":"completed"},{"conclusion":"success","name":"Complete job","number":21,"status":"completed"}],"url":"https://github.com/RootTuring0524/DriveMind/actions/runs/46795293416/job/143167793510"}],"status":"completed","url":"https://github.com/RootTuring0524/DriveMind/actions/runs/46795293416"}
+$ MODEL_ADAPTER=mock .venv/bin/python -m pytest tests/security tests/tools tests/simulator tests/integration/test_agent_security.py -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 52 items
+
+tests/security/test_bypass.py ......                                     [ 11%]
+tests/security/test_concurrency.py ..                                    [ 15%]
+tests/security/test_confirmation.py .                                    [ 17%]
+tests/security/test_parameters.py ................                       [ 48%]
+tests/security/test_vehicle_policy.py ......                             [ 59%]
+tests/tools/test_execution.py .........                                  [ 76%]
+tests/tools/test_registry.py ....                                        [ 84%]
+tests/simulator/test_events.py .                                         [ 86%]
+tests/simulator/test_state.py ....                                       [ 94%]
+tests/integration/test_agent_security.py ...                             [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 52 passed, 1 warning in 0.74s =========================

@@ -12,6 +12,6 @@
 
 `status` 为 `success`、`partial`、`failed` 或 `clarify`，只有全部步骤成功时 `success=true`。失败后尚未尝试的步骤为 `skipped`。旧 `tool_result` 反映最后实际尝试，结果不可确认时可为 `null`，已确认的早期结果仍在 `outcomes` 中。用受控的 `outcome.tool_name` 展示步骤。
 
-`/tools` 以运行中的注册表为准，A 单分支仅装配 Bootstrap 三项工具。同步集成后核对八项 R1 工具。API 与 WS 继续限制为本机及同源调用。会话 UUID 用于隔离应用内记忆和追踪，当前按单机使用场景设计。
+`/tools` 返回正常 A+B 装配注册的八项 R1 工具。相对温度仍通过 `/chat` 执行，服务端绑定的版本在事务锁内复检，过期返回 `stale_state_version`。API 与 WS 继续限制为本机及同源调用。会话 UUID 用于隔离应用内记忆和追踪，当前按单机使用场景设计。
 
 直接写状态、执行工具和测试重置不注册 HTTP 路由。详见 [OpenAPI](../contracts/generated/openapi.json) 与 [事件](EVENT_SPEC.md)。
