@@ -1,38 +1,42 @@
 project: DriveMind
-current_step: step_01
-step_id: step_01
+current_step: step_02
+step_id: step_02
 revision: 1
-status: completed
-phase: frozen
-base_tag: v0.1.0-bootstrap
-base_sha: b96ffbf2f0554535d51ae88821229fb34acf757d
-planning_pr: 3
-planning_merge_sha: c1ef8604e7ca81258d8d3a61f6fe291c63ec9ca4
-plan: management/steps/step_01/PLAN.md
-integration_branch: integration/step-01
+status: active
+phase: contract_gate
+base_tag: v0.2.0-step01
+base_sha: 4c982566c169f88a4a7a6e0442345649dcd84532
+planning_pr: 12
+planning_merge_sha: 272ded547e60ed1a9b20c240f46a020679a900e5
+planning_ci_run: 46845461211
+plan: management/steps/step_02/PLAN.md
+integration_branch: integration/step-02
 contract_gate:
-  status: accepted
-  task: S1-A0
-  version: 0.2.0
-  sha: 510f3ffd3c16ef2e328e51eb00feb83c2f79157d
-  pr: 4
-  ci_run: 46639770080
-  acceptance: management/steps/step_01/A0_ACCEPTANCE.md
-  authorized_tasks: []
+  status: pending
+  task: S2-A0
+  current_version: 0.2.0
+  candidate_version: 0.3.0
+  sha: null
+  authorized_tasks: [S2-A0]
+  requirements: management/steps/step_02/A0_CONTRACT_TASK.md
 freeze:
-  status: frozen
+  status: pending
+previous_step:
+  id: step_01
+  status: completed
+  phase: frozen
   tag: v0.2.0-step01
   main_merge_pr: 10
   main_merge_sha: 4c982566c169f88a4a7a6e0442345649dcd84532
   main_ci_run: 46824990765
   tag_object_sha: efc81371967c48109bd838647faca7a915aee2df
-  archive: management/steps/step_01/FREEZE_RESULT.md
   verified_sha: f49c6c428153024ef637328c846adf25886507b0
   verified_ci_run: 46811495711
+  archive: management/steps/step_01/FREEZE_RESULT.md
   acceptance: management/steps/step_01/ACCEPTANCE.md
 next_step:
   authorized: false
 member_branches:
-  A: feature/step01-a-runtime
-  B: feature/step01-b-tools-security
-  C: feature/step01-c-ui-benchmark
+  A: feature/step02-a-contracts
+  B: null
+  C: null

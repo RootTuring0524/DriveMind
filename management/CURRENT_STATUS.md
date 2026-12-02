@@ -56,3 +56,9 @@ PR #9 已获批准合并 58f701b9333f6f9b707be9cf15407667f7ad5679，三方业务
 PR #10 已合入 main，稳定提交为 `4c982566c169f88a4a7a6e0442345649dcd84532`。同一 SHA 的 main Bootstrap CI `46824990765` 结论为 `completed/success`，远端附注 Tag `v0.2.0-step01` 已回读并确认指向该提交。[PR #10](https://github.com/RootTuring0524/DriveMind/pull/10) · [main CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46824990765) · [Tag](https://github.com/RootTuring0524/DriveMind/tree/v0.2.0-step01)
 
 Step 1 R1 阶段状态为 `completed/frozen`，Step 2 保持未授权。 完整记录和遗留风险见 [冻结归档](steps/step_01/FREEZE_RESULT.md)。
+
+## 2026-12-02 V2.0 文档合并与 S2-A0 正式发布
+
+2026-12-02 负责人已明确授权 S2-A0 公共契约专项；PR #12 合并提交 272ded547e60ed1a9b20c240f46a020679a900e5，同 SHA main CI 46845461211 completed/success。仅 A0 ready/authorized=true，其余13项 blocked/authorized=false。候选契约0.3.0尚未冻结，当前0.2.0和 Step1 Tag 不变。音乐授权 pending_decision；contest 固定 Mock 业务/真实模型；真实模型/Windows遗留不关闭。负责人以本次管理发布 SHA 建立 integration/step-02、feature/step02-a-contracts；禁止创建其他开发分支或提前放行。A0通过独立验收、PR及集成CI后仍需负责人明确批准并行开发。
+
+[专项任务书](steps/step_02/A0_CONTRACT_TASK.md) · [PR #12](https://github.com/RootTuring0524/DriveMind/pull/12) · [main CI](https://github.com/RootTuring0524/DriveMind/actions/runs/46845461211)。发布提交与新分支CI须回读确认；不把授权或契约提案视为验收结果。
