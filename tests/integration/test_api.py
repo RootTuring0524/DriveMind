@@ -1,4 +1,3 @@
-from dataclasses import replace
 from uuid import uuid4
 
 import pytest
@@ -7,21 +6,18 @@ from starlette.websockets import WebSocketDisconnect
 
 from backend.main import create_app
 from backend.providers.config import ModelConfig
-from contracts.enums import Permission
-from contracts.schemas import (
-    AgentResponse, AmbientLightArguments, FanLevelArguments, MediaVolumeArguments, SeatHeatingArguments,
-    TemperatureArguments, ToolSpec, TraceEvent, VehicleState, WebSocketEvent,
-)
+from contracts.schemas import AgentResponse, ToolSpec, TraceEvent, VehicleState, WebSocketEvent
 
-BASELINE_TOOLS = frozenset({"set_driver_temperature", "get_vehicle_state", "set_media_playback"})
-EXTENSIONS = {
-    "set_passenger_temperature": (TemperatureArguments, "climate"),
-    "set_fan_level": (FanLevelArguments, "climate"),
-    "set_driver_seat_heating": (SeatHeatingArguments, "seat"),
-    "set_ambient_light": (AmbientLightArguments, "lighting"),
-    "set_media_volume": (MediaVolumeArguments, "media"),
+R1_TOOLS = {
+    "get_vehicle_state": ("vehicle", None),
+    "set_driver_temperature": ("climate", "temperature_c"),
+    "set_passenger_temperature": ("climate", "temperature_c"),
+    "set_fan_level": ("climate", "level"),
+    "set_driver_seat_heating": ("seat", "level"),
+    "set_ambient_light": ("lighting", "enabled"),
+    "set_media_playback": ("media", "playing"),
+    "set_media_volume": ("media", "volume"),
 }
-R1_TOOLS = BASELINE_TOOLS | EXTENSIONS.keys()
 
 
 @pytest.fixture
@@ -33,9 +29,8 @@ def client():
 def test_runtime_lifecycle_tools_chat_and_websocket(client):
     session_id = str(uuid4())
     assert client.get("/api/v1/health").json()["model_mode"] == "mock"
-    # Both complete registries are valid during parallel development. Exact R1
-    # serialization is tested below and its real registration belongs to B.
-    assert {tool["name"] for tool in client.get("/api/v1/tools").json()} in (BASELINE_TOOLS, R1_TOOLS)
+    tools = client.get("/api/v1/tools").json()
+    assert len(tools) == 8 and {tool["name"] for tool in tools} == R1_TOOLS.keys()
     with client.websocket_connect("ws://127.0.0.1/ws/events") as stream:
         initial = WebSocketEvent.model_validate(stream.receive_json()).state
         response = client.post("/api/v1/chat", json={"session_id": session_id, "message": "将主驾驶空调调到26度"})
@@ -82,22 +77,19 @@ def test_browser_cross_origin_is_rejected(client):
             pytest.fail("cross-origin websocket accepted")
 
 
-def test_tools_route_exposes_exact_r1_inventory_with_registry_test_double(client):
-    services = client.app.state.services
-    core = [spec for spec in services.registry.list() if spec.name in BASELINE_TOOLS]
-
-    class R1RegistryStub:
-        def list(self):
-            return core + [
-                ToolSpec(name=name, domain=domain, description="Test fixture", parameters_schema=arguments.model_json_schema(),
-                         modifies_state=True, required_permission=Permission.CONTROL)
-                for name, (arguments, domain) in EXTENSIONS.items()
-            ]
-
-    client.app.state.services = replace(services, registry=R1RegistryStub())
-    tools = client.get("/api/v1/tools").json()
-    assert len(tools) == 8 and {item["name"] for item in tools} == R1_TOOLS
-    assert next(item for item in tools if item["name"] == "set_ambient_light")["domain"] == "lighting"
+def test_tools_route_exposes_exact_r1_inventory_and_permissions(client):
+    response = client.get("/api/v1/tools")
+    assert response.status_code == 200
+    tools = [ToolSpec.model_validate(item) for item in response.json()]
+    assert len(tools) == 8 and {item.name for item in tools} == R1_TOOLS.keys()
+    for item in tools:
+        domain, argument = R1_TOOLS[item.name]
+        assert item.domain == domain
+        assert item.modifies_state is (argument is not None)
+        assert item.required_permission == ("vehicle:control" if argument else "vehicle:read")
+        assert item.parameters_schema["additionalProperties"] is False
+        assert set(item.parameters_schema.get("properties", {})) == ({argument} if argument else set())
+        assert item.parameters_schema.get("required", []) == ([argument] if argument else [])
 
 
 def test_multi_step_mock_updates_real_state_and_websocket_snapshot(client):
@@ -121,13 +113,34 @@ def test_multi_step_mock_updates_real_state_and_websocket_snapshot(client):
         assert snapshot == second.result.state
 
 
-def test_relative_command_is_blocked_until_atomic_version_check_is_wired(client):
+@pytest.mark.parametrize(("command", "relative", "field", "start", "finish", "tool"), [
+    ("将主驾驶空调调到25度", "再低两度", "driver_temperature_c", 25, 23, "set_driver_temperature"),
+    ("将副驾驶空调调到23度", "再高两度", "passenger_temperature_c", 23, 25, "set_passenger_temperature"),
+])
+def test_relative_command_updates_real_simulator_and_websocket(client, command, relative, field, start, finish, tool):
     session_id = str(uuid4())
-    assert client.post("/api/v1/chat", json={
-        "session_id": session_id, "message": "将主驾驶空调调到25度",
-    }).json()["success"]
-    before = client.get("/api/v1/vehicle/state").json()
-    response = client.post("/api/v1/chat", json={"session_id": session_id, "message": "再低两度"}).json()
-    assert response["error"]["code"] == "relative_execution_unavailable"
-    assert response["status"] == "failed" and response["outcomes"] == []
-    assert client.get("/api/v1/vehicle/state").json() == before
+    with client.websocket_connect("ws://127.0.0.1/ws/events") as stream:
+        initial = WebSocketEvent.model_validate(stream.receive_json()).state
+        assert client.post("/api/v1/chat", json={"session_id": session_id, "message": command}).json()["success"]
+        before = WebSocketEvent.model_validate(stream.receive_json()).state
+        assert getattr(before, field) == start and before.version == initial.version + 1
+        other = "passenger_temperature_c" if field == "driver_temperature_c" else "driver_temperature_c"
+        assert getattr(before, other) == getattr(initial, other)
+        response = client.post("/api/v1/chat", json={"session_id": session_id, "message": relative})
+        assert response.status_code == 200
+        result = AgentResponse.model_validate(response.json())
+        after = WebSocketEvent.model_validate(stream.receive_json()).state
+        assert result.success and result.status == "success"
+        outcome, = result.outcomes
+        assert outcome.tool_name == tool and outcome.result == result.tool_result
+        assert outcome.result.state == after and outcome.result.decision.state_version == before.version
+        assert outcome.result.decision.decision == "ALLOW"
+        assert getattr(after, field) == finish and after.version == before.version + 1
+        assert getattr(after, other) == getattr(before, other) and after.timestamp >= before.timestamp
+        assert VehicleState.model_validate(client.get("/api/v1/vehicle/state").json()) == after
+
+    traces = client.get("/api/v1/traces", params={"session_id": session_id}).json()
+    relative_events = [event for event in traces if event["request_id"] == str(result.request_id)]
+    assert [event["stage"] for event in relative_events] == ["tool", "request"]
+    assert relative_events[0]["call_id"] == str(outcome.call_id)
+    assert relative_events[0]["step_index"] == 0 and relative_events[0]["decision"] == "ALLOW"
