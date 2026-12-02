@@ -1,6 +1,6 @@
 # Step 1 R1 成员 B 交付报告
 
-- 实现提交 `b10c3a4d8772c9121cd678f10b5e23f47376d862`，分支 `feature/step01-b-tools-security`，PR 目标 `integration/step-01`。
+- 实现提交 `b10c3a4d8772c9121cd678f10b5e23f47376d862`，分支 `feature/step01-b-tools-security`，PR 目标 `integration/step-01`。 [PR #6](https://github.com/RootTuring0524/DriveMind/pull/6)
 - 统一实施基线 `4ed9c2bdc04ae58e1d2ff94e8bd48b32f0e6044a`。冻结 SHA `510f3ffd3c16ef2e328e51eb00feb83c2f79157d` 为祖先，公共契约、生成产物及 A/C 源文件差异为空。远程 main 确认为 step_01、revision 1、active、parallel_development，契约已验收，B1–B4 已授权。
 - 开工所见 B 基线 CI、集成分支 CI 均通过。C 最新分支 CI 失败于 Playwright。 [B 基线](https://github.com/RootTuring0524/DriveMind/actions/runs/46640332960) · [集成基线](https://github.com/RootTuring0524/DriveMind/actions/runs/46662496049) · [C 分支](https://github.com/RootTuring0524/DriveMind/actions/runs/46675918113)
 
@@ -14,6 +14,8 @@
 ## 实测结果
 
 Linux、Python 3.12.14、Node.js 24.22.3、仓库锁定依赖、系统 Chromium；均使用 Mock。临时组合使用 Git 合成树解包测试，未向本地或远程共享分支提交组合结果。
+
+文件归属、冻结契约差异与常见凭据格式检查通过。 [检查证据](../../../reports/tests/B/step01/delivery-checks.txt)
 
 | 检查 | 实际结果 |
 | --- | --- |
