@@ -1,0 +1,14 @@
+Merge commit 2fbbb7fcf9019de6f284fb063e577932f7ecee17
+Parents 9a82b2909547bf065d4c8dae9b1533f79fbe5aa4 b665094e7d1b2bdbcbd54d8bd492ba5d8e2e6405
+Tree 6f5f6e54d297a550d1e9505ac6c658820be3fe91
+Verified both merge parents in order.
+Frozen contracts and generated types match the contract gate.
+A/C source and tests match the integration parent.
+B source and tests match the reviewed parent.
+30:        relative_execution_enabled: bool = False,
+78:                    return failure("relative_execution_unavailable", "相对温度操作需要安全状态版本复检，当前不可执行。")
+32:    runtime = AgentRuntime(RequestContext(), gateway, registry, executor, traces, vehicle=simulator)
+124:def test_relative_command_is_blocked_until_atomic_version_check_is_wired(client):
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
