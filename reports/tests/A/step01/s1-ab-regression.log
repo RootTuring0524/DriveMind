@@ -1,0 +1,173 @@
+90ce24bd2cf60598fc716cb7b7b4aa17de8c1a2c
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+$ sh scripts/setup.sh
+Ignoring colorama: markers 'sys_platform == "win32"' don't match your environment
+Requirement already satisfied: annotated-doc==0.0.7 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 3)) (0.0.7)
+Requirement already satisfied: annotated-types==0.8.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 7)) (0.8.0)
+Requirement already satisfied: anyio==4.16.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 11)) (4.16.0)
+Requirement already satisfied: certifi==2026.11.20 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 19)) (2026.11.20)
+Requirement already satisfied: click==8.5.1 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 25)) (8.5.1)
+Requirement already satisfied: fastapi==0.165.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 33)) (0.165.0)
+Requirement already satisfied: h11==0.16.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 37)) (0.16.0)
+Requirement already satisfied: httpcore==1.0.9 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 43)) (1.0.9)
+Requirement already satisfied: httptools==0.9.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 47)) (0.9.0)
+Requirement already satisfied: httpx==0.29.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 167)) (0.29.0)
+Requirement already satisfied: idna==3.20 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 171)) (3.20)
+Requirement already satisfied: iniconfig==2.3.1 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 177)) (2.3.1)
+Requirement already satisfied: opentelemetry-api==1.45.2 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 181)) (1.45.2)
+Requirement already satisfied: packaging==26.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 185)) (26.4)
+Requirement already satisfied: pluggy==1.7.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 189)) (1.7.0)
+Requirement already satisfied: pydantic==2.14.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 193)) (2.14.4)
+Requirement already satisfied: pydantic-core==2.50.5 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 199)) (2.50.5)
+Requirement already satisfied: pygments==2.21.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 341)) (2.21.0)
+Requirement already satisfied: pytest==9.2.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 345)) (9.2.0)
+Requirement already satisfied: python-dotenv==1.2.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 349)) (1.2.4)
+Requirement already satisfied: pyyaml==6.0.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 355)) (6.0.4)
+Requirement already satisfied: starlette==1.10.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 432)) (1.10.0)
+Requirement already satisfied: typing-extensions==4.16.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 436)) (4.16.0)
+Requirement already satisfied: typing-inspection==0.4.5 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 447)) (0.4.5)
+Requirement already satisfied: uvicorn==0.55.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 453)) (0.55.0)
+Requirement already satisfied: uvloop==0.23.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 457)) (0.23.0)
+Requirement already satisfied: watchfiles==1.3.0 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 520)) (1.3.0)
+Requirement already satisfied: websockets==17.4 in ./.venv/lib/python3.12/site-packages (from -r requirements.lock.txt (line 555)) (17.4)
+
+added 96 packages in 2s
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+$ .venv/bin/python -m pytest tests/integration/test_api.py tests/integration/test_agent_vehicle.py tests/integration/test_model_gateway.py tests/security/test_concurrency.py -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collected 27 items
+
+tests/integration/test_api.py .......                                    [ 25%]
+tests/integration/test_agent_vehicle.py ................                 [ 85%]
+tests/integration/test_model_gateway.py ..                               [ 92%]
+tests/security/test_concurrency.py ..                                    [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 27 passed, 1 warning in 2.21s =========================
+$ .venv/bin/python -m pytest -ra
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0
+rootdir: /workspace/DriveMind
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.16.0
+collected 174 items
+
+tests/agent/test_runtime.py ......................                       [ 12%]
+tests/context/test_memory.py ..                                          [ 13%]
+tests/context/test_reference.py .....                                    [ 16%]
+tests/contracts/test_compatibility.py ...................                [ 27%]
+tests/contracts/test_schemas.py ............................             [ 43%]
+tests/integration/test_agent_security.py ...                             [ 45%]
+tests/integration/test_agent_vehicle.py ................                 [ 54%]
+tests/integration/test_api.py .......                                    [ 58%]
+tests/integration/test_model_gateway.py ..                               [ 59%]
+tests/providers/test_compatible.py .                                     [ 60%]
+tests/providers/test_failures.py ..............                          [ 68%]
+tests/providers/test_mock.py ......                                      [ 71%]
+tests/security/test_bypass.py ......                                     [ 75%]
+tests/security/test_concurrency.py ..                                    [ 76%]
+tests/security/test_confirmation.py .                                    [ 77%]
+tests/security/test_parameters.py ................                       [ 86%]
+tests/security/test_vehicle_policy.py ......                             [ 89%]
+tests/simulator/test_events.py .                                         [ 90%]
+tests/simulator/test_state.py ....                                       [ 92%]
+tests/tools/test_execution.py .........                                  [ 97%]
+tests/tools/test_registry.py ....                                        [100%]
+
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 174 passed, 1 warning in 3.52s ========================
+$ .venv/bin/python -m scripts.contracts.validate_contracts
+
+> drivemind-cockpit@0.1.0 contracts
+> openapi-typescript ../contracts/generated/openapi.json -o src/types/generated/contracts.ts --check
+
+✨ openapi-typescript 7.13.0
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+$ npm --prefix frontend run build
+
+> drivemind-cockpit@0.1.0 build
+> npm run typecheck && vite build
+
+
+> drivemind-cockpit@0.1.0 typecheck
+> vue-tsc --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 24 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  0.40 kB │ gzip:  0.28 kB
+dist/assets/index-D9PWfAqc.css   3.08 kB │ gzip:  1.30 kB
+dist/assets/index-DjQA2Yhn.js   77.61 kB │ gzip: 31.15 kB
+✓ built in 840ms
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+$ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [2674]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+[WebServer] (node:2681) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:2694) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:2715) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:44646 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:44668 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/integration/cockpit.spec.ts:3:1 › real chat request persists state and a second tab receives the WebSocket update (849ms)
+[WebServer] 2:35:26 AM [vite] ws proxy error:
+[WebServer] Error: read ECONNRESET
+[WebServer]     at TCP.onStreamRead (node:internal/stream_base_commons:221:20)
+[WebServer] 2:35:26 AM [vite] ws proxy socket error:
+[WebServer] Error: read ECONNRESET
+[WebServer]     at TCP.onStreamRead (node:internal/stream_base_commons:221:20)
+
+  1 passed (4.1s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
