@@ -1,27 +1,15 @@
-# Step 2 R1 · 真实交互与L1闭环
-> R1 已正式发布（2026-12-02）：仅 S2-A0 获授权；其余13项锁定。Step1 已冻结。所有功能仍待实现；实际授权以 CURRENT_STEP/task_state/个人 CURRENT_TASK 为准。
+# Step2 R2 · 真实交互与L1闭环
 
-基线 v0.2.0-step01；开工核对main及CI。目标：真实模型、基础三域、条件执行、10轮、真实ASR/TTS、结构化UI及评测；高德基础导航/补能独立扩展配置先实测，base3仅三域。音乐授权待决。
-|任务|负责人|范围|依赖|
-|---|---|---|---|
-|S2-A0|A|0.3.0契约提案、v1兼容、生成/fixture|负责人已发布，仅A0|
-|S2-A1|A|真实模型、多轮反馈、账本|A0|
-|S2-A2|A|条件、普通回复、结果/错误|A0/A1接口；B实际结果|
-|S2-A3|A|10轮记忆/预算|A0/A1/A2接口|
-|S2-A4|A|装配、API、Windows最小实测|A1–3/B/C独立成果|
-|S2-B1|B|三域注册及typed结果|A0|
-|S2-B2|B|空调开关/除湿、安全|A0/B1|
-|S2-B3|B|高德/天气/路线/补能/Mock|A0/B1|
-|S2-B4|B|音乐协议/Mock/授权调查|A0/B1；live另批|
-|S2-B5|B|网络安全、故障注入|A0/B1–4|
-|S2-C1|C|新版座舱及结果卡片|A0；A/B实际装配|
-|S2-C2|C|ASR/TTS及麦克风|A0；A API装配|
-|S2-C3|C|正式评测适配器|A0；A/B故障与账本|
-|S2-C4|C|L1、真实三域基线、E2E|A/B/C真实装配|
-独立可用冻结fixture但不能冒充真实；A4/C4先提交独立可用模块→A装配→C全量评测→共同验收，避免依赖死锁。详见[A](A_REQUIREMENTS.md)、[B](B_REQUIREMENTS.md)、[C](C_REQUIREMENTS.md)、[集成](INTEGRATION.md)、[验收](ACCEPTANCE.md)。
-## 授权与交付
-仅负责人另行授权、更新 CURRENT_STEP/task_state/个人 CURRENT_TASK 后可启动；S2 首先只授权 A0，契约与 CI 验收后另行放行 A/B/C。独立分支、独立PR、证据审查、三方联调、干净检出、负责人批准main合并、main同SHA CI通过后冻结Tag；不得自行推进。共享配置/依赖/CI及跨归属修改先申请。
+2026-12-02 R2：负责人批准 S2-A0 最终验收及一次性并行授权。PR #13 受审 acbde5594f806ac1e4c3512960813252c21ca710，合并 527c6e5e9fd7f8211de95d00c16fc23c4897fafc，同SHA集成CI 46867999013 completed/success。0.3.0 公共契约按 gate SHA 冻结，现行 main/v1 0.2.0 与 Step1 Tag 不变。A0 accepted；其余13项 ready/authorized=true，按依赖执行，A4/C4最终联调仍须真实组件齐备。无逐项审批；每人一个业务PR，负责人集中审查合并。音乐授权待决、赛事业务Mock/真实LLM、BOOT风险及未知阈值保留；Step3未授权。
 
-## 本轮正式授权
-2026-12-02 负责人已明确授权 S2-A0 公共契约专项；PR #12 合并提交 272ded547e60ed1a9b20c240f46a020679a900e5，同 SHA main CI 46845461211 completed/success。仅 A0 ready/authorized=true，其余13项 blocked/authorized=false。候选契约0.3.0尚未冻结，当前0.2.0和 Step1 Tag 不变。音乐授权 pending_decision；contest 固定 Mock 业务/真实模型；真实模型/Windows遗留不关闭。负责人以本次管理发布 SHA 建立 integration/step-02、feature/step02-a-contracts；禁止创建其他开发分支或提前放行。A0通过独立验收、PR及集成CI后仍需负责人明确批准并行开发。
-详见[A0专项任务](A0_CONTRACT_TASK.md)。
+目标：真实LLM、三域、条件、多轮10、双向语音、结构化UI、正式评测；高德基础导航补能单独扩展。全部13项同时获授权。依赖以task_state为准，ready表示许可，不表示依赖已实测满足；独立fixture开发立即并行，最终集成不得伪造。A0完成，不重做。
+
+|成员|任务|分支|
+|---|---|---|
+|A|A1–A4 真实模型、Runtime、记忆、装配|feature/step02-a-runtime|
+|B|B1–B5 注册、车辆、真实出行、音乐、安全|feature/step02-b-tools-security|
+|C|C1–C4 UI、ASR/TTS、评测、基线|feature/step02-c-ui-benchmark|
+
+[A](A_REQUIREMENTS.md) · [B](B_REQUIREMENTS.md) · [C](C_REQUIREMENTS.md) · [集成](INTEGRATION.md) · [验收](ACCEPTANCE.md) · [契约冻结](A0_ACCEPTANCE.md)。
+
+先 git fetch origin，核对 main 正式状态、自己的远端分支、集成发布基线及 CI。阅读 AGENTS.md、CURRENT_STEP/task_state、MASTER_SPEC、架构、评分、V2总体及本阶段计划/验收和三份需求。以集成分支冻结的 contracts/v2、contracts/generated/v2、contracts-v2.ts 和 CONTRACT_DRAFT.md 为唯一公共接口；冻结 gate 527c6e5e9fd7f8211de95d00c16fc23c4897fafc。不从仍运行 v1 的 main 切业务分支。保留 v1 原有行为，不修改冻结契约/生成物、其他成员源代码、共享锁/CI、正式状态，跨归属/契约变更先申请。真实API缺Key、语音设备或权限时记录明确阻塞，继续非阻塞任务，不伪造实测。live/contest/dev 服务端隔离，base3仅D01–03，step2_extension仅D01–05，未来D06–10未授权实现。不得自动降级、泄露密钥、绕过Guard。MusicProvider仅合成/合法授权本地，QQ/网易待决。所有成员保存命令、原始结果、失败、SHA、配置/数据集版本、个人PROGRESS/AI_LOG及报告。提交本人成果到指定分支，PR指向 integration/step-02，不自行合并/main/Tag/Step3。
