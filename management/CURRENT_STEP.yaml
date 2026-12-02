@@ -2,8 +2,8 @@ project: DriveMind
 current_step: step_01
 step_id: step_01
 revision: 1
-status: accepted
-phase: freeze_pending
+status: completed
+phase: frozen
 base_tag: v0.1.0-bootstrap
 base_sha: b96ffbf2f0554535d51ae88821229fb34acf757d
 planning_pr: 3
@@ -20,8 +20,13 @@ contract_gate:
   acceptance: management/steps/step_01/A0_ACCEPTANCE.md
   authorized_tasks: []
 freeze:
-  status: pending_main_merge_and_tag
-  intended_tag: v0.2.0-step01
+  status: frozen
+  tag: v0.2.0-step01
+  main_merge_pr: 10
+  main_merge_sha: 4c982566c169f88a4a7a6e0442345649dcd84532
+  main_ci_run: 46824990765
+  tag_object_sha: efc81371967c48109bd838647faca7a915aee2df
+  archive: management/steps/step_01/FREEZE_RESULT.md
   verified_sha: f49c6c428153024ef637328c846adf25886507b0
   verified_ci_run: 46811495711
   acceptance: management/steps/step_01/ACCEPTANCE.md
