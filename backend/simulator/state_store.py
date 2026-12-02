@@ -2,7 +2,8 @@ import asyncio
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
-from contracts.schemas import VehicleState, WebSocketEvent, utc_now
+from backend.simulator.vehicle import next_timestamp
+from contracts.schemas import VehicleState, WebSocketEvent
 
 Transition = Callable[[VehicleState], VehicleState | None]
 
@@ -19,8 +20,8 @@ class Simulator:
             return self._state
 
     def _publish(self, state: VehicleState) -> None:
-        self._state = state
         event = WebSocketEvent(state=state)
+        self._state = state
         for queue in self._subscribers:
             if queue.full():
                 queue.get_nowait()
@@ -50,5 +51,5 @@ class Simulator:
             raise PermissionError("Test scenarios require an explicitly configured test simulator.")
         async with self._lock:
             self._publish(VehicleState.model_validate({
-                **scenario.model_dump(), "version": self._state.version + 1, "timestamp": utc_now(),
+                **scenario.model_dump(), "version": self._state.version + 1, "timestamp": next_timestamp(self._state),
             }))

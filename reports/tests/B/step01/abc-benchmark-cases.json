@@ -1,0 +1,373 @@
+{
+  "mode": "mock",
+  "scope": "DriveMind internal synthetic evaluation",
+  "summary": {
+    "total": 25,
+    "passed": 23,
+    "failed": 2,
+    "pass_rate": 0.92
+  },
+  "cases": [
+    {
+      "id": "read",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "driver",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "passenger",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "fan",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "seat",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "light",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "playback",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "volume",
+      "category": "tool",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "climate_media",
+      "category": "cross_domain",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "lighting_seat",
+      "category": "cross_domain",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "partial",
+      "category": "cross_domain",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "reject_first",
+      "category": "cross_domain",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "memory_driver",
+      "category": "reference",
+      "scenario": "default",
+      "passed": false,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        },
+        {
+          "passed": false,
+          "failures": [
+            "status: expected 'success', received <RequestStatus.FAILED: 'failed'>",
+            "tools: expected ['set_driver_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'driver_temperature_c': 23}, received {'driver_temperature_c': 25}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'relative_execution_unavailable'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "memory_passenger",
+      "category": "reference",
+      "scenario": "default",
+      "passed": false,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        },
+        {
+          "passed": false,
+          "failures": [
+            "status: expected 'success', received <RequestStatus.FAILED: 'failed'>",
+            "tools: expected ['set_passenger_temperature'], received []",
+            "outcomes: expected ['succeeded'], received []",
+            "decisions: expected ['ALLOW'], received []",
+            "state: expected {'passenger_temperature_c': 25}, received {'passenger_temperature_c': 23}",
+            "version_delta: expected 1, received 0",
+            "error_code: expected None, received 'relative_execution_unavailable'"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "reference_required",
+      "category": "reference",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "session_isolation",
+      "category": "reference",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        },
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "driver_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "passenger_below_min",
+      "category": "boundary",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "fan_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "seat_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "volume_above_max",
+      "category": "boundary",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "read_only",
+      "category": "permission",
+      "scenario": "read_only",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "repeat_write",
+      "category": "robustness",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        },
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "recover_after_rejection",
+      "category": "robustness",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        },
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    },
+    {
+      "id": "unknown_clause",
+      "category": "robustness",
+      "scenario": "default",
+      "passed": true,
+      "failures": [],
+      "turns": [
+        {
+          "passed": true,
+          "failures": []
+        }
+      ]
+    }
+  ]
+}

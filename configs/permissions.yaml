@@ -1,1 +1,3 @@
-# Scaffold placeholder; not implemented.
+# Reference only. Runtime does not load this file.
+# Trusted registrations require vehicle:read for queries and vehicle:control for writes.
+# The server supplies permissions. Messages, model proposals, and UI context cannot grant them.

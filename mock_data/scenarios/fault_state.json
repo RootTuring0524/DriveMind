@@ -1,1 +1,14 @@
-null
+{
+  "speed_kph": 0.0,
+  "gear": "P",
+  "battery_percent": 3,
+  "driver_temperature_c": 22,
+  "media_playing": false,
+  "version": 0,
+  "timestamp": "2026-12-01T00:00:00Z",
+  "passenger_temperature_c": 22,
+  "fan_level": 2,
+  "driver_seat_heating_level": 0,
+  "ambient_light_on": false,
+  "media_volume": 30
+}
