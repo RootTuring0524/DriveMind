@@ -1,0 +1,23 @@
+check	exit_code	command	output
+baseline-ab-smoke	0	env PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium .venv/bin/python - < reports/tests/B/step02/ab-smoke.py	baseline-ab-smoke.log
+before-regression	1	.venv/bin/python -m pytest -q tests/integration/test_api_v2_ab.py -k "eviction or switches_stream or error_receipt"	before-regression.log.gz
+first-fixed	0	.venv/bin/python -m pytest -q tests/integration/test_api_v2_ab.py tests/integration/test_api_v2_runtime.py	first-fixed.log
+targeted-final	0	.venv/bin/python -m pytest -q tests/integration/test_api_v2_ab.py tests/integration/test_api_v2_runtime.py	targeted-final.log
+refs	0	git ls-remote --heads origin main integration/step-02 feature/step02-a-integration-fixes feature/step02-c-ui-benchmark 	refs.log
+b-pr	0	gh pr view 15 --repo RootTuring0524/DriveMind --json state\,headRefOid\,baseRefName\,mergeCommit\,mergedAt\,url 	b-pr.log
+integration-ci	0	gh run view 46884906990 --repo RootTuring0524/DriveMind --json status\,conclusion\,headSha\,headBranch\,url 	integration-ci.log
+dependencies	0	sh scripts/setup.sh 	dependencies.log
+frozen-diff	0	git diff --exit-code 527c6e5e9fd7f8211de95d00c16fc23c4897fafc HEAD -- contracts scripts/contracts frontend/src/types/generated management/steps/step_02/CONTRACT_DRAFT.md 	frozen-diff.log
+ownership	0	git diff --exit-code 80212a73f44cddc9dc3ed7945d3b49690b087133 HEAD -- backend/security backend/simulator backend/services backend/tools backend/speech frontend evaluation_adapter benchmark mock_data configs reports/tests/B reports/tests/C tests/security tests/simulator tests/services tests/tools .github requirements.lock.txt pyproject.toml management/task_state.yaml management/CURRENT_STEP.yaml management/members/B management/members/C 	ownership.log
+diff-check	0	git diff --check 80212a73f44cddc9dc3ed7945d3b49690b087133 HEAD 	diff-check.log
+contract-check	0	.venv/bin/python -m scripts.contracts.validate_contracts 	contract-check.log
+api-regression	0	.venv/bin/python -m pytest -q tests/integration/test_api_v2_ab.py tests/integration/test_api_v2_runtime.py 	api-regression.log
+pytest	0	.venv/bin/python -m pytest -q 	pytest.log
+frontend-typecheck	0	npm --prefix frontend run typecheck 	frontend-typecheck.log
+frontend-build	0	npm --prefix frontend run build 	frontend-build.log
+browser	0	env CI=1 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e 	browser.log
+ab-smoke	0	bash -c env\ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium\ .venv/bin/python\ -\ \<\ reports/tests/B/step02/ab-smoke.py 	ab-smoke.log
+ab-result	0	rg -Fx RESULT\ 6\ A+B\ scenario\ groups\ executed\;\ 0\ separate\ A\ integration\ findings. /tmp/drivemind-ab-80212a7/ab-smoke.log 	ab-result.log
+clean-before-eval	0	git status --porcelain 	clean-before-eval.log
+mock-evaluation	0	.venv/bin/python scripts/evaluate.py --dataset benchmark/datasets/step01.jsonl --provider mock --output /tmp/drivemind-ab-80212a7/step01-mock.json 	mock-evaluation.log
+clean-after-eval	0	git status --porcelain 	clean-after-eval.log

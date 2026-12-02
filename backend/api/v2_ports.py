@@ -3,6 +3,7 @@ from collections.abc import Awaitable, Callable
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from functools import partial
 from uuid import UUID, uuid4
 
 from starlette.requests import HTTPConnection
@@ -12,6 +13,7 @@ from contracts.v2.context import ServerResultSet
 from contracts.v2.core import ErrorCode, ErrorDetail, EvaluationSandbox, RunMode
 from contracts.v2.events import AudioUpload, ServerEvent, UIEvent, VehicleEvent
 from contracts.v2.interfaces import MusicService, SpeechService, VehicleStateReader
+from contracts.v2.music import MusicSubscribe
 from contracts.v2.schemas import (
     ActualToolCall, ChatRequest, EvaluationQuery, EvaluationReset, EvaluationResetResult, EvaluationResult,
 )
@@ -68,6 +70,23 @@ class V2Ports:
     speech: SpeechIngress | None = None
     sandbox_factory: SandboxFactory | None = None
     authorize: Callable[[HTTPConnection, AccessScope], Awaitable[Principal | None]] | None = None
+    unbind_player: Callable[[UUID, UUID], Awaitable[None]] | None = None
+
+    @asynccontextmanager
+    async def player_connection(self, subscription: MusicSubscribe):
+        # Resolve both halves before binding. B's service accepts the frozen subscribe object.
+        if self.unbind_player is None:
+            release = partial(required(getattr(self.music, "unbind_player", None)), subscription)
+        else:
+            release = partial(self.unbind_player, subscription.session_id, subscription.player_id)
+        if self.bind_player is None:
+            await required(getattr(self.music, "bind_player", None))(subscription)
+        else:
+            await self.bind_player(subscription.session_id, subscription.player_id)
+        try:
+            yield
+        finally:
+            await release()
 
 
 class EventHub:

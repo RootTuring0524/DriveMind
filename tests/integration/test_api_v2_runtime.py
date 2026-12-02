@@ -230,6 +230,7 @@ def test_music_http_is_pending_and_ws_publishes_real_adapter_acknowledgement():
     sim.results["control_music"] = dispatch
     ports = make_runtime(ScriptedCompletion(), sim, ("control_music",)).ports
     subscriptions = []
+    releases = []
 
     class MusicDouble:
         async def record_receipt(self, receipt):
@@ -242,10 +243,14 @@ def test_music_http_is_pending_and_ws_publishes_real_adapter_acknowledgement():
     async def subscribe(session, player):
         subscriptions.append((session, player))
 
+    async def release(session, player):
+        releases.append((session, player))
+
     async def asset(session, asset_id):
         return ("audio/wav", b"synthetic") if session == dispatch.session_id and asset_id == "synthetic_tone" else None
 
-    with client(V2Ports(runtime=ports, music=MusicDouble(), bind_player=subscribe, music_asset=asset)) as web:
+    with client(V2Ports(runtime=ports, music=MusicDouble(), bind_player=subscribe,
+                        unbind_player=release, music_asset=asset)) as web:
         session = str(dispatch.session_id)
         control = {"request_id": str(uuid4()), "session_id": session, "command": {"action": "play"}}
         result = web.post("/api/v2/music/control", json=control)
@@ -257,6 +262,7 @@ def test_music_http_is_pending_and_ws_publishes_real_adapter_acknowledgement():
             observed = socket.receive_json()
             assert observed["status"] == "playing" and observed["last_receipt"]["target"]["track_id"] == "song_demo"
         assert subscriptions == [(dispatch.session_id, dispatch.target.player_id)]
+        assert releases == subscriptions
         assert web.get("/api/v2/music/assets/synthetic_tone", params={"session_id": session}).status_code == 200
         assert web.get("/api/v2/music/assets/synthetic_tone", params={"session_id": str(uuid4())}).status_code == 404
 
@@ -371,6 +377,7 @@ def test_recording_and_music_player_ids_are_checked_against_trusted_scope():
     session, player, foreign_recording = uuid4(), uuid4(), uuid4()
     received = []
     bound = []
+    released = []
 
     async def authorize(_connection, scope):
         received.append(scope)
@@ -381,8 +388,12 @@ def test_recording_and_music_player_ids_are_checked_against_trusted_scope():
     async def bind_player(scope_session, identity):
         bound.append((scope_session, identity))
 
+    async def unbind_player(scope_session, identity):
+        released.append((scope_session, identity))
+
     service = SpeechDouble()
-    with client(V2Ports(authorize=authorize, bind_player=bind_player, speech=SpeechIngress(service, service.verify))) as web:
+    with client(V2Ports(authorize=authorize, bind_player=bind_player, unbind_player=unbind_player,
+                        speech=SpeechIngress(service, service.verify))) as web:
         edited = {**chat(session_id=session).model_dump(mode="json"), "input_source": "edited_transcript",
                   "recording_id": str(foreign_recording)}
         denied = web.post("/api/v2/chat", json=edited)
@@ -401,6 +412,7 @@ def test_recording_and_music_player_ids_are_checked_against_trusted_scope():
                 socket.receive_json()
             assert rejected.value.code == 1008
         assert bound == [(session, player)]
+        assert released == bound
         assert received[-1] == AccessScope("music_receipt", session, UUID(bad_receipt["target"]["playback_id"]), other_player)
 
 
