@@ -235,6 +235,10 @@ def test_ten_continuous_turns_keep_cross_domain_entities_and_exact_wire_usage(tm
                 json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
             )
             assert "place_dest" in tenth.attempts[0].messages[-1].content
+            historical = json.loads(tenth.attempts[0].messages[-1].content)["context"]["operations"]
+            assert historical[0]["source"] == "vehicle_history"
+            assert historical[0]["before"] == {"version": 0, "value": 22}
+            assert historical[0]["after"] == {"version": 1, "value": 25}
             assert "我偏好轻音乐" in "".join(message.content or "" for message in tenth.attempts[0].messages)
             assert vehicle.calls[-1].proposal.arguments.query.entity_id == "place_dest"
             saved = await runtime.context.read(session)

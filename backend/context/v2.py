@@ -15,10 +15,22 @@ from contracts.v2.music import MusicStateResult, Song
 from contracts.v2.places import PlaceResolution, ResolvedPlace, RouteOptions
 from contracts.v2.results import Place, Playlist, ResultList, Route, Weather
 from contracts.v2.schemas import ChatRequest, ChatResponse
-from contracts.v2.tools import ToolSucceeded
+from contracts.v2.tools import CATALOG, ToolSucceeded
 from contracts.v2.vehicle import VehicleOperation
 
 PREFERENCE = re.compile(r"(?:我喜欢|我偏好|我的偏好是)\s*(.{1,120})[。！!]?$")
+
+# Existing frozen tools with a single state field and a corresponding absolute argument.
+RESTORABLE_SETTINGS = {
+    "set_driver_temperature": ("driver_temperature_c", "temperature_c"),
+    "set_passenger_temperature": ("passenger_temperature_c", "temperature_c"),
+    "set_media_playback": ("media_playing", "playing"),
+    "set_fan_level": ("fan_level", "level"),
+    "set_driver_seat_heating": ("driver_seat_heating_level", "level"),
+    "set_ambient_light": ("ambient_light_on", "enabled"),
+    "set_media_volume": ("media_volume", "volume"),
+    **{name: (spec.switch_field, "enabled") for name, spec in CATALOG.items() if spec.switch_field is not None},
+}
 
 
 @dataclass(slots=True)
@@ -31,18 +43,26 @@ class SessionWindow:
     facts: dict[str, Fact] = field(default_factory=dict)
     entities: dict[str, RememberedEntity] = field(default_factory=dict)
     tasks: list[RememberedTask] = field(default_factory=list)
-    transitions: list[VehicleTransition] = field(default_factory=list)
+    transitions: list[tuple[ActorRole, VehicleTransition]] = field(default_factory=list)
     preferences: dict[ActorRole, Preference] = field(default_factory=dict)
     views: OrderedDict[UUID, ServerResultSet] = field(default_factory=OrderedDict)
 
-    def capture(self, at: datetime, budget: ContextBudget) -> ContextSnapshot:
+    def capture(self, at: datetime, budget: ContextBudget, *, role: ActorRole | None = None) -> ContextSnapshot:
+        visible_turns = {turn.turn_id for turn in self.recent_turns if turn.role == role}
         fields = {
-            "recent_turns": self.recent_turns[-30:],
-            "facts": tuple(self.facts.values()),
+            "recent_turns": tuple(
+                turn for turn in self.recent_turns if role is None or turn.turn_id in visible_turns
+            ),
+            "facts": tuple(
+                fact for key, fact in self.facts.items() if role is None or not key.startswith("temperature_reference_")
+                or key == f"temperature_reference_{role.value}"
+            ),
             "entities": tuple(self.entities.values()),
-            "tasks": self.tasks[-20:],
-            "transitions": self.transitions[-20:],
-            "preferences": tuple(self.preferences.values()),
+            "tasks": tuple(task for task in self.tasks if role is None or task.task_id in visible_turns),
+            "transitions": tuple(
+                item for owner, item in self.transitions if role is None or owner == role
+            ),
+            "preferences": tuple(item for owner, item in self.preferences.items() if role is None or owner == role),
         }
         limits = {"recent_turns": 30, "facts": 30, "entities": 30, "tasks": 20, "transitions": 20, "preferences": 20}
         # Select recent records over all dimensions without making one long list crowd out dialogue.
@@ -78,7 +98,7 @@ class SessionWindow:
 
     def observe(
         self, request: ChatRequest, response: ChatResponse, role: ActorRole,
-        operations: tuple[VehicleOperation, ...], at: datetime,
+        operations: tuple[VehicleOperation, ...], at: datetime, *, interrupted: bool = False,
     ) -> None:
         fields = {"session_id": self.session_id, "recorded_at": at}
         self.recent_turns.extend((
@@ -86,16 +106,19 @@ class SessionWindow:
             RecentTurn(**fields, role=ActorRole.ASSISTANT, turn_id=request.request_id, text=response.reply),
         ))
         del self.recent_turns[:-30]
+        task_status = {"success": "completed", "clarify": "pending", "failed": "failed", "partial": "failed"}
         self.tasks.append(RememberedTask(
             **fields, task_id=request.request_id, summary=request.query,
-            status={"success": "completed", "clarify": "pending", "failed": "failed", "partial": "failed"}[response.status],
+            status="failed" if interrupted else task_status[response.status],
         ))
         del self.tasks[:-20]
         if match := PREFERENCE.fullmatch(request.query):
             self.preferences[role] = Preference(
                 **fields, role=role, key="stated_preference", value=match[1], source_turn_id=request.request_id,
             )
-        self.transitions.extend(VehicleTransition(**fields, **operation.model_dump()) for operation in operations)
+        self.transitions.extend(
+            (role, VehicleTransition(**fields, **operation.model_dump())) for operation in operations
+        )
         del self.transitions[:-20]
         report = response.execution
         if report is None:

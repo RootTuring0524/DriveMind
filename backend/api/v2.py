@@ -3,6 +3,7 @@ from contextlib import AsyncExitStack
 from datetime import datetime, timezone
 from email import policy
 from email.parser import BytesParser
+from ipaddress import ip_address
 from typing import Annotated
 from uuid import UUID
 
@@ -10,18 +11,20 @@ from anyio import CancelScope, create_task_group
 from fastapi import APIRouter, Depends, FastAPI, Path, Query, Request, Response, WebSocket
 from fastapi.responses import JSONResponse
 from pydantic import TypeAdapter, ValidationError
+from starlette.requests import HTTPConnection
 from starlette.websockets import WebSocketDisconnect
 
-from backend.api.v2_ports import EventHub, PortError, required
+from backend.agent.runtime_v2 import Principal
+from backend.api.v2_ports import AccessScope, EventHub, PortError, required
 from contracts.schemas import Identifier
-from contracts.v2.core import ErrorCode
+from contracts.v2.core import ErrorCode, RunMode
 from contracts.v2.events import (
     MAX_AUDIO_BYTES, AudioUpload, CancelRecording, ClientEvent, MediaEvent, PlaybackControl, PlaybackReceipt,
     SpeechEvent, VehicleEvent, VehicleSubscribe,
 )
 from contracts.v2.music import MusicControlRequest, MusicDispatch, MusicMime, MusicPlayerReceipt, MusicPlayerState, MusicSubscribe
 from contracts.v2.schemas import ChatRequest, ChatResponse, EvaluationRequest, EvaluationResponse, EvaluationQuery
-from contracts.v2.tools import ToolSucceeded
+from contracts.v2.tools import Permission, ToolSucceeded
 from contracts.v2.vehicle import VehicleCursor, VehicleHistory, VehicleSnapshot
 
 CLIENT_EVENT = TypeAdapter(ClientEvent)
@@ -36,6 +39,22 @@ def application(request: Request):
 
 def handle_port_error(_request, exc: PortError) -> JSONResponse:
     return JSONResponse(exc.error.model_dump(mode="json"), status_code=exc.status)
+
+
+async def _authorize(service, connection: HTTPConnection, scope: AccessScope, permission: Permission | None = None) -> Principal:
+    resolver = service.ports.authorize
+    principal = None
+    if resolver is not None:
+        principal = await resolver(connection, scope)
+    elif service.runtime.profile.mode != RunMode.LIVE and connection.client is not None:
+        try:
+            if ip_address(connection.client.host).is_loopback:
+                principal = Principal()
+        except ValueError:
+            pass
+    if not isinstance(principal, Principal) or (permission is not None and permission not in principal.permissions):
+        raise PortError(403, ErrorCode.PERMISSION_DENIED, "当前连接未获所请求的权限。")
+    return principal
 
 
 async def audio_upload(request: Request) -> tuple[AudioUpload, bytes]:
@@ -89,14 +108,20 @@ async def _socket_receive(socket: WebSocket, runtime, session_id: UUID | None, o
             raise ValueError("Client event is too large.")
         message = CLIENT_EVENT.validate_json(raw)
         if isinstance(message, VehicleSubscribe):
+            await _authorize(runtime, socket, AccessScope("vehicle_read", session_id), Permission.VEHICLE_READ)
             snapshot = await _vehicle(required(runtime.ports.vehicle), "reconnect" if message.after else "initial")
             EventHub.enqueue(output, snapshot)
             continue
         if session_id is None or message.session_id != session_id:
             raise ValueError("Wrong session for client event.")
         if isinstance(message, MusicSubscribe):
+            await _authorize(runtime, socket, AccessScope("music_subscribe", session_id, player_id=message.player_id),
+                             Permission.MUSIC_CONTROL)
             await required(runtime.ports.bind_player)(session_id, message.player_id)
         elif isinstance(message, MusicPlayerReceipt):
+            await _authorize(runtime, socket, AccessScope(
+                "music_receipt", session_id, message.target.playback_id, message.target.player_id,
+            ), Permission.MUSIC_CONTROL)
             state = await required(runtime.ports.music).record_receipt(message)
             if state.session_id != session_id or state.last_receipt != message:
                 raise ValueError("Acknowledged playback does not match the client event.")
@@ -104,6 +129,7 @@ async def _socket_receive(socket: WebSocket, runtime, session_id: UUID | None, o
                 **state.model_dump(), type="media_playback", timestamp=datetime.now(timezone.utc),
             ))
         elif isinstance(message, PlaybackReceipt):
+            await _authorize(runtime, socket, AccessScope("speech_playback_receipt", session_id, message.playback_id))
             await required(runtime.ports.speech).service.record_playback(message)
 
 
@@ -112,18 +138,21 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
     app.add_exception_handler(PortError, handle_port_error)
 
     @router.post("/chat")
-    async def chat(body: ChatRequest, service=Depends(application)) -> ChatResponse:
-        return await service.runtime.query(body)
+    async def chat(body: ChatRequest, request: Request, service=Depends(application)) -> ChatResponse:
+        principal = await _authorize(service, request, AccessScope("chat", body.session_id, body.recording_id))
+        return await service.runtime.query(body, principal=principal)
 
     @router.get("/vehicle/state")
-    async def state(service=Depends(application)) -> VehicleSnapshot:
+    async def state(request: Request, service=Depends(application)) -> VehicleSnapshot:
+        await _authorize(service, request, AccessScope("vehicle_read"), Permission.VEHICLE_READ)
         return await required(service.ports.vehicle).snapshot()
 
     @router.get("/vehicle/history")
     async def history(
-        stream_id: UUID, after_version: Annotated[int, Query(ge=0)],
+        request: Request, stream_id: UUID, after_version: Annotated[int, Query(ge=0)],
         limit: Annotated[int, Query(ge=1, le=100)] = 20, service=Depends(application),
     ) -> VehicleHistory:
+        await _authorize(service, request, AccessScope("vehicle_read", resource_id=stream_id), Permission.VEHICLE_READ)
         reader = required(service.ports.vehicle)
         current = await reader.snapshot()
         if current.stream_id != stream_id:
@@ -133,16 +162,18 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
         return await reader.history(VehicleCursor(stream_id=stream_id, version=after_version), limit)
 
     @router.get("/music/state")
-    async def music_state(session_id: UUID, service=Depends(application)) -> MusicPlayerState:
+    async def music_state(session_id: UUID, request: Request, service=Depends(application)) -> MusicPlayerState:
+        await _authorize(service, request, AccessScope("music_read", session_id), Permission.MUSIC_READ)
         state = await required(service.ports.music).state(session_id)
         if state.session_id != session_id:
             raise PortError(403, ErrorCode.PERMISSION_DENIED, "音乐状态与会话不匹配。")
         return state
 
     @router.post("/music/control", status_code=202)
-    async def music_control(body: MusicControlRequest, service=Depends(application)) -> MusicDispatch:
+    async def music_control(body: MusicControlRequest, request: Request, service=Depends(application)) -> MusicDispatch:
+        principal = await _authorize(service, request, AccessScope("music_control", body.session_id), Permission.MUSIC_CONTROL)
         required(service.ports.music)
-        response = await service.runtime.dispatch_music(body)
+        response = await service.runtime.dispatch_music(body, principal=principal)
         if response.execution:
             outcome = response.execution.outcomes[0]
             if isinstance(outcome, ToolSucceeded) and isinstance(outcome.result, MusicDispatch):
@@ -154,7 +185,8 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
         raise PortError(http, code, response.reply)
 
     @router.get("/music/assets/{asset_id}", response_class=Response)
-    async def music_asset(asset_id: Annotated[Identifier, Path()], session_id: UUID, service=Depends(application)):
+    async def music_asset(asset_id: Annotated[Identifier, Path()], session_id: UUID, request: Request, service=Depends(application)):
+        await _authorize(service, request, AccessScope("music_asset", session_id, asset_id), Permission.MUSIC_READ)
         asset = await required(service.ports.music_asset)(session_id, asset_id)
         if asset is None:
             raise PortError(404, ErrorCode.NOT_FOUND, "该会话无法访问此音频。")
@@ -169,6 +201,7 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
     async def transcribe(request: Request, service=Depends(application)) -> SpeechEvent:
         speech = required(service.ports.speech)
         metadata, audio = await audio_upload(request)
+        await _authorize(service, request, AccessScope("speech_transcribe", metadata.session_id, metadata.recording_id))
         await speech.verify(metadata, audio)
         result = await speech.service.transcribe(metadata, audio)
         if (result.session_id, result.recording_id) != (metadata.session_id, metadata.recording_id):
@@ -177,7 +210,8 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
         return result
 
     @router.post("/speech/transcriptions/cancel")
-    async def cancel_transcription(body: CancelRecording, service=Depends(application)) -> SpeechEvent:
+    async def cancel_transcription(body: CancelRecording, request: Request, service=Depends(application)) -> SpeechEvent:
+        await _authorize(service, request, AccessScope("speech_cancel", body.session_id, body.recording_id))
         result = await required(service.ports.speech).service.cancel(body)
         if (result.session_id, result.recording_id, result.status) != (body.session_id, body.recording_id, "cancelled"):
             raise PortError(503, ErrorCode.ASR_ERROR, "取消结果无法绑定到当前录音。")
@@ -185,14 +219,18 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
         return result
 
     @router.post("/speech/playback/control", status_code=204, response_class=Response)
-    async def control_playback(body: PlaybackControl, service=Depends(application)) -> Response:
+    async def control_playback(body: PlaybackControl, request: Request, service=Depends(application)) -> Response:
+        await _authorize(service, request, AccessScope("speech_playback_control", body.session_id, body.playback_id))
         await required(service.ports.speech).service.control_playback(body)
         return Response(status_code=204)
 
     @router.post("/evaluation")
-    async def evaluate(body: EvaluationRequest, service=Depends(application)) -> EvaluationResponse:
+    async def evaluate(body: EvaluationRequest, request: Request, service=Depends(application)) -> EvaluationResponse:
         if isinstance(body, EvaluationQuery):
-            return await service.evaluation.query(body)
+            sandbox_id = body.sandbox.sandbox_id if body.sandbox is not None else None
+            principal = await _authorize(service, request, AccessScope("evaluation_query", body.session_id, sandbox_id))
+            return await service.evaluation.query(body, principal=principal)
+        await _authorize(service, request, AccessScope("evaluation_reset", body.sandbox.session_id, body.sandbox.sandbox_id))
         return await service.evaluation.reset(body)
 
     app.include_router(router)
@@ -209,15 +247,28 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
             await socket.close(code=1008)
             return
         service = socket.app.state.v2
+        try:
+            await _authorize(service, socket, AccessScope("events", session_id))
+        except PortError:
+            await socket.close(code=1008)
+            return
+        vehicle_access = False
+        if service.ports.vehicle is not None:
+            try:
+                await _authorize(service, socket, AccessScope("vehicle_read", session_id), Permission.VEHICLE_READ)
+            except PortError:
+                pass
+            else:
+                vehicle_access = True
         stack = AsyncExitStack()
         await socket.accept()
         rejected = False
         try:
             output = await stack.enter_async_context(service.events.subscribe(session_id))
             feed = None
-            if service.ports.vehicle_updates is not None:
+            if vehicle_access and service.ports.vehicle_updates is not None:
                 feed = await stack.enter_async_context(service.ports.vehicle_updates())
-            if service.ports.vehicle is not None:
+            if vehicle_access:
                 EventHub.enqueue(output, await _vehicle(service.ports.vehicle, "initial"))
             async with create_task_group() as connection:
                 async def send() -> None:

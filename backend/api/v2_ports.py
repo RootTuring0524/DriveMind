@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
+from starlette.requests import HTTPConnection
+
 from backend.agent.runtime_v2 import Principal, RuntimePorts, RuntimeV2
 from contracts.v2.context import ServerResultSet
 from contracts.v2.core import ErrorCode, ErrorDetail, EvaluationSandbox, RunMode
@@ -46,6 +48,16 @@ SandboxFactory = Callable[[EvaluationSandbox, VehicleInitialState | None], Await
 
 
 @dataclass(frozen=True, slots=True)
+class AccessScope:
+    """Requested scope. The host authenticates the peer and decides access independently of these identifiers."""
+
+    operation: str
+    session_id: UUID | None = None
+    resource_id: UUID | str | None = None
+    player_id: UUID | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class V2Ports:
     runtime: RuntimePorts | None = None
     vehicle: VehicleStateReader | None = None
@@ -55,6 +67,7 @@ class V2Ports:
     music_asset: Callable[[UUID, str], Awaitable[tuple[str, bytes] | None]] | None = None
     speech: SpeechIngress | None = None
     sandbox_factory: SandboxFactory | None = None
+    authorize: Callable[[HTTPConnection, AccessScope], Awaitable[Principal | None]] | None = None
 
 
 class EventHub:
@@ -143,18 +156,19 @@ class RuntimeEvaluation:
             raise PortError(403, ErrorCode.PERMISSION_DENIED, "评测沙盒与会话不匹配。")
         return entry
 
-    async def query(self, request: EvaluationQuery) -> EvaluationResult:
+    async def query(self, request: EvaluationQuery, *, principal: Principal | None = None) -> EvaluationResult:
         try:
+            grant = self.runtime.principal(principal)
             if request.sandbox is None:
                 request.validate_for(self.runtime.profile, None)
-                turn = await self.runtime.run(self._chat(request), Principal())
+                turn = await self.runtime.run(self._chat(request), grant)
             else:
                 if self.runtime.profile.mode == RunMode.LIVE:
                     raise PortError(403, ErrorCode.PERMISSION_DENIED, "实时模式不开放评测沙盒。")
                 entry = self._scope(request.sandbox)
                 request.validate_for(self.runtime.profile, entry.scope)
                 async with entry.lock:
-                    turn = await entry.instance.runtime.run(self._chat(request), Principal(), fault=request.fault)
+                    turn = await entry.instance.runtime.run(self._chat(request), grant, fault=request.fault)
         except ValueError:
             raise PortError(403, ErrorCode.PERMISSION_DENIED, "评测模式、域或会话与服务端配置不匹配。") from None
         response = turn.response

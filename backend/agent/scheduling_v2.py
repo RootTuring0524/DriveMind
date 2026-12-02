@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import TypeAdapter
 
+from backend.context.v2 import RESTORABLE_SETTINGS
 from backend.providers.v2 import TurnEvidence
 from contracts.v2.core import ErrorCode, ErrorDetail, ExecutionProfile, RunMode
 from contracts.v2.interfaces import SecureExecutor, VehicleStateReader
@@ -14,10 +15,10 @@ from contracts.v2.places import PlaceResolution
 from contracts.v2.results import VehicleResult, WeatherCondition
 from contracts.v2.tools import (
     CATALOG, AuthorizedCall, ExecutionPlan, ExecutionReport, Permission, PlanStep,
-    RelativeTemperatureArguments, SideEffect, ToolCall, ToolDenied, ToolFailed, ToolOutcome,
+    SideEffect, ToolCall, ToolDenied, ToolFailed, ToolOutcome,
     ToolSkipped, ToolSucceeded, WeatherConditionPredicate,
 )
-from contracts.v2.vehicle import VehicleCursor, VehicleOperation
+from contracts.v2.vehicle import VehicleCursor, VehicleHistory, VehicleOperation, VehicleSnapshot
 
 OUTCOME = TypeAdapter(ToolOutcome)
 COMPARISONS = {"eq": eq, "ne": ne, "lt": lt, "lte": le, "gt": gt, "gte": ge}
@@ -73,6 +74,7 @@ def _verify_sources(result, mode: RunMode) -> None:
 
 def _verified(
     call: ToolCall, outcome: ToolOutcome, cursor: VehicleCursor | None, profile: ExecutionProfile, session_id: UUID,
+    restore_from: VehicleOperation | None,
 ) -> ToolOutcome:
     value = OUTCOME.validate_python(outcome.model_dump(mode="json", warnings="error"))
     if isinstance(value, ToolSkipped):
@@ -86,6 +88,10 @@ def _verified(
             or result.state.version != cursor.version + 1
         ):
             raise ValueError("The write did not confirm the guarded vehicle version.")
+        if restore_from is not None:
+            field, _ = RESTORABLE_SETTINGS[call.name]
+            if getattr(result.state, field) != getattr(restore_from.before, field):
+                raise ValueError("The write did not confirm the requested historical value.")
         if isinstance(result, MusicDispatch) and result.session_id != session_id:
             raise ValueError("The music dispatch does not belong to this session.")
         if isinstance(result, MusicStateResult) and result.state.session_id != session_id:
@@ -107,8 +113,10 @@ async def _operation(
     after = result.state
     try:
         async with asyncio.timeout_at(deadline):
-            history = await bindings.vehicle.history(VehicleCursor(stream_id=after.stream_id, version=after.version - 1), 1)
-        if history.operations:
+            previous = VehicleCursor(stream_id=after.stream_id, version=after.version - 1)
+            answer = await bindings.vehicle.history(previous, 1)
+            history = VehicleHistory.model_validate(answer.model_dump(warnings="error"))
+        if history.after == previous and len(history.operations) == 1:
             operation = history.operations[0]
             if operation.call_id == call.call_id and operation.tool_id == call.name and operation.after == after:
                 return operation
@@ -117,9 +125,30 @@ async def _operation(
     return None
 
 
+def _denied(call: ToolCall, code: ErrorCode, message: str) -> ToolDenied:
+    return ToolDenied(status="denied", attempted=False, call_id=call.call_id,
+                      error=ErrorDetail(code=code, message=message))
+
+
+async def _snapshot(reader: VehicleStateReader | None) -> VehicleSnapshot | None:
+    if reader is None:
+        return None
+    snapshot = await reader.snapshot()
+    return VehicleSnapshot.model_validate(snapshot.model_dump(warnings="error"))
+
+
+def _matches_restore(snapshot: VehicleSnapshot, operation: VehicleOperation) -> bool:
+    field, _ = RESTORABLE_SETTINGS[operation.tool_id]
+    return (
+        snapshot.stream_id == operation.after.stream_id and snapshot.version >= operation.after.version
+        and getattr(snapshot, field) == getattr(operation.after, field)
+    )
+
+
 async def schedule(
     plan: ExecutionPlan, bindings: ExecutionBindings, profile: ExecutionProfile, *, permissions: frozenset[Permission],
     deadline: float, session_id: UUID, evidence: TurnEvidence, fault_tool: str | None = None,
+    restore_from: VehicleOperation | None = None,
 ) -> Scheduled:
     prior = {}
     reported = []
@@ -139,28 +168,29 @@ async def schedule(
             started = perf_counter()
             definition = CATALOG[call.name]
             if definition.permission not in permissions:
-                outcome = ToolDenied(status="denied", attempted=False, call_id=call.call_id,
-                                     error=ErrorDetail(code=ErrorCode.PERMISSION_DENIED, message="该操作未获授权。"))
+                outcome = _denied(call, ErrorCode.PERMISSION_DENIED, "该操作未获授权。")
             else:
-                cursor = None
-                if definition.side_effect == SideEffect.VEHICLE_WRITE and bindings.vehicle is not None:
+                state = None
+                vehicle_write = definition.side_effect == SideEffect.VEHICLE_WRITE
+                if vehicle_write:
                     try:
                         async with asyncio.timeout_at(deadline):
-                            cursor = (await bindings.vehicle.snapshot()).cursor
+                            state = await _snapshot(bindings.vehicle)
                     except TimeoutError:
                         interruption = ErrorCode.BUDGET_EXCEEDED
                         break
                     except Exception:
-                        interruption = ErrorCode.TOOL_UNAVAILABLE
-                        break
-                if isinstance(call.arguments, RelativeTemperatureArguments) and cursor is None:
-                    outcome = ToolDenied(status="denied", attempted=False, call_id=call.call_id, error=ErrorDetail(
-                        code=ErrorCode.STATE_VERSION_CONFLICT, message="无法绑定车辆版本，未执行相对调整。",
-                    ))
+                        # No submission took place. The frozen denial describes the missing version binding.
+                        pass
+                if vehicle_write and state is None:
+                    outcome = _denied(call, ErrorCode.STATE_VERSION_CONFLICT, "无法确认权威车辆版本，车辆写入未执行。")
+                elif restore_from is not None and (state is None or not _matches_restore(state, restore_from)):
+                    outcome = _denied(call, ErrorCode.STATE_VERSION_CONFLICT, "车辆状态已变化，请确认要恢复的设置。")
                 else:
                     if loop.time() >= deadline:
                         interruption = ErrorCode.BUDGET_EXCEEDED
                         break
+                    cursor = state.cursor if state is not None else None
                     guarded = AuthorizedCall(proposal=call, permissions=permissions, expected_vehicle=cursor)
                     try:
                         async with asyncio.timeout_at(deadline):
@@ -168,7 +198,7 @@ async def schedule(
                                 outcome = _fault(call, ErrorCode.TOOL_FAILURE)
                             else:
                                 outcome = _verified(call, await bindings.executor.execute(guarded, profile),
-                                                    cursor, profile, session_id)
+                                                    cursor, profile, session_id, restore_from)
                     except Exception:
                         uncertain = definition.side_effect in {SideEffect.VEHICLE_WRITE, SideEffect.MEDIA_CONTROL}
                         outcome = _fault(call, ErrorCode.WRITE_OUTCOME_UNKNOWN if uncertain else ErrorCode.TOOL_FAILURE,
