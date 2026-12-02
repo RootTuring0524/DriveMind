@@ -1,5 +1,5 @@
 # 当前任务 — C
 
-Step 1 R1 最终三方联调已获负责人批准，PR #9 已合并。停止开发，不重复 C1–C4，不自行合并或打Tag，不进入 Step 2。等待负责人总体冻结决定或明确验证通知。
+Step 1 R1 已获负责人正式P0验收批准；本成员开发任务全部 accepted，停止开发。版本冻结由负责人处理，当前等待 main PR、同SHA CI及Tag实际完成。不得自行合并、打Tag、重复开发或开始 Step 2。真实模型/Windows等遗留仍按负责人授权跟踪。
 
-[C验收](../../steps/step_01/C_FINAL_ACCEPTANCE.md) · [总体意见](../../steps/step_01/ACCEPTANCE.md)
+[正式验收](../../steps/step_01/ACCEPTANCE.md) · [冻结方案](../../steps/step_01/FREEZE_PLAN.md)

@@ -1,6 +1,6 @@
-# Step 1 R1 — 总体阶段验收意见（2026-12-02）
+# Step 1 R1 — 总体阶段正式验收（2026-12-02）
 
-**结论：P0 技术审查通过，建议有条件批准阶段冻结。** 本文件是负责人授权进行总体审查后提交的正式验收意见，不代表负责人已经批准 main 业务合并或打 Tag。C 专项已获明确批准；Step 1 总批准待负责人决定。
+**结论：负责人正式批准 Step 1 P0 总体验收及冻结方案。** 13项任务 accepted，冻结操作须按下文实际CI门槛完成；不等于已创建Tag。以下保留历史审查证据。
 
 受审代码：`f800c3861b75c2d02947ef7097ca3172ca6076d7`；完整集成合并 `58f701b9333f6f9b707be9cf15407667f7ad5679`；树 8df71ebec27181c673667ddcbcaa2e07143fd617。PR #4–#9 均已合入集成。基线 v0.1.0-bootstrap；冻结 gate 510f3ffd3c16ef2e328e51eb00feb83c2f79157d；契约 0.2.0 / HTTP v1。与 gate 比对47个 contracts、scripts/contracts、生成 TS 文件无差异。合并前分支/PR CI success；合并后 [46810952127](https://github.com/RootTuring0524/DriveMind/actions/runs/46810952127) 核验 in_progress/pending。最终冻结以最新集成及 main 实际 CI success 为硬门槛。
 
@@ -39,3 +39,12 @@
 4. 最新集成CI success、干净检出评测及范围检查成功、负责人明确批准总体意见后，按 [冻结方案](FREEZE_PLAN.md) 走集成PR→main、同SHA CI、版本Tag。若检查失败停留Step 1，不放行Step 2。
 
 [ C 正式验收](C_FINAL_ACCEPTANCE.md) · [A验收](A_AB_INTEGRATION_ACCEPTANCE.md) · [B验收](B_INDEPENDENT_ACCEPTANCE.md) · [稳定性](WS_STABILITY_ACCEPTANCE.md)。
+
+
+## 2026-12-02 负责人正式批准与最终补验
+
+负责人在本次对话明确批准 Step 1 总体验收及 v0.2.0-step01 冻结，确认 Codex 最终干净检出补验通过。受测 SHA `f49c6c428153024ef637328c846adf25886507b0` 与远端 integration/step-01 一致，树 8632fc54a1d6ded351bae972893a1edb5b8f792e（537 个受管文件）；[集成 CI 46811495711](https://github.com/RootTuring0524/DriveMind/actions/runs/46811495711) 与 [PR #9 合并后 CI 46810952127](https://github.com/RootTuring0524/DriveMind/actions/runs/46810952127) 均已核实 completed/success。
+
+负责人提供的 Codex 补验截图报告：锁定依赖、契约、类型检查及构建通过；189/189 Pytest、6/6 Chromium（4真实+2 fixture）、25/25内部Mock（30轮）、working_tree_dirty=false；前后干净、git diff --check、git fsck 通过，537个文件校验值一致，常见凭据格式无命中。原始补验报告/JSON/证据包留在 Codex 仓库外，未由本次管理审查者直接取得或独立重跑；以上明确归为负责人确认的补验证据，不替换已归档 C 原始评测。Vite ECONNRESET 本轮未复现但根因未证实。
+
+13项 S1 任务 P0 正式 accepted，停止所有开发授权；真实商业模型 BOOT-RISK-01、Windows BOOT-RISK-02、官方评测协议、P1 UI选择、额外断线压力及Vite观察不关闭。本次管理提交仅更新文档及状态，尚未完成 main 合并、main CI 或 Tag。仅在正式PR CI通过、main同SHA CI成功后才创建Tag；Step 2 未授权。

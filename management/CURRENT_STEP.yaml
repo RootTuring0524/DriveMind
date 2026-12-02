@@ -2,8 +2,8 @@ project: DriveMind
 current_step: step_01
 step_id: step_01
 revision: 1
-status: active
-phase: parallel_development
+status: accepted
+phase: freeze_pending
 base_tag: v0.1.0-bootstrap
 base_sha: b96ffbf2f0554535d51ae88821229fb34acf757d
 planning_pr: 3
@@ -18,7 +18,13 @@ contract_gate:
   pr: 4
   ci_run: 46639770080
   acceptance: management/steps/step_01/A0_ACCEPTANCE.md
-  authorized_tasks: [S1-A1, S1-A2, S1-A3, S1-A4, S1-B1, S1-B2, S1-B3, S1-B4, S1-C1, S1-C2, S1-C3, S1-C4]
+  authorized_tasks: []
+freeze:
+  status: pending_main_merge_and_tag
+  intended_tag: v0.2.0-step01
+  verified_sha: f49c6c428153024ef637328c846adf25886507b0
+  verified_ci_run: 46811495711
+  acceptance: management/steps/step_01/ACCEPTANCE.md
 next_step:
   authorized: false
 member_branches:
