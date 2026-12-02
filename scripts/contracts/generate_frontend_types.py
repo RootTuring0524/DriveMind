@@ -14,6 +14,14 @@ def main() -> None:
     if args.check:
         command.extend(["--", "--check"])
     subprocess.run(command, cwd=frontend, check=True)
+    # Use the same locked local generator as v1 with a separate candidate output.
+    candidate = [
+        "node", "node_modules/openapi-typescript/bin/cli.js",
+        "../contracts/generated/v2/openapi.json", "-o", "src/types/generated/contracts-v2.ts",
+    ]
+    if args.check:
+        candidate.append("--check")
+    subprocess.run(candidate, cwd=frontend, check=True)
 
 
 if __name__ == "__main__":

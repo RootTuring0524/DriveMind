@@ -1,0 +1,353 @@
+{
+  "no_tool": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "status": "success",
+    "reply": "你好，今天想了解什么？"
+  },
+  "conditional_true": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "status": "success",
+    "reply": "你好，今天想了解什么？",
+    "execution": {
+      "plan": {
+        "steps": [
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000003",
+              "name": "get_weather",
+              "arguments": {
+                "location": {
+                  "longitude": 116.4,
+                  "latitude": 39.9,
+                  "crs": "GCJ-02"
+                }
+              }
+            }
+          },
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000004",
+              "name": "set_fan_level",
+              "arguments": {
+                "level": 3
+              }
+            },
+            "depends_on": [
+              "00000000-0000-4000-8000-000000000003"
+            ],
+            "condition": {
+              "kind": "weather_condition",
+              "source_call_id": "00000000-0000-4000-8000-000000000003",
+              "operator": "eq",
+              "value": "rain"
+            }
+          },
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000005",
+              "name": "set_media_volume",
+              "arguments": {
+                "volume": 20
+              }
+            }
+          }
+        ]
+      },
+      "outcomes": [
+        {
+          "status": "succeeded",
+          "call_id": "00000000-0000-4000-8000-000000000003",
+          "attempted": true,
+          "result": {
+            "kind": "weather",
+            "entity_id": "weather_demo",
+            "name": "示例天气",
+            "provenance": {
+              "provider": "demo_weather",
+              "source": "fixture",
+              "fixture_id": "synthetic_2026",
+              "observed_at": "2026-12-02T02:00:00Z"
+            },
+            "condition": "rain",
+            "temperature_c": 13,
+            "location": {
+              "longitude": 116.4,
+              "latitude": 39.9,
+              "crs": "GCJ-02"
+            }
+          }
+        },
+        {
+          "status": "succeeded",
+          "call_id": "00000000-0000-4000-8000-000000000004",
+          "attempted": true,
+          "result": {
+            "kind": "vehicle",
+            "provenance": {
+              "provider": "vehicle_sim",
+              "source": "simulator",
+              "observed_at": "2026-12-02T02:00:10Z"
+            },
+            "state": {
+              "driver_temperature_c": 22,
+              "passenger_temperature_c": 22,
+              "timestamp": "2026-12-02T02:00:10Z",
+              "version": 2,
+              "speed_kph": 0,
+              "gear": "P",
+              "battery_percent": 85,
+              "media_playing": false,
+              "fan_level": 3,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 30
+            }
+          }
+        },
+        {
+          "status": "succeeded",
+          "call_id": "00000000-0000-4000-8000-000000000005",
+          "attempted": true,
+          "result": {
+            "kind": "vehicle",
+            "provenance": {
+              "provider": "vehicle_sim",
+              "source": "simulator",
+              "observed_at": "2026-12-02T02:00:10Z"
+            },
+            "state": {
+              "driver_temperature_c": 22,
+              "passenger_temperature_c": 22,
+              "timestamp": "2026-12-02T02:00:10Z",
+              "version": 3,
+              "speed_kph": 0,
+              "gear": "P",
+              "battery_percent": 85,
+              "media_playing": false,
+              "fan_level": 3,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 20
+            }
+          }
+        }
+      ]
+    }
+  },
+  "conditional_false": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "status": "success",
+    "reply": "你好，今天想了解什么？",
+    "execution": {
+      "plan": {
+        "steps": [
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000003",
+              "name": "get_weather",
+              "arguments": {
+                "location": {
+                  "longitude": 116.4,
+                  "latitude": 39.9,
+                  "crs": "GCJ-02"
+                }
+              }
+            }
+          },
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000004",
+              "name": "set_fan_level",
+              "arguments": {
+                "level": 3
+              }
+            },
+            "depends_on": [
+              "00000000-0000-4000-8000-000000000003"
+            ],
+            "condition": {
+              "kind": "weather_condition",
+              "source_call_id": "00000000-0000-4000-8000-000000000003",
+              "operator": "eq",
+              "value": "rain"
+            }
+          },
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000005",
+              "name": "set_media_volume",
+              "arguments": {
+                "volume": 20
+              }
+            }
+          }
+        ]
+      },
+      "outcomes": [
+        {
+          "status": "succeeded",
+          "call_id": "00000000-0000-4000-8000-000000000003",
+          "attempted": true,
+          "result": {
+            "kind": "weather",
+            "entity_id": "weather_demo",
+            "name": "示例天气",
+            "provenance": {
+              "provider": "demo_weather",
+              "source": "fixture",
+              "fixture_id": "synthetic_2026",
+              "observed_at": "2026-12-02T02:00:00Z"
+            },
+            "condition": "clear",
+            "temperature_c": 13,
+            "location": {
+              "longitude": 116.4,
+              "latitude": 39.9,
+              "crs": "GCJ-02"
+            }
+          }
+        },
+        {
+          "status": "condition_false",
+          "call_id": "00000000-0000-4000-8000-000000000004",
+          "attempted": false
+        },
+        {
+          "status": "succeeded",
+          "call_id": "00000000-0000-4000-8000-000000000005",
+          "attempted": true,
+          "result": {
+            "kind": "vehicle",
+            "provenance": {
+              "provider": "vehicle_sim",
+              "source": "simulator",
+              "observed_at": "2026-12-02T02:00:10Z"
+            },
+            "state": {
+              "driver_temperature_c": 22,
+              "passenger_temperature_c": 22,
+              "timestamp": "2026-12-02T02:00:10Z",
+              "version": 3,
+              "speed_kph": 0,
+              "gear": "P",
+              "battery_percent": 85,
+              "media_playing": false,
+              "fan_level": 3,
+              "driver_seat_heating_level": 0,
+              "ambient_light_on": false,
+              "media_volume": 20
+            }
+          }
+        }
+      ]
+    }
+  },
+  "partial": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "status": "partial",
+    "reply": "示例显示有雨，风量调整未获授权。",
+    "execution": {
+      "plan": {
+        "steps": [
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000003",
+              "name": "get_weather",
+              "arguments": {
+                "location": {
+                  "longitude": 116.4,
+                  "latitude": 39.9,
+                  "crs": "GCJ-02"
+                }
+              }
+            }
+          },
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000004",
+              "name": "set_fan_level",
+              "arguments": {
+                "level": 3
+              }
+            },
+            "depends_on": [
+              "00000000-0000-4000-8000-000000000003"
+            ],
+            "condition": {
+              "kind": "weather_condition",
+              "source_call_id": "00000000-0000-4000-8000-000000000003",
+              "operator": "eq",
+              "value": "rain"
+            }
+          },
+          {
+            "call": {
+              "call_id": "00000000-0000-4000-8000-000000000005",
+              "name": "set_media_volume",
+              "arguments": {
+                "volume": 20
+              }
+            }
+          }
+        ]
+      },
+      "outcomes": [
+        {
+          "status": "succeeded",
+          "call_id": "00000000-0000-4000-8000-000000000003",
+          "attempted": true,
+          "result": {
+            "kind": "weather",
+            "entity_id": "weather_demo",
+            "name": "示例天气",
+            "provenance": {
+              "provider": "demo_weather",
+              "source": "fixture",
+              "fixture_id": "synthetic_2026",
+              "observed_at": "2026-12-02T02:00:00Z"
+            },
+            "condition": "rain",
+            "temperature_c": 13,
+            "location": {
+              "longitude": 116.4,
+              "latitude": 39.9,
+              "crs": "GCJ-02"
+            }
+          }
+        },
+        {
+          "status": "denied",
+          "attempted": false,
+          "call_id": "00000000-0000-4000-8000-000000000004",
+          "error": {
+            "code": "permission_denied",
+            "message": "权限不足"
+          }
+        },
+        {
+          "status": "dependency_failed",
+          "attempted": false,
+          "call_id": "00000000-0000-4000-8000-000000000005"
+        }
+      ]
+    },
+    "error": {
+      "code": "permission_denied",
+      "message": "权限不足"
+    }
+  },
+  "clarify": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "session_id": "00000000-0000-4000-8000-000000000001",
+    "status": "clarify",
+    "reply": "你好，今天想了解什么？",
+    "error": {
+      "code": "ui_context_invalid",
+      "message": "请重新选择。"
+    }
+  }
+}

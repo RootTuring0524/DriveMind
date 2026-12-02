@@ -18,3 +18,7 @@
 A0获单独授权后交付Pydantic权威、生成JSON Schema/OpenAPI/TS及fixture：无工具、真/假条件、失败/拒绝、unknown/zero usage、列表、过期UI、故障/语音/WS。运行 python -m scripts.contracts.generate_schemas、generate_frontend_types、validate_contracts、pytest tests/contracts 和全量回归。命令完整模块前缀 scripts.contracts；新增命令实际实现后记录。A0不写业务、不接商业服务，B/C不得自行改生成物。负责人验收CI后另行放行业务。
 
 实施边界与验收：[A0正式专项任务](../management/steps/step_02/A0_CONTRACT_TASK.md)。不得提前实现 v2 业务入口；OpenAPI 明确候选/已运行接口，不将尚未装配的接口伪装为可用。
+
+## S2-A0 实施提案
+
+[候选契约与 B/C 交接](../management/steps/step_02/CONTRACT_DRAFT.md) 记录具体字段、消费方式和 v1/v2 兼容矩阵。[候选夹具](../contracts/fixtures/v2/README.md) 与独立生成的 [JSON Schema](../contracts/generated/v2/contracts.schema.json)、[OpenAPI](../contracts/generated/v2/openapi.json) 及 [TypeScript](../frontend/src/types/generated/contracts-v2.ts) 一同提交专项验收。

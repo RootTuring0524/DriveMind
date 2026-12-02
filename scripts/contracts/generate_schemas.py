@@ -13,6 +13,8 @@ from contracts.schemas import (
     ToolSpec, TraceEvent, UIContext, VehicleState, VehicleStateArguments, WebSocketEvent,
 )
 
+from scripts.contracts.candidate import candidate_artifacts
+
 ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "contracts/generated"
 MODELS = (
@@ -43,6 +45,7 @@ def artifacts() -> dict[Path, str]:
         "serverMessage": {"$ref": "#/components/schemas/WebSocketEvent"},
     }
     documents[OUTPUT / "openapi.json"] = openapi
+    documents.update(candidate_artifacts(OUTPUT / "v2"))
     return {
         path: json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         for path, document in documents.items()
@@ -59,6 +62,7 @@ def main() -> None:
             if not path.is_file() or path.read_text(encoding="utf-8") != contents:
                 mismatches.append(str(path.relative_to(ROOT)))
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(contents, encoding="utf-8", newline="\n")
     if mismatches:
         raise SystemExit("Regenerate stale contracts: " + ", ".join(mismatches))

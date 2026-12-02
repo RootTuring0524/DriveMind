@@ -1,0 +1,12 @@
+{
+  "forward_dependency": [
+    "00000000-0000-4000-8000-000000000005"
+  ],
+  "wrong_condition_type": "__import__",
+  "model_auth_fields": {
+    "expected_state_version": 1,
+    "permissions": [
+      "vehicle:control"
+    ]
+  }
+}

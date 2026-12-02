@@ -1,0 +1,80 @@
+{
+  "unknown_retry": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "attempts": [
+      {
+        "invocation_id": "00000000-0000-4000-8000-000000000009",
+        "call_id": "00000000-0000-4000-8000-000000000010",
+        "attempt": 1,
+        "provider": "synthetic_provider",
+        "model": "synthetic-model",
+        "messages": [
+          {
+            "role": "user",
+            "content": "示例输入"
+          }
+        ],
+        "tools": [
+          {
+            "tool_id": "get_weather",
+            "description": "合成工具定义",
+            "parameters_schema": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          }
+        ],
+        "success": false,
+        "latency_ms": 120,
+        "input_tokens": null,
+        "output_tokens": null,
+        "error": {
+          "code": "model_timeout",
+          "message": "模型调用超时"
+        }
+      },
+      {
+        "invocation_id": "00000000-0000-4000-8000-000000000011",
+        "call_id": "00000000-0000-4000-8000-000000000010",
+        "attempt": 2,
+        "provider": "synthetic_provider",
+        "model": "synthetic-model",
+        "messages": [
+          {
+            "role": "user",
+            "content": "示例输入"
+          }
+        ],
+        "tools": [
+          {
+            "tool_id": "get_weather",
+            "description": "合成工具定义",
+            "parameters_schema": {
+              "type": "object",
+              "additionalProperties": false
+            }
+          }
+        ],
+        "success": true,
+        "latency_ms": 40,
+        "input_tokens": 15,
+        "output_tokens": 4,
+        "error": null
+      }
+    ],
+    "input_tokens": null,
+    "output_tokens": null,
+    "llm_calls": 2,
+    "successful_calls": 1,
+    "usage_complete": false
+  },
+  "zero": {
+    "request_id": "00000000-0000-4000-8000-000000000002",
+    "attempts": [],
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "llm_calls": 0,
+    "successful_calls": 0,
+    "usage_complete": true
+  }
+}
