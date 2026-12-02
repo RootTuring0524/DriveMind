@@ -1,1 +1,2 @@
-# Scaffold placeholder; not implemented.
+# Reference only. Runtime uses backend/security/policy_engine.py and does not load this file.
+# Required confirmations block execution. All writes require a stationary simulator.

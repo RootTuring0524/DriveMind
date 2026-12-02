@@ -1,10 +1,10 @@
-import asyncio
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Annotated
 from urllib.parse import urlsplit
 from uuid import UUID
 
 import httpx
+from anyio import CancelScope, create_task_group
 from fastapi import Depends, FastAPI, Request, WebSocket
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -90,28 +90,34 @@ def create_app(config: ModelConfig | None = None, *, testing: bool = False) -> F
             return
         simulator = socket.app.state.services.simulator
         await socket.accept()
+        subscription = AsyncExitStack()
         try:
-            async with simulator.subscribe() as events:
-                receive = asyncio.create_task(socket.receive())
-                next_event = asyncio.create_task(events.get())
+            events = await subscription.enter_async_context(simulator.subscribe())
+            message = None
+            async with create_task_group() as connection:
+                async def send_snapshots() -> None:
+                    try:
+                        while True:
+                            event = await events.get()
+                            await socket.send_json(event.model_dump(mode="json"))
+                    except (WebSocketDisconnect, OSError):
+                        connection.cancel_scope.cancel()
+
+                connection.start_soon(send_snapshots)
                 try:
-                    while True:
-                        done, _ = await asyncio.wait(
-                            {receive, next_event}, return_when=asyncio.FIRST_COMPLETED,
-                        )
-                        if receive in done:
-                            if receive.result()["type"] == "websocket.disconnect":
-                                return
-                            await socket.close(code=1008)
-                            return
-                        await socket.send_json(next_event.result().model_dump(mode="json"))
-                        next_event = asyncio.create_task(events.get())
+                    message = await socket.receive()
+                except (WebSocketDisconnect, OSError):
+                    pass
                 finally:
-                    receive.cancel()
-                    next_event.cancel()
-                    await asyncio.gather(receive, next_event, return_exceptions=True)
+                    connection.cancel_scope.cancel()
+            if message is not None and message["type"] != "websocket.disconnect":
+                await socket.close(code=1008)
         except (WebSocketDisconnect, OSError):
             return
+        finally:
+            # Unsubscription may wait for the simulator lock after the host cancels the connection.
+            with CancelScope(shield=True):
+                await subscription.aclose()
 
     return app
 

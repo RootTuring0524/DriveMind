@@ -13,3 +13,26 @@ Bootstrap 已由负责人批准有条件通过。受审提交 `66d2357d18aa28e69
 ## 2026-12-01 A0 正式验收与并行开发授权
 
 负责人批准 S1-A0，PR #4 已合入 integration/step-01。契约 0.2.0 gate SHA `510f3ffd3c16ef2e328e51eb00feb83c2f79157d`，集成 CI [46639770080](https://github.com/RootTuring0524/DriveMind/actions/runs/46639770080) success。当前以 phase=parallel_development 为准：A1–A4、B1–B4、C1–C4 已获开发授权；具体任务依赖见 PLAN。A0 不重复开发；Step 2 未授权。Bootstrap 风险 BOOT-RISK-01/02 未关闭。正式验收见 [A0_ACCEPTANCE](steps/step_01/A0_ACCEPTANCE.md)。
+
+
+## 成员 A 独立验收（2026-12-01）
+
+负责人批准 A1–A4 独立成果有条件通过，受审 SHA `7eee8a18b74c67cad431aa0d756e07f986ca3b04`，[PR #5](https://github.com/RootTuring0524/DriveMind/pull/5)，目标 integration/step-01。开发分支 CI success；PR 合并状态及合并后 CI 以 GitHub 实际记录为准。A1/A3 独立通过、A2/A4 等待 B/C 真实集成，不重复独立开发。相对写入保护继续保留。B/C 继续既有授权任务；Step 2 未授权。见 [A 独立验收](steps/step_01/A_INDEPENDENT_ACCEPTANCE.md)。
+
+
+## 2026-12-02 成员 B 验收与 A+B 专项集成
+
+PR #6 已合并至 integration/step-01，最终受审 `53b1306cc5247c611d00a347bd42fa3ca150c3bc`、合并 `3689247b26d845106450fc29a36cc9e2d48e05a8`；双 CI 成功。B1–B4 独立有条件通过，不重复开发。A2 获有限安全接线授权，A4 仅放行 A+B API 回归，完整集成仍待 C。须先核对最新集成 CI 成功；当前相对温度门控尚未启用。C 最新独立收尾 f03b7d1，待 A+B 接线后同步及真实浏览器/25项评测复跑，不提前正式验收。见 [B验收](steps/step_01/B_INDEPENDENT_ACCEPTANCE.md)、[A专项任务](steps/step_01/A_INTEGRATION_TASK.md)。Step 2 未授权。
+
+
+## 2026-12-02 A+B 专项验收及 C 最终联调授权
+
+PR #7 已合并，受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，合并 804f0d18d15a154af8aa75aba830d309b55e844e，双CI success。A2 与 A4 的 A+B 部分通过，B3 交接完成并归档。正常装配已通过真实 DriveGuard 启用相对温度，八工具/并发/权限/WS 安全验证通过。A/B 停止独立开发；C 仅执行 [最终三方联调](steps/step_01/C_INTEGRATION_TASK.md)，先核验最新集成 CI success，再同步分支、全量回归、6浏览器（4真实+2 fixture）、25条内部Mock评测并提交 PR。C 尚未正式验收，A4 整体及 Step 1 总验收待完成。见 [专项验收](steps/step_01/A_AB_INTEGRATION_ACCEPTANCE.md)。Step 2 未授权。
+
+
+合并后 CI 46798555180 出现 173 通过、1 WebSocket 退出 CancelledError，已归档 [待处理问题](requests/blockers/S1-A-WS-TEARDOWN.md)。C 开工门槛仍为最新集成CI success；Step 1 总验收前须处理或明确评估遗留，不把偶发失败写成通过。
+
+
+## 2026-12-02 WebSocket专项修复验收与C联调基线更新
+
+PR #8 已合并，受审 484b69ec2318af6b187cf28d80fbc22e3c499f49、合并 b19f0f89ea826baa760b22fa398541a3fce52f81，双CI success。已知退出取消竞争及订阅清理问题经针对性修复和回归，原阻塞归档 resolved，见 [专项验收](steps/step_01/WS_STABILITY_ACCEPTANCE.md)。Vite ECONNRESET 根因/关联未确认，继续观察。C 按更新后的 [最终联调](steps/step_01/C_INTEGRATION_TASK.md)，先确认最新集成CI success，且包含 PR #8；预计189 Pytest、6浏览器、25内部Mock评测。A/B停止独立开发，Step 1 未总验收，Step 2 未授权。

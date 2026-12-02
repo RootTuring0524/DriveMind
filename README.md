@@ -16,6 +16,8 @@
 
 在本机打开 **http://127.0.0.1:5173** 并发送“将主驾驶空调调到26度”。后端监听 **http://127.0.0.1:8765**。浏览器测试需在 `frontend` 运行 `npx playwright install chromium`，随后在仓库根目录运行 `npm --prefix frontend run test:e2e`。已安装 Chromium 时可通过 `PLAYWRIGHT_CHROMIUM_EXECUTABLE` 指定路径。运行 `npm --prefix frontend run build` 验证类型并生成构建产物。
 
+当前 A 分支可用同一聊天入口执行“将主驾驶空调调到26度，并播放媒体”。它按顺序提交各工具，首个失败后跳过后续步骤，已成功的模拟状态保留。A+B 装配下八项 R1 工具经 DriveGuard 执行。在同一会话设置主驾驶空调 25°C 后，可输入“再低两度”。服务端按当前状态计算并绑定版本，B3 在事务锁内复检。新版座舱和评测等待 C 联调。
+
 默认 Mock 模式无需密钥。配置真实模型时，复制 `.env.example` 为本地 `.env`，参照 [模型配置](docs/MODEL_PROVIDER_SPEC.md)。
 
 [工程规范](docs/MASTER_SPEC.md) · [阶段入口](management/CURRENT_STEP.yaml) · [验证报告](management/steps/bootstrap/VALIDATION.md)

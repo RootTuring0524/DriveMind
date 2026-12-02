@@ -24,3 +24,23 @@
 ## 2026-12-01 负责人批准 A0 并放行三人
 
 PR #4 合并并经集成 CI 验证；冻结契约 0.2.0，gate SHA `510f3ffd3c16ef2e328e51eb00feb83c2f79157d`。授权 A1–A4、B1–B4、C1–C4，按文件归属和依赖独立实施。将相同管理授权同步到集成分支，三人分支从该同步提交建立（其父包含 gate SHA，业务及契约不变），避免旧授权文档造成冲突；main 不提前合入 A0 业务/契约。Step 2 未授权。验收及证据见 [A0](steps/step_01/A0_ACCEPTANCE.md)。
+
+
+## 2026-12-01 成员 A 独立专项验收批准
+
+负责人明确批准受审 SHA `7eee8a18b74c67cad431aa0d756e07f986ca3b04` 的成员 A 独立成果有条件通过，授权 PR #5 合入 integration/step-01（以最新 PR CI 及合并检查通过为条件），非 main 业务合并。保留 B3 原子版本复检门槛、A2/A4 待联调、WebSocket 偶发取消异常复查及 BOOT-RISK-01/02。B/C 不改授权，Step 2 不发布。
+
+
+## 2026-12-02 成员 B 独立专项验收批准与交接
+
+负责人批准 B1–B4 独立有条件通过，核实原受审 9a82b2909547bf065d4c8dae9b1533f79fbe5aa4 与收尾 53b1306cc5247c611d00a347bd42fa3ca150c3bc，双 CI success，PR #6 已合并 3689247b26d845106450fc29a36cc9e2d48e05a8。批准 B3 交接给 A 的最小范围安全接线及 A+B 回归；A 执行前需核对集成 CI。不得修改 B/C 源码、冻结契约或直接写车辆状态。C 待后续正式集成与验收，Step 2 未授权。
+
+
+## 2026-12-02 负责人批准 A+B 专项验收及 C 最终联调
+
+PR #7 受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，双CI success、合并 804f0d18d15a154af8aa75aba830d309b55e844e。A2/A4 的 A+B 部分正式通过，B3 接线交接归档 resolved，安全机制保留。批准 C 在最新集成CI成功后执行原分支最终三方联调与 C 侧必要最小修正，不代替其他成员开发；A/B 停止独立开发，C PR 待审，不提前总验收、不合并业务到 main、不授权 Step 2。
+
+
+## 2026-12-02 负责人批准WebSocket专项修复及C基线更新
+
+批准 PR #8（484b69ec2318af6b187cf28d80fbc22e3c499f49）专项验收，双CI success，已合并 b19f0f89ea826baa760b22fa398541a3fce52f81。原 S1-A-WS-TEARDOWN resolved 并归档，保留原失败证据及独立 Vite ECONNRESET 观察。C 最终联调须以含 PR #8 的最新集成CI成功基线执行。A/B无需继续开发，未批准 Step 1 总验收、main业务合并或 Step 2。

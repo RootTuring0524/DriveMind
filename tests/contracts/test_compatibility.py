@@ -10,7 +10,7 @@ from pydantic import ValidationError
 from backend.main import create_app
 from backend.providers.adapters.openai_compatible import OpenAICompatibleProvider
 from backend.providers.config import ModelConfig
-from backend.providers.errors import ModelError
+from backend.tools.registry import Registry
 from contracts.enums import ModelMode, OutcomeStatus, RequestStatus
 from contracts.schemas import (
     AgentResponse, ExecutionPlan, ModelRequest, ModelResponse, SecurityDecision, ToolCall, ToolResult,
@@ -95,13 +95,15 @@ def test_unknown_tool_is_redacted_in_its_outcome_while_legacy_result_is_compatib
     assert response.error.code == "unknown_tool"
 
 
-def test_bootstrap_adapter_still_rejects_multiple_tools_during_a0():
+def test_compatible_adapter_preserves_plan_order_and_service_owned_call_ids():
     def multiple_calls(_request):
         return httpx.Response(200, json={"choices": [{"message": {
             "role": "assistant",
             "tool_calls": [
-                {"type": "function", "function": {"name": "get_vehicle_state", "arguments": "{}"}},
-                {"type": "function", "function": {"name": "set_media_playback", "arguments": '{"playing":true}'}},
+                {"id": "call_first", "type": "function", "expected_state_version": 7,
+                 "function": {"name": "get_vehicle_state", "arguments": "{}"}},
+                {"id": "call_second", "type": "function",
+                 "function": {"name": "set_media_playback", "arguments": '{"playing":true}'}},
             ],
         }}]})
 
@@ -109,10 +111,14 @@ def test_bootstrap_adapter_still_rejects_multiple_tools_during_a0():
         config = ModelConfig(ModelMode.OPENAI_COMPATIBLE, "test-model", "https://model.example/v1", "test-only")
         async with httpx.AsyncClient(transport=httpx.MockTransport(multiple_calls)) as client:
             provider = OpenAICompatibleProvider(config, client)
-            with pytest.raises(ModelError, match="model_protocol_error"):
-                await provider.generate(ModelRequest(
-                    request_id=uuid4(), session_id=uuid4(), message="Query and play media", tools=[],
-                ))
+            result = await provider.generate(ModelRequest(
+                request_id=uuid4(), session_id=uuid4(), message="Query and play media", tools=Registry().list(),
+            ))
+            first, second = result.plan.calls
+            assert [first.name, second.name] == ["get_vehicle_state", "set_media_playback"]
+            assert first.arguments == {} and second.arguments == {"playing": True}
+            assert first.call_id != second.call_id
+            assert first.expected_state_version is None and second.expected_state_version is None
 
     asyncio.run(probe())
 
@@ -128,7 +134,11 @@ def test_bootstrap_routes_serve_additive_fields_without_changing_tool_execution(
             })
             data = response.json()
             assert response.status_code == 200 and data["success"]
-            assert data["status"] is None and data["outcomes"] == []
+            assert data["status"] == "success"
+            outcome, = data["outcomes"]
+            assert outcome["status"] == "succeeded" and outcome["tool_name"] == "set_driver_temperature"
+            assert outcome["result"] == data["tool_result"]
+            assert outcome["call_id"] == data["tool_result"]["call_id"]
             updated = stream.receive_json()["state"]
             assert updated == data["tool_result"]["state"]
             assert updated["driver_temperature_c"] == 26 and updated["passenger_temperature_c"] == 22
