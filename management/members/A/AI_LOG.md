@@ -32,3 +32,7 @@
 通过 GitHub Actions 核实精确集成 SHA `f0b814b37fec23cbc86ab51bd759d22f92a6d4f6` 的 Bootstrap CI 成功，核对 PR #6 的合并 SHA 和冻结契约后在 A 分支执行快进同步。阅读 DriveGuard 版本复检和 Simulator 锁内提交，先重跑 52 项 B 安全与工具测试，再启用 A 装配中的相对执行。
 
 用真实注册替代八工具过渡替身，对正常 `create_app` 覆盖主副驾驶相对温度、当前状态与隔离、跨域及部分失败。竞争/过期测试仅控制读取后的时序，调用实际 DriveGuard 和 Simulator，并检查拒绝时零写入、零事件、零重试。记录 C 全量联调、真实商业模型和 Windows 实机仍待验证。[专项报告](../../steps/step_01/A_REPORT.md)
+
+## Step 1 R1 · WebSocket 关闭排查 · 2026-12-02
+
+核对失败 CI 元数据和负责人留存的堆栈。用 TestClient 和实际 API/WS 状态断言自然复现两次未标记取消，在持有模拟器锁的 ASGI 可控实验中复现旧实现提前退出。修复采用 AnyIO 任务组等待收发结束，注销阶段窄范围屏蔽外层取消。记录 50 轮专项、10 轮完整回归、500 次关闭探针及真实 TCP 停机。浏览器本轮未出现 Vite ECONNRESET，未将它归因于 Python 取消。[专项报告及证据](../../steps/step_01/A_REPORT.md)
