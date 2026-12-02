@@ -27,3 +27,8 @@
 ## 合并后回归异常补记（2026-12-02）
 
 PR #7 合并后的 [CI 46798555180](https://github.com/RootTuring0524/DriveMind/actions/runs/46798555180) 最终 failure，Pytest 173 passed / 1 failed。原始 job 143178740521 显示主驾相对温度用例 test_relative_command_updates_real_simulator_and_websocket 在 Starlette TestClient WebSocket 上下文退出时抛出 concurrent.futures.CancelledError，未报告业务断言失败；根因尚未确认，后续契约/构建/浏览器步骤未运行。不得将该轮写成通过。已开 [S1-A-WS-TEARDOWN](../../requests/blockers/S1-A-WS-TEARDOWN.md)；C 执行前仍需最新集成 CI success，若失败则停止并报告。A+B 接线的技术验收与 B3 交接完成记录保留，阶段总验收前必须调查并处理或由负责人依据实际证据明确接受该未关闭风险。不得仅靠重跑掩盖失败。管理同步 CI 46798835176 本次查询为 completed/success。
+
+
+## WebSocket 稳定性专项验收 · 2026-12-02
+
+[PR #8](https://github.com/RootTuring0524/DriveMind/pull/8) 已合并，受审 484b69ec2318af6b187cf28d80fbc22e3c499f49，合并 b19f0f89ea826baa760b22fa398541a3fce52f81，树一致。独立CI 46804684182 / PR CI 46804724231 success；合并后 [46805539380](https://github.com/RootTuring0524/DriveMind/actions/runs/46805539380) 核验时 completed/success。旧实现复现、两项确定性回归、修复后450专项/1760全量/500探针零失败及真实TCP关闭通过；详见 [验收](WS_STABILITY_ACCEPTANCE.md)。原阻塞 [resolved](../../requests/resolved/S1-A-WS-TEARDOWN.md)，Vite ECONNRESET 单独观察。C 须同步包含 PR #8 的最新集成分支并确认CI success，预计189 Pytest、6浏览器、25 Mock评测；真实结果待验。A/B停止独立开发，Step 2 未授权。

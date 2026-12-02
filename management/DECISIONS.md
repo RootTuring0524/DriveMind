@@ -39,3 +39,8 @@ PR #4 合并并经集成 CI 验证；冻结契约 0.2.0，gate SHA `510f3ffd3c16
 ## 2026-12-02 负责人批准 A+B 专项验收及 C 最终联调
 
 PR #7 受审 bbf82279d7345bbcf6f5efc12f994984d4cf2b42，双CI success、合并 804f0d18d15a154af8aa75aba830d309b55e844e。A2/A4 的 A+B 部分正式通过，B3 接线交接归档 resolved，安全机制保留。批准 C 在最新集成CI成功后执行原分支最终三方联调与 C 侧必要最小修正，不代替其他成员开发；A/B 停止独立开发，C PR 待审，不提前总验收、不合并业务到 main、不授权 Step 2。
+
+
+## 2026-12-02 负责人批准WebSocket专项修复及C基线更新
+
+批准 PR #8（484b69ec2318af6b187cf28d80fbc22e3c499f49）专项验收，双CI success，已合并 b19f0f89ea826baa760b22fa398541a3fce52f81。原 S1-A-WS-TEARDOWN resolved 并归档，保留原失败证据及独立 Vite ECONNRESET 观察。C 最终联调须以含 PR #8 的最新集成CI成功基线执行。A/B无需继续开发，未批准 Step 1 总验收、main业务合并或 Step 2。

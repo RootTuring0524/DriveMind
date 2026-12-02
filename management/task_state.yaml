@@ -22,10 +22,10 @@ tasks:
   S1-B2: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
   S1-B3: {owner: B, status: accepted_with_conditions, acceptance_scope: AB_integration, handoff: resolved, integration_pending: true, review_pr: 6, integration_pr: 7}
   S1-B4: {owner: B, status: accepted_with_conditions, acceptance_scope: independent, integration_pending: true, review_pr: 6}
-  S1-C1: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7}
-  S1-C2: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7}
-  S1-C3: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7}
-  S1-C4: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7}
+  S1-C1: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
+  S1-C2: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
+  S1-C3: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
+  S1-C4: {owner: C, status: ready, authorized: true, depends_on: S1-A0, integration_scope: final_ABC_validation, dependency_review_pr: 7, stability_review_pr: 8}
 deferred_verifications:
   BOOT-RISK-01: {owner: A, status: pending, required_before: final_delivery}
   BOOT-RISK-02: {owner: A, status: pending, required_before: final_delivery}
