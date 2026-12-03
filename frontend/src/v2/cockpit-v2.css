@@ -60,3 +60,9 @@
 .s2 .s2-shortcuts { padding: 11px 0; justify-content: center; border-top: 1px solid var(--s2-line); }
 @media (max-width: 1040px) { .s2 .s2-grid { grid-template-columns: minmax(240px, 1fr) minmax(330px, 1.5fr); } .s2 .s2-side { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr 1fr; } }
 @media (max-width: 680px) { .s2 { padding: 0 12px; } .s2 .s2-grid, .s2 .s2-side { display: flex; flex-direction: column; } .s2 .s2-dialogue { max-height: 250px; } }
+
+.s2-amap {
+  width: 100%;
+  min-height: 240px;
+  overflow: hidden;
+}

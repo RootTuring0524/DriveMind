@@ -43,3 +43,13 @@ class OpenAITranscriber:
         if not isinstance(value, str) or not value.strip():
             raise ValueError("Empty transcription.")
         return Transcription(value.strip()[:2000])
+
+
+@dataclass(frozen=True, slots=True)
+class AudioClip:
+    audio: bytes
+    mime_type: str
+
+
+class Synthesizer(Protocol):
+    async def synthesize(self, text: str) -> AudioClip: ...

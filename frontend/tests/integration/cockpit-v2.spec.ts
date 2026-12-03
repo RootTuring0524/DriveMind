@@ -30,7 +30,7 @@ test('v2 real HTTP/runtime/WS: two tabs, relative audio-independent path and bot
   await second.close()
 })
 
-test('v2 audio: search result fixture, real control endpoint, asset, player and server receipt', async ({ page }) => {
+async function fixtureCatalogue(page: Page) {
   // A deterministic catalogue response is injected only into chat. Player control, asset and WS are real.
   await page.route('**/api/v2/chat', async route => {
     const chat = route.request().postDataJSON() as V2['ChatRequest-Input']
@@ -45,6 +45,10 @@ test('v2 audio: search result fixture, real control endpoint, asset, player and 
     }
     await route.fulfill({ json: response })
   })
+}
+
+test('v2 audio: search result fixture, real control endpoint, asset, player and server receipt', async ({ page }) => {
+  await fixtureCatalogue(page)
   await page.goto('/v2')
   await expect(page.getByText('车况实时同步')).toBeVisible()
   await page.getByRole('button', { name: '搜索音乐' }).click()
@@ -65,4 +69,55 @@ test('v2 mocked microphone denial permits text fallback', async ({ page }) => {
   await expect(page.getByText('麦克风权限被拒绝，仍可使用文字。')).toBeVisible()
   await send(page, '查询当前车辆状态')
   await expect(page.getByText('已完成', { exact: true })).toBeVisible()
+})
+
+test('v2 music rebinds to real B after disconnect and treats the prior playing receipt as history', async ({ page }) => {
+  await fixtureCatalogue(page)
+  await page.addInitScript(() => {
+    const sockets: WebSocket[] = []
+    Reflect.set(window, 'musicSockets', sockets)
+    const NativeSocket = window.WebSocket
+    window.WebSocket = class extends NativeSocket {
+      constructor(url: string | URL, protocols?: string | string[]) {
+        super(url, protocols)
+        if (!String(url).includes('/ws/v2/events')) return
+        sockets.push(this)
+        this.addEventListener('message', ({ data }) => {
+          const event = JSON.parse(String(data))
+          if (event.type === 'media_playback' && event.status === 'playing') Reflect.set(window, 'oldPlaying', data)
+        })
+      }
+    }
+  })
+  await page.goto('/v2')
+  await expect(page.getByText('车况实时同步')).toBeVisible()
+  await page.getByRole('button', { name: '搜索音乐' }).click()
+  const select = page.getByRole('button', { name: '选曲' })
+  const observed = page.getByTestId('music-observed')
+  await select.click()
+  await expect(observed).toHaveText('音频已加载')
+  await page.getByRole('button', { name: '播放', exact: true }).click()
+  await expect(observed).toHaveText('正在播放')
+  const oldPlaying = await page.evaluate(() => Reflect.get(window, 'oldPlaying') as string)
+  expect(oldPlaying).toBeTruthy()
+
+  await page.evaluate(() => (Reflect.get(window, 'musicSockets') as WebSocket[])[0].close(1000, 'test reconnect'))
+  await expect(page.getByText('连接断开 · 状态可能过期')).toBeVisible()
+  await expect(observed).toHaveText('历史曲目 · 请重新选择以播放')
+  await expect(page.getByText('车况实时同步')).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, 'musicSockets').length)).toBe(2)
+  const replay = () => page.evaluate(data => {
+    (Reflect.get(window, 'musicSockets') as WebSocket[])[1].dispatchEvent(new MessageEvent('message', { data }))
+  }, oldPlaying)
+  await replay()
+  await expect(page.getByRole('button', { name: '播放', exact: true })).toBeDisabled()
+  await select.click()
+  await expect(observed).toHaveText('音频已加载')
+  // A late receipt injected after the replacement track is loaded must still be rejected.
+  await replay()
+  await expect(observed).toHaveText('音频已加载')
+  await page.getByRole('button', { name: '播放', exact: true }).click()
+  await expect(observed).toHaveText('正在播放')
+  await page.getByRole('button', { name: '暂停', exact: true }).click()
+  await expect(observed).toHaveText('已暂停')
 })

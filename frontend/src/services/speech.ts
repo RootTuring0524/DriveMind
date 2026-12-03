@@ -2,75 +2,176 @@ import { ref } from 'vue'
 import { errorMessage, post, request, type ClientEvent, type V2 } from '../v2/api'
 
 const limit = 5 * 1024 * 1024
+const playbackLimit = 2 * 1024 * 1024
 const recordingMs = 29_000
 const formats = ['audio/webm;codecs=opus', 'audio/ogg;codecs=opus']
 type Capture = { id: string; recorder?: MediaRecorder; stream?: MediaStream; upload?: AbortController; timer?: number }
 
+type PlaybackMode = 'local' | 'cloud' | 'disabled'
+type Playback = { reply: V2['SpokenReply']; sequence: number; started: boolean; cleanup: () => void }
+type PlaybackStatus = V2['PlaybackReceipt-Input']['status']
+
+function playbackMode(): PlaybackMode {
+  const configured = import.meta.env.VITE_SPEECH_PLAYBACK_MODE
+  if (configured === 'local' || configured === 'cloud') return configured
+  const mode = import.meta.env.VITE_DRIVEMIND_MODE
+  if (configured || (mode && mode !== 'dev' && mode !== 'contest')) return 'disabled'
+  return 'local'
+}
+
+async function cloudAudio(session: string, id: string, signal: AbortSignal) {
+  const response = await fetch(`/api/v2/speech/playback/${encodeURIComponent(id)}/audio?session_id=${encodeURIComponent(session)}`, {
+    cache: 'no-store', signal,
+  })
+  if (response.status === 404) throw new Error('云播报接口尚未装配。')
+  if (!response.ok || !response.body || response.headers.get('content-type')?.split(';')[0] !== 'audio/mpeg') {
+    throw new Error('云播报音频不可用，可继续查看文字。')
+  }
+  const reader = response.body.getReader()
+  const chunks: ArrayBuffer[] = []
+  let size = 0
+  try {
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > playbackLimit) throw new Error('云播报音频超过 2 MiB。')
+      chunks.push(Uint8Array.from(value).buffer)
+    }
+  } finally {
+    void reader.cancel().catch(() => {})
+  }
+  if (!size) throw new Error('云播报未返回音频。')
+  return URL.createObjectURL(new Blob(chunks, { type: 'audio/mpeg' }))
+}
+
 export function voiceSession(session: string, send: (event: ClientEvent) => boolean,
-                             onTranscript: (text: string, id: string) => void) {
+                             onTranscript: (text: string, id: string) => void,
+                             musicAudible: () => boolean = () => false, mode = playbackMode()) {
   const recording = ref(false)
   const transcribing = ref(false)
   const speaking = ref(false)
   const notice = ref('')
   let active: Capture | undefined
-  let current: { reply: V2['SpokenReply']; sequence: number } | undefined
+  let current: Playback | undefined
 
-  function announce(status: V2['PlaybackReceipt-Input']['status']) {
-    if (!current) return
+  function announce(playback: Playback, status: PlaybackStatus) {
+    if (current !== playback) return
     const sent = send({
-      type: 'playback_receipt', session_id: session, playback_id: current.reply.playback_id,
-      sequence: current.sequence++, timestamp: new Date().toISOString(), status,
+      type: 'playback_receipt', session_id: session, playback_id: playback.reply.playback_id,
+      sequence: playback.sequence++, timestamp: new Date().toISOString(), status,
       error: status === 'error' ? { code: 'playback_error', message: '浏览器无法播报。' } : null,
     })
     if (!sent) notice.value = '连接已断开，语音回执未送达。'
   }
 
-  function stopSpeaking(action: 'stop' | 'interrupt') {
-    if (!current) return
-    const playback = current.reply.playback_id
-    announce(action === 'stop' ? 'stopped' : 'interrupted')
+  function releasePlayback() {
+    const playback = current
     current = undefined
     speaking.value = false
-    window.speechSynthesis.cancel()
-    void post('/speech/playback/control', { session_id: session, playback_id: playback, action }).catch(cause => {
-      notice.value = errorMessage(cause)
-    })
+    playback?.cleanup()
+  }
+
+  function stopSpeaking(action: 'stop' | 'interrupt') {
+    const playback = current
+    if (!playback) return
+    announce(playback, action === 'stop' ? 'stopped' : 'interrupted')
+    releasePlayback()
+    void post('/speech/playback/control', { session_id: session, playback_id: playback.reply.playback_id, action })
+      .catch(cause => { if (!current && !active) notice.value = errorMessage(cause) })
+  }
+
+  function started(playback: Playback) {
+    if (current !== playback || playback.started) return
+    playback.started = true
+    announce(playback, 'started')
+  }
+
+  function completed(playback: Playback) {
+    if (current !== playback || !playback.started) return
+    announce(playback, 'completed')
+    releasePlayback()
+  }
+
+  function failed(playback: Playback, message: string) {
+    if (current !== playback) return
+    announce(playback, 'error')
+    releasePlayback()
+    notice.value = message
+  }
+
+  function speakCloud(reply: V2['SpokenReply']) {
+    const controller = new AbortController()
+    const audio = new Audio()
+    let url: string | undefined
+    const timeout = window.setTimeout(() => failed(playback, '云播报加载超时。'), 24_000)
+    const playback: Playback = { reply, sequence: 0, started: false, cleanup: () => {
+      controller.abort()
+      window.clearTimeout(timeout)
+      audio.pause()
+      audio.removeAttribute('src')
+      audio.load()
+      if (url) URL.revokeObjectURL(url)
+    } }
+    current = playback
+    speaking.value = true
+    audio.addEventListener('playing', event => {
+      if (!event.isTrusted) return
+      window.clearTimeout(timeout)
+      started(playback)
+    }, { signal: controller.signal })
+    audio.addEventListener('ended', event => {
+      if (event.isTrusted && audio.ended) completed(playback)
+    }, { signal: controller.signal })
+    audio.addEventListener('error', event => {
+      if (event.isTrusted && audio.error) failed(playback, '浏览器无法播放云播报音频。')
+    }, { signal: controller.signal })
+    void cloudAudio(session, reply.playback_id, controller.signal).then(source => {
+      if (current !== playback) {
+        URL.revokeObjectURL(source)
+        return
+      }
+      url = source
+      audio.src = source
+      return audio.play()
+    }).catch(cause => failed(playback, errorMessage(cause)))
+    return true
   }
 
   function speak(reply: V2['SpokenReply']) {
-    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
-      notice.value = '此浏览器不支持本机播报。'
-      return
+    if (active || musicAudible()) {
+      notice.value = '请先结束录音或暂停音乐。'
+      return false
     }
     stopSpeaking('interrupt')
     notice.value = ''
+    if (mode === 'cloud') return speakCloud(reply)
+    if (mode === 'disabled') {
+      notice.value = '未启用语音播报，可继续查看文字。'
+      return false
+    }
+    if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+      notice.value = '此浏览器不支持本机播报。'
+      return false
+    }
     const speech = new SpeechSynthesisUtterance(reply.spoken_text)
     speech.lang = 'zh-CN'
-    const local = window.speechSynthesis.getVoices().filter(voice => voice.localService)
-    const voice = local.find(voice => voice.lang.toLowerCase().startsWith('zh'))
+    const voice = window.speechSynthesis.getVoices()
+      .find(voice => voice.localService && voice.lang.toLowerCase().startsWith('zh'))
     if (!voice) {
       notice.value = '本机未找到中文语音，请在系统中安装中文语音包。'
-      return
+      return false
     }
     speech.voice = voice
-    current = { reply, sequence: 0 }
+    const playback: Playback = { reply, sequence: 0, started: false, cleanup: () => {
+      speech.onstart = speech.onend = speech.onerror = null
+      window.speechSynthesis.cancel()
+    } }
+    current = playback
     speaking.value = true
-    speech.onstart = () => {
-      if (current?.reply === reply) announce('started')
-    }
-    speech.onend = () => {
-      if (current?.reply !== reply) return
-      announce('completed')
-      current = undefined
-      speaking.value = false
-    }
-    speech.onerror = () => {
-      if (current?.reply !== reply) return
-      announce('error')
-      current = undefined
-      speaking.value = false
-      notice.value = '本机语音播报失败。'
-    }
+    speech.onstart = () => started(playback)
+    speech.onend = () => completed(playback)
+    speech.onerror = () => failed(playback, '本机语音播报失败。')
     window.speechSynthesis.speak(speech)
     return true
   }
@@ -97,6 +198,10 @@ export function voiceSession(session: string, send: (event: ClientEvent) => bool
 
   async function start() {
     if (active) return
+    if (musicAudible()) {
+      notice.value = '请先暂停音乐，以免音乐进入录音。'
+      return
+    }
     notice.value = ''
     stopSpeaking('interrupt')
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
@@ -191,5 +296,8 @@ export function voiceSession(session: string, send: (event: ClientEvent) => bool
     if (active?.recorder?.state === 'recording') active.recorder.stop()
   }
 
-  return { recording, transcribing, speaking, notice, start, finish, cancel, speak, stopSpeaking }
+  return { recording, transcribing, speaking, notice, start, finish, cancel, speak, stopSpeaking, disconnect: () => {
+    cancel()
+    releasePlayback()
+  } }
 }

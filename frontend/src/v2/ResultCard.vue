@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { isDisplayableTravel } from './amap'
 import type { Result, V2 } from './api'
 
 const props = defineProps<{ result: Result }>()
@@ -17,7 +18,8 @@ const weather = { clear: '晴', cloudy: '多云', rain: '雨', snow: '雪', fog:
 
 <template>
   <article class="s2-result">
-    <template v-if="result.kind === 'weather'">
+    <strong v-if="!isDisplayableTravel(result)">实时地点或路线不可用。</strong>
+    <template v-else-if="result.kind === 'weather'">
       <strong>{{ result.name }} · {{ weather[result.condition] }} · {{ result.temperature_c }}°C</strong>
     </template>
     <template v-else-if="result.kind === 'list'">
@@ -48,7 +50,7 @@ const weather = { clear: '晴', cloudy: '多云', rain: '雨', snow: '雪', fog:
       <strong>{{ result.track.name }} · 等待实际回执</strong>
     </template>
     <template v-else-if="result.kind === 'music_state'">
-      <strong>{{ result.state.current_track?.name ?? '无当前曲目' }} · {{ result.state.last_receipt?.status ?? '未播放' }}</strong>
+      <strong>{{ result.state.current_track?.name ?? '无当前曲目' }} · 服务端历史记录</strong>
     </template>
     <template v-else-if="result.kind === 'vehicle'">
       <strong>车辆状态 · 版本 {{ result.state.version }}</strong>
@@ -58,7 +60,7 @@ const weather = { clear: '晴', cloudy: '多云', rain: '雨', snow: '雪', fog:
       <button v-if="result.kind === 'song' && result.playback_allowed" type="button" @click="$emit('select', result)">选曲</button>
     </template>
     <strong v-else-if="result.kind === 'simulation'">仿真回执 · {{ result.operation }}</strong>
-    <small v-if="provenance" class="s2-source">
+    <small v-if="isDisplayableTravel(result) && provenance" class="s2-source">
       {{ source[provenance.source] }} · {{ provenance.provider }} ·
       <time :datetime="provenance.observed_at">{{ new Date(provenance.observed_at).toLocaleString() }}</time>
       <span v-if="provenance.cache_age_ms != null"> · 缓存 {{ Math.round(provenance.cache_age_ms / 1000) }} 秒</span>

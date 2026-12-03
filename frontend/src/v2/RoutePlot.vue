@@ -1,14 +1,46 @@
 <script setup lang="ts">
-import { ref, watchEffect } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
+import { mapData, mapMode, openAmap, type MapMarker } from './amap'
 import type { V2 } from './api'
 
-const props = defineProps<{ route?: V2['Route-Output']; points: V2['Coordinates'][] }>()
+const props = defineProps<{ route?: V2['Route-Output']; points: MapMarker[] }>()
+const mode = mapMode()
+const map = ref<HTMLElement>()
+const notice = ref('')
+const data = computed(() => mapData(mode, props.route, props.points))
+const hasLiveData = computed(() => mode === 'live' && !!(data.value.route || data.value.markers.length))
+let draw: Awaited<ReturnType<typeof openAmap>> | undefined
+
+watchEffect(onCleanup => {
+  const host = map.value
+  if (!host || !hasLiveData.value) return
+  const controller = new AbortController()
+  notice.value = '正在加载高德地图…'
+  onCleanup(() => {
+    controller.abort()
+    draw = undefined
+  })
+  void openAmap(host, {
+    key: import.meta.env.VITE_AMAP_JS_KEY || '',
+    hosts: (import.meta.env.VITE_AMAP_ALLOWED_HOSTS || '').split(',').map((host: string) => host.trim().toLowerCase()).filter(Boolean),
+    serviceHost: import.meta.env.VITE_AMAP_SECURITY_SERVICE_HOST || '',
+  }, controller.signal).then(render => {
+    if (controller.signal.aborted) return
+    draw = render
+    draw(data.value)
+    notice.value = ''
+  }).catch(cause => {
+    if (!controller.signal.aborted) notice.value = cause instanceof Error ? cause.message : '高德地图不可用。'
+  })
+})
+watchEffect(() => { const next = data.value; draw?.(next) })
 const canvas = ref<HTMLCanvasElement>()
 watchEffect(() => {
   const content = canvas.value?.getContext('2d')
   if (!content) return
-  const geometry = props.route?.geometry
-  const points = [...(geometry ?? []), ...props.points]
+  const geometry = data.value.path.map(([longitude, latitude]) => ({ longitude, latitude, crs: 'GCJ-02' as const }))
+  const locations = data.value.markers.map(point => point.location)
+  const points = [...geometry, ...locations]
   const { width, height } = content.canvas
   content.clearRect(0, 0, width, height)
   if (!points.length) return
@@ -37,7 +69,7 @@ watchEffect(() => {
     content.lineJoin = 'round'
     content.stroke()
   }
-  const markers = geometry?.length ? [geometry[0], ...props.points, geometry[geometry.length - 1]] : props.points
+  const markers = geometry?.length ? [geometry[0], ...locations, geometry[geometry.length - 1]] : locations
   for (const point of markers) {
     content.beginPath()
     content.arc(...position(point), 7, 0, Math.PI * 2)
@@ -49,8 +81,17 @@ watchEffect(() => {
 
 <template>
   <div class="s2-map-plot">
-    <canvas v-if="route?.geometry?.length || points.length" ref="canvas" width="720" height="300"
-      aria-label="服务端地图坐标示意"></canvas>
-    <p v-else>{{ route ? '服务没有返回路线轨迹' : '等待地点或路线结果' }}</p>
+    <template v-if="mode === 'live'">
+      <div v-if="hasLiveData" ref="map" class="s2-amap" aria-label="高德地图"></div>
+      <p v-if="!hasLiveData">等待真实地点或路线结果。</p>
+      <p v-else-if="notice" role="status">{{ notice }}</p>
+      <p v-else-if="data.route && !data.path.length">服务没有返回路线轨迹。</p>
+    </template>
+    <template v-else>
+      <canvas v-if="data.path.length || data.markers.length" ref="canvas" width="720" height="300"
+        aria-label="固定 Mock 坐标示意"></canvas>
+      <p v-else>{{ route ? '服务没有返回可用的示意轨迹' : '等待地点或路线结果' }}</p>
+      <small>固定 Mock · 坐标示意</small>
+    </template>
   </div>
 </template>

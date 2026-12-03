@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { voiceSession } from '../services/speech'
-import { errorMessage, post, request, type Result, type ServerEvent, type V2 } from './api'
+import { errorMessage, post, type Result, type ServerEvent, type V2 } from './api'
 import { cockpitConnection } from './connection'
+import { isDisplayableTravel, type MapMarker } from './amap'
 import { musicPlayer } from './music'
 import ResultCard from './ResultCard.vue'
 import RoutePlot from './RoutePlot.vue'
@@ -25,7 +26,7 @@ const dialogue = ref<HTMLElement>()
 const view = ref<V2['ServerResultSet']>()
 const selection = ref<V2['UIReference']>()
 const route = ref<V2['Route-Output']>()
-const points = ref<V2['Coordinates'][]>([])
+const points = ref<MapMarker[]>([])
 const weather = ref<V2['Weather-Output']>()
 const routeChoices = ref<V2['Route-Output'][]>([])
 const latestSpeech = ref<V2['SpokenReply']>()
@@ -45,14 +46,18 @@ function receive(event: ServerEvent) {
 }
 
 const { send, vehicle, status, history, start, stop } = cockpitConnection(
-  session, player, receive, () => music.disconnect(),
+  session, player, receive, () => {
+    music.disconnect()
+    voice.disconnect()
+    latestSpeech.value = undefined
+  }, () => music.reconnect(),
 )
 const music = musicPlayer(session, player, send)
-const { state: musicState, pending: musicPending, error: musicError } = music
+const { state: musicState, pending: musicPending, error: musicError, current: musicCurrent, bound: musicBound } = music
 const voice = voiceSession(session, send, (text, id) => {
   message.value = text
   recordingId.value = id
-})
+}, music.isAudible)
 const { recording, transcribing, speaking, notice } = voice
 const playerStatus = { ready: '音频已加载', playing: '正在播放', paused: '已暂停', ended: '播放结束', error: '播放失败', idle: '未选择曲目' }
 const labels = { success: '已完成', partial: '部分成功', failed: '失败', clarify: '需要澄清' }
@@ -113,21 +118,31 @@ function locate() {
 }
 
 async function consume(result: Result) {
+  if (!isDisplayableTravel(result)) {
+    routeChoices.value = []
+    route.value = undefined
+    points.value = []
+    return
+  }
   if (result.kind === 'weather') weather.value = result
   if (result.kind === 'route_options' || result.kind === 'route') {
     routeChoices.value = result.kind === 'route_options' ? result.routes : [result]
     route.value = routeChoices.value[0]
     points.value = []
-  } else if (result.kind === 'place_resolution') {
+  } else if (result.kind === 'place_resolution' || result.kind === 'place') {
     routeChoices.value = []
     route.value = undefined
-    points.value = result.candidates.map(item => item.location)
+    const locations = result.kind === 'place' ? [result] : result.candidates
+    points.value = locations.map(item => ({ location: item.location, label: item.name, source: item.provenance.source }))
   } else if (result.kind === 'list' && result.items.some(item => item.kind === 'place')) {
     routeChoices.value = []
     route.value = undefined
-    points.value = result.items.flatMap(item => item.kind === 'place' ? [item.location] : [])
+    points.value = result.items.flatMap(item => item.kind === 'place' ? [{ location: item.location, label: item.name, source: item.provenance.source }] : [])
   } else if (result.kind === 'music_dispatch') {
-    await music.apply(result)
+    if (!recording.value && !transcribing.value) {
+      voice.stopSpeaking('interrupt')
+      await music.apply(result)
+    }
   } else if (result.kind === 'music_state') {
     music.receive(result.state)
   }
@@ -187,12 +202,10 @@ async function submit(text: string, fromEditor = false) {
   }
 }
 
-async function refreshMusic() {
-  try {
-    music.receive(await request<V2['MusicPlayerState-Output']>(`/music/state?session_id=${session}`))
-  } catch (cause) {
-    failure.value = errorMessage(cause)
-  }
+function controlMusic(action: V2['MusicControlRequest']['command']) {
+  if (recording.value || transcribing.value || notice.value === '等待麦克风授权…') return
+  voice.stopSpeaking('interrupt')
+  return music.control(action)
 }
 </script>
 
@@ -239,7 +252,6 @@ async function refreshMusic() {
         <section class="s2-card s2-map" aria-labelledby="s2-map">
           <div class="s2-title"><h2 id="s2-map">地图与路线</h2><button type="button" :disabled="locating" @click="locate">使用当前定位</button></div>
           <RoutePlot :route="route" :points="points" />
-          <small>{{ route?.provenance.source === 'live' ? '服务路线 · GCJ-02' : '坐标示意 · 无地图瓦片' }}</small>
           <p v-if="locationNotice" role="status">{{ locationNotice }}</p>
           <div v-if="routeChoices.length" class="s2-controls">
             <button v-for="option in routeChoices" :key="option.entity_id" type="button"
@@ -261,7 +273,7 @@ async function refreshMusic() {
           <div v-for="{ outcome, name } in steps" :key="outcome.call_id" class="s2-step">
             <div class="s2-title"><strong>{{ tools[name ?? ''] ?? name }}</strong><small>{{ stepLabels[outcome.status] }}</small></div>
             <ResultCard v-if="outcome.status === 'succeeded'" :result="outcome.result"
-              @select="song => music.control({ action: 'select', track_id: song.entity_id })" />
+              @select="song => controlMusic({ action: 'select', track_id: song.entity_id })" />
             <p v-else-if="'error' in outcome" class="s2-error">{{ outcome.error.message }} · {{ outcome.error.code }}</p>
           </div>
           <div v-if="view?.visible.length" class="s2-controls" aria-label="引用页面结果">
@@ -302,15 +314,16 @@ async function refreshMusic() {
         </section>
 
         <section class="s2-card s2-media" aria-labelledby="s2-media">
-          <div class="s2-title"><h2 id="s2-media">音乐</h2><button type="button" @click="refreshMusic">刷新</button></div>
+          <div class="s2-title"><h2 id="s2-media">音乐</h2><button type="button" @click="music.refresh" :disabled="!musicBound">刷新</button></div>
           <p>{{ musicState?.current_track?.name ?? '未选择曲目' }}</p>
-          <small data-testid="music-observed">{{ musicState ? playerStatus[musicState.status] : '暂无播放器回执' }}</small>
+          <small data-testid="music-observed">{{ musicCurrent && musicState ? playerStatus[musicState.status]
+            : musicState?.current_track ? '历史曲目 · 请重新选择以播放' : '暂无播放器回执' }}</small>
           <p v-if="musicPending || musicError" role="status">{{ musicError || musicPending }}</p>
           <div class="s2-controls">
-            <button type="button" :disabled="!musicState?.current_track || !!musicPending" @click="music.control({ action: 'previous' })">上一首</button>
-            <button type="button" :disabled="!musicState?.current_track || !!musicPending"
-              @click="music.control({ action: musicState?.status === 'playing' ? 'pause' : 'play' })">{{ musicState?.status === 'playing' ? '暂停' : '播放' }}</button>
-            <button type="button" :disabled="!musicState?.current_track || !!musicPending" @click="music.control({ action: 'next' })">下一首</button>
+            <button type="button" :disabled="!musicCurrent || !musicState?.current_track || !!musicPending || recording || transcribing" @click="controlMusic({ action: 'previous' })">上一首</button>
+            <button type="button" :disabled="!musicCurrent || !musicState?.current_track || !!musicPending || recording || transcribing"
+              @click="controlMusic({ action: musicState?.status === 'playing' ? 'pause' : 'play' })">{{ musicCurrent && musicState?.status === 'playing' ? '暂停' : '播放' }}</button>
+            <button type="button" :disabled="!musicCurrent || !musicState?.current_track || !!musicPending || recording || transcribing" @click="controlMusic({ action: 'next' })">下一首</button>
           </div>
         </section>
       </aside>

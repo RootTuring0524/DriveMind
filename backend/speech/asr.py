@@ -4,13 +4,15 @@ import io
 import json
 import os
 import wave
+from uuid import UUID
 from collections import OrderedDict
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 import httpx
 
 from backend.api.v2_ports import PortError, SpeechIngress
-from backend.speech.provider import Transcriber
+from backend.speech.provider import Synthesizer, Transcriber, Transcription
 from backend.speech.tts import PlaybackLedger
 from contracts.v2.core import ErrorCode, ErrorDetail
 from contracts.v2.events import MAX_AUDIO_BYTES, MAX_AUDIO_MS, AudioUpload, CancelRecording, SpeechEvent
@@ -66,12 +68,18 @@ async def verify_recording(metadata: AudioUpload, audio: bytes):
         raise PortError(400, ErrorCode.AUDIO_UNSUPPORTED, "录音时长与实测不符。")
 
 
+@dataclass(slots=True)
+class Recognition:
+    task: asyncio.Task[Transcription]
+    cancelled: SpeechEvent | None = None
+
+
 class SpeechAdapter(PlaybackLedger):
-    def __init__(self, provider: Transcriber | None):
-        super().__init__()
+    def __init__(self, provider: Transcriber | None, synthesizer: Synthesizer | None = None):
+        super().__init__(synthesizer)
         self.provider = provider
-        self.active = {}
-        self.completed = OrderedDict()
+        self.active: dict[tuple[UUID, UUID], Recognition] = {}
+        self.completed: OrderedDict[tuple[UUID, UUID], SpeechEvent | None] = OrderedDict()
 
     def ingress(self):
         return SpeechIngress(self, verify_recording)
@@ -82,22 +90,24 @@ class SpeechAdapter(PlaybackLedger):
 
     async def transcribe(self, request: AudioUpload, audio: bytes) -> SpeechEvent:
         key = request.session_id, request.recording_id
+        if (cancelled := self.completed.get(key)) is not None:
+            return cancelled
         if key in self.active or key in self.completed:
             raise PortError(409, ErrorCode.ASR_ERROR, "录音已提交。")
         if self.provider is None:
             raise PortError(503, ErrorCode.ASR_ERROR, "尚未配置语音识别服务，请使用文字。")
         if len(self.active) >= 8:
             raise PortError(503, ErrorCode.ASR_ERROR, "语音识别繁忙，请使用文字。")
-        task = asyncio.create_task(self.provider.transcribe(request, audio))
-        self.active[key] = task
+        recognition = Recognition(asyncio.create_task(self.provider.transcribe(request, audio)))
+        self.active[key] = recognition
         try:
-            transcript = await asyncio.wait_for(task, 18)
+            transcript = await asyncio.wait_for(recognition.task, 18)
             status = "low_confidence" if transcript.confidence is not None and transcript.confidence < 0.65 else "final"
             event = self._event(request, status, 0, text=transcript.text, confidence=transcript.confidence)
         except asyncio.CancelledError:
-            if self.completed.get(key) is None:
+            if recognition.cancelled is None:
                 raise
-            return self.completed[key]
+            return recognition.cancelled
         except (TimeoutError, httpx.TimeoutException):
             event = self._event(request, "error", 0, error=ErrorDetail(
                 code=ErrorCode.AUDIO_TIMEOUT, message="转写超时，请使用文字。",
@@ -108,6 +118,8 @@ class SpeechAdapter(PlaybackLedger):
             ))
         finally:
             self.active.pop(key, None)
+        if recognition.cancelled is not None:
+            return recognition.cancelled
         self._remember(self.completed, key, None)
         return event
 
@@ -118,6 +130,14 @@ class SpeechAdapter(PlaybackLedger):
             return previous
         event = self._event(request, "cancelled", 1 if key in self.completed else 0)
         self._remember(self.completed, key, event)
-        if key in self.active:
-            self.active[key].cancel()
+        if (recognition := self.active.get(key)) is not None:
+            recognition.cancelled = event
+            recognition.task.cancel()
         return event
+
+    async def close(self):
+        tasks = [recognition.task for recognition in self.active.values()]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        await self.close_playback()
