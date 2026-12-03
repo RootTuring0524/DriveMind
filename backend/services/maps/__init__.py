@@ -1,3 +1,4 @@
+import asyncio
 import re
 from collections import OrderedDict
 from collections.abc import Callable
@@ -167,6 +168,22 @@ class TravelServices:
             raise ServiceError(ErrorCode.CLARIFICATION_REQUIRED)
         return result.candidates[0].location
 
+    @staticmethod
+    async def _station_route(provider: TravelProvider, origin: Coordinates, place: Place) -> Place | ServiceError:
+        try:
+            # A slow driving estimate should not erase the already verified station.
+            async with asyncio.timeout(3):
+                routes = await provider.routes(origin, place.location, (), 1)
+        except TimeoutError:
+            return place
+        except ServiceError as error:
+            if error.code in {ErrorCode.PROVIDER_TIMEOUT, ErrorCode.NO_ROUTE}:
+                return place
+            return error
+        if not routes:
+            return place
+        return place.model_copy(update={"driving_m": routes[0].distance_m, "eta_s": routes[0].duration_s})
+
     async def _nearby(
         self, arguments: PlaceSearchArguments | EnergySearchArguments, origin: Coordinates,
         provider: TravelProvider, profile: ExecutionProfile, session_id: UUID,
@@ -178,16 +195,17 @@ class TravelServices:
         else:
             candidates = await provider.nearby(origin, arguments.category, arguments.radius_m, arguments.limit)
         ordered = sorted(candidates, key=lambda pair: (pair[0].straight_line_m is None, pair[0].straight_line_m, pair[0].entity_id))
-        places: list[Place] = []
+        places = [place for place, _ in ordered]
         references = {place.entity_id: resolved for place, resolved in ordered}
-        for index, (place, _) in enumerate(ordered):
-            if isinstance(arguments, EnergySearchArguments) and index < _ENERGY_ROUTE_LIMIT:
-                routes = await provider.routes(origin, place.location, (), 1)
-                if routes:
-                    route = routes[0]
-                    place = place.model_copy(update={"driving_m": route.distance_m, "eta_s": route.duration_s})
-            places.append(place)
         if isinstance(arguments, EnergySearchArguments):
+            tasks = []
+            async with asyncio.TaskGroup() as group:
+                for place in places[:_ENERGY_ROUTE_LIMIT]:
+                    tasks.append(group.create_task(self._station_route(provider, origin, place)))
+            estimates = [task.result() for task in tasks]
+            if error := next((item for item in estimates if isinstance(item, ServiceError)), None):
+                raise error
+            places[:_ENERGY_ROUTE_LIMIT] = [place for place in estimates if isinstance(place, Place)]
             metric = "eta_s" if arguments.sort == "eta" else "driving_m"
             places.sort(key=lambda place: (
                 getattr(place, metric) is None, getattr(place, metric), place.straight_line_m is None,

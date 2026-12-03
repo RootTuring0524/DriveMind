@@ -376,3 +376,25 @@ def test_live_weather_uses_district_code_from_uniquely_resolved_address():
         assert [path for path, _ in calls] == ["/v3/geocode/geo", "/v3/weather/weatherInfo"]
 
     asyncio.run(scenario())
+
+
+def test_live_station_is_retained_if_optional_driving_estimate_times_out():
+    async def scenario():
+        transport = ScriptedTransport(**{
+            "/v3/geocode/geo": [{"status": "1", "geocodes": [{
+                "formatted_address": "验证出发地", "location": "116.390000,39.890000",
+            }]}],
+            "/v5/place/around": [{"status": "1", "pois": [{
+                "id": "station", "name": "测试充电站", "location": "116.400000,39.900000",
+            }]}],
+            "/v5/direction/driving": [ServiceError(ErrorCode.PROVIDER_TIMEOUT)],
+        })
+        service = TravelServices(transport=transport, api_key="fixture-for-http-decoder", now=lambda: NOW)
+        result = await execute(service, "find_energy_stations", {
+            "location": HUB, "category": "charging", "limit": 3,
+        }, mode=RunMode.LIVE, grant=GRANT)
+        station, = result.items
+        assert station.name == "测试充电站" and station.straight_line_m > 0
+        assert station.driving_m is None and station.eta_s is None
+
+    asyncio.run(scenario())
