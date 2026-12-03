@@ -1,5 +1,6 @@
 """Same-origin JS API 2.0 styles and tiles from fixed AMap endpoints."""
 import asyncio
+import json
 import re
 from collections.abc import Iterable
 
@@ -10,7 +11,14 @@ from backend.services.network import _public_address, _redact_transport_trace, _
 from backend.upstream import amap_transport, upstream_proxy
 from contracts.v2.core import ErrorCode
 
-_UPSTREAMS = {"/v4/map/styles": "webapi.amap.com", "/v3/vectormap": "fmap01.amap.com"}
+_INIT_PATH = "/v3/log/init"
+_UPSTREAMS = {
+    "/v4/map/styles": "webapi.amap.com", "/v3/vectormap": "fmap01.amap.com", _INIT_PATH: "restapi.amap.com",
+}
+_INIT_PARAMS = frozenset({
+    "eventId", "s", "product", "platform", "logversion", "t", "csid", "appname",
+    "resolution", "mob", "vt", "dpr", "sdkversion", "key", "scale", "callback",
+})
 _PARAMS = frozenset({
     "x", "y", "z", "l", "lang", "size", "scale", "scl", "style", "styleid", "customid",
     "type", "version", "v", "ts", "_t", "platform", "key", "rd", "guid", "protocol", "s",
@@ -43,13 +51,19 @@ class AMapJSProxy:
         if host is None:
             raise PortError(404, ErrorCode.NOT_FOUND, "高德代理路径不可用。")
         selected = {}
+        allowed = _INIT_PARAMS if path == _INIT_PATH else _PARAMS
         for name, value in params:
-            if (name not in _PARAMS or name in selected or len(value) > 256
-                    or re.fullmatch(r"[A-Za-z0-9_.~,:+-]*", value) is None):
+            if (name not in allowed or name in selected or len(value) > 256
+                    or re.fullmatch(r"[A-Za-z0-9_.$~,:+/=-]*" if path == _INIT_PATH else r"[A-Za-z0-9_.~,:+-]*", value) is None):
                 raise PortError(400, ErrorCode.INVALID_ARGUMENTS, "高德代理参数无效。")
             if name == "key" and value != self._key:
                 raise PortError(403, ErrorCode.PERMISSION_DENIED, "高德 JS Key 不匹配。")
             selected[name] = value
+        callback = selected.pop("callback", None)
+        if callback and re.fullmatch(r"[$A-Za-z_][$A-Za-z_0-9]*(?:\.[$A-Za-z_][$A-Za-z_0-9]*)*", callback) is None:
+            raise PortError(400, ErrorCode.INVALID_ARGUMENTS, "高德地图回调无效。")
+        if "appname" in selected:
+            selected["appname"] = self._origin
         selected.update(key=self._key, jscode=self._code)
         if self._active >= 12:
             raise PortError(429, ErrorCode.QUOTA_EXCEEDED, "高德底图请求过多。")
@@ -67,12 +81,25 @@ class AMapJSProxy:
                 )
                 response = await self._transport.handle_async_request(request)
                 try:
-                    return await self._body(response)
+                    body, mime = await self._body(response)
+                    if path == _INIT_PATH:
+                        if mime != "application/json":
+                            raise ValueError("Unexpected AMap bootstrap type")
+                        payload = json.loads(body)
+                        if not isinstance(payload, dict):
+                            raise ValueError("Unexpected AMap bootstrap body")
+                        encoded = json.dumps(payload, ensure_ascii=True, allow_nan=False).replace("<", r"\u003c")
+                        if self._code in encoded:
+                            raise ValueError("Unsafe AMap bootstrap")
+                        if callback:
+                            return f"{callback}({encoded});".encode("ascii"), "application/javascript"
+                        return encoded.encode("ascii"), mime
+                    return body, mime
                 finally:
                     await response.aclose()
         except (TimeoutError, httpx.TimeoutException):
             raise PortError(504, ErrorCode.PROVIDER_TIMEOUT, "高德底图服务超时。") from None
-        except (ValueError, OSError, httpx.HTTPError):
+        except (ValueError, RecursionError, OSError, httpx.HTTPError):
             raise PortError(502, ErrorCode.PROVIDER_ERROR, "高德底图服务不可用。") from None
         finally:
             self._active -= 1

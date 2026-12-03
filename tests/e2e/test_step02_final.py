@@ -438,3 +438,32 @@ def test_contest_has_real_model_adapter_but_cannot_enable_cloud_business(dist, m
         assert web.app.state.v2.runtime.profile.model_backend == "real"
         assert web.app.state.v2.runtime.profile.business_backend == "fixture"
         assert web.post("/api/v2/host/sandbox", json={"session_id": sid}).status_code == 200
+
+
+def test_amap_bootstrap_jsonp_has_fixed_upstream_and_validated_callback():
+    from backend.api.v2_ports import PortError
+
+    async def scenario():
+        async def dns(host):
+            assert host == "restapi.amap.com"
+            return ("1.1.1.1",)
+
+        def vendor(request):
+            assert request.headers["Host"] == "restapi.amap.com"
+            assert request.url.path == "/v3/log/init"
+            assert "callback" not in request.url.params
+            assert request.url.params["jscode"] == SECURITY
+            return httpx.Response(200, json={"status": "1", "text": "</script>"})
+
+        proxy = AMapJSProxy(JS_KEY, SECURITY, ORIGIN, resolver=dns, transport=httpx.MockTransport(vendor))
+        try:
+            with pytest.raises(PortError):
+                await proxy.get("/v3/log/init", [("callback", "bad();alert")])
+            body, media_type = await proxy.get("/v3/log/init", [("callback", "AMap.loader")])
+            assert media_type == "application/javascript"
+            assert body.startswith(b"AMap.loader(") and b"</script>" not in body
+            assert SECURITY.encode() not in body
+        finally:
+            await proxy.aclose()
+
+    asyncio.run(scenario())
