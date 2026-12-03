@@ -391,6 +391,8 @@ class RuntimeV2:
         if failed:
             if failed.error.code == ErrorCode.LOCATION_UNAVAILABLE:
                 lines.append("没有可用的当前位置，请授权定位或指定查询城市、地址。")
+            elif failed.error.code == ErrorCode.CLARIFICATION_REQUIRED:
+                lines.append("有多个匹配地点，请补充城市、区域或更准确的地址。")
             lines.append("一个步骤未成功，剩余步骤未执行。" if any(
                 item.status == "dependency_failed" for item in report.outcomes
             ) else "一个步骤未成功。")

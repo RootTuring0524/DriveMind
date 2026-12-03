@@ -22,6 +22,12 @@ _GATE = re.compile(r"(?:请|我想|我要|帮我)?(?:查|去|走|找|换成)?\s*
 _CONFIRM = frozenset({"选择这个地点", "就去这里", "就去那里", "继续规划", "开始规划"})
 _DETAILS = frozenset({"路线详情", "详细路线", "具体怎么走", "怎么走", "经过哪些路", "路线怎么走"})
 _MORE = frozenset({"还有别的路线吗", "还有其他路线吗", "换条路线", "再找一条路线"})
+_STATIONS = re.compile(
+    r"(?:请|帮我)?(?:查一下|查询|查找|看看|查|找)?\s*"
+    r"(?:(?P<area>[^，,。！？!?；;]{1,100}?)?(?:附近|周边)的?)?"
+    r"(?:哪里有|哪儿有)?(?P<types>充电站和加油站|加油站和充电站|充电站加油站|加油站充电站|充电站|加油站)"
+    r"(?:都)?(?:在哪(?:儿|里)?|有哪些|在哪里可以找到)?"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,11 +78,27 @@ def prepare_route(
     pending: PendingDestination | None, now: datetime,
 ) -> RouteTurn | None:
     text = re.sub(r"[。！？!?]+$", "", request.query.strip())
+    if request.input_source == "edited_transcript":
+        phrases = [phrase.strip() for phrase in re.split(r"[，,。！？!?]+", text) if phrase.strip()]
+        if phrases and len(set(phrases)) == 1:
+            text = phrases[0]
+        text = re.sub(r"^((?:请)?(?:我想|我要|帮我|带我)?(?:导航到|去|前往))\s*[，,、]\s*", r"\1", text)
     if text in _DETAILS:
         return _route_details(snapshot, selected)
     origin = ManualOrigin(kind="manual_origin") if request.location and request.location.manual_origin else (
         CurrentLocation(kind="current_location") if usable_device(request.location, now) else None
     )
+    if match := _STATIONS.fullmatch(text):
+        if match["area"] and match["area"].strip() not in {"我", "我们", "当前位置", "这里", "我这里"}:
+            origin = AddressQuery(kind="address", text=match["area"].strip())
+        if origin is None:
+            return RouteTurn(clarification="请使用当前定位，或告诉我在哪个城市、地址附近找充电站或加油站。")
+        categories = [category for label, category in (("充电站", "charging"), ("加油站", "fuel")) if label in match["types"]]
+        return RouteTurn(plan=ExecutionPlan.model_validate({"steps": [{
+            "call": {"name": "find_energy_stations", "call_id": uuid4(), "arguments": {
+                "location": origin.model_dump(), "category": category, "sort": "distance", "limit": 3,
+            }},
+        } for category in categories]}))
     if pending is not None and pending.expires_at <= now:
         pending = None
     if selected is not None and text in _CONFIRM | {"查看这个地点的入口"}:
