@@ -277,8 +277,16 @@ async def test_opt_in_amap_relay_uses_fixed_authority_and_still_rejects_private_
         assert request.extensions["sni_hostname"] == AMAP_HOST
         return httpx.Response(200, json={"status": "1"})
 
-    async with AMapTransport(resolver=public_dns, transport=httpx.MockTransport(handler)) as service:
+    dns_hosts = []
+
+    async def checked_dns(host):
+        dns_hosts.append(host)
+        return await public_dns(host)
+
+    async with AMapTransport(resolver=checked_dns, transport=httpx.MockTransport(handler)) as service:
         assert await read(service) == {"status": "1"}
+        assert await read(service) == {"status": "1"}
+    assert dns_hosts == [AMAP_HOST]
 
     async def private_dns(_host):
         return ["8.8.4.4", "10.18.0.2"]
@@ -287,4 +295,4 @@ async def test_opt_in_amap_relay_uses_fixed_authority_and_still_rejects_private_
         with pytest.raises(ServiceError) as caught:
             await read(service)
     assert caught.value.code == ErrorCode.PROVIDER_ERROR
-    assert len(calls) == 1
+    assert len(calls) == 2
