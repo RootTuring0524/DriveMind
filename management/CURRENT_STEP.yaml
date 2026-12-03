@@ -44,3 +44,16 @@ member_branches:
   A: feature/step02-a-runtime
   B: feature/step02-b-tools-security
   C: feature/step02-c-ui-benchmark
+
+# Parallel experiment only; current_step and existing contract gate unchanged.
+parallel_experiments:
+  step_02x:
+    status: authorized
+    roadmap: management/ROADMAP_V2_1.md
+    plan: management/steps/step_02x/PLAN.md
+    branch: experiment/cockpit-agent-integration
+    base_sha: 99033b642e075810f36e3f574a9799646d6ef433
+    scope: isolated_experiment_only
+    integration_authorized: false
+    step03_authorized: false
+    contract_change_authorized: false

@@ -66,3 +66,28 @@ step02_linux_verification:
   final_gates_pending: [real_llm_and_usage, real_amap_and_weather, cloud_asr_tts, windows_physical_validation, formal_base3_contest, final_stage_approval]
   commercial_music_authorization: pending
   step03_authorized: false
+
+# 2026-12-03 owner-authorized isolated open-source experiment; not a stage acceptance.
+step02x_open_source_experiment:
+  route: V2.1
+  status: authorized
+  branch: experiment/cockpit-agent-integration
+  base_sha: 99033b642e075810f36e3f574a9799646d6ef433
+  base_ci_run: 47035491693
+  upstream: SuperdeMan/cockpit-agent
+  upstream_sha: 25836a4f3a19526b8dc913dedf4866cbd505079b
+  upstream_license: Apache-2.0
+  license_verification: root_license_read_file_level_pending
+  competition_open_source_allowed: owner_confirmed
+  plan: management/steps/step_02x/PLAN.md
+  roadmap: management/ROADMAP_V2_1.md
+  tasks: [S2X-X1, S2X-X2, S2X-X3, S2X-X4, S2X-X5, S2X-X6, S2X-X7, S2X-X8]
+  task_status: ready
+  implementation_scope: isolated_experiment_only
+  parallel_pr: 20
+  parallel_pr_merge_authorized_by_this_record: false
+  formal_integration_authorized: false
+  contract_change_authorized: false
+  step03_authorized: false
+  commercial_music_authorization: pending
+  acceptance_pending: true
