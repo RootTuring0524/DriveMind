@@ -17,3 +17,7 @@
 - 工作台仅支持回环上的 dev 与 contest。真实模型 contest/base3 沿用冻结评测数据、隔离工厂、协议和审计，以正式授权 Key 验证；业务仍使用固定 fixture。Live 高德、Windows 麦克风及云 ASR/TTS、正式三方权限与语音装配均需另做验收。商业音乐授权继续待决定。
 
 [负责人验收手册](../../steps/step_02/C_ACCEPTANCE_RUNBOOK.md) · [高德 JS API 安全代理说明](https://lbs.amap.com/api/javascript-api-v2/guide/abc/prepare)
+
+## 2026-12-03 · A4 集中装配交付
+
+本轮授权实现二进制交付路由。正式入口为 `python -m backend.step02`；由受信聊天结果自动登记，录音转写经一次性校验后进入 chat，二进制入口按同一浏览器登录和会话验证。正式主机安装受限同源高德代理，工作台和评测继续复用独立业务装配。裁决 live 服务权限由负责人在实机运行确认。冻结契约、正式阶段状态保持原样。上文保留原交接内容。[集中验收手册](../../steps/step_02/C_ACCEPTANCE_RUNBOOK.md)

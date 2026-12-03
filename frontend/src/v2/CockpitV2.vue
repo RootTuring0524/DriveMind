@@ -9,7 +9,9 @@ import ResultCard from './ResultCard.vue'
 import RoutePlot from './RoutePlot.vue'
 import './cockpit-v2.css'
 
-const session = crypto.randomUUID()
+const props = defineProps<{ sessionId?: string; musicEnabled: boolean; formal: boolean }>()
+defineEmits<{ logout: [] }>()
+const session = props.sessionId ?? crypto.randomUUID()
 const player = crypto.randomUUID()
 const message = ref('')
 const origin = ref('')
@@ -50,7 +52,7 @@ const { send, vehicle, status, history, start, stop } = cockpitConnection(
     music.disconnect()
     voice.disconnect()
     latestSpeech.value = undefined
-  }, () => music.reconnect(),
+  }, () => { if (props.musicEnabled) music.reconnect() }, props.musicEnabled,
 )
 const music = musicPlayer(session, player, send)
 const { state: musicState, pending: musicPending, error: musicError, current: musicCurrent, bound: musicBound } = music
@@ -214,7 +216,8 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
     <header class="s2-top">
       <div class="s2-brand"><span>D</span> DriveMind <small>智能座舱</small></div>
       <div class="s2-top-right">
-        <a href="/">经典座舱</a>
+        <button v-if="formal" type="button" @click="$emit('logout')">退出登录</button>
+        <a v-else href="/">经典座舱</a>
         <span class="s2-live" :data-status="status" role="status">
           {{ status === 'live' ? '车况实时同步' : status === 'stale' ? '连接断开 · 状态可能过期' : '正在连接车况' }}
         </span>
@@ -313,7 +316,7 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
           <p v-else class="s2-empty">暂无天气观测</p>
         </section>
 
-        <section class="s2-card s2-media" aria-labelledby="s2-media">
+        <section v-if="musicEnabled" class="s2-card s2-media" aria-labelledby="s2-media">
           <div class="s2-title"><h2 id="s2-media">音乐</h2><button type="button" @click="music.refresh" :disabled="!musicBound">刷新</button></div>
           <p>{{ musicState?.current_track?.name ?? '未选择曲目' }}</p>
           <small data-testid="music-observed">{{ musicCurrent && musicState ? playerStatus[musicState.status]
@@ -333,7 +336,7 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
       <button type="button" :disabled="pending" @click="submit('将主驾驶空调调到24度')">主驾 24°C</button>
       <button type="button" :disabled="pending" @click="submit('查询当前位置附近的餐厅')">附近餐厅</button>
       <button type="button" :disabled="pending" @click="submit('查找当前位置附近的充电站')">附近充电</button>
-      <button type="button" :disabled="pending" @click="submit('搜索合成音乐')">搜索音乐</button>
+      <button v-if="musicEnabled" type="button" :disabled="pending" @click="submit('搜索合成音乐')">搜索音乐</button>
     </footer>
   </div>
 </template>

@@ -8,6 +8,7 @@ from uuid import UUID
 from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from time import monotonic
 
 import httpx
 
@@ -81,8 +82,17 @@ class SpeechAdapter(PlaybackLedger):
         self.active: dict[tuple[UUID, UUID], Recognition] = {}
         self.completed: OrderedDict[tuple[UUID, UUID], SpeechEvent | None] = OrderedDict()
 
-    def ingress(self):
+        self._usable: OrderedDict[tuple[UUID, UUID], float] = OrderedDict()
+
+    def ingress(self, *, trusted_playback: bool = False):
+        if trusted_playback:
+            return SpeechIngress(self, verify_recording, self.issue_playback, self.synthesize_playback,
+                                 self.consume_transcript)
         return SpeechIngress(self, verify_recording)
+
+    def consume_transcript(self, session_id: UUID, recording_id: UUID) -> None:
+        if self._usable.pop((session_id, recording_id), 0) <= monotonic():
+            raise PortError(403, ErrorCode.PERMISSION_DENIED, "当前会话没有可用的录音转写。")
 
     def _event(self, request, status, sequence, **fields):
         return SpeechEvent(type="speech_transcript", session_id=request.session_id, recording_id=request.recording_id,
@@ -121,10 +131,13 @@ class SpeechAdapter(PlaybackLedger):
         if recognition.cancelled is not None:
             return recognition.cancelled
         self._remember(self.completed, key, None)
+        if event.status in {"final", "low_confidence"}:
+            self._remember(self._usable, key, monotonic() + 300)
         return event
 
     async def cancel(self, request: CancelRecording) -> SpeechEvent:
         key = request.session_id, request.recording_id
+        self._usable.pop(key, None)
         previous = self.completed.get(key)
         if previous is not None and previous.status == "cancelled":
             return previous
@@ -134,6 +147,19 @@ class SpeechAdapter(PlaybackLedger):
             recognition.cancelled = event
             recognition.task.cancel()
         return event
+
+    async def revoke_session(self, session_id: UUID):
+        tasks = []
+        for key, recognition in tuple(self.active.items()):
+            if key[0] == session_id:
+                tasks.append(recognition.task)
+        for records in (self._usable, self.completed):
+            for key in tuple(records):
+                if key[0] == session_id:
+                    del records[key]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, *self.revoke_playback(session_id), return_exceptions=True)
 
     async def close(self):
         tasks = [recognition.task for recognition in self.active.values()]

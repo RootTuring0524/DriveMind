@@ -61,3 +61,8 @@ A1 完成四种 OpenAI 兼容模型配置、实发消息用量账本与工具结
 ## Step 2 R2 · A+B 接口专项 · 2026-12-02
 
 基于已合入 B 的 `80212a73f44cddc9dc3ed7945d3b49690b087133`，完成历史游标/换流 409 映射、音乐规范化错误回执和绑定释放。真实 A/B 组件的新增回归 23 项，接口专项共 42 项，全量 544 项。B 原 smoke 6 组且 0 个 A 接口发现，原有 Chromium 6/6 和 Step 1 Mock 25/25 通过。专项 PR 等待验收。[A 报告](../../steps/step_02/A_REPORT.md)
+
+## 2026-12-03 · A4 正式装配
+
+- 从三方集成基线建立 `feature/step02-final-integration`，完成正式同源入口、服务端授权、录音与播报、安全高德代理及现有评测沙盒接线。
+- 581 Pytest、16 Chromium、WAV/WebM/Ogg 编解码 3/3、Step 1 Mock 25/25。base3 dev 仍为 7/16，未改数据集。真实服务和 Windows 标记 NOT_RUN，等待负责人验收。[装配报告](../../steps/step_02/A_REPORT.md#2026-12-03--a4-正式装配与非阻塞三方联调)

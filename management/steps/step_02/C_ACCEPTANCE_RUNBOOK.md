@@ -1,61 +1,76 @@
-# Step 2 R2 · 座舱、地图、语音与 base3 集中验收
+# Step 2 R2 · 三方集中验收手册
 
-## 安装及配置
+## Windows 安装与启动
 
-Windows 上准备 Git、Python 3.12（包括 `py` 启动器）、Node.js 24、Chromium 或 Playwright Chromium、FFmpeg、FFprobe，以及可用麦克风和耳机。需要本机播报时，在 Windows 的语言设置安装可用的本机中文语音包。安装 FFmpeg 后重开 PowerShell，检查两个命令都在 PATH 上；也可以通过模板中的 `SPEECH_FFMPEG`、`SPEECH_FFPROBE` 填写绝对路径。
+准备 Git、Python 3.12（含 `py`）、Node.js 24、Chromium、可用麦克风及耳机。需要本机中文播报时，从 Windows 语言设置安装中文语音包。
 
 ```powershell
 winget install --id Gyan.FFmpeg --exact
+# 安装后重开 PowerShell，再执行下列命令
 py -3.12 --version
 node --version
 ffmpeg -version
 ffprobe -version
 powershell.exe -NoProfile -File scripts/setup.ps1
+npm.cmd --prefix frontend run build
 Set-Location frontend
 npx.cmd playwright install chromium
 Set-Location ..
 ```
 
-Linux 使用 `sh scripts/setup.sh`，Python 路径为 `.venv/bin/python`。从仓库根目录复制模板。已存在配置时手动合并选项，保留用户原有设置。
+从仓库根目录复制模板到被 Git 忽略的 `.env`。已存在配置时合并需要的字段。生成一份操作员令牌，若需验收只读权限再生成独立的观察员令牌。令牌只填入本机私有配置。
 
 ```powershell
 Copy-Item evaluation_adapter/step02-backend.env.example .env
-Copy-Item frontend/step02-public.env.example frontend/.env.local
+& .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
 ```
 
-| 组件 | 选择及设置 |
+| 用途 | 实际配置入口 |
 | --- | --- |
-| 大模型 | dev 固定 Mock。contest 或正式 live 配置 `V2_MODEL_PROVIDER=qwen`、支持 Function Calling 的 `MODEL_NAME`（如已授权的 `qwen-plus`）、`MODEL_API_KEY` 和受准入限制的 `MODEL_BASE_URL`。也可选择受允许的 DeepSeek、OpenAI 或 Kimi。 |
-| 高德后端 Web 服务 | 仅正式 live 主机接线。将授权 Web 服务 Key 配置为服务端 `AMAP_WEB_SERVICE_KEY`，由 A4 注入 B 服务；提供现有网络授权中的 `amap` 和 `restapi.amap.com`。使用与前端 JS Key 分开的应用凭据。 |
-| 高德 JS API | `VITE_DRIVEMIND_MODE=live`，提供 Web 端 `VITE_AMAP_JS_KEY`、`VITE_AMAP_ALLOWED_HOSTS`（精确主机名，逗号分隔）和 `VITE_AMAP_SECURITY_SERVICE_HOST=/_AMapService`。高德管理台同时登记实际域名。通过部署反代提供同源路径，代理端配置 `AMAP_JS_SECURITY_CODE`。使用 HTTPS；只有本机回环允许 HTTP。 |
-| ASR | DashScope 选择 `SPEECH_ASR_PROVIDER=dashscope`、`SPEECH_ASR_MODEL=paraformer-realtime-v2`、独立的 `SPEECH_ASR_API_KEY`。保留 `SPEECH_ASR_PROVIDER=openai` 与 `gpt-4o-mini-transcribe`。禁用选 `disabled`。WebM、Ogg、WAV 经服务器校验；DashScope 使用 FFmpeg 转成 16 kHz 单声道 PCM。 |
-| 云 TTS | 设置 `SPEECH_TTS_PROVIDER=dashscope`、`SPEECH_TTS_MODEL=cosyvoice-v1`、`SPEECH_TTS_VOICE=longxiaochun`、独立的 `SPEECH_TTS_API_KEY`，前端设 `VITE_SPEECH_PLAYBACK_MODE=cloud`。该模型和音色是官方 SDK 的示例组合，可按授权替换为匹配的 CosyVoice 模型和音色。默认采用该组合，实际可用性需在供应商账号中核实。 |
-| 本机 TTS | 服务器设 `SPEECH_TTS_PROVIDER=local`，前端明确选 `VITE_SPEECH_PLAYBACK_MODE=local`。需要 A4 登记播报任务，云服务出错时保留文字和失败状态。要关闭播报，服务器和前端均设 `disabled`。 |
+| 登录与会话 | `DRIVEMIND_OPERATOR_TOKEN` 必填，`DRIVEMIND_OBSERVER_TOKEN` 可选。浏览器登录后由服务器发放 HttpOnly、SameSite=Strict cookie，并为每个标签页新开独立会话。同一进程服务一辆仿真车；观察员有读权限，操作员才可写入或在非 live 环境使用评测沙盒。Cookie 有效期 8 小时。重启后重新登录。 |
+| 模式与域 | `DRIVEMIND_V2_MODE=dev|contest|live`。dev 为 Mock 模型及固定业务；contest 使用已授权模型及固定业务；live 使用已授权模型、真实高德及显式选定的语音服务。`DRIVEMIND_V2_DOMAIN_PROFILE=base3|step2_extension`；完整地图路线及补能验收选 `step2_extension`。 |
+| 大模型 | contest/live 填 `V2_MODEL_PROVIDER`、`MODEL_NAME`、`MODEL_API_KEY` 和供应商获准的 `MODEL_BASE_URL`。百炼千问可用已授权的 `qwen-plus` 和 `https://dashscope.aliyuncs.com/compatible-mode/v1`。 |
+| 高德 | live 必须填写不同的 `AMAP_WEB_SERVICE_KEY`、`AMAP_JS_API_KEY`、`AMAP_JS_SECURITY_CODE`。Web Key 由 B 的服务使用；浏览器只获得 JS Key；同源 `/_AMapService` 由服务器发送安全码。高德控制台域名白名单须登记实际使用的主机。 |
+| ASR | live 可配 `SPEECH_ASR_PROVIDER=dashscope`、`SPEECH_ASR_MODEL=paraformer-realtime-v2`、独立 `SPEECH_ASR_API_KEY`。OpenAI 改选 `openai` 与对应模型/Key。关闭选 `disabled`。若 PATH 不含工具，以 `SPEECH_FFMPEG` 和 `SPEECH_FFPROBE` 配绝对路径。 |
+| TTS | live 云播报选 `SPEECH_TTS_PROVIDER=dashscope`、`SPEECH_TTS_MODEL=cosyvoice-v1`、`SPEECH_TTS_VOICE=longxiaochun`、独立 `SPEECH_TTS_API_KEY`。本机播报选 `local`，关闭选 `disabled`。配置失败或云请求失败时保留明确错误，不自动换供应商。 |
 
-仅 JS API 的浏览器 Key 可放入 `VITE_*`。模型、语音、Web 服务 Key 和高德安全码不得进入前端配置、截图、日志或 Git。Vite 环境变量变更后重启开发服务，生产环境需要重新构建。ASR/TTS 使用 DashScope 中国站 WebSocket 端点，不会自动切换区域、账号或服务商。[官方 DashScope ASR](https://github.com/dashscope/dashscope-sdk-python/blob/ab09df304ccba3f3b56ce0ff303cdfa2591ff39a/dashscope/resources/audio/asr.py) · [官方 DashScope TTS](https://github.com/dashscope/dashscope-sdk-python/blob/ab09df304ccba3f3b56ce0ff303cdfa2591ff39a/dashscope/resources/audio/tts.py) · [高德 JS API](https://lbs.amap.com/api/javascript-api-v2/guide/abc/prepare)
-
-## 启动及验收
-
-从仓库根目录开启两个 PowerShell。第一条启动已存在的回环 dev/contest 工作台，第二条启动座舱。Live 需先由 A4 部署正式主机及同源反代，工作台会拒绝 live 模式。复测工作台接收真实 ASR 可用显式语音配置，评测 CLI 不需要打开浏览器。
+启动只需一个终端，生产构建由同一主机提供。默认打开 `http://127.0.0.1:8765/v2`。启动前的检查应输出 `configuration_valid` 和 `external_requests: 0`；通过后才开始实际第三方验证。
 
 ```powershell
-& .\.venv\Scripts\python.exe -m uvicorn evaluation_adapter.workbench:create_workbench --factory --host 127.0.0.1 --port 8765
+& .\.venv\Scripts\python.exe -m backend.step02 --check
+& .\.venv\Scripts\python.exe -m backend.step02
 ```
+
+Linux 对应使用 `.venv/bin/python` 和 `sh scripts/setup.sh`。旧 `backend.main:app` 和课堂回环工作台保留原用途；正式入口在 live 下拒绝旧 v1 接口、合成音乐及评测写入。已有独立 Vite 工作台才使用 `frontend/step02-public.env.example`。正式入口由服务端提供模式、播报模式与浏览器公共地图配置，无需第二份前端配置。
+
+如确需用 HTTPS 域名验收，将 `DRIVEMIND_PUBLIC_ORIGIN` 配成完整同源 HTTPS（无需末尾斜线），由本机受控反向代理将同源 HTTP 与 WebSocket 转发到回环 8765，保留原始 Host。后端不采信转发身份头。安全码、Web Key、模型与语音 Key 不得进入 `VITE_*`、Git 或日志。仅 JS Key 可交给浏览器。
+
+## 自动化回归
 
 ```powershell
-npm.cmd --prefix frontend run dev
+& .\.venv\Scripts\python.exe -m pytest -q
+& .\.venv\Scripts\python.exe -m scripts.contracts.validate_contracts
+npm.cmd --prefix frontend run build
+npm.cmd --prefix frontend run test:e2e
+& .\.venv\Scripts\python.exe -m pytest -q tests/e2e/test_step02_c_speech_review.py -k codec
+& .\.venv\Scripts\python.exe scripts/evaluate.py --dataset benchmark/datasets/step01.jsonl --provider mock --output (Join-Path $env:TEMP 'drivemind-step01-mock.json')
 ```
 
-访问 `http://127.0.0.1:5173/v2`，Live 则访问正式部署的同源 `/v2`。
+通过条件为原有断言及集中装配新增断言全部通过、契约生成一致、Step 1 Mock 25/25，并在已安装 FFmpeg/FFprobe 的 Windows 或 Linux 验收机看到 WAV、WebM、Ogg 三项均通过。常规 CI 若未安装工具会标明跳过；机器有工具时实际运行三项。
 
-1. dev 与 contest 检查固定 Mock 地点和路线示意，浏览器不应请求高德脚本。Live 使用两个实际地点或手动输入起点与目的地，检查 POI、路线轨迹、视野和服务端距离/时长一致。撤销白名单、断开代理或缺少 Key 时，检查页面显示明确错误并且没有示意图冒充实时路线。
-2. 连接耳机和真实麦克风，先暂停音乐，允许浏览器录音。读出中文控制指令，完成录音，核对实际转写；编辑温度后发送，确认真实 Runtime 收到编辑文本。另验拒绝麦克风权限、取消上传、超时、实际格式错误和 5 MiB/30 秒边界。取消后迟到的结果不应填回输入框。
-3. 完成 A4 登记及音频入口后，触发语音回复，听取实际播报，核对 WS 同一 ID 的 `started → completed`。加载时取消、播放中停止或发新指令打断，检查无晚到播报、对象 URL 和录音释放；另一个已认证会话不能取音频或发回执。云失败应保留可读文字。单独切换本机模式，测试已安装的中文语音包。
-4. 让车辆状态流切换并断开、恢复连接，确认采用当前服务端快照，旧流事件不会覆盖新状态。仅用合成或授权音频验证音乐重连、重新选曲和暂停回执。
+## 集中验收通过条件
 
-## 正式 base3 命令
+| 项目 | 操作及通过条件 |
+| --- | --- |
+| 登录、权限及 WS | 错误令牌、跨会话读取及观察员写入均拒绝；操作员双标签在 1440×900 和 1280×720 无横向溢出，实时采用权威车况与版本。退出登录后现有会话凭据失效。断线重连后同步当前流。换流仅用自动化测试实例触发，旧历史游标返回 409。 |
+| 高德真实路线 | 用 live 登录并输入实际出发地与目的地，选择规划路线；地点解析、路线几何、底图、距离和耗时应来自高德且能在浏览器展示。核对开发者工具中底图经同源 `/_AMapService`，浏览器请求和响应没有安全码。空 Key、错误白名单或供应商失败显示明确错误，无 Mock 路线。另验天气、附近餐饮、加油及充电。 |
+| Windows 麦克风与 ASR | 用真实麦克风录制中文指令，结束录音，核对转写；编辑温度再发送，观察实际执行前后的车辆版本和温度。另验麦克风权限拒绝、取消上传、无效格式和长度限制；取消后迟到的转写不能提交。 |
+| Windows 云 TTS | 通过已转写的指令触发播报，听到实际音频；HTTP 只使用服务器登记的 playback ID，返回 `audio/mpeg` 与 `Cache-Control: no-store`。WS 应出现同一 ID 的开始及完成回执。验证合成中取消、播报中停止、新指令打断、注销释放、其他会话及重放拒绝。撤销云服务权限后只显示失败与文字回复，本机模式需显式切换。 |
+| 模型、记忆及音乐 | 核对供应商真实调用和 Token，含单工具、跨域及普通对话和第十轮。陌生会话无法借用另一会话的相对温度历史。dev/contest 用合成曲目验证选曲、播放、暂停、实际回执、断线重绑及旧回执拒绝。Live 当前不提供商业曲库。 |
 
-填好真实大模型配置后，使用固定 16 项数据集。输出留在仓库外再按归档流程保存；捕获退出码与真实调用账本，第十轮 Token 无供应商统计时保留未知。
+## 正式 base3
+
+填写已授权的模型参数后执行。评测适配器与正式入口共享 A/B 运行装配；评测命令在单独的本机隔离实例内运行，contest 业务与地图固定，不读取 live 地图或语音服务。
 
 ```powershell
 $env:DRIVEMIND_V2_MODE = 'contest'
@@ -65,6 +80,4 @@ $report = Join-Path $env:TEMP 'drivemind-step02-base3-contest.jsonl'
 Write-Output "base3 exit: $LASTEXITCODE"
 ```
 
-原始 dev 为 7/16，保留 9 项失败与判定。真实模型分数、Windows 实测、live 高德与云语音、正式 A/B/C 接线均需负责人集中验收。合成 MP3 测试数据由 FFmpeg 产生 440 Hz 音调，没有使用商业曲库。
-
-[A4 待装配及接口变更申请](../../requests/changes/S2-C-SPEECH-ASSEMBLY.md) · [原始 dev 逐轮证据](../../../reports/benchmark/raw/step02/base3-dev.jsonl)
+保留全部 16 项原始判定、逐轮失败、实测调用次数及 Token。供应商未报告的数值保留为未知。dev 基线为 7/16，已有 9 项失败保留。真实模型、真实高德、Windows 麦克风与云语音通过条件需由负责人实机记录。[无密钥配置模板](../../../evaluation_adapter/step02-backend.env.example) · [原始 dev 逐轮证据](../../../reports/benchmark/raw/step02/base3-dev.jsonl) · [高德安全代理说明](https://lbs.amap.com/api/javascript-api-v2/guide/abc/prepare)

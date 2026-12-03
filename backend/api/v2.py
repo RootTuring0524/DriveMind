@@ -31,6 +31,7 @@ from contracts.v2.vehicle import VehicleCursor, VehicleHistory, VehicleSnapshot
 CLIENT_EVENT = TypeAdapter(ClientEvent)
 MUSIC_MIME = TypeAdapter(MusicMime)
 MAX_CONTROL_BYTES = 64 * 1024
+MAX_PLAYBACK_BYTES = 2 * 1024 * 1024
 MAX_MULTIPART_BYTES = MAX_AUDIO_BYTES + 32 * 1024
 HISTORY_CONFLICTS = {ErrorCode.HISTORY_CURSOR_EXPIRED, ErrorCode.VEHICLE_STREAM_CHANGED}
 PLAYER_REJECTIONS = {
@@ -102,6 +103,26 @@ async def audio_upload(request: Request) -> tuple[AudioUpload, bytes]:
     return metadata, audio
 
 
+async def until_disconnected(request: Request, operation):
+    result = error = None
+    async with create_task_group() as tasks:
+        async def watch() -> None:
+            while (await request.receive())["type"] != "http.disconnect":
+                pass
+            tasks.cancel_scope.cancel()
+
+        tasks.start_soon(watch)
+        try:
+            result = await operation
+        except PortError as exc:
+            error = exc
+        finally:
+            tasks.cancel_scope.cancel()
+    if error is not None:
+        raise error
+    return result
+
+
 async def _vehicle(reader, reason) -> VehicleEvent:
     state = VehicleSnapshot.model_validate((await reader.snapshot()).model_dump())
     return VehicleEvent(type="vehicle_state", reason=reason, timestamp=datetime.now(timezone.utc), state=state)
@@ -158,7 +179,19 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
     @router.post("/chat")
     async def chat(body: ChatRequest, request: Request, service=Depends(application)) -> ChatResponse:
         principal = await _authorize(service, request, AccessScope("chat", body.session_id, body.recording_id))
-        return await service.runtime.query(body, principal=principal)
+        speech = service.ports.speech
+        if speech is not None and speech.consume_transcript is not None and body.recording_id is not None:
+            speech.consume_transcript(body.session_id, body.recording_id)
+        answer = await service.runtime.query(body, principal=principal)
+        if speech is not None and speech.issue_playback is not None and answer.speech is not None:
+            # A successful vehicle/tool turn remains successful if speech capacity runs out.
+            try:
+                speech.issue_playback(answer.session_id, answer.speech)
+            except PortError as exc:
+                if exc.status != 503:
+                    raise
+                answer = answer.model_copy(update={"speech": None})
+        return answer
 
     @router.get("/vehicle/state")
     async def state(request: Request, service=Depends(application)) -> VehicleSnapshot:
@@ -224,9 +257,13 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
     async def transcribe(request: Request, service=Depends(application)) -> SpeechEvent:
         speech = required(service.ports.speech)
         metadata, audio = await audio_upload(request)
-        await _authorize(service, request, AccessScope("speech_transcribe", metadata.session_id, metadata.recording_id))
+        scope = AccessScope("speech_transcribe", metadata.session_id, metadata.recording_id)
+        await _authorize(service, request, scope)
         await speech.verify(metadata, audio)
-        result = await speech.service.transcribe(metadata, audio)
+        result = await until_disconnected(request, speech.service.transcribe(metadata, audio))
+        if result is None:
+            return Response(status_code=204)
+        await _authorize(service, request, scope)
         if (result.session_id, result.recording_id) != (metadata.session_id, metadata.recording_id):
             raise PortError(503, ErrorCode.ASR_ERROR, "转写结果无法绑定到当前录音。")
         service.events.publish(metadata.session_id, result)
@@ -247,9 +284,31 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
         await required(service.ports.speech).service.control_playback(body)
         return Response(status_code=204)
 
+    @router.get("/speech/playback/{playback_id}/audio", response_class=Response, include_in_schema=False)
+    async def playback_audio(playback_id: UUID, session_id: UUID, request: Request, service=Depends(application)):
+        if request.query_params.multi_items() != [("session_id", request.query_params["session_id"])]:
+            raise PortError(400, ErrorCode.INVALID_ARGUMENTS, "播报接口只接收一个会话标识。")
+        scope = AccessScope("speech_playback_audio", session_id, playback_id)
+        await _authorize(service, request, scope)
+        speech = required(service.ports.speech)
+        synthesize = required(speech.synthesize_playback)
+        clip = await until_disconnected(request, synthesize(session_id, playback_id))
+        if clip is None:
+            return Response(status_code=204)
+        await _authorize(service, request, scope)
+        if clip.mime_type != "audio/mpeg" or not 0 < len(clip.audio) <= MAX_PLAYBACK_BYTES:
+            raise PortError(502, ErrorCode.PLAYBACK_ERROR, "播报音频格式或大小无效。")
+        return Response(clip.audio, media_type=clip.mime_type, headers={
+            "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
+        })
+
     @router.post("/evaluation")
     async def evaluate(body: EvaluationRequest, request: Request, service=Depends(application)) -> EvaluationResponse:
+        if service.ports.isolated_evaluation and (service.runtime.profile.mode == RunMode.LIVE or body.sandbox is None):
+            raise PortError(403, ErrorCode.PERMISSION_DENIED, "评测仅在非 live 的授权沙盒中运行。")
         if isinstance(body, EvaluationQuery):
+            if service.ports.isolated_evaluation and body.input_source != "text":
+                raise PortError(403, ErrorCode.PERMISSION_DENIED, "评测查询只接收文本。")
             sandbox_id = body.sandbox.sandbox_id if body.sandbox is not None else None
             principal = await _authorize(service, request, AccessScope("evaluation_query", body.session_id, sandbox_id))
             return await service.evaluation.query(body, principal=principal)
@@ -295,10 +354,14 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
                 EventHub.enqueue(output, await _vehicle(service.ports.vehicle, "initial"))
             async with create_task_group() as connection:
                 async def send() -> None:
+                    nonlocal rejected
                     cursor = None
                     try:
                         while True:
                             event = await output.get()
+                            if service.ports.authorize is not None:
+                                permission = Permission.VEHICLE_READ if isinstance(event, VehicleEvent) else None
+                                await _authorize(service, socket, AccessScope("events", session_id), permission)
                             if isinstance(event, VehicleEvent):
                                 next_cursor = event.state.cursor
                                 if cursor is not None and event.reason == "update" and (
@@ -307,6 +370,9 @@ def install_v2(app: FastAPI, allowed_origin) -> None:
                                     continue
                                 cursor = next_cursor
                             await socket.send_json(event.model_dump(mode="json"))
+                    except PortError:
+                        rejected = True
+                        connection.cancel_scope.cancel()
                     except (WebSocketDisconnect, OSError):
                         connection.cancel_scope.cancel()
 

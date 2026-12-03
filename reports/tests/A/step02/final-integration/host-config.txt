@@ -1,0 +1,21 @@
+UTC start: 2026-12-03T03:13:07Z
+Commit: 6eb3006196b8fdc0a65c3e34280cbe87655feece
+Working tree status (empty means clean):
+Command: .venv/bin/python /tmp/drivemind-a4/check-host.py
+{"status": "configuration_valid", "mode": "dev", "domain": "step2_extension", "model": "mock", "playback": "local", "external_requests": 0}
+{"status": "configuration_valid", "mode": "contest", "domain": "step2_extension", "model": "qwen", "playback": "local", "external_requests": 0}
+{"status": "configuration_valid", "mode": "live", "domain": "step2_extension", "model": "qwen", "playback": "dashscope", "external_requests": 0}
+Live missing-key fail-closed exit: 2
+INFO:     Started server process [15768]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18769 (Press CTRL+C to quit)
+Real Linux CLI: anonymous 403; authenticated session and v2 snapshot 200; formal production page 200.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [15768]
+CLI shutdown observed: -15
+
+Exit: 0
+UTC end: 2026-12-03T03:13:10Z

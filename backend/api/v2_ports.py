@@ -4,6 +4,7 @@ from contextlib import AbstractAsyncContextManager, asynccontextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from functools import partial
+from typing import TYPE_CHECKING
 from uuid import UUID, uuid4
 
 from starlette.requests import HTTPConnection
@@ -11,13 +12,17 @@ from starlette.requests import HTTPConnection
 from backend.agent.runtime_v2 import Principal, RuntimePorts, RuntimeV2
 from contracts.v2.context import ServerResultSet
 from contracts.v2.core import ErrorCode, ErrorDetail, EvaluationSandbox, RunMode
-from contracts.v2.events import AudioUpload, ServerEvent, UIEvent, VehicleEvent
+from contracts.v2.events import AudioUpload, ServerEvent, SpokenReply, UIEvent, VehicleEvent
 from contracts.v2.interfaces import MusicService, SpeechService, VehicleStateReader
 from contracts.v2.music import MusicSubscribe
 from contracts.v2.schemas import (
     ActualToolCall, ChatRequest, EvaluationQuery, EvaluationReset, EvaluationResetResult, EvaluationResult,
 )
 from contracts.v2.vehicle import VehicleInitialState
+
+
+if TYPE_CHECKING:
+    from backend.speech.provider import AudioClip
 
 
 class PortError(Exception):
@@ -38,6 +43,9 @@ class SpeechIngress:
     service: SpeechService
     # The audio implementation measures content and checks permissions; metadata alone does not establish either.
     verify: Callable[[AudioUpload, bytes], Awaitable[None]]
+    issue_playback: Callable[[UUID, SpokenReply], None] | None = None
+    synthesize_playback: Callable[[UUID, UUID], Awaitable["AudioClip"]] | None = None
+    consume_transcript: Callable[[UUID, UUID], None] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +79,7 @@ class V2Ports:
     sandbox_factory: SandboxFactory | None = None
     authorize: Callable[[HTTPConnection, AccessScope], Awaitable[Principal | None]] | None = None
     unbind_player: Callable[[UUID, UUID], Awaitable[None]] | None = None
+    isolated_evaluation: bool = False
 
     @asynccontextmanager
     async def player_connection(self, subscription: MusicSubscribe):
@@ -148,6 +157,12 @@ class RuntimeEvaluation:
             instance = await self._new_instance(scope, None)
             self._entries[scope.sandbox_id] = SandboxEntry(scope=scope, instance=instance, lock=asyncio.Lock())
         return scope
+
+    async def release_session(self, session_id: UUID) -> None:
+        async with self._creation_lock:
+            for sandbox_id, entry in tuple(self._entries.items()):
+                if entry.scope.session_id == session_id:
+                    del self._entries[sandbox_id]
 
     async def _new_instance(
         self, scope: EvaluationSandbox, state: VehicleInitialState | None,

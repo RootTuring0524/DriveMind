@@ -1,4 +1,5 @@
 import type { Result, V2 } from './api'
+import { hostDetails } from './host'
 
 type Position = [number, number]
 type Overlay = object
@@ -27,7 +28,7 @@ export type MapMode = 'dev' | 'contest' | 'live'
 export type MapConfig = { key: string; hosts: string[]; serviceHost: string }
 
 export function mapMode(): MapMode {
-  const mode = import.meta.env.VITE_DRIVEMIND_MODE
+  const mode = hostDetails()?.mode ?? import.meta.env.VITE_DRIVEMIND_MODE
   return !mode || mode === 'dev' ? 'dev' : mode === 'contest' ? 'contest' : 'live'
 }
 

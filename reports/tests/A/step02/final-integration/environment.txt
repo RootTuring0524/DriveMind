@@ -1,0 +1,27 @@
+UTC start: 2026-12-03T03:14:27Z
+Commit: 6eb3006196b8fdc0a65c3e34280cbe87655feece
+Working tree status (empty means clean):
+Command: /tmp/drivemind-a4/environment
+Linux 6.18.64 x86_64 GNU/Linux
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
+WARNING: The directory '/home/agent/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+No broken requirements found.
+4614f440dfb41bbfaaf526dc67be2023bbb9dd4f	refs/heads/integration/step-02
+2ad1adadf95a70e066e30b35bd4761cb8feea8b6	refs/heads/main
+{"conclusion":"success","event":"push","headBranch":"integration/step-02","headSha":"4614f440dfb41bbfaaf526dc67be2023bbb9dd4f","status":"completed","url":"https://github.com/RootTuring0524/DriveMind/actions/runs/47022992193"}
+MODEL_API_KEY unset
+AMAP_WEB_SERVICE_KEY unset
+AMAP_JS_API_KEY unset
+AMAP_JS_SECURITY_CODE unset
+SPEECH_ASR_API_KEY unset
+SPEECH_TTS_API_KEY unset
+SPEECH_OPENAI_API_KEY unset
+Root .env present: False
+Identical failing base3 cases: ['condition-error', 'condition-false', 'condition-true', 'implicit-cold', 'implicit-dry-mouth', 'implicit-stuffy', 'three-domains', 'unseen-natural-temperature', 'weather-provenance']
+
+Exit: 0
+UTC end: 2026-12-03T03:14:28Z
