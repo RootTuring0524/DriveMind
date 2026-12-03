@@ -33,6 +33,15 @@ _ENERGY_ROUTE_LIMIT = 3
 _ENERGY_SEARCH_RADIUS_M = 10_000
 
 
+def usable_device(location: LocationContext | None, now: datetime) -> DeviceLocation | None:
+    device = location.device if location is not None else None
+    if isinstance(device, DeviceLocation):
+        age = now - device.captured_at
+        if -_LOCATION_CLOCK_TOLERANCE <= age <= _LOCATION_MAX_AGE and device.accuracy_m <= _LOCATION_MAX_ACCURACY_M:
+            return device
+    return None
+
+
 class TravelServices:
     """Session-scoped place resolution with explicit live or fixed-fixture providers.
 
@@ -117,11 +126,8 @@ class TravelServices:
         location: LocationContext | None,
     ) -> Coordinates:
         if isinstance(selector, CurrentLocation):
-            device = location.device if location is not None else None
-            if not isinstance(device, DeviceLocation):
-                raise ServiceError(ErrorCode.LOCATION_UNAVAILABLE)
-            age = self._now() - device.captured_at
-            if not -_LOCATION_CLOCK_TOLERANCE <= age <= _LOCATION_MAX_AGE or device.accuracy_m > _LOCATION_MAX_ACCURACY_M:
+            device = usable_device(location, self._now())
+            if device is None:
                 raise ServiceError(ErrorCode.LOCATION_UNAVAILABLE)
             return await self._coordinate(device.coordinates, provider)
         if isinstance(selector, ManualOrigin):

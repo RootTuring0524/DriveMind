@@ -330,15 +330,21 @@ class RuntimeV2:
             "clarify" if unresolved and all_read_only else "success"
         )
         lines = [interruption.message] if interruption else []
-        for item in succeeded:
+        for step, item in zip(report.plan.steps, report.outcomes, strict=True):
+            if not isinstance(item, ToolSucceeded):
+                continue
             result = item.result
             if isinstance(result, MusicDispatch):
                 lines.append("音乐指令已发送，等待播放器确认。")
             elif isinstance(result, Weather):
-                lines.append(f"天气观测为 {result.condition.value}，温度 {result.temperature_c}°C。")
+                lines.append(f"{result.name}天气观测为 {result.condition.value}，温度 {result.temperature_c}°C。")
             elif isinstance(result, VehicleResult):
                 if restore is not None:
                     lines.append(f"已恢复已确认的历史设置，车辆版本 {result.state.version}。")
+                elif step.call.name in TEMPERATURE_TOOLS:
+                    driver = step.call.name == "set_driver_temperature"
+                    value = result.state.driver_temperature_c if driver else result.state.passenger_temperature_c
+                    lines.append(f"{'主驾驶' if driver else '副驾驶'}温度已调至 {value}°C。")
                 else:
                     lines.append(f"已获得车辆状态，版本 {result.state.version}。")
             elif isinstance(result, RouteOptions):
@@ -350,7 +356,11 @@ class RuntimeV2:
         if any(item.status == "condition_false" for item in report.outcomes):
             lines.append("部分操作的条件未满足，未执行。")
         if failed:
-            lines.append("一个步骤未成功，剩余步骤未执行。")
+            if failed.error.code == ErrorCode.LOCATION_UNAVAILABLE:
+                lines.append("没有可用的当前位置，请授权定位或指定查询城市、地址。")
+            lines.append("一个步骤未成功，剩余步骤未执行。" if any(
+                item.status == "dependency_failed" for item in report.outcomes
+            ) else "一个步骤未成功。")
         error = failed.error if failed else ErrorDetail(
             code=ErrorCode.CLARIFICATION_REQUIRED, message="请确认地点。",
         ) if status == "clarify" else None

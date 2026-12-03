@@ -162,13 +162,15 @@ def test_cosyvoice_wire_contract_and_resource_release():
     [b"not-mp3", ("task-finished", {})],
     [b"ID3" + b"x" * (2 * 1024 * 1024)],
 ])
-def test_cosyvoice_rejects_vendor_failure_invalid_format_and_oversize(frames):
+def test_cosyvoice_rejects_vendor_failure_invalid_format_and_oversize(frames, caplog):
     async def check():
         socket = SpeechSocket({"run-task": [("task-started", {})], "finish-task": frames})
         with pytest.raises(ValueError) as raised:
             await CosyVoiceSynthesizer("fixture-server-key", connector=socket.connect).synthesize("测试")
         assert "provider fixture details" not in str(raised.value)
         assert "fixture-server-key" not in str(raised.value)
+        assert "tts_result" in caplog.text
+        assert "provider fixture details" not in caplog.text and "fixture-server-key" not in caplog.text
         assert socket.closed
 
     asyncio.run(check())

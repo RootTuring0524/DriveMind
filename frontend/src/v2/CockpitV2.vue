@@ -19,6 +19,7 @@ const player = crypto.randomUUID()
 const message = ref('')
 const origin = ref('')
 const destination = ref('')
+const weatherLocation = ref('')
 const device = ref<NonNullable<V2['LocationContext-Input']>['device']>(null)
 const locating = ref(false)
 const locationNotice = ref('')
@@ -84,9 +85,14 @@ const steps = computed(() => response.value?.execution?.outcomes.map((outcome, i
 })) ?? [])
 const unexecutedOperation = computed(() => {
   const operation = responseOperation.value
-  if (mapMode() !== 'dev' || !operation || response.value?.status !== 'success') return
-  const executed = steps.value.some(({ name, outcome }) => name === operation && outcome.status === 'succeeded')
-  return executed ? undefined : operationLabels[operation]
+  if (!operation || response.value?.status !== 'success') return
+  return steps.value.some(({ name }) => name === operation) ? undefined : operationLabels[operation]
+})
+
+const responseLabel = computed(() => {
+  if (!response.value) return ''
+  return response.value.status === 'success' && !steps.value.length && mapMode() !== 'dev'
+    ? '已回复' : labels[response.value.status]
 })
 
 onMounted(() => {
@@ -110,7 +116,7 @@ function choose(index: number) {
 
 function locate() {
   if (!navigator.geolocation) {
-    locationNotice.value = '无法读取设备位置，可输入手动起点。'
+    locationNotice.value = '无法读取设备位置。可填写路线起点或天气查询地点。'
     return
   }
   locating.value = true
@@ -121,12 +127,20 @@ function locate() {
       captured_at: new Date(timestamp).toISOString(), accuracy_m: coords.accuracy,
     }
     locating.value = false
-    locationNotice.value = '已取得设备位置，供下一条指令使用。'
+    locationNotice.value = '已授权设备定位，5 分钟内可用于本会话。'
   }, error => {
     device.value = { status: 'unavailable', reason: error.code === 1 ? 'permission_denied' : error.code === 3 ? 'timeout' : 'unavailable' }
     locating.value = false
-    locationNotice.value = '未取得设备位置，可输入手动起点。'
+    locationNotice.value = '未取得设备位置。可填写路线起点或天气查询地点。'
   }, { timeout: 6000, maximumAge: 0 })
+}
+
+function weatherQuery(useManualOrigin = false) {
+  if (useManualOrigin) {
+    return submit('以我填写的手动路线起点为天气查询地点。', { operation: 'get_weather' })
+  }
+  const place = weatherLocation.value.trim()
+  return submit(place ? `查询这个地点的天气：${place}` : '查询当前位置的天气', { operation: 'get_weather' })
 }
 
 async function consume(result: Result) {
@@ -176,11 +190,15 @@ async function submit(text: string, options: { fromEditor?: boolean; operation?:
     recordingId.value = undefined
   }
   const requestId = crypto.randomUUID()
+  const cached = device.value
+  if (cached?.status === 'available' && Date.now() - Date.parse(cached.captured_at) > 5 * 60 * 1000) {
+    device.value = null
+    locationNotice.value = '设备位置已过期，请重新定位或填写查询地点。'
+  }
   const location = device.value || origin.value.trim() ? {
     device: device.value, manual_origin: origin.value.trim() ? { kind: 'address' as const, text: origin.value.trim(), city_hint: null } : null,
   } : null
-  device.value = null
-  if (location?.device?.status === 'available') locationNotice.value = ''
+  if (options.operation === 'get_weather') weather.value = undefined
   const turn = { text: query, reply: undefined as string | undefined, status: undefined as string | undefined }
   turns.value = [...turns.value.slice(-19), turn]
   const entry = turns.value[turns.value.length - 1]
@@ -281,9 +299,9 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
           </div>
         </section>
         <section class="s2-card s2-business" aria-labelledby="s2-business">
-          <div class="s2-title"><h2 id="s2-business">执行结果</h2><span v-if="response && !unexecutedOperation" class="s2-tag" :data-status="response.status">{{ labels[response.status] }}</span></div>
+          <div class="s2-title"><h2 id="s2-business">执行结果</h2><span v-if="response && !unexecutedOperation" class="s2-tag" :data-status="response.status">{{ responseLabel }}</span></div>
           <p v-if="failure || response?.error" class="s2-error" role="status">{{ failure || response?.error?.message }}</p>
-          <p v-if="unexecutedOperation && !failure" class="s2-empty" role="status">当前 Mock 模式未执行{{ unexecutedOperation }}</p>
+          <p v-if="unexecutedOperation && !failure" class="s2-empty" role="status">{{ mapMode() === 'dev' ? '当前 Mock 模式未执行' : '本轮未执行' }}{{ unexecutedOperation }}</p>
           <p v-else-if="!steps.length && !failure" class="s2-empty">{{ response ? '本轮无工具结果' : '等待指令' }}</p>
           <div v-for="{ outcome, name } in steps" :key="outcome.call_id" class="s2-step">
             <div class="s2-title"><strong>{{ tools[name ?? ''] ?? name }}</strong><small>{{ stepLabels[outcome.status] }}</small></div>
@@ -320,10 +338,12 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
         </section>
 
         <section class="s2-card s2-weather" aria-labelledby="s2-weather">
-          <div class="s2-title"><h2 id="s2-weather">天气</h2><button type="button" :disabled="pending" @click="submit('查询当前位置的天气', { operation: 'get_weather' })">查询</button></div>
+          <div class="s2-title"><h2 id="s2-weather">天气</h2><button type="button" :disabled="pending" @click="weatherQuery()">查询</button></div>
+          <label>天气地点<input v-model="weatherLocation" maxlength="100" placeholder="输入城市或地址，留空使用设备定位" /></label>
+          <button v-if="origin.trim()" type="button" :disabled="pending" @click="weatherQuery(true)">查询手动起点天气</button>
           <template v-if="weather"><strong>{{ weather.temperature_c }}°C</strong>
             <p>{{ weather.name }} · {{ conditions[weather.condition] }}</p>
-            <small>{{ weather.provenance.source === 'fixture' ? '固定 Mock' : weather.provenance.provider }} · {{ new Date(weather.provenance.observed_at).toLocaleTimeString() }}</small>
+            <small>最近一次观测 · {{ weather.provenance.source === 'fixture' ? '固定 Mock' : weather.provenance.provider }} · {{ new Date(weather.provenance.observed_at).toLocaleTimeString() }}</small>
           </template>
           <p v-else class="s2-empty">暂无天气观测</p>
         </section>
