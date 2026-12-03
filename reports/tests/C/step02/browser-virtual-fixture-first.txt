@@ -1,0 +1,104 @@
+$ PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [3047]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+[WebServer] (node:3056) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:3069) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:3089) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:57898 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓   1 tests/integration/cockpit-fixtures.spec.ts:12:1 › fixture only: partial outcomes, audit details and unknown tokens (452ms)
+  ✓   2 tests/integration/cockpit-fixtures.spec.ts:31:1 › fixture only: WebSocket beats initial GET and new connection accepts a lower version (2.1s)
+[WebServer] INFO:     127.0.0.1:57934 - "WebSocket /ws/v2/events?session_id=3e90e1e6-f3c2-46a1-8c38-3ab5e6b5c140" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:57948 - "WebSocket /ws/v2/events?session_id=f704e028-2cc7-4493-9dbe-e627ad8dfc56" [accepted]
+[WebServer] INFO:     connection open
+  ✓   3 tests/integration/cockpit-v2.spec.ts:9:1 › v2 real HTTP/runtime/WS: two tabs, relative audio-independent path and both layouts (947ms)
+[WebServer] INFO:     127.0.0.1:58012 - "WebSocket /ws/v2/events?session_id=b22be403-56c7-4c04-b164-81d8b0e5e2a7" [accepted]
+[WebServer] INFO:     connection open
+  ✓   4 tests/integration/cockpit-v2.spec.ts:33:1 › v2 audio: search result fixture, real control endpoint, asset, player and server receipt (696ms)
+[WebServer] INFO:     127.0.0.1:46536 - "WebSocket /ws/v2/events?session_id=49ab84ec-49f1-4333-bca8-3b912bfa90ec" [accepted]
+[WebServer] INFO:     connection open
+  ✓   5 tests/integration/cockpit-v2.spec.ts:59:1 › v2 mocked microphone denial permits text fallback (329ms)
+[WebServer] INFO:     127.0.0.1:46588 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:46616 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓   6 tests/integration/cockpit.spec.ts:26:1 › real chat request persists state and a second tab receives the WebSocket update (4.5s)
+[WebServer] INFO:     127.0.0.1:46706 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:46738 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓   7 tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs (2.4s)
+[WebServer] INFO:     127.0.0.1:46820 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓   8 tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media (329ms)
+[WebServer] INFO:     127.0.0.1:46870 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓   9 tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session (451ms)
+(node:3838) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:46944 - "WebSocket /ws/v2/events?session_id=de94cd11-5681-4c92-b561-36be96827672" [accepted]
+[WebServer] INFO:     connection open
+  ✘  10 tests/integration/cockpit-v2-speech-fixture.spec.ts:8:1 › captures browser audio bytes and sends edited fixture transcription through v2 Runtime (879ms)
+
+
+  1) tests/integration/cockpit-v2-speech-fixture.spec.ts:8:1 › captures browser audio bytes and sends edited fixture transcription through v2 Runtime
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 1000
+    Received:   726
+
+      13 |     const session = metadata.match(/"session_id":"([\w-]+)"/)?.[1]
+      14 |     const recording = metadata.match(/"recording_id":"([\w-]+)"/)?.[1]
+    > 15 |     expect(bytes.length).toBeGreaterThan(1000)
+         |                          ^
+      16 |     expect(metadata).toContain('audio/webm')
+      17 |     expect(session && recording).toBeTruthy()
+      18 |     received = true
+        at /workspace/DriveMind/frontend/tests/integration/cockpit-v2-speech-fixture.spec.ts:15:26
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('识别置信度较低，请核对转写。')
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('识别置信度较低，请核对转写。') with timeout 5000ms
+      - waiting for getByText('识别置信度较低，请核对转写。')
+      - Test ended.
+
+
+      29 |   await page.waitForTimeout(400)
+      30 |   await page.getByRole('button', { name: '完成录音' }).click()
+    > 31 |   await expect(page.getByText('识别置信度较低，请核对转写。')).toBeVisible()
+         |                                                  ^
+      32 |   expect(received).toBe(true)
+      33 |   await page.getByLabel('编辑语音转写').fill('将主驾驶空调调到24度')
+      34 |   const reply = page.waitForResponse(response => response.url().endsWith('/api/v2/chat'))
+        at /workspace/DriveMind/frontend/tests/integration/cockpit-v2-speech-fixture.spec.ts:31:50
+
+    Error Context: test-results/cockpit-v2-speech-fixture--ec5d5-cription-through-v2-Runtime/error-context.md
+
+  1 failed
+    tests/integration/cockpit-v2-speech-fixture.spec.ts:8:1 › captures browser audio bytes and sends edited fixture transcription through v2 Runtime
+  9 passed (16.8s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+Exit status: 1

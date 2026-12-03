@@ -18,9 +18,13 @@ export default defineConfig({
   },
   webServer: [
     {
-      command: `"${python}" -m uvicorn backend.main:app --host 127.0.0.1 --port 18765`,
+      command: `"${python}" -m uvicorn evaluation_adapter.workbench:create_workbench --factory --host 127.0.0.1 --port 18765`,
       cwd: root,
-      env: { MODEL_ADAPTER: 'mock', MODEL_NAME: 'drivemind-mock' },
+      env: {
+        MODEL_ADAPTER: 'mock', MODEL_NAME: 'drivemind-mock',
+        DRIVEMIND_V2_MODE: 'dev', DRIVEMIND_V2_DOMAIN_PROFILE: 'step2_extension',
+        SPEECH_OPENAI_API_KEY: '',
+      },
       url: `${backend}/api/v1/health`,
     },
     {

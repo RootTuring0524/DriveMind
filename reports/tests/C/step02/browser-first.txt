@@ -1,0 +1,55 @@
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [1979]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+[WebServer] (node:1986) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:1999) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 9 tests using 1 worker
+
+(node:2018) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] INFO:     127.0.0.1:33086 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  1 tests/integration/cockpit-fixtures.spec.ts:12:1 › fixture only: partial outcomes, audit details and unknown tokens (500ms)
+  ✓  2 tests/integration/cockpit-fixtures.spec.ts:31:1 › fixture only: WebSocket beats initial GET and new connection accepts a lower version (2.1s)
+[WebServer] INFO:     127.0.0.1:33136 - "WebSocket /ws/v2/events?session_id=6e92ddce-863d-4409-9b7e-09a79c4216b4" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:33152 - "WebSocket /ws/v2/events?session_id=12238986-60da-4f65-8726-c5d582582e9d" [accepted]
+[WebServer] INFO:     connection open
+  ✓  3 tests/integration/cockpit-v2.spec.ts:9:1 › v2 real HTTP/runtime/WS: two tabs, relative audio-independent path and both layouts (901ms)
+[WebServer] INFO:     127.0.0.1:33188 - "WebSocket /ws/v2/events?session_id=fac3565c-b40a-480e-bdce-ec22556b0576" [accepted]
+[WebServer] INFO:     connection open
+  ✓  4 tests/integration/cockpit-v2.spec.ts:33:1 › v2 audio: search result fixture, real control endpoint, asset, player and server receipt (729ms)
+[WebServer] INFO:     127.0.0.1:33224 - "WebSocket /ws/v2/events?session_id=c0adc39a-5e1c-4405-9a93-bd4a8b977dec" [accepted]
+[WebServer] INFO:     connection open
+  ✓  5 tests/integration/cockpit-v2.spec.ts:59:1 › v2 mocked microphone denial permits text fallback (354ms)
+[WebServer] INFO:     127.0.0.1:33274 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:33292 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  6 tests/integration/cockpit.spec.ts:26:1 › real chat request persists state and a second tab receives the WebSocket update (4.5s)
+[WebServer] INFO:     127.0.0.1:52650 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:52674 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  7 tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs (2.4s)
+[WebServer] INFO:     127.0.0.1:52750 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  8 tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media (340ms)
+[WebServer] INFO:     127.0.0.1:52796 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  9 tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session (497ms)
+
+  9 passed (15.6s)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

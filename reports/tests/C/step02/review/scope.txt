@@ -1,0 +1,35 @@
+UTC start: 2026-12-03T02:37:23Z
+Commit: fc2cd814e2c188bf7c9c14c0913d0b48aa4009f6
+Working tree status (empty means clean):
+Command: /tmp/drivemind-c-review/scope
+backend/speech/asr.py
+backend/speech/config.py
+backend/speech/dashscope.py
+backend/speech/provider.py
+backend/speech/tts.py
+evaluation_adapter/step02-backend.env.example
+evaluation_adapter/workbench.py
+frontend/src/services/speech.ts
+frontend/src/v2/CockpitV2.vue
+frontend/src/v2/ResultCard.vue
+frontend/src/v2/RoutePlot.vue
+frontend/src/v2/amap.ts
+frontend/src/v2/cockpit-v2.css
+frontend/src/v2/connection.ts
+frontend/src/v2/music.ts
+frontend/step02-public.env.example
+frontend/tests/fixtures/cloud-tts-tone.mp3
+frontend/tests/integration/cockpit-v2-review.spec.ts
+frontend/tests/integration/cockpit-v2.spec.ts
+management/requests/changes/S2-C-SPEECH-ASSEMBLY.md
+management/steps/step_02/C_ACCEPTANCE_RUNBOOK.md
+tests/e2e/test_step02_c_speech_review.py
+d558645a15c9f5cfb64c734871ee17b4bff2b6d9493577e8bded105863c332df  benchmark/datasets/step02-base3.jsonl
+e95761a0e47c588de612d5154068bc5e765a3b13a131e8d6caef1dfd5a4e95bb  reports/benchmark/raw/step02/base3-dev.jsonl
+5b7eb84e75182a43eda423768c7a3d0b429d72f24d688e5973773e4e39962624  reports/benchmark/raw/step02/base3-contest.jsonl
+.env
+frontend/.env.local
+Frozen contracts, protected paths, evidence provenance and credential pattern checks passed.
+
+Exit status: 0
+UTC end: 2026-12-03T02:37:23Z
