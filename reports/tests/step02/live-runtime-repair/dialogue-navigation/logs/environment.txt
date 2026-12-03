@@ -1,0 +1,44 @@
+UTC start: 2026-12-03T08:36:07Z
+Commit: 96f2566a4226c5414452d8faa8d9d62ddde93340
+Git status (empty means clean):
+Command: /work/environment
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+VERSION="13 (trixie)"
+VERSION_CODENAME=trixie
+DEBIAN_VERSION_FULL=13.7
+ID=debian
+HOME_URL="https://www.debian.org/"
+SUPPORT_URL="https://www.debian.org/support"
+BUG_REPORT_URL="https://bugs.debian.org/"
+Linux 6.18.64 x86_64
+Python 3.12.14
+v24.22.3
+11.19.1
+git version 2.47.3
+Chromium 156.0.8078.114 built on Debian GNU/Linux 13 (trixie)
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
+chromium	156.0.8078.114-1~deb13u1
+ffmpeg	7:7.1.5-0+deb13u1
+No broken requirements found.
+f50159fad3f4319868eb38717b91d55843c41e9803014c8de05e116a6d0bcfdc  .python-version
+584f19ccde29925286e32f566a2aa06c89efb4e2eb2bb2fc9ea5d56e2d190ac4  .node-version
+e4221ba8bfd41d176720cceed83a502490c202318fda63d52ad6f2a84c9606cb  requirements.lock.txt
+e05a9c803582c6f1428826d2d01538a52e3eecf4932bd0518372b664196e5067  frontend/package-lock.json
+d558645a15c9f5cfb64c734871ee17b4bff2b6d9493577e8bded105863c332df  benchmark/datasets/step02-base3.jsonl
+e95761a0e47c588de612d5154068bc5e765a3b13a131e8d6caef1dfd5a4e95bb  reports/benchmark/raw/step02/base3-dev.jsonl
+MODEL_API_KEY: absent
+AMAP_WEB_SERVICE_KEY: absent
+AMAP_JS_API_KEY: absent
+AMAP_JS_SECURITY_CODE: absent
+SPEECH_OPENAI_API_KEY: absent
+SPEECH_ASR_API_KEY: absent
+SPEECH_TTS_API_KEY: absent
+Network interfaces during validation: ['lo']
+Clean worktree and frozen artifact bytes verified.
+
+Exit status: 0
+Duration ms: 903
+UTC end: 2026-12-03T08:36:08Z
