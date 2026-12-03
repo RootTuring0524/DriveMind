@@ -348,3 +348,31 @@ def test_live_energy_enrichment_is_bounded_and_unrouted_candidates_remain_unknow
         assert [item.driving_m for item in result.items] == [600, 300, None, None, None]
         assert all(item.available_spaces is None and item.price_minor is None for item in result.items)
     asyncio.run(scenario())
+
+
+def test_live_weather_uses_district_code_from_uniquely_resolved_address():
+    calls = []
+
+    class AMapFixture:
+        async def get_json(self, path, *, params, profile, grant):
+            calls.append((path, params))
+            if path == "/v3/geocode/geo":
+                return {"status": "1", "geocodes": [{
+                    "formatted_address": "测试城市东城区", "location": "116.40,39.90", "adcode": "110101",
+                }]}
+            assert path == "/v3/weather/weatherInfo"
+            assert params["city"] == "110101"
+            return {"status": "1", "lives": [{
+                "city": "东城区", "weather": "晴", "temperature": "8", "reporttime": "2026-12-02 10:00:00",
+            }]}
+
+    async def scenario():
+        service = TravelServices(transport=AMapFixture(), api_key="fixture", now=lambda: NOW)
+        answer = await execute(
+            service, "get_weather", {"location": {"kind": "address", "text": "测试城市东城区"}},
+            mode=RunMode.LIVE, grant=GRANT,
+        )
+        assert (answer.name, answer.temperature_c, answer.provenance.source) == ("东城区", 8, "live")
+        assert [path for path, _ in calls] == ["/v3/geocode/geo", "/v3/weather/weatherInfo"]
+
+    asyncio.run(scenario())

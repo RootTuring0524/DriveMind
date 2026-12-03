@@ -12,6 +12,7 @@ import ssl
 import httpx
 
 from backend.services.errors import ServiceError
+from backend.upstream import amap_transport, upstream_proxy
 from contracts.v2.core import ErrorCode, ExecutionProfile, RunMode, ServiceGrant
 
 
@@ -106,12 +107,8 @@ class AMapTransport:
         self._max_concurrency = max_concurrency
         self._retry = retry_read_once
         self._resolver = resolver if resolver is not None else _system_resolver
-        self._transport = transport if transport is not None else httpx.AsyncHTTPTransport(
-            verify=True,
-            trust_env=False,
-            retries=0,
-            limits=httpx.Limits(max_connections=max_concurrency, max_keepalive_connections=0),
-        )
+        self._proxy = upstream_proxy()
+        self._transport = transport if transport is not None else amap_transport(self._proxy, max_concurrency)
         self._arrivals: deque[float] = deque()
         self._in_flight = 0
 
@@ -183,7 +180,7 @@ class AMapTransport:
                     raise ServiceError(ErrorCode.PROVIDER_ERROR)
                 address = next((value for value in addresses if value.version == 4), addresses[0])
                 request = httpx.Request(
-                    "GET", httpx.URL(scheme="https", host=str(address), path=path),
+                    "GET", httpx.URL(scheme="https", host=AMAP_HOST if self._proxy else str(address), path=path),
                     params=params,
                     headers={"Host": AMAP_HOST, "Accept": "application/json", "Accept-Encoding": "identity"},
                     extensions={
@@ -192,8 +189,8 @@ class AMapTransport:
                         "trace": _redact_transport_trace,
                     },
                 )
-                # A numeric origin pins the validated connection address for TLS, while the
-                # Host header and SNI preserve hostname routing and certificate verification.
+                # Direct connections pin the checked IP. A configured public egress proxy
+                # enforces destination policy itself and receives the fixed vendor authority.
                 # Calling the transport directly avoids AsyncClient INFO logging of query keys.
                 response = await self._transport.handle_async_request(request)
                 received_headers = True

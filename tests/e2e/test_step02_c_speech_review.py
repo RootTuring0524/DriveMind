@@ -371,3 +371,18 @@ def test_real_http_and_ws_use_registered_playback_and_deny_replays():
             assert wrong.value.code == 1008
         control["session_id"] = str(session)
         assert web.post("/api/v2/speech/playback/control", json=control).status_code == 204
+
+
+def test_dashscope_opt_in_uses_configured_proxy_without_disabling_tls(monkeypatch):
+    import ssl
+
+    monkeypatch.setenv("DRIVEMIND_UPSTREAM_HTTPS_PROXY", "http://relay.example:8080")
+
+    def connect(endpoint, **options):
+        assert endpoint == ENDPOINT
+        assert options["proxy"] == "http://relay.example:8080"
+        assert options["ssl"].verify_mode == ssl.CERT_REQUIRED
+        assert options["ssl"].check_hostname
+        return object()
+
+    assert ParaformerTranscriber("fixture-server-key", connector=connect).connection() is not None

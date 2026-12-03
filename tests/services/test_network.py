@@ -265,3 +265,26 @@ async def test_transient_dns_retry_and_connection_concurrency():
             proceed.set()
             assert await first == {"status": "1"}
     assert resolutions == [AMAP_HOST, AMAP_HOST]
+
+
+async def test_opt_in_amap_relay_uses_fixed_authority_and_still_rejects_private_dns(monkeypatch):
+    monkeypatch.setenv("DRIVEMIND_UPSTREAM_HTTPS_PROXY", "http://relay.example:8080")
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        assert request.url.host == AMAP_HOST and request.headers["Host"] == AMAP_HOST
+        assert request.extensions["sni_hostname"] == AMAP_HOST
+        return httpx.Response(200, json={"status": "1"})
+
+    async with AMapTransport(resolver=public_dns, transport=httpx.MockTransport(handler)) as service:
+        assert await read(service) == {"status": "1"}
+
+    async def private_dns(_host):
+        return ["8.8.4.4", "10.18.0.2"]
+
+    async with AMapTransport(resolver=private_dns, transport=httpx.MockTransport(handler)) as service:
+        with pytest.raises(ServiceError) as caught:
+            await read(service)
+    assert caught.value.code == ErrorCode.PROVIDER_ERROR
+    assert len(calls) == 1

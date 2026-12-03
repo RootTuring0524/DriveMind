@@ -4,8 +4,7 @@ import asyncio
 import json
 from uuid import uuid4
 
-import httpx
-
+from backend.upstream import upstream_client
 from backend.bootstrap_v2 import RuntimeConfigV2
 from backend.providers.v2 import CompletionGateway, OpenAICompatibleCompletion, ProviderFailure, TurnEvidence
 from contracts.v2.core import RunMode
@@ -22,7 +21,7 @@ async def check() -> int:
         print("未执行商业探测。请显式选择 contest 或 live。")
         return 2
     evidence = TurnEvidence(uuid4())
-    async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as client:
+    async with upstream_client() as client:
         gateway = CompletionGateway(config.model, OpenAICompatibleCompletion(config.model, client))
         error = None
         try:

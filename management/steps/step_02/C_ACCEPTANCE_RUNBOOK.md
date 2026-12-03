@@ -45,6 +45,8 @@ Linux 对应使用 `.venv/bin/python` 和 `sh scripts/setup.sh`。旧 `backend.m
 
 如确需用 HTTPS 域名验收，将 `DRIVEMIND_PUBLIC_ORIGIN` 配成完整同源 HTTPS（无需末尾斜线），由本机受控反向代理将同源 HTTP 与 WebSocket 转发到回环 8765，保留原始 Host。后端不采信转发身份头。安全码、Web Key、模型与语音 Key 不得进入 `VITE_*`、Git 或日志。仅 JS Key 可交给浏览器。
 
+如验收网络要求代理，设置服务端 `DRIVEMIND_UPSTREAM_HTTPS_PROXY` 为运营方可信的公网出站代理，TLS 使用系统信任链。代理应拒绝连接内网与受保护网络。Linux 托管环境可在启动前执行 `export DRIVEMIND_UPSTREAM_HTTPS_PROXY="$HTTPS_PROXY"`。当前选项为空时使用原直连模式，高德继续连接经过公网校验的固定 IP。代理模式仍先校验公网 DNS，向代理提交固定的高德域名和允许路径，由代理负责最终路由。浏览器 SDK 使用浏览器自身的网络设置。代理认证和 API 密钥仅由服务端读取。
+
 ## 自动化回归
 
 ```powershell

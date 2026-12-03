@@ -1,8 +1,7 @@
 """Compose the Step 2 Runtime, Guard, simulator and business ports."""
 from contextlib import asynccontextmanager
 
-import httpx
-
+from backend.upstream import upstream_client
 from backend.agent.runtime_v2 import RuntimePorts
 from backend.agent.scheduling_v2 import ExecutionBindings
 from backend.api.v2_ports import SandboxInstance, V2Ports
@@ -52,7 +51,7 @@ def assembly_ports(
                 raise
             return clip.asset.mime_type, clip.content
 
-        async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as model_http:
+        async with upstream_client() as model_http:
             async def allocate(sandbox, initial):
                 isolated = Simulator(testing=True)
                 if initial is not None:

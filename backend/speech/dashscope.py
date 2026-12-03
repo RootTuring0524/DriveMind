@@ -5,12 +5,14 @@ import json
 import logging
 import os
 import re
+import ssl
 from uuid import uuid4
 
 from websockets.asyncio.client import connect
 from websockets.exceptions import InvalidStatus, WebSocketException
 
 from backend.speech.provider import AudioClip, Transcription
+from backend.upstream import upstream_proxy
 from contracts.v2.events import MAX_AUDIO_BYTES, MAX_AUDIO_MS, AudioUpload
 
 LOGGER = logging.getLogger(__name__)
@@ -94,8 +96,10 @@ class _Provider:
         LOGGER.warning("DashScope speech failed at %s (%s, HTTP status=%s)", stage, type(error).__name__, status)
 
     def connection(self):
+        proxy = upstream_proxy()
+        tls = {"ssl": ssl.create_default_context()} if proxy else {}
         return self._connect(ENDPOINT, additional_headers={"Authorization": f"Bearer {self._key}"},
-                             open_timeout=6, close_timeout=1, max_size=MAX_SYNTHESIS_BYTES, proxy=None)
+                             open_timeout=6, close_timeout=1, max_size=MAX_SYNTHESIS_BYTES, proxy=proxy, **tls)
 
 
 class ParaformerTranscriber(_Provider):

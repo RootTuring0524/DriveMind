@@ -28,6 +28,7 @@ from backend.services.maps.js_proxy import AMapJSProxy, valid_amap_key
 from backend.services.network import AMapTransport
 from backend.speech.asr import SpeechAdapter
 from backend.speech.config import speech_providers
+from backend.upstream import upstream_client, upstream_proxy
 from backend.step02_auth import CockpitIdentity, LOGIN_AGE, TOKEN_COOKIE, denied
 from contracts.v2.context import ActorRole
 from contracts.v2.core import ErrorCode, RunMode, ServiceGrant
@@ -126,7 +127,7 @@ def create_host(settings: HostSettings | None = None, *, testing: bool = False, 
     @asynccontextmanager
     async def port_factory(legacy, profile):
         async with AsyncExitStack() as stack:
-            client = await stack.enter_async_context(httpx.AsyncClient(follow_redirects=False, trust_env=False))
+            client = await stack.enter_async_context(upstream_client())
             speech = configured_speech(settings, client)
             stack.push_async_callback(speech.close)
             travel = grant = proxy = None
@@ -232,10 +233,11 @@ def main():
     args = parser.parse_args()
     try:
         settings = HostSettings.from_environment()
+        upstream_proxy()
         app = create_host(settings)
         # These constructors validate configuration without sending upstream requests.
         async def check_speech():
-            async with httpx.AsyncClient(trust_env=False) as client:
+            async with upstream_client() as client:
                 configured_speech(settings, client)
 
         asyncio.run(check_speech())

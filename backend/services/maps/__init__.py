@@ -200,6 +200,12 @@ class TravelServices:
             if not routes:
                 raise ServiceError(ErrorCode.NO_ROUTE)
             return RouteOptions(kind="route_options", routes=routes)
+        if name == "get_weather" and isinstance(provider, AMapProvider):
+            selector = arguments.location
+            if isinstance(selector, ManualOrigin) and location is not None:
+                selector = location.manual_origin
+            if isinstance(selector, AddressQuery):
+                return await provider.address_weather(selector)
         point = await self._point(arguments.location, provider, profile, session_id, location)
         if name == "get_weather":
             return await provider.weather(point)

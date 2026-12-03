@@ -7,6 +7,7 @@ import httpx
 
 from backend.api.v2_ports import PortError
 from backend.services.network import _public_address, _redact_transport_trace, _system_resolver
+from backend.upstream import amap_transport, upstream_proxy
 from contracts.v2.core import ErrorCode
 
 _UPSTREAMS = {"/v4/map/styles": "webapi.amap.com", "/v3/vectormap": "fmap01.amap.com"}
@@ -30,9 +31,8 @@ class AMapJSProxy:
         self._code = security_code
         self._origin = origin
         self._resolver = resolver
-        self._transport = transport if transport is not None else httpx.AsyncHTTPTransport(
-            verify=True, trust_env=False, retries=0, limits=httpx.Limits(max_connections=12, max_keepalive_connections=0),
-        )
+        self._proxy = upstream_proxy()
+        self._transport = transport if transport is not None else amap_transport(self._proxy, 12)
         self._active = 0
 
     async def aclose(self):
@@ -61,11 +61,10 @@ class AMapJSProxy:
                     raise ValueError("No public addresses")
                 address = next((value for value in addresses if value.version == 4), addresses[0])
                 request = httpx.Request(
-                    "GET", httpx.URL(scheme="https", host=str(address), path=path), params=selected,
+                    "GET", httpx.URL(scheme="https", host=host if self._proxy else str(address), path=path), params=selected,
                     headers={"Host": host, "Accept-Encoding": "identity", "Referer": self._origin + "/"},
                     extensions={"sni_hostname": host, "trace": _redact_transport_trace},
                 )
-                # Numeric origin pins the validated address. TLS still verifies the AMap hostname.
                 response = await self._transport.handle_async_request(request)
                 try:
                     return await self._body(response)
