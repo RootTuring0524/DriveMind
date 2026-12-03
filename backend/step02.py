@@ -132,7 +132,9 @@ def create_host(settings: HostSettings | None = None, *, testing: bool = False, 
             stack.push_async_callback(speech.close)
             travel = grant = proxy = None
             if mode == RunMode.LIVE:
-                amap = await stack.enter_async_context(AMapTransport())
+                # Reserve one bounded attempt for public DNS and the proxy's TLS handshake.
+                amap_options = {"timeout_seconds": 9.0, "retry_read_once": False} if upstream_proxy() else {}
+                amap = await stack.enter_async_context(AMapTransport(**amap_options))
                 travel = TravelServices(transport=amap, api_key=settings.amap_web_key)
                 grant = ServiceGrant(provider=AMAP_PROVIDER, https_hosts=(AMAP_HOST,))
                 proxy = AMapJSProxy(settings.amap_js_key, settings.amap_security_code, settings.origin)
