@@ -103,3 +103,19 @@ A 用内部中断原因将历史任务记录为未完成，沿用冻结历史字
 [原始失败、命令与通过证据](../../../reports/tests/A/step02/ab-interface-fixes/README.md) · [Mock 原始报告](../../../reports/tests/A/step02/ab-interface-fixes/step01-mock.json)
 
 本轮为 A+B 专项验证。真实商业模型、真实高德、Windows 与 C 正式接线仍留待最终验收，商业音乐授权仍待负责人决定。冻结合约、B/C 归属内容、共享 CI 及锁文件、正式验收状态保持原样。
+
+## 2026-12-03 · A4 正式装配与非阻塞三方联调
+
+按负责人授权从 `4614f440dfb41bbfaaf526dc67be2023bbb9dd4f` 建立 `feature/step02-final-integration`。核对 PR #14–#17 均已合入 `integration/step-02`，基线 CI 47022992193 成功。干净工作区验证的实现提交为 `6eb3006196b8fdc0a65c3e34280cbe87655feece`。[基线 CI](https://github.com/RootTuring0524/DriveMind/actions/runs/47022992193)
+
+| 交付 | 改动及边界 |
+| --- | --- |
+| 统一入口与身份 | `python -m backend.step02` 提供正式同源前端、HTTP 和 WS。服务器根据操作员或只读观察员凭据签发独立登录、绑定标签页 UUID；请求中的角色、转发头和裸 UUID 不授予权限。V2 车写仍经原 DriveGuard 和 Simulator 版本锁。dev 固定 Mock；contest 连接配置的模型、保持固定行业业务；live 启用已授权高德和明确配置的语音。回环工作台保留原入口。 |
+| 三方装配 | 把 C 工作台原有 A/B 端口组装提取到 `backend/assembly_v2.py`，正式主机与原评测入口复用。正式非 live 评测要求身份绑定的沙盒，隔离重置、Context、账本和车况。live 禁止该入口及 旧版 v1 入口。真实服务端换流和两种分辨率经生产构建、真实套接字和 Chromium 检查。 |
+| 语音 | C 服务只接受可信 Runtime 发出并登记的播报。编辑转写消费本会话的有效录音权限；新增获准二进制取音频入口、严格的参数形状、会话校验、断线取消和注销释放。C 原 ASR/TTS Provider 保留，浏览器从主机取得明确模式。新增字段、事件及错误枚举为零。 |
+| 高德与音乐 | B 高德 Web 服务由正式 live 主机传入白名单授权与 Web Key。A4 的同源代理只发官方样式、矢量底图固定 HTTPS 请求，校验 DNS 公网地址并固定连接，拦截重定向、危险参数、脚本类型和密钥反射。C 地图沿用原 JS SDK 适配。真实地理编码、路线与天气的 wire 请求由替身检查，商业音乐授权待决；固定模式使用原合成音乐及实际回执。 |
+| 跨归属说明 | 修改 C 语音、座舱与其 Playwright 接线以绑定同一个可信主机。共享装配重用 B 地图/音乐/车辆业务，原 B 工具、Guard、Simulator、依赖锁及 CI 配置保持原样。 |
+
+实际执行 581 项 Pytest、16 项 Chromium、35 项 A4+A/B 定向回归、Step 1 Mock 25/25、冻结及构建检查。补跑此前 GitHub 环境缺工具的 WAV、WebM、Ogg 三项，均实际通过。Linux 正式 CLI 完成启动、身份拒绝、授权、生产页面和有序退出。base3 dev 为 7/16，原 16 项数据和 9 项失败保留。[原始日志](../../../reports/tests/A/step02/final-integration/README.md)
+
+**NOT_RUN**：真实模型 benchmark/真实 Token，真实高德 JS 底图及线上接口，Windows 实际录音、播报和打断，真实云 ASR/TTS。代理实际 SDK 参数兼容性需用授权真实域名和 Key 验证。当前认证用于单进程、单车集中验收，运行实例重启后登录和会话失效。共享部署的持久身份与多车授权有独立部署要求。[集中验收手册](C_ACCEPTANCE_RUNBOOK.md)

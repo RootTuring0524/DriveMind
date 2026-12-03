@@ -1,0 +1,34 @@
+UTC start: 2026-12-03T03:13:02Z
+Commit: 6eb3006196b8fdc0a65c3e34280cbe87655feece
+Working tree status (empty means clean):
+Command: /tmp/drivemind-a4/scope
+d558645a15c9f5cfb64c734871ee17b4bff2b6d9493577e8bded105863c332df  benchmark/datasets/step02-base3.jsonl
+e95761a0e47c588de612d5154068bc5e765a3b13a131e8d6caef1dfd5a4e95bb  reports/benchmark/raw/step02/base3-dev.jsonl
+backend/api/v2.py
+backend/api/v2_ports.py
+backend/assembly_v2.py
+backend/main.py
+backend/services/maps/js_proxy.py
+backend/speech/asr.py
+backend/speech/tts.py
+backend/step02.py
+backend/step02_auth.py
+evaluation_adapter/adapter.py
+evaluation_adapter/step02-backend.env.example
+frontend/playwright.config.ts
+frontend/src/App.vue
+frontend/src/services/speech.ts
+frontend/src/v2/CockpitV2.vue
+frontend/src/v2/RoutePlot.vue
+frontend/src/v2/amap.ts
+frontend/src/v2/connection.ts
+frontend/src/v2/host.ts
+frontend/tests/integration/cockpit-v2-final.spec.ts
+management/requests/changes/S2-C-SPEECH-ASSEMBLY.md
+management/steps/step_02/C_ACCEPTANCE_RUNBOOK.md
+tests/e2e/step02_browser_host.py
+tests/e2e/test_step02_final.py
+Frozen files, datasets, protected paths and added-line credential patterns: passed.
+
+Exit: 0
+UTC end: 2026-12-03T03:13:02Z
