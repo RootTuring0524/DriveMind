@@ -440,7 +440,8 @@ def test_contest_has_real_model_adapter_but_cannot_enable_cloud_business(dist, m
         assert web.post("/api/v2/host/sandbox", json={"session_id": sid}).status_code == 200
 
 
-def test_amap_bootstrap_jsonp_has_fixed_upstream_and_validated_callback():
+@pytest.mark.parametrize("media_type", ["application/json", "application/octet-stream"])
+def test_amap_bootstrap_jsonp_has_fixed_upstream_and_validated_callback(media_type):
     from backend.api.v2_ports import PortError
 
     async def scenario():
@@ -455,16 +456,17 @@ def test_amap_bootstrap_jsonp_has_fixed_upstream_and_validated_callback():
             assert request.url.params["jscode"] == SECURITY
             assert request.url.params["appname"] == ORIGIN
             assert request.url.params["resolution"] == "1440*900"
-            return httpx.Response(200, json={"status": "1", "text": "</script>"})
+            return httpx.Response(200, json={"status": "1", "text": "</script>"},
+                                  headers={"content-type": media_type})
 
         proxy = AMapJSProxy(JS_KEY, SECURITY, ORIGIN, resolver=dns, transport=httpx.MockTransport(vendor))
         try:
             with pytest.raises(PortError):
                 await proxy.get("/v3/log/init", [("callback", "bad();alert")])
-            body, media_type = await proxy.get("/v3/log/init", [
+            body, returned_type = await proxy.get("/v3/log/init", [
                 ("callback", "AMap.loader"), ("appname", "http%3A%2F%2Funtrusted"), ("resolution", "1440*900"),
             ])
-            assert media_type == "application/javascript"
+            assert returned_type == "application/javascript"
             assert body.startswith(b"AMap.loader(") and b"</script>" not in body
             assert SECURITY.encode() not in body
         finally:

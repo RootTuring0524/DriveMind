@@ -86,7 +86,8 @@ class AMapJSProxy:
                 try:
                     body, mime = await self._body(response)
                     if path == _INIT_PATH:
-                        if mime != "application/json":
+                        # The SDK bootstrap sometimes labels its JSON as octet-stream.
+                        if mime not in {"application/json", "application/octet-stream"}:
                             raise ValueError("Unexpected AMap bootstrap type")
                         payload = json.loads(body)
                         if not isinstance(payload, dict):
@@ -96,7 +97,7 @@ class AMapJSProxy:
                             raise ValueError("Unsafe AMap bootstrap")
                         if callback:
                             return f"{callback}({encoded});".encode("ascii"), "application/javascript"
-                        return encoded.encode("ascii"), mime
+                        return encoded.encode("ascii"), "application/json"
                     return body, mime
                 finally:
                     await response.aclose()
