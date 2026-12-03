@@ -1,0 +1,34 @@
+UTC start: 2026-12-03T02:37:42Z
+Commit: fc2cd814e2c188bf7c9c14c0913d0b48aa4009f6
+Working tree status (empty means clean):
+Command: /tmp/drivemind-c-review/environment
+Operating system: Linux 6.18.64 x86_64 GNU/Linux
+Python 3.12.14
+v24.22.3
+11.19.1
+Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+ffprobe version 7.1.5-0+deb13u1 Copyright (c) 2007-2026 the FFmpeg developers
+WARNING: The directory '/home/agent/.cache/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+No broken requirements found.
+
+Remote refs:
+612f7bedb5aca3cf7b315c6519dd9000f83e007d	refs/heads/feature/step02-c-ui-benchmark
+dbaf55edf6f526b815a6d2576b001683c9a08f4a	refs/heads/integration/step-02
+29152503cceb18d5272dc827f35d8c15acdb054b	refs/heads/main
+
+Operator credential presence (names and booleans only):
+MODEL_API_KEY False
+AMAP_WEB_SERVICE_KEY False
+AMAP_JS_SECURITY_CODE False
+SPEECH_ASR_API_KEY False
+SPEECH_TTS_API_KEY False
+SPEECH_OPENAI_API_KEY False
+VITE_AMAP_JS_KEY False
+.env False
+frontend/.env.local False
+
+Official DashScope SDK source snapshot: ab09df304ccba3f3b56ce0ff303cdfa2591ff39a
+
+Exit status: 0
+UTC end: 2026-12-03T02:37:43Z

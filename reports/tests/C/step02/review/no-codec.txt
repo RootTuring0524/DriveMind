@@ -1,0 +1,15 @@
+UTC start: 2026-12-03T02:37:43Z
+Commit: fc2cd814e2c188bf7c9c14c0913d0b48aa4009f6
+Working tree status (empty means clean):
+Command: env SPEECH_FFMPEG=/tmp/drivemind-c-review/unavailable-ffmpeg SPEECH_FFPROBE=/tmp/drivemind-c-review/unavailable-ffprobe .venv/bin/python -m pytest -q tests/e2e/test_step02_c_speech_review.py
+.sss..........                                                           [100%]
+=============================== warnings summary ===============================
+tests/e2e/test_step02_c_speech_review.py:15
+  /workspace/DriveMind/tests/e2e/test_step02_c_speech_review.py:15: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+11 passed, 3 skipped, 1 warning in 0.80s
+
+Exit status: 0
+UTC end: 2026-12-03T02:37:44Z

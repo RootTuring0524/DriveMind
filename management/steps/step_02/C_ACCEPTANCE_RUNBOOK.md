@@ -10,7 +10,7 @@ py -3.12 --version
 node --version
 ffmpeg -version
 ffprobe -version
-pwsh -File scripts/setup.ps1
+powershell.exe -NoProfile -File scripts/setup.ps1
 Set-Location frontend
 npx.cmd playwright install chromium
 Set-Location ..
