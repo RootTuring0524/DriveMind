@@ -1,0 +1,12 @@
+
+Configuration-only mode=dev
+{"status": "configuration_valid", "mode": "dev", "domain": "step2_extension", "model": "mock", "playback": "local", "external_requests": 0}
+Exit status: 0
+
+Configuration-only mode=contest
+{"status": "configuration_valid", "mode": "contest", "domain": "step2_extension", "model": "deepseek", "playback": "local", "external_requests": 0}
+Exit status: 0
+
+Configuration-only mode=live
+{"status": "configuration_valid", "mode": "live", "domain": "step2_extension", "model": "deepseek", "playback": "dashscope", "external_requests": 0}
+Exit status: 0

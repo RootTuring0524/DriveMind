@@ -1,0 +1,29 @@
+2026-12-03T07:29:01Z
+https://api.deepseek.com/v1/models
+curl: (56) CONNECT tunnel failed, response 403
+proxy_CONNECT=403 upstream_HTTP=000
+curl_exit=56
+https://restapi.amap.com/v3/weather/weatherInfo
+curl: (56) CONNECT tunnel failed, response 403
+proxy_CONNECT=403 upstream_HTTP=000
+curl_exit=56
+https://webapi.amap.com/maps
+curl: (56) CONNECT tunnel failed, response 403
+proxy_CONNECT=403 upstream_HTTP=000
+curl_exit=56
+https://fmap01.amap.com/
+curl: (56) CONNECT tunnel failed, response 403
+proxy_CONNECT=403 upstream_HTTP=000
+curl_exit=56
+https://dashscope.aliyuncs.com/api-ws/v1/inference
+curl: (56) CONNECT tunnel failed, response 403
+proxy_CONNECT=403 upstream_HTTP=000
+curl_exit=56
+https://api-docs.deepseek.com/guides/thinking_mode
+curl: (56) CONNECT tunnel failed, response 403
+proxy_CONNECT=403 upstream_HTTP=000
+curl_exit=56
+https://www.alibabacloud.com/help/en/model-studio/
+curl: (56) CONNECT tunnel failed, response 403
+proxy_CONNECT=403 upstream_HTTP=000
+curl_exit=56
