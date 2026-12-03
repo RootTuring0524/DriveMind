@@ -44,3 +44,45 @@ test('formal host authenticates two tabs and syncs a real simulator stream reset
   await expect(page.getByLabel('座舱访问凭据')).toBeVisible()
   expect((await second.request.get(origin + '/api/v2/vehicle/state')).status()).toBe(403)
 })
+
+test('formal dev distinguishes unexecuted shortcuts from successful conversation and vehicle execution', async ({ page }) => {
+  await page.goto(origin + '/v2')
+  await page.getByLabel('座舱访问凭据').fill(operator)
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page.getByText('车况实时同步')).toBeVisible()
+
+  const results = page.getByRole('region', { name: '执行结果' })
+  const completed = results.getByText('已完成', { exact: true })
+  const noToolResult = results.getByText('本轮无工具结果', { exact: true })
+  const mockNotice = results.getByText(/当前 Mock 模式未执行/)
+  const controls = [
+    { button: page.getByRole('region', { name: '天气' }).getByRole('button', { name: '查询', exact: true }), operation: '天气查询' },
+    { button: page.getByRole('button', { name: '规划路线', exact: true }), operation: '路线规划' },
+    { button: page.getByRole('button', { name: '搜索音乐', exact: true }), operation: '音乐搜索' },
+  ]
+  await page.getByLabel('手动起点').fill('测试起点')
+  await page.getByLabel('目的地').fill('测试终点')
+  for (const { button, operation } of controls) {
+    const response = page.waitForResponse(item => item.url().endsWith('/api/v2/chat') && item.request().method() === 'POST')
+    await button.click()
+    const answer = await (await response).json() as V2['ChatResponse-Output']
+    expect(answer.status).toBe('success')
+    expect(answer.execution?.outcomes ?? []).toHaveLength(0)
+    await expect(mockNotice).toHaveText(`当前 Mock 模式未执行${operation}`)
+    await expect(completed).toHaveCount(0)
+    await expect(noToolResult).toHaveCount(0)
+  }
+
+  await page.getByLabel('给座舱发送指令').fill('你好')
+  await page.getByRole('button', { name: '发送', exact: true }).click()
+  await expect(completed).toBeVisible()
+  await expect(noToolResult).toBeVisible()
+  await expect(mockNotice).toHaveCount(0)
+
+  await page.getByLabel('给座舱发送指令').fill('将主驾驶空调调到25度')
+  await page.getByRole('button', { name: '发送', exact: true }).click()
+  await expect(results.getByText('设置主驾温度', { exact: true })).toBeVisible()
+  await expect(page.getByTestId('s2-driver')).toHaveText('25°')
+  await expect(completed).toBeVisible()
+  await expect(mockNotice).toHaveCount(0)
+})

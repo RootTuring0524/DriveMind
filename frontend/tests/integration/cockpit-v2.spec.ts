@@ -52,6 +52,7 @@ test('v2 audio: search result fixture, real control endpoint, asset, player and 
   await page.goto('/v2')
   await expect(page.getByText('车况实时同步')).toBeVisible()
   await page.getByRole('button', { name: '搜索音乐' }).click()
+  await expect(page.getByRole('region', { name: '执行结果' }).getByText('已完成', { exact: true })).toBeVisible()
   await page.getByRole('button', { name: '选曲' }).click()
   await expect(page.getByTestId('music-observed')).toHaveText('音频已加载')
   await page.getByRole('button', { name: '播放', exact: true }).click()
