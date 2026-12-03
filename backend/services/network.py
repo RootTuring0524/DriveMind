@@ -116,6 +116,14 @@ class AMapTransport:
         self._in_flight = 0
 
     async def __aenter__(self) -> "AMapTransport":
+        if self._proxy:
+            try:
+                # Keep the first live turn's budget for actual provider calls.
+                async with asyncio.timeout(self._timeout):
+                    await self._addresses()
+            except (TimeoutError, OSError, ValueError):
+                # A failed check never authorizes network traffic; each read still validates.
+                pass
         return self
 
     async def __aexit__(self, *_exc: object) -> None:
