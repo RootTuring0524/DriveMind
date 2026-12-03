@@ -1,0 +1,23 @@
+[
+  {
+    "name": "weather",
+    "request": "d40d7604-fcc4-4d5e-b9df-702682cfe64b",
+    "status": "success",
+    "tools": [],
+    "panel": "执行结果\n已完成\n\n本轮无工具结果"
+  },
+  {
+    "name": "route",
+    "request": "b50f123f-ba73-4084-8ce1-3fba96bec846",
+    "status": "success",
+    "tools": [],
+    "panel": "执行结果\n已完成\n\n本轮无工具结果"
+  },
+  {
+    "name": "music",
+    "request": "541ff333-2aaf-4cbe-83e5-c054543caf71",
+    "status": "success",
+    "tools": [],
+    "panel": "执行结果\n已完成\n\n本轮无工具结果"
+  }
+]

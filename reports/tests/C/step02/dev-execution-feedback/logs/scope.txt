@@ -1,0 +1,16 @@
+UTC start: 2026-12-03T04:19:16Z
+Commit: 599888e1b57db7679d332935eaa938b47ee23cce
+Git status (empty means clean):
+Command: /work/scope
+frontend/src/v2/CockpitV2.vue
+frontend/tests/integration/cockpit-v2-final.spec.ts
+frontend/tests/integration/cockpit-v2.spec.ts
+Python 3.12.14
+v24.22.3
+Chromium 156.0.8078.114 built on Debian GNU/Linux 13 (trixie)
+ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers
+No third-party API keys; only loopback networking during tests.
+
+Exit status: 0
+Duration ms: 210
+UTC end: 2026-12-03T04:19:16Z

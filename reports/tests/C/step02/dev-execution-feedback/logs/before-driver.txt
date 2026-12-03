@@ -1,0 +1,41 @@
+> vue-tsc --noEmit
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 50 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.28 kB
+dist/assets/index-_CeVgfNp.css    8.28 kB │ gzip:  2.60 kB
+dist/assets/index-1ztLmO3g.js   121.08 kB │ gzip: 46.15 kB
+✓ built in 1.00s
+
+Exit status: 0
+Duration ms: 4552
+UTC end: 2026-12-03T04:17:16Z
+UTC start: 2026-12-03T04:17:16Z
+Commit: fe7e4e197acff94fb08e24d55d5c99cdc0d15641
+Git status (empty means clean):
+Command: .venv/bin/python -m backend.step02 --check
+{"status": "configuration_valid", "mode": "dev", "domain": "step2_extension", "model": "mock", "playback": "local", "external_requests": 0}
+
+Exit status: 0
+Duration ms: 1258
+UTC end: 2026-12-03T04:17:17Z
+UTC start: 2026-12-03T04:17:17Z
+Command: .venv/bin/python -m backend.step02 --port 18876
+Formal host listening after 0.734 seconds
+UTC start: 2026-12-03T04:17:18Z
+Commit: fe7e4e197acff94fb08e24d55d5c99cdc0d15641
+Git status (empty means clean):
+Command: timeout 60 node /work/feedback-probe.cjs
+{"name":"weather","request":"d40d7604-fcc4-4d5e-b9df-702682cfe64b","status":"success","tools":[],"panel":"执行结果\n已完成\n\n本轮无工具结果"}
+{"name":"route","request":"b50f123f-ba73-4084-8ce1-3fba96bec846","status":"success","tools":[],"panel":"执行结果\n已完成\n\n本轮无工具结果"}
+{"name":"music","request":"541ff333-2aaf-4cbe-83e5-c054543caf71","status":"success","tools":[],"panel":"执行结果\n已完成\n\n本轮无工具结果"}
+
+Exit status: 0
+Duration ms: 1541
+UTC end: 2026-12-03T04:17:19Z
+Server exit after TERM: 143
+Port 18876 released
+Exit status: 0

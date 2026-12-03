@@ -1,0 +1,11 @@
+UTC start: 2026-12-03T04:19:35Z
+Commit: 599888e1b57db7679d332935eaa938b47ee23cce
+Git status (empty means clean):
+Command: .venv/bin/python -m benchmark.base3 --profile dev --dataset benchmark/datasets/step02-base3.jsonl --output /evidence/base3-dev-rerun.jsonl
+/work/DriveMind/benchmark/base3.py:9: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  from starlette.testclient import TestClient
+dev base3: 7/16 cases passed
+
+Exit status: 1
+Duration ms: 2153
+UTC end: 2026-12-03T04:19:37Z

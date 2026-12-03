@@ -1,0 +1,39 @@
+[
+  {
+    "name": "weather",
+    "request": "5306e4fd-c88c-49a8-9e2f-525f8122c62f",
+    "status": "success",
+    "tools": [],
+    "panel": "执行结果\n\n当前 Mock 模式未执行天气查询"
+  },
+  {
+    "name": "route",
+    "request": "58e6cea5-5417-40d0-ba88-74d74b35629a",
+    "status": "success",
+    "tools": [],
+    "panel": "执行结果\n\n当前 Mock 模式未执行路线规划"
+  },
+  {
+    "name": "music",
+    "request": "0bea8962-d53b-47dd-b455-e7a98f1207fa",
+    "status": "success",
+    "tools": [],
+    "panel": "执行结果\n\n当前 Mock 模式未执行音乐搜索"
+  },
+  {
+    "name": "conversation",
+    "request": "eb801513-a790-4fd8-a3a8-2ea36f26afa7",
+    "status": "success",
+    "tools": [],
+    "panel": "执行结果\n已完成\n\n本轮无工具结果"
+  },
+  {
+    "name": "vehicle",
+    "request": "3641b10c-1a3d-4f31-993c-690357b3fed9",
+    "status": "success",
+    "tools": [
+      "set_driver_temperature"
+    ],
+    "panel": "执行结果\n已完成\n设置主驾温度\n成功\n车辆状态 · 版本 1\n车辆仿真 · drivemind_simulator · 12/3/2026, 4:20:16 AM"
+  }
+]

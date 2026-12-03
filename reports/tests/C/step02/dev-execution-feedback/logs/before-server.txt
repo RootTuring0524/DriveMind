@@ -1,0 +1,10 @@
+INFO:     Started server process [79]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:18876 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56576 - "WebSocket /ws/v2/events?session_id=a746f788-12fa-431a-97d4-529f95d21320" [accepted]
+INFO:     connection open
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [79]
