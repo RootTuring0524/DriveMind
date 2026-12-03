@@ -1,0 +1,5 @@
+dev base3: 7/16, identical failure signatures
+contest base3: {'record': 'summary', 'passed_cases': 8, 'total_cases': 16}
+llm_calls 39
+input_tokens 305247
+output_tokens 2565

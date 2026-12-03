@@ -5,6 +5,8 @@ from pydantic import TypeAdapter
 
 from backend.context.v2 import RESTORABLE_SETTINGS
 from backend.providers.v2 import json_object
+from backend.services.maps import usable_device
+from contracts.schemas import utc_now
 from contracts.v2.context import ActorRole, ContextSnapshot, VisibleEntity
 from contracts.v2.schemas import ChatRequest
 from contracts.v2.tools import CATALOG, ExecutionPlan, ToolOutcome, ToolSpec
@@ -19,6 +21,19 @@ SYSTEM = (
     "请求含糊时追问；普通对话可以直接回复。只根据实际结果描述操作。"
     "恢复之前设置时只使用 operations 中同一字段的已验证 before 值，不明时追问。"
     "历史值不代表当前状态。音乐的 pending 指令尚未播放。禁止猜测坐标、使用模拟车辆以外的控制权限。"
+    "一句话可能包含多个独立请求。逐项识别，保留用户明确的顺序和条件。"
+    "对明确授权且互不依赖的操作，先安排前置条件已满足的操作；可能缺少地点的查询置后。"
+    "不要因为同时询问天气，就把调温变成以天气为前提。真正依赖天气时必须先查询，再用结构化条件。"
+    "温度相对变化使用 delta_c；'一点'在明确请求调高或调低时为 1 摄氏度。仅描述体感不自动当作写入授权。"
+    "多座位语义无法确定时询问。使用可信历史恢复原值，不猜测当前温度。"
+    "使用用户指明的城市或地址处理天气。仅 device_location_ready 时用 current_location。"
+    "仅用户明确指定用手动起点作查询地点时，才将 manual_origin 用于天气。路线起点不会自动成为当前位置。"
+    "找不到天气地点时请求选择地点。继续报告已取得的实际结果；没有工具证据不得声称执行成功。"
+    "对附近充电站使用 find_energy_stations 的 charging 分类；加油站使用 fuel。"
+    "附近查询没有定位时请用户给出区域或明确地址。对学校、园区等地点的地址和入口不确定时先解析地点。"
+    "车内温度、风量、空调、座椅加热、除湿、除雾可按所暴露的工具调整。"
+    "当前可控制除湿开关，不支持精确设置目标湿度或读取实时湿度百分比。"
+    "查看道路、站点、距离或耗时只能依据已有工具结果，缺少轨迹或道路数据时明确说明。"
 )
 
 
@@ -87,9 +102,8 @@ def model_messages(
             for field, _ in (RESTORABLE_SETTINGS[item.tool_id],)
         ],
         "selected": selected.model_dump(mode="json") if selected else None,
-        "location_ready": bool(request.location and (
-            request.location.manual_origin or (request.location.device and request.location.device.status == "available")
-        )),
+        "device_location_ready": usable_device(request.location, utc_now()) is not None,
+        "manual_origin_ready": bool(request.location and request.location.manual_origin),
     }
     history = tuple(
         ModelMessage(role="assistant" if turn.role == ActorRole.ASSISTANT else "user",

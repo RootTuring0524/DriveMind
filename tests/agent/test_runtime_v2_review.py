@@ -273,3 +273,35 @@ def test_history_restore_does_not_guess_or_submit_a_stale_value(condition):
         assert turn.response.error.code == expected
 
     asyncio.run(scenario())
+
+
+def test_missing_weather_location_keeps_committed_temperature_and_global_stop():
+    from contracts.v2.core import ErrorDetail
+    from contracts.v2.tools import ToolFailed
+
+    async def scenario():
+        vehicle = VehicleDouble()
+        original = vehicle.execute
+
+        async def unavailable_weather(call, profile):
+            if call.proposal.name == "get_weather":
+                return ToolFailed(
+                    status="failed", call_id=call.proposal.call_id, attempted=True, write_effect="none",
+                    error=ErrorDetail(code=ErrorCode.LOCATION_UNAVAILABLE, message="No device position"),
+                )
+            return await original(call, profile)
+
+        vehicle.execute = unavailable_weather
+        weather = ("get_weather", {"location": {"kind": "current_location"}})
+        runtime = make_runtime(
+            ScriptedCompletion(assistant(DRIVER_TEMP, weather, FAN), assistant()), vehicle,
+            ("set_driver_temperature", "get_weather", "set_fan_level"),
+        )
+        response = await runtime.query(chat())
+        assert [result.status for result in response.execution.outcomes] == ["succeeded", "failed", "dependency_failed"]
+        assert response.status == "partial"
+        assert response.error.code == ErrorCode.LOCATION_UNAVAILABLE
+        assert "温度已调至 25°C" in response.reply and "指定查询城市" in response.reply
+        assert vehicle.current.driver_temperature_c == 25 and len(vehicle.operations) == 1
+
+    asyncio.run(scenario())

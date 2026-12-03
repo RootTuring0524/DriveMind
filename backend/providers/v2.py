@@ -126,6 +126,9 @@ class OpenAICompatibleCompletion:
 
     async def complete(self, messages, tools, usage) -> Completion:
         body = {"model": self.settings.model, "messages": [self._message(item) for item in messages]}
+        if self.settings.provider == "deepseek" and self.settings.model in {"deepseek-flash", "deepseek-pro"}:
+            # The frozen message contract does not carry private reasoning between tool rounds.
+            body["thinking"] = {"type": "disabled"}
         if tools:
             body["tools"] = [
                 {"type": "function", "function": {

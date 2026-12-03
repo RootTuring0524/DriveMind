@@ -162,13 +162,15 @@ def test_cosyvoice_wire_contract_and_resource_release():
     [b"not-mp3", ("task-finished", {})],
     [b"ID3" + b"x" * (2 * 1024 * 1024)],
 ])
-def test_cosyvoice_rejects_vendor_failure_invalid_format_and_oversize(frames):
+def test_cosyvoice_rejects_vendor_failure_invalid_format_and_oversize(frames, caplog):
     async def check():
         socket = SpeechSocket({"run-task": [("task-started", {})], "finish-task": frames})
         with pytest.raises(ValueError) as raised:
             await CosyVoiceSynthesizer("fixture-server-key", connector=socket.connect).synthesize("测试")
         assert "provider fixture details" not in str(raised.value)
         assert "fixture-server-key" not in str(raised.value)
+        assert "tts_result" in caplog.text
+        assert "provider fixture details" not in caplog.text and "fixture-server-key" not in caplog.text
         assert socket.closed
 
     asyncio.run(check())
@@ -369,3 +371,18 @@ def test_real_http_and_ws_use_registered_playback_and_deny_replays():
             assert wrong.value.code == 1008
         control["session_id"] = str(session)
         assert web.post("/api/v2/speech/playback/control", json=control).status_code == 204
+
+
+def test_dashscope_opt_in_uses_configured_proxy_without_disabling_tls(monkeypatch):
+    import ssl
+
+    monkeypatch.setenv("DRIVEMIND_UPSTREAM_HTTPS_PROXY", "http://relay.example:8080")
+
+    def connect(endpoint, **options):
+        assert endpoint == ENDPOINT
+        assert options["proxy"] == "http://relay.example:8080"
+        assert options["ssl"].verify_mode == ssl.CERT_REQUIRED
+        assert options["ssl"].check_hostname
+        return object()
+
+    assert ParaformerTranscriber("fixture-server-key", connector=connect).connection() is not None

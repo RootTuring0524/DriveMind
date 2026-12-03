@@ -1,0 +1,67 @@
+[
+  {
+    "name": "typed_charging_stations",
+    "pass": true,
+    "status": "success",
+    "tools": [
+      "find_energy_stations"
+    ],
+    "outcomes": [
+      "succeeded"
+    ],
+    "itemCount": 3,
+    "state": {
+      "temperature": 22,
+      "fan": 2,
+      "dehumidification": false,
+      "version": 0
+    }
+  },
+  {
+    "name": "typed_fuel_stations",
+    "pass": true,
+    "status": "success",
+    "tools": [
+      "find_energy_stations"
+    ],
+    "outcomes": [
+      "succeeded"
+    ],
+    "itemCount": 3,
+    "state": {
+      "temperature": 22,
+      "fan": 2,
+      "dehumidification": false,
+      "version": 0
+    }
+  },
+  {
+    "name": "real_voice_recognizes_destination",
+    "pass": true,
+    "status": "final",
+    "syntheticTranscript": "我想去合肥工业大学。"
+  },
+  {
+    "name": "spoken_destination_also_asks_for_campus",
+    "pass": true,
+    "status": "clarify",
+    "error": "clarification_required",
+    "tools": [
+      "resolve_place"
+    ],
+    "outcomes": [
+      "succeeded"
+    ],
+    "candidates": [
+      "合肥工业大学(屯溪路校区)",
+      "合肥工业大学(翡翠湖校区)",
+      "合肥工业大学(六安路校区)"
+    ],
+    "state": {
+      "temperature": 22,
+      "fan": 2,
+      "dehumidification": false,
+      "version": 0
+    }
+  }
+]

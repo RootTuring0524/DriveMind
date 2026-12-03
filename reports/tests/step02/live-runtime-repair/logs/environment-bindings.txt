@@ -1,0 +1,14 @@
+V2_MODEL_PROVIDER: matches requested configuration
+MODEL_NAME: matches requested configuration
+MODEL_BASE_URL: matches requested configuration
+SPEECH_ASR_PROVIDER: matches requested configuration
+SPEECH_ASR_MODEL: matches requested configuration
+SPEECH_TTS_PROVIDER: matches requested configuration
+SPEECH_TTS_MODEL: matches requested configuration
+SPEECH_TTS_VOICE: matches requested configuration
+MODEL_API_KEY: present
+AMAP_WEB_SERVICE_KEY: present
+AMAP_JS_API_KEY: present
+AMAP_JS_SECURITY_CODE: present
+SPEECH_ASR_API_KEY: present
+SPEECH_TTS_API_KEY: present

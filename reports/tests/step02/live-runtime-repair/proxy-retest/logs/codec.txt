@@ -1,0 +1,27 @@
+UTC start: 2026-12-03T08:07:33Z
+Commit: a834d8aa30350dad28932d3116b3bca44cc6ce56
+Git status (empty means clean):
+Command: timeout 40 .venv/bin/python -m pytest -v tests/e2e/test_step02_c_speech_review.py -k codec
+============================= test session starts ==============================
+platform linux -- Python 3.12.14, pytest-9.2.0, pluggy-1.7.0 -- /work/DriveMind/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /work/DriveMind
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 15 items / 12 deselected / 3 selected
+
+tests/e2e/test_step02_c_speech_review.py::test_real_codec_validation_and_pcm_conversion[wav] PASSED [ 33%]
+tests/e2e/test_step02_c_speech_review.py::test_real_codec_validation_and_pcm_conversion[webm] PASSED [ 66%]
+tests/e2e/test_step02_c_speech_review.py::test_real_codec_validation_and_pcm_conversion[ogg] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/e2e/test_step02_c_speech_review.py:15
+  /work/DriveMind/tests/e2e/test_step02_c_speech_review.py:15: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================= 3 passed, 12 deselected, 1 warning in 0.89s ==================
+
+Exit status: 0
+Duration ms: 1280
+UTC end: 2026-12-03T08:07:34Z

@@ -19,6 +19,7 @@ const player = crypto.randomUUID()
 const message = ref('')
 const origin = ref('')
 const destination = ref('')
+const weatherLocation = ref('')
 const device = ref<NonNullable<V2['LocationContext-Input']>['device']>(null)
 const locating = ref(false)
 const locationNotice = ref('')
@@ -82,11 +83,35 @@ const conditions = { clear: '晴', cloudy: '多云', rain: '雨', snow: '雪', f
 const steps = computed(() => response.value?.execution?.outcomes.map((outcome, index) => ({
   outcome, name: response.value?.execution?.plan.steps[index]?.call.name,
 })) ?? [])
+const placeOptions = computed(() => steps.value.flatMap(({ outcome }) => {
+  if (outcome.status !== 'succeeded' || !isDisplayableTravel(outcome.result)) return []
+  const result = outcome.result
+  if (result.kind === 'place_resolution') return result.candidates.map(item => ({
+    id: item.entity_id, name: item.name, detail: item.formatted_address, entrances: !/(门|门口|出入口)$/.test(item.name),
+  }))
+  if (result.kind === 'list') return result.items.flatMap(item => item.kind === 'place' ? [{
+    id: item.entity_id, name: item.name, entrances: false,
+    detail: [
+      item.driving_m != null ? `驾车 ${(item.driving_m / 1000).toFixed(2)} km`
+        : item.straight_line_m != null ? `直线 ${(item.straight_line_m / 1000).toFixed(2)} km` : '',
+      item.eta_s != null ? `约 ${Math.ceil(item.eta_s / 60)} 分钟` : '',
+    ].filter(Boolean).join(' · '),
+  }] : [])
+  return []
+}))
 const unexecutedOperation = computed(() => {
   const operation = responseOperation.value
-  if (mapMode() !== 'dev' || !operation || response.value?.status !== 'success') return
-  const executed = steps.value.some(({ name, outcome }) => name === operation && outcome.status === 'succeeded')
-  return executed ? undefined : operationLabels[operation]
+  if (!operation || response.value?.status !== 'success') return
+  return steps.value.some(({ name }) => name === operation) ? undefined : operationLabels[operation]
+})
+
+const responseLabel = computed(() => {
+  if (!response.value) return ''
+  if (response.value.status === 'success' && steps.value.length === 1 && steps.value[0].name === 'resolve_place') {
+    return '已找到地点'
+  }
+  return response.value.status === 'success' && !steps.value.length && mapMode() !== 'dev'
+    ? '已回复' : labels[response.value.status]
 })
 
 onMounted(() => {
@@ -108,9 +133,29 @@ function choose(index: number) {
     revision: resultSet.revision, position: index + 1, entity_id: entity.entity_id }
 }
 
+function referenceFor(entityId: string) {
+  const resultSet = view.value
+  if (!resultSet || Date.parse(resultSet.expires_at) <= Date.now()) return
+  const index = resultSet.visible.findIndex(item => item.entity_id === entityId)
+  if (index < 0) return
+  return { result_set_id: resultSet.result_set_id, view_id: resultSet.view_id, revision: resultSet.revision,
+    position: index + 1, entity_id: entityId }
+}
+
+function goToPlace(entityId: string, query = '就去这里') {
+  const reference = referenceFor(entityId)
+  if (reference) void submit(query, { reference })
+}
+
+function explainRoute() {
+  if (!route.value) return
+  const reference = referenceFor(route.value.entity_id)
+  if (reference) void submit('路线详情', { reference })
+}
+
 function locate() {
   if (!navigator.geolocation) {
-    locationNotice.value = '无法读取设备位置，可输入手动起点。'
+    locationNotice.value = '无法读取设备位置。可填写路线起点或天气查询地点。'
     return
   }
   locating.value = true
@@ -121,12 +166,20 @@ function locate() {
       captured_at: new Date(timestamp).toISOString(), accuracy_m: coords.accuracy,
     }
     locating.value = false
-    locationNotice.value = '已取得设备位置，供下一条指令使用。'
+    locationNotice.value = '已授权设备定位，5 分钟内可用于本会话。'
   }, error => {
     device.value = { status: 'unavailable', reason: error.code === 1 ? 'permission_denied' : error.code === 3 ? 'timeout' : 'unavailable' }
     locating.value = false
-    locationNotice.value = '未取得设备位置，可输入手动起点。'
+    locationNotice.value = '未取得设备位置。可填写路线起点或天气查询地点。'
   }, { timeout: 6000, maximumAge: 0 })
+}
+
+function weatherQuery(useManualOrigin = false) {
+  if (useManualOrigin) {
+    return submit('以我填写的手动路线起点为天气查询地点。', { operation: 'get_weather' })
+  }
+  const place = weatherLocation.value.trim()
+  return submit(place ? `查询这个地点的天气：${place}` : '查询当前位置的天气', { operation: 'get_weather' })
 }
 
 async function consume(result: Result) {
@@ -164,7 +217,7 @@ function speakLatest() {
   if (latestSpeech.value && voice.speak(latestSpeech.value)) latestSpeech.value = undefined
 }
 
-async function submit(text: string, options: { fromEditor?: boolean; operation?: ShortcutOperation } = {}) {
+async function submit(text: string, options: { fromEditor?: boolean; operation?: ShortcutOperation; reference?: V2['UIReference'] } = {}) {
   const query = text.trim()
   if (!query || pending.value || recording.value || transcribing.value) return
   voice.stopSpeaking('interrupt')
@@ -176,18 +229,22 @@ async function submit(text: string, options: { fromEditor?: boolean; operation?:
     recordingId.value = undefined
   }
   const requestId = crypto.randomUUID()
+  const cached = device.value
+  if (cached?.status === 'available' && Date.now() - Date.parse(cached.captured_at) > 5 * 60 * 1000) {
+    device.value = null
+    locationNotice.value = '设备位置已过期，请重新定位或填写查询地点。'
+  }
   const location = device.value || origin.value.trim() ? {
     device: device.value, manual_origin: origin.value.trim() ? { kind: 'address' as const, text: origin.value.trim(), city_hint: null } : null,
   } : null
-  device.value = null
-  if (location?.device?.status === 'available') locationNotice.value = ''
+  if (options.operation === 'get_weather') weather.value = undefined
   const turn = { text: query, reply: undefined as string | undefined, status: undefined as string | undefined }
   turns.value = [...turns.value.slice(-19), turn]
   const entry = turns.value[turns.value.length - 1]
   try {
     const payload: V2['ChatRequest-Input'] = {
       request_id: requestId, session_id: session, query, input_source: capture ? 'edited_transcript' : 'text',
-      recording_id: capture ?? null, ui: selection.value ?? null, location,
+      recording_id: capture ?? null, ui: options.reference ?? selection.value ?? null, location,
     }
     const answer = await post<V2['ChatResponse-Output']>('/chat', payload)
     if (closed) return
@@ -238,7 +295,7 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
       <section class="s2-card s2-chat" aria-labelledby="s2-chat">
         <h1 id="s2-chat">座舱助手</h1>
         <div ref="dialogue" class="s2-dialogue" aria-live="polite">
-          <p v-if="!turns.length" class="s2-empty">可以查询车况、天气、周边地点或播放音乐。</p>
+          <p v-if="!turns.length" class="s2-empty">可以问天气、规划目的地、查询附近充电站或加油站，也可以调整空调和座椅。</p>
           <div v-for="(turn, index) in turns" :key="index" class="s2-turn">
             <p class="s2-query">{{ turn.text }}</p>
             <p v-if="turn.reply" class="s2-reply" :data-status="turn.status">{{ turn.reply }}</p>
@@ -247,7 +304,7 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
         </div>
         <form class="s2-compose" @submit.prevent="submit(message, { fromEditor: true })">
           <label for="s2-command">{{ recordingId ? '编辑语音转写' : '给座舱发送指令' }}</label>
-          <textarea id="s2-command" v-model="message" rows="2" maxlength="2000" placeholder="例如：将主驾驶空调调到25度"></textarea>
+          <textarea id="s2-command" v-model="message" rows="2" maxlength="2000" placeholder="例如：我想去合肥工业大学"></textarea>
           <div class="s2-controls">
             <button v-if="!recording" type="button" :disabled="pending || transcribing" @click="voice.start">录音</button>
             <button v-else type="button" @click="voice.finish">完成录音</button>
@@ -267,12 +324,35 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
           <div class="s2-title"><h2 id="s2-map">地图与路线</h2><button type="button" :disabled="locating" @click="locate">使用当前定位</button></div>
           <RoutePlot :route="route" :points="points" />
           <p v-if="locationNotice" role="status">{{ locationNotice }}</p>
+          <div v-if="placeOptions.length" class="s2-place-choices" aria-label="候选地点">
+            <div v-for="(place, index) in placeOptions" :key="place.id" class="s2-place-option">
+              <div><strong>{{ index + 1 }} · {{ place.name }}</strong><small v-if="place.detail">{{ place.detail }}</small></div>
+              <div class="s2-controls">
+                <button v-if="place.entrances" type="button"
+                  :disabled="pending || recording || transcribing || !referenceFor(place.id)"
+                  :aria-label="`查看${place.name}的入口`" @click="goToPlace(place.id, '查看这个地点的入口')">看入口</button>
+                <button type="button" :disabled="pending || recording || transcribing || !referenceFor(place.id)"
+                  :aria-label="`前往${place.name}`" @click="goToPlace(place.id)">去这里</button>
+              </div>
+            </div>
+          </div>
           <div v-if="routeChoices.length" class="s2-controls">
             <button v-for="option in routeChoices" :key="option.entity_id" type="button"
               :aria-pressed="option.entity_id === route?.entity_id" @click="route = option">
               {{ (option.distance_m / 1000).toFixed(2) }} km · {{ Math.ceil(option.duration_s / 60) }} 分钟
             </button>
+            <button v-if="route" type="button" :disabled="pending || !referenceFor(route.entity_id)"
+              @click="explainRoute">说明这条路线</button>
           </div>
+          <details v-if="route?.segments.length" class="s2-route-details">
+            <summary>道路与分段</summary>
+            <ol>
+              <li v-for="(segment, index) in route.segments" :key="index">
+                {{ segment.instruction || segment.road_name || '路线分段' }}
+                <small v-if="segment.distance_m != null"> · {{ segment.distance_m }} 米</small>
+              </li>
+            </ol>
+          </details>
           <div class="s2-route-form">
             <label>手动起点<input v-model="origin" maxlength="100" placeholder="输入出发地址" /></label>
             <label>目的地<input v-model="destination" maxlength="100" placeholder="输入地址或地点" /></label>
@@ -281,9 +361,9 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
           </div>
         </section>
         <section class="s2-card s2-business" aria-labelledby="s2-business">
-          <div class="s2-title"><h2 id="s2-business">执行结果</h2><span v-if="response && !unexecutedOperation" class="s2-tag" :data-status="response.status">{{ labels[response.status] }}</span></div>
+          <div class="s2-title"><h2 id="s2-business">执行结果</h2><span v-if="response && !unexecutedOperation" class="s2-tag" :data-status="response.status">{{ responseLabel }}</span></div>
           <p v-if="failure || response?.error" class="s2-error" role="status">{{ failure || response?.error?.message }}</p>
-          <p v-if="unexecutedOperation && !failure" class="s2-empty" role="status">当前 Mock 模式未执行{{ unexecutedOperation }}</p>
+          <p v-if="unexecutedOperation && !failure" class="s2-empty" role="status">{{ mapMode() === 'dev' ? '当前 Mock 模式未执行' : '本轮未执行' }}{{ unexecutedOperation }}</p>
           <p v-else-if="!steps.length && !failure" class="s2-empty">{{ response ? '本轮无工具结果' : '等待指令' }}</p>
           <div v-for="{ outcome, name } in steps" :key="outcome.call_id" class="s2-step">
             <div class="s2-title"><strong>{{ tools[name ?? ''] ?? name }}</strong><small>{{ stepLabels[outcome.status] }}</small></div>
@@ -320,10 +400,12 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
         </section>
 
         <section class="s2-card s2-weather" aria-labelledby="s2-weather">
-          <div class="s2-title"><h2 id="s2-weather">天气</h2><button type="button" :disabled="pending" @click="submit('查询当前位置的天气', { operation: 'get_weather' })">查询</button></div>
+          <div class="s2-title"><h2 id="s2-weather">天气</h2><button type="button" :disabled="pending" @click="weatherQuery()">查询</button></div>
+          <label>天气地点<input v-model="weatherLocation" maxlength="100" placeholder="输入城市或地址，留空使用设备定位" /></label>
+          <button v-if="origin.trim()" type="button" :disabled="pending" @click="weatherQuery(true)">查询手动起点天气</button>
           <template v-if="weather"><strong>{{ weather.temperature_c }}°C</strong>
             <p>{{ weather.name }} · {{ conditions[weather.condition] }}</p>
-            <small>{{ weather.provenance.source === 'fixture' ? '固定 Mock' : weather.provenance.provider }} · {{ new Date(weather.provenance.observed_at).toLocaleTimeString() }}</small>
+            <small>最近一次观测 · {{ weather.provenance.source === 'fixture' ? '固定 Mock' : weather.provenance.provider }} · {{ new Date(weather.provenance.observed_at).toLocaleTimeString() }}</small>
           </template>
           <p v-else class="s2-empty">暂无天气观测</p>
         </section>

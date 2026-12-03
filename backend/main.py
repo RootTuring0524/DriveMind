@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException
 from starlette.requests import HTTPConnection
 from starlette.websockets import WebSocketDisconnect
 
+from backend.upstream import upstream_client
 from backend.api.v2 import install_v2
 from backend.api.v2_ports import V2Ports
 from backend.bootstrap import Services, initialize
@@ -61,7 +62,7 @@ def create_app(
                 yield
             else:
                 async with AsyncExitStack() as stack:
-                    v2_client = await stack.enter_async_context(httpx.AsyncClient(follow_redirects=False, trust_env=False))
+                    v2_client = await stack.enter_async_context(upstream_client())
                     ports = (
                         await stack.enter_async_context(v2_ports(app.state.services, v2.profile))
                         if callable(v2_ports) else v2_ports

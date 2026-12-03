@@ -438,3 +438,113 @@ def test_contest_has_real_model_adapter_but_cannot_enable_cloud_business(dist, m
         assert web.app.state.v2.runtime.profile.model_backend == "real"
         assert web.app.state.v2.runtime.profile.business_backend == "fixture"
         assert web.post("/api/v2/host/sandbox", json={"session_id": sid}).status_code == 200
+
+
+@pytest.mark.parametrize("media_type", ["application/json", "application/octet-stream"])
+def test_amap_bootstrap_jsonp_has_fixed_upstream_and_validated_callback(media_type):
+    from backend.api.v2_ports import PortError
+
+    async def scenario():
+        async def dns(host):
+            assert host == "restapi.amap.com"
+            return ("1.1.1.1",)
+
+        def vendor(request):
+            assert request.headers["Host"] == "restapi.amap.com"
+            assert request.url.path == "/v3/log/init"
+            assert "callback" not in request.url.params
+            assert request.url.params["jscode"] == SECURITY
+            assert request.url.params["appname"] == ORIGIN
+            assert request.url.params["resolution"] == "1440*900"
+            return httpx.Response(200, json={"status": "1", "text": "</script>"},
+                                  headers={"content-type": media_type})
+
+        proxy = AMapJSProxy(JS_KEY, SECURITY, ORIGIN, resolver=dns, transport=httpx.MockTransport(vendor))
+        try:
+            with pytest.raises(PortError):
+                await proxy.get("/v3/log/init", [("callback", "bad();alert")])
+            body, returned_type = await proxy.get("/v3/log/init", [
+                ("callback", "AMap.loader"), ("appname", "http%3A%2F%2Funtrusted"), ("resolution", "1440*900"),
+            ])
+            assert returned_type == "application/javascript"
+            assert body.startswith(b"AMap.loader(") and b"</script>" not in body
+            assert SECURITY.encode() not in body
+        finally:
+            await proxy.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_destination_dialogue_clarifies_and_routes_only_to_trusted_choice(dist, monkeypatch):
+    network = []
+    destination = "116.400000,39.900000"
+    nearby = "116.410000,39.910000"
+
+    def vendor(request):
+        path = request.url.path
+        network.append(path)
+        if path == "/v5/place/text":
+            term = request.url.params["keywords"]
+            targets = (
+                [("entrance-north", "示例大学北校区-北门", "116.401000,39.901000"),
+                 ("entrance-east", "示例大学北校区-东门", "116.402000,39.902000")]
+                if "门" in term else
+                [("north", "示例大学北校区", destination), ("south", "示例大学南校区", nearby)]
+            )
+            return httpx.Response(200, json={"status": "1", "pois": [
+                {"id": identity, "name": label, "location": point, "address": label}
+                for identity, label, point in targets
+            ]})
+        if path == "/v3/geocode/geo":
+            return httpx.Response(200, json={"status": "1", "geocodes": [
+                {"formatted_address": "验证出发地", "location": "116.390000,39.890000"},
+            ]})
+        assert path == "/v5/direction/driving"
+        assert request.url.params["destination"] in {destination, "116.401000,39.901000"}
+        return httpx.Response(200, json={"status": "1", "route": {"paths": [{
+            "distance": "1200", "cost": {"duration": "240"},
+            "polyline": f'116.390000,39.890000;{request.url.params["destination"]}',
+        }]}})
+
+    monkeypatch.setattr("backend.step02.AMapTransport", lambda: AMapTransport(
+        resolver=public_dns, transport=httpx.MockTransport(vendor), retry_read_once=False,
+    ))
+    app = create_host(settings(RunMode.LIVE), dist=dist)
+    with client(app) as web:
+        sid = session(web)
+        peer = tab(web)
+        with socket(web, sid) as feed:
+            vehicle_event(feed)
+            found = query(web, sid, "我想去示例大学").json()
+            assert found["status"] == "clarify" and "校区、入口" in found["reply"]
+            assert found["speech"]["spoken_text"] == found["reply"]
+            places = found["execution"]["outcomes"][0]["result"]["candidates"]
+            assert [p["name"] for p in places] == ["示例大学北校区", "示例大学南校区"]
+            assert network == ["/v5/place/text"]
+            for _ in range(6):
+                frame = feed.receive_json()
+                if frame["type"] == "ui_result_set":
+                    result_view = frame["result_set"]
+                    break
+            else:
+                pytest.fail("No place candidate view published")
+            first = {
+                "view_id": result_view["view_id"], "result_set_id": result_view["result_set_id"],
+                "revision": result_view["revision"], "position": 1, "entity_id": places[0]["entity_id"],
+            }
+            assert query(web, peer, "就去这里", ui=first).json()["error"]["code"] == "ui_context_invalid"
+            selected = query(web, sid, "第一个").json()
+            assert selected["status"] == "clarify" and "从什么地址出发" in selected["reply"]
+            assert network == ["/v5/place/text"]
+            route = query(web, sid, "从验证出发地出发").json()
+            assert route["status"] == "success" and "1.20 公里" in route["reply"]
+            assert network[-2:] == ["/v3/geocode/geo", "/v5/direction/driving"]
+            details = query(web, sid, "路线详情").json()
+            assert details["status"] == "success" and "4 分钟" in details["reply"]
+            gates = query(web, sid, "有哪些门").json()
+            assert gates["status"] == "clarify" and gates["execution"]["outcomes"][0]["result"]["status"] == "ambiguous"
+            assert gates["execution"]["plan"]["steps"][0]["call"]["arguments"]["query"]["text"] == "示例大学北校区 门"
+            planned = query(web, sid, "去北门", location={"manual_origin": {"kind": "address", "text": "验证出发地"}}).json()
+            assert planned["status"] == "success"
+            assert planned["execution"]["plan"]["steps"][0]["call"]["name"] == "plan_route"
+            assert web.get("/api/v2/vehicle/state").json()["version"] == 0

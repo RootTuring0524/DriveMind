@@ -33,12 +33,20 @@ RESTORABLE_SETTINGS = {
 }
 
 
+@dataclass(frozen=True, slots=True)
+class PendingDestination:
+    expires_at: datetime
+    candidates: tuple[Place | ResolvedPlace, ...]
+    selected_id: str | None = None
+
+
 @dataclass(slots=True)
 class SessionWindow:
     session_id: UUID
     last_seen: datetime
     lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     users: int = 0
+    pending_destination: PendingDestination | None = None
     recent_turns: list[RecentTurn] = field(default_factory=list)
     facts: dict[str, Fact] = field(default_factory=dict)
     entities: dict[str, RememberedEntity] = field(default_factory=dict)
