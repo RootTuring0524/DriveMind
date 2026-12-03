@@ -2,7 +2,7 @@ import { ref } from 'vue'
 import { request, type ClientEvent, type ServerEvent, type V2 } from './api'
 
 export function cockpitConnection(session: string, player: string, receive: (event: ServerEvent) => void,
-                                  disconnect: () => void, ready: () => void) {
+                                  disconnect: () => void, ready: () => void, musicEnabled = true) {
   const vehicle = ref<V2['VehicleSnapshot']>()
   const status = ref<'connecting' | 'live' | 'stale'>('connecting')
   const history = ref('')
@@ -55,7 +55,7 @@ export function cockpitConnection(session: string, player: string, receive: (eve
     }
     connection.onopen = () => {
       if (socket !== connection) return
-      send({ type: 'music_subscribe', session_id: session, player_id: player })
+      if (musicEnabled) send({ type: 'music_subscribe', session_id: session, player_id: player })
       if (beforeReconnect) subscribe(beforeReconnect)
     }
     connection.onmessage = ({ data }) => {

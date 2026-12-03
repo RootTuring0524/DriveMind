@@ -124,6 +124,17 @@ class PlaybackLedger:
         finally:
             task.synthesis = None
 
+    def revoke_playback(self, session_id: UUID) -> list[asyncio.Task[AudioClip]]:
+        active = []
+        for key, item in tuple(self._issued.items()):
+            if key[0] == session_id:
+                item.control = "interrupt"
+                if item.synthesis is not None:
+                    item.synthesis.cancel()
+                    active.append(item.synthesis)
+                del self._issued[key]
+        return active
+
     async def close_playback(self):
         active = [item.synthesis for item in self._issued.values() if item.synthesis is not None]
         for task in active:

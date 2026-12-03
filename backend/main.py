@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, Request, WebSocket
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+from starlette.requests import HTTPConnection
 from starlette.websockets import WebSocketDisconnect
 
 from backend.api.v2 import install_v2
@@ -48,6 +49,8 @@ def allowed_origin(origin: str | None, host: str) -> bool:
 def create_app(
     config: ModelConfig | None = None, *, testing: bool = False,
     v2: RuntimeConfigV2 | None = None, v2_ports: V2Ports | V2PortFactory | None = None,
+    origin_check: Callable[[str | None, str], bool] = allowed_origin,
+    legacy_access: Callable[[HTTPConnection], bool] | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -70,9 +73,11 @@ def create_app(
 
     @app.middleware("http")
     async def check_origin(request: Request, call_next):
-        if not allowed_origin(request.headers.get("origin"), request.headers.get("host", "")):
+        if not origin_check(request.headers.get("origin"), request.headers.get("host", "")):
             code = "permission_denied" if v2 is not None and request.url.path.startswith("/api/v2/") else "origin_denied"
             return error_response(403, code, "使用与服务同源的页面。")
+        if legacy_access is not None and request.url.path.startswith("/api/v1/") and not legacy_access(request):
+            return error_response(403, "permission_denied", "旧版接口仅允许授权的本机开发或竞赛操作员。")
         return await call_next(request)
 
     @app.exception_handler(RequestValidationError)
@@ -107,7 +112,8 @@ def create_app(
 
     @app.websocket("/ws/events")
     async def vehicle_events(socket: WebSocket) -> None:
-        if not allowed_origin(socket.headers.get("origin"), socket.headers.get("host", "")):
+        if (not origin_check(socket.headers.get("origin"), socket.headers.get("host", ""))
+                or legacy_access is not None and not legacy_access(socket)):
             await socket.close(code=1008)
             return
         simulator = socket.app.state.services.simulator
@@ -121,6 +127,10 @@ def create_app(
                     try:
                         while True:
                             event = await events.get()
+                            if legacy_access is not None and not legacy_access(socket):
+                                await socket.close(code=1008)
+                                connection.cancel_scope.cancel()
+                                return
                             await socket.send_json(event.model_dump(mode="json"))
                     except (WebSocketDisconnect, OSError):
                         connection.cancel_scope.cancel()
@@ -142,7 +152,7 @@ def create_app(
                 await subscription.aclose()
 
     if v2 is not None:
-        install_v2(app, allowed_origin)
+        install_v2(app, origin_check)
     return app
 
 

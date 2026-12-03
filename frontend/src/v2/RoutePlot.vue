@@ -2,6 +2,7 @@
 import { computed, ref, watchEffect } from 'vue'
 import { mapData, mapMode, openAmap, type MapMarker } from './amap'
 import type { V2 } from './api'
+import { hostDetails } from './host'
 
 const props = defineProps<{ route?: V2['Route-Output']; points: MapMarker[] }>()
 const mode = mapMode()
@@ -20,7 +21,10 @@ watchEffect(onCleanup => {
     controller.abort()
     draw = undefined
   })
-  void openAmap(host, {
+  const formal = hostDetails()
+  void openAmap(host, formal ? {
+    key: formal.mapKey, hosts: [window.location.hostname], serviceHost: "/_AMapService",
+  } : {
     key: import.meta.env.VITE_AMAP_JS_KEY || '',
     hosts: (import.meta.env.VITE_AMAP_ALLOWED_HOSTS || '').split(',').map((host: string) => host.trim().toLowerCase()).filter(Boolean),
     serviceHost: import.meta.env.VITE_AMAP_SECURITY_SERVICE_HOST || '',

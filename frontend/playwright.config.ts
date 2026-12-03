@@ -18,6 +18,11 @@ export default defineConfig({
   },
   webServer: [
     {
+      command: `"${python}" -m uvicorn --app-dir tests/e2e step02_browser_host:create_test_host --factory --host 127.0.0.1 --port 18767`,
+      cwd: root,
+      url: 'http://127.0.0.1:18767/api/v2/host',
+    },
+    {
       command: `"${python}" -m uvicorn evaluation_adapter.workbench:create_workbench --factory --host 127.0.0.1 --port 18765`,
       cwd: root,
       env: {

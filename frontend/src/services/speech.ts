@@ -1,5 +1,6 @@
 import { ref } from 'vue'
 import { errorMessage, post, request, type ClientEvent, type V2 } from '../v2/api'
+import { hostDetails } from '../v2/host'
 
 const limit = 5 * 1024 * 1024
 const playbackLimit = 2 * 1024 * 1024
@@ -12,7 +13,7 @@ type Playback = { reply: V2['SpokenReply']; sequence: number; started: boolean; 
 type PlaybackStatus = V2['PlaybackReceipt-Input']['status']
 
 function playbackMode(): PlaybackMode {
-  const configured = import.meta.env.VITE_SPEECH_PLAYBACK_MODE
+  const configured = hostDetails()?.playback ?? import.meta.env.VITE_SPEECH_PLAYBACK_MODE
   if (configured === 'local' || configured === 'cloud') return configured
   const mode = import.meta.env.VITE_DRIVEMIND_MODE
   if (configured || (mode && mode !== 'dev' && mode !== 'contest')) return 'disabled'
