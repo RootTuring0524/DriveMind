@@ -34,3 +34,8 @@
 - 成员 A 获临时授权续用 C 分支。完成 Live 高德浏览器适配、独立配置的 DashScope ASR/TTS、可信语音生命周期及车况/音乐重连修复。
 - 569 项 Pytest、15 项 Chromium、Step 1 Mock 25/25。L1 dev 复跑仍为 7/16，历史失败原样保留。
 - A4 后续负责正式身份、播报任务预登记、MP3 二进制交付和高德反代；真实服务、Windows 和正式三方装配待验收。[C 报告](../../steps/step_02/C_REPORT.md#2026-12-03--pr-17-集中审查修复)
+
+## 2026-12-03 · dev 座舱未执行提示
+
+- 天气查询、路线规划及音乐搜索未执行时提供对应提示。普通对话、车辆控制及已有匹配工具结果的成功展示保留。
+- 581 项 Pytest、17 项 Chromium 通过。原 base3 九项失败保持一致。[专项证据](../../../reports/tests/C/step02/dev-execution-feedback/README.md)

@@ -1,0 +1,84 @@
+UTC start: 2026-12-03T04:19:42Z
+Commit: 599888e1b57db7679d332935eaa938b47ee23cce
+Git status (empty means clean):
+Command: env PLAYWRIGHT_JSON_OUTPUT_FILE=/evidence/playwright.json timeout 180 npm --prefix frontend run test:e2e -- --reporter=list\,json
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test --reporter=list,json
+
+[WebServer] /work/DriveMind/tests/e2e/test_step02_final.py:11: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+[WebServer]   from starlette.testclient import TestClient
+[WebServer] INFO:     Started server process [558]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18767 (Press CTRL+C to quit)
+[WebServer] INFO:     Started server process [564]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18765 (Press CTRL+C to quit)
+
+Running 17 tests using 1 worker
+
+[WebServer] INFO:     127.0.0.1:47782 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓   1 tests/integration/cockpit-fixtures.spec.ts:12:1 › fixture only: partial outcomes, audit details and unknown tokens (508ms)
+  ✓   2 tests/integration/cockpit-fixtures.spec.ts:31:1 › fixture only: WebSocket beats initial GET and new connection accepts a lower version (2.2s)
+[WebServer] INFO:     127.0.0.1:38760 - "WebSocket /ws/v2/events?session_id=f3f94e04-f88a-409a-8478-472bf12146df" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:38764 - "WebSocket /ws/v2/events?session_id=d3651e01-20dd-4362-ad16-46e306995ef3" [accepted]
+[WebServer] INFO:     connection open
+  ✓   3 tests/integration/cockpit-v2-final.spec.ts:7:1 › formal host authenticates two tabs and syncs a real simulator stream reset (2.9s)
+[WebServer] INFO:     127.0.0.1:38792 - "WebSocket /ws/v2/events?session_id=88df57d9-6266-4944-a657-9b72c4923a24" [accepted]
+[WebServer] INFO:     connection open
+  ✓   4 tests/integration/cockpit-v2-final.spec.ts:48:1 › formal dev distinguishes unexecuted shortcuts from successful conversation and vehicle execution (987ms)
+  ✓   5 tests/integration/cockpit-v2-review.spec.ts:5:1 › vehicle stream resets in-place, drops retired and superseded events, and resyncs after disconnect (2.3s)
+[WebServer] INFO:     127.0.0.1:47896 - "WebSocket /ws/v2/events?session_id=692468da-cb6e-455d-ae2a-dbe5793600cc" [accepted]
+[WebServer] INFO:     connection open
+  ✓   6 tests/integration/cockpit-v2-review.spec.ts:56:1 › AMap uses official script and security config, renders verified geometry, and releases its map (328ms)
+[WebServer] INFO:     127.0.0.1:47934 - "WebSocket /ws/v2/events?session_id=829dea20-d38a-43d7-8432-907957dcf9dc" [accepted]
+[WebServer] INFO:     connection open
+  ✓   7 tests/integration/cockpit-v2-review.spec.ts:118:1 › AMap SDK load failure remains visible to the live adapter (291ms)
+[WebServer] INFO:     127.0.0.1:47308 - "WebSocket /ws/v2/events?session_id=b5d073be-3e18-49c2-88f5-5a6bf8c7302a" [accepted]
+[WebServer] INFO:     connection open
+  ✓   8 tests/integration/cockpit-v2-review.spec.ts:133:1 › cloud speech plays real synthetic MP3, reports native events, and never falls back after failure or interruption (1.4s)
+[WebServer] INFO:     127.0.0.1:47358 - "WebSocket /ws/v2/events?session_id=90373527-cd93-4ac9-8c3e-0d14ecf1c1a5" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:47364 - "WebSocket /ws/v2/events?session_id=239278c9-9f4f-4f13-80a2-e43402cd94b9" [accepted]
+[WebServer] INFO:     connection open
+  ✓   9 tests/integration/cockpit-v2.spec.ts:9:1 › v2 real HTTP/runtime/WS: two tabs, relative audio-independent path and both layouts (1.3s)
+[WebServer] INFO:     127.0.0.1:47442 - "WebSocket /ws/v2/events?session_id=a35e8576-338a-471b-8d85-547a3e38ba13" [accepted]
+[WebServer] INFO:     connection open
+  ✓  10 tests/integration/cockpit-v2.spec.ts:50:1 › v2 audio: search result fixture, real control endpoint, asset, player and server receipt (746ms)
+[WebServer] INFO:     127.0.0.1:47510 - "WebSocket /ws/v2/events?session_id=bc57cf45-bcb1-401b-9e25-2c47bbd31beb" [accepted]
+[WebServer] INFO:     connection open
+  ✓  11 tests/integration/cockpit-v2.spec.ts:64:1 › v2 mocked microphone denial permits text fallback (473ms)
+[WebServer] INFO:     127.0.0.1:47532 - "WebSocket /ws/v2/events?session_id=dc8ef7ad-6227-4b2f-a8bb-6bce076e29c6" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:47570 - "WebSocket /ws/v2/events?session_id=dc8ef7ad-6227-4b2f-a8bb-6bce076e29c6" [accepted]
+[WebServer] INFO:     connection open
+  ✓  12 tests/integration/cockpit-v2.spec.ts:75:1 › v2 music rebinds to real B after disconnect and treats the prior playing receipt as history (2.9s)
+[WebServer] INFO:     127.0.0.1:47626 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:47636 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  13 tests/integration/cockpit.spec.ts:26:1 › real chat request persists state and a second tab receives the WebSocket update (4.7s)
+[WebServer] INFO:     127.0.0.1:34166 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+[WebServer] INFO:     127.0.0.1:34178 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  14 tests/integration/cockpit.spec.ts:56:1 › Step 1 real cross-domain plan updates two tabs (2.7s)
+[WebServer] INFO:     127.0.0.1:34250 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  15 tests/integration/cockpit.spec.ts:77:1 › Step 1 real partial plan retains first write and skips media (438ms)
+[WebServer] INFO:     127.0.0.1:34318 - "WebSocket /ws/events" [accepted]
+[WebServer] INFO:     connection open
+  ✓  16 tests/integration/cockpit.spec.ts:99:1 › Step 1 real relative instruction keeps memory within its session (592ms)
+[WebServer] INFO:     127.0.0.1:34452 - "WebSocket /ws/v2/events?session_id=57c930ff-3952-4565-820f-2af63d33727e" [accepted]
+[WebServer] INFO:     connection open
+  ✓  17 tests/integration/cockpit-v2-speech-fixture.spec.ts:8:1 › captures browser audio bytes and sends edited fixture transcription through v2 Runtime (1.4s)
+
+  17 passed (30.1s)
+
+Exit status: 0
+Duration ms: 30796
+UTC end: 2026-12-03T04:20:12Z

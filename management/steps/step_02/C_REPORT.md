@@ -34,3 +34,9 @@
 全量 **569 Pytest**、**15 Playwright**、**25 项 C 专项**、**23 项 A+B 接口复测**、前端类型检查/生产构建及冻结契约一致性通过。Step 1 内部 Mock **25/25**。保留首轮真实失败和修正证据。锁定依赖、A/B 源码、Stage 状态与 0.3.0 公共契约保持原样。[日志与原始评测](../../../reports/tests/C/step02/review/README.md)
 
 本轮无授权真实凭据，也无 Windows 实机。真实 LLM contest/base3、高德 JS 底图及 Web 服务、云 ASR/TTS、Windows 实际麦克风/播放、正式三方授权与装配仍需集中验收。A4 需落地播报登记、二进制入口和高德代理，工作台上的录音转写路径可独立验证。商业音乐授权继续待决。[A4 交接](../../requests/changes/S2-C-SPEECH-ASSEMBLY.md) · [集中验收手册](C_ACCEPTANCE_RUNBOOK.md)
+
+## 2026-12-03 · dev 座舱未执行提示
+
+负责人专项授权，集成基线 `fe7e4e197acff94fb08e24d55d5c99cdc0d15641`，代码验证提交 `599888e1b57db7679d332935eaa938b47ee23cce`。正式 dev 座舱的天气、路线和音乐快捷操作在缺少对应成功工具回执时，面板显示具体未执行提示。普通对话和车辆工具仍按原响应展示。Runtime、公共契约及固定评测数据保持原样。
+
+在正式入口复现了三个原始问题，新增浏览器用例在旧构建上按预期失败。修复后 **581 Pytest、17 Chromium** 通过，前端构建及契约校验通过。Step 1 Mock **25/25**，base3 dev **7/16**，原 9 项失败及逐轮原因一致。[命令、日志与前后截图](../../../reports/tests/C/step02/dev-execution-feedback/README.md)

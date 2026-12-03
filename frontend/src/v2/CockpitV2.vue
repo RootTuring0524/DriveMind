@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { voiceSession } from '../services/speech'
 import { errorMessage, post, type Result, type ServerEvent, type V2 } from './api'
 import { cockpitConnection } from './connection'
-import { isDisplayableTravel, type MapMarker } from './amap'
+import { isDisplayableTravel, mapMode, type MapMarker } from './amap'
 import { musicPlayer } from './music'
 import ResultCard from './ResultCard.vue'
 import RoutePlot from './RoutePlot.vue'
@@ -11,6 +11,9 @@ import './cockpit-v2.css'
 
 const props = defineProps<{ sessionId?: string; musicEnabled: boolean; formal: boolean }>()
 defineEmits<{ logout: [] }>()
+const operationLabels = { get_weather: '天气查询', plan_route: '路线规划', find_songs: '音乐搜索' }
+type ShortcutOperation = keyof typeof operationLabels
+
 const session = props.sessionId ?? crypto.randomUUID()
 const player = crypto.randomUUID()
 const message = ref('')
@@ -23,6 +26,7 @@ const recordingId = ref<string>()
 const pending = ref(false)
 const failure = ref('')
 const response = ref<V2['ChatResponse-Output']>()
+const responseOperation = ref<ShortcutOperation>()
 const turns = ref<{ text: string; reply?: string; status?: string }[]>([])
 const dialogue = ref<HTMLElement>()
 const view = ref<V2['ServerResultSet']>()
@@ -78,6 +82,12 @@ const conditions = { clear: '晴', cloudy: '多云', rain: '雨', snow: '雪', f
 const steps = computed(() => response.value?.execution?.outcomes.map((outcome, index) => ({
   outcome, name: response.value?.execution?.plan.steps[index]?.call.name,
 })) ?? [])
+const unexecutedOperation = computed(() => {
+  const operation = responseOperation.value
+  if (mapMode() !== 'dev' || !operation || response.value?.status !== 'success') return
+  const executed = steps.value.some(({ name, outcome }) => name === operation && outcome.status === 'succeeded')
+  return executed ? undefined : operationLabels[operation]
+})
 
 onMounted(() => {
   start()
@@ -154,14 +164,14 @@ function speakLatest() {
   if (latestSpeech.value && voice.speak(latestSpeech.value)) latestSpeech.value = undefined
 }
 
-async function submit(text: string, fromEditor = false) {
+async function submit(text: string, options: { fromEditor?: boolean; operation?: ShortcutOperation } = {}) {
   const query = text.trim()
   if (!query || pending.value || recording.value || transcribing.value) return
   voice.stopSpeaking('interrupt')
   failure.value = ''
   pending.value = true
-  const capture = fromEditor ? recordingId.value : undefined
-  if (fromEditor) {
+  const capture = options.fromEditor ? recordingId.value : undefined
+  if (options.fromEditor) {
     message.value = ''
     recordingId.value = undefined
   }
@@ -183,6 +193,7 @@ async function submit(text: string, fromEditor = false) {
     if (closed) return
     if (answer.session_id !== session || answer.request_id !== requestId) throw new Error('服务返回了不匹配的会话。')
     response.value = answer
+    responseOperation.value = options.operation
     entry.reply = answer.reply
     entry.status = answer.status
     if (answer.error?.code === 'ui_context_invalid') selection.value = undefined
@@ -234,7 +245,7 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
           </div>
           <p v-if="pending" role="status">正在处理…</p>
         </div>
-        <form class="s2-compose" @submit.prevent="submit(message, true)">
+        <form class="s2-compose" @submit.prevent="submit(message, { fromEditor: true })">
           <label for="s2-command">{{ recordingId ? '编辑语音转写' : '给座舱发送指令' }}</label>
           <textarea id="s2-command" v-model="message" rows="2" maxlength="2000" placeholder="例如：将主驾驶空调调到25度"></textarea>
           <div class="s2-controls">
@@ -266,13 +277,14 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
             <label>手动起点<input v-model="origin" maxlength="100" placeholder="输入出发地址" /></label>
             <label>目的地<input v-model="destination" maxlength="100" placeholder="输入地址或地点" /></label>
             <button type="button" :disabled="pending || !origin.trim() || !destination.trim()"
-              @click="submit(`从手动起点 ${origin.trim()} 规划驾车路线到 ${destination.trim()}`)">规划路线</button>
+              @click="submit(`从手动起点 ${origin.trim()} 规划驾车路线到 ${destination.trim()}`, { operation: 'plan_route' })">规划路线</button>
           </div>
         </section>
         <section class="s2-card s2-business" aria-labelledby="s2-business">
-          <div class="s2-title"><h2 id="s2-business">执行结果</h2><span v-if="response" class="s2-tag" :data-status="response.status">{{ labels[response.status] }}</span></div>
+          <div class="s2-title"><h2 id="s2-business">执行结果</h2><span v-if="response && !unexecutedOperation" class="s2-tag" :data-status="response.status">{{ labels[response.status] }}</span></div>
           <p v-if="failure || response?.error" class="s2-error" role="status">{{ failure || response?.error?.message }}</p>
-          <p v-if="!steps.length && !failure" class="s2-empty">{{ response ? '本轮无工具结果' : '等待指令' }}</p>
+          <p v-if="unexecutedOperation && !failure" class="s2-empty" role="status">当前 Mock 模式未执行{{ unexecutedOperation }}</p>
+          <p v-else-if="!steps.length && !failure" class="s2-empty">{{ response ? '本轮无工具结果' : '等待指令' }}</p>
           <div v-for="{ outcome, name } in steps" :key="outcome.call_id" class="s2-step">
             <div class="s2-title"><strong>{{ tools[name ?? ''] ?? name }}</strong><small>{{ stepLabels[outcome.status] }}</small></div>
             <ResultCard v-if="outcome.status === 'succeeded'" :result="outcome.result"
@@ -308,7 +320,7 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
         </section>
 
         <section class="s2-card s2-weather" aria-labelledby="s2-weather">
-          <div class="s2-title"><h2 id="s2-weather">天气</h2><button type="button" :disabled="pending" @click="submit('查询当前位置的天气')">查询</button></div>
+          <div class="s2-title"><h2 id="s2-weather">天气</h2><button type="button" :disabled="pending" @click="submit('查询当前位置的天气', { operation: 'get_weather' })">查询</button></div>
           <template v-if="weather"><strong>{{ weather.temperature_c }}°C</strong>
             <p>{{ weather.name }} · {{ conditions[weather.condition] }}</p>
             <small>{{ weather.provenance.source === 'fixture' ? '固定 Mock' : weather.provenance.provider }} · {{ new Date(weather.provenance.observed_at).toLocaleTimeString() }}</small>
@@ -336,7 +348,7 @@ function controlMusic(action: V2['MusicControlRequest']['command']) {
       <button type="button" :disabled="pending" @click="submit('将主驾驶空调调到24度')">主驾 24°C</button>
       <button type="button" :disabled="pending" @click="submit('查询当前位置附近的餐厅')">附近餐厅</button>
       <button type="button" :disabled="pending" @click="submit('查找当前位置附近的充电站')">附近充电</button>
-      <button v-if="musicEnabled" type="button" :disabled="pending" @click="submit('搜索合成音乐')">搜索音乐</button>
+      <button v-if="musicEnabled" type="button" :disabled="pending" @click="submit('搜索合成音乐', { operation: 'find_songs' })">搜索音乐</button>
     </footer>
   </div>
 </template>
