@@ -1,3 +1,4 @@
+import re
 from collections.abc import Callable, Mapping, Sequence
 from datetime import datetime, timedelta, timezone
 from typing import Protocol
@@ -171,12 +172,18 @@ class AMapProvider:
             provenance = self.provenance()
             candidates = (self._poi(row, provenance) for row in _rows(response.get("pois"))[:10])
         else:
-            response = await self._get(
-                "/v3/geocode/geo", address=query.text, **({"city": query.city_hint} if query.city_hint else {}),
-            )
-            provenance = self.provenance()
-            candidates = (self._address(row, provenance) for row in _rows(response.get("geocodes"))[:10])
+            candidates = (place for place, _ in await self._addresses(query))
         return tuple({item.entity_id: item for item in candidates}.values())
+
+    async def _addresses(self, query: AddressQuery) -> tuple[tuple[ResolvedPlace, str | None], ...]:
+        response = await self._get(
+            "/v3/geocode/geo", address=query.text, **({"city": query.city_hint} if query.city_hint else {}),
+        )
+        provenance = self.provenance()
+        return tuple(
+            (self._address(row, provenance), _text(row.get("adcode")))
+            for row in _rows(response.get("geocodes"))[:10]
+        )
 
     @staticmethod
     def _address(row: dict, provenance: Provenance) -> ResolvedPlace:
@@ -209,6 +216,17 @@ class AMapProvider:
                 candidates[item.entity_id] = item, resolved
         return tuple(candidates.values())
 
+    async def address_weather(self, query: AddressQuery) -> Weather:
+        matches = {place.entity_id: (place, adcode) for place, adcode in await self._addresses(query)}
+        if not matches:
+            raise ServiceError(ErrorCode.NOT_FOUND)
+        if len(matches) != 1:
+            raise ServiceError(ErrorCode.CLARIFICATION_REQUIRED)
+        place, adcode = next(iter(matches.values()))
+        if adcode and re.fullmatch(r"[0-9]{6}", adcode):
+            return await self._district_weather(place.location, adcode)
+        return await self.weather(place.location)
+
     async def weather(self, point: Coordinates) -> Weather:
         response = await self._get("/v3/geocode/regeo", location=point_key(point), extensions="base")
         reverse = _object(response.get("regeocode"))
@@ -216,6 +234,9 @@ class AMapProvider:
         adcode = _text(district.get("adcode"))
         if adcode is None:
             raise ServiceError(ErrorCode.NOT_FOUND)
+        return await self._district_weather(point, adcode)
+
+    async def _district_weather(self, point: Coordinates, adcode: str) -> Weather:
         response = await self._get("/v3/weather/weatherInfo", city=adcode, extensions="base")
         observations = _rows(response.get("lives"))
         if not observations:

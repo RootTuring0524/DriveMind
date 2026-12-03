@@ -1,0 +1,5 @@
+{"status": "configuration_valid", "mode": "live", "domain": "step2_extension", "model": "deepseek", "playback": "dashscope", "external_requests": 0}
+{"name":"login_and_live_vehicle_socket","result":"PASS","login":204,"anonymous":403,"mode":"live","playback":"cloud","state":{"http":200,"driver":22,"passenger":22,"version":0}}
+{"name":"real_route_shortcut","result":"PASS","http":200,"turn":"success","outcomes":[{"tool":"plan_route","state":"succeeded","kind":"route_options","routes":2}],"before":{"http":200,"driver":22,"passenger":22,"version":0},"after":{"http":200,"driver":22,"passenger":22,"version":0}}
+{"rejected":[{"name":"appname","length":45,"otherCharacters":["%"]},{"name":"resolution","length":8,"otherCharacters":["*"]}]}
+{"name":"map_browser_network","result":"OBSERVED","traffic":{"amap_js_host_http_200":4,"/_AMapService/v3/log/init_http_502":1,"amap_fetch_net::ERR_ABORTED":1}}

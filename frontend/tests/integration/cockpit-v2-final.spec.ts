@@ -86,3 +86,51 @@ test('formal dev distinguishes unexecuted shortcuts from successful conversation
   await expect(completed).toBeVisible()
   await expect(mockNotice).toHaveCount(0)
 })
+
+test('weather retains consented device position and distinguishes an explicit manual weather lookup', async ({ page, context }) => {
+  await context.grantPermissions(['geolocation'], { origin })
+  await context.setGeolocation({ latitude: 39.915, longitude: 116.391, accuracy: 20 })
+  await page.goto(origin + '/v2')
+  await page.getByLabel('座舱访问凭据').fill(operator)
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await page.getByRole('button', { name: '使用当前定位' }).click()
+  await expect(page.getByText(/已授权设备定位/)).toBeVisible()
+  await page.getByLabel('手动起点').fill('测试起点')
+  const weather = page.getByRole('region', { name: '天气' })
+  const lookup = async (button: '查询' | '查询手动起点天气') => {
+    const response = page.waitForResponse(item => item.url().endsWith('/api/v2/chat') && item.request().method() === 'POST')
+    await weather.getByRole('button', { name: button, exact: true }).click()
+    return (await response).request().postDataJSON() as V2['ChatRequest-Input']
+  }
+  const current = await lookup('查询')
+  expect(current.query).toBe('查询当前位置的天气')
+  expect(current.location?.device?.status).toBe('available')
+  const manual = await lookup('查询手动起点天气')
+  expect(manual.query).toBe('以我填写的手动路线起点为天气查询地点。')
+  expect(manual.location?.manual_origin).toMatchObject({ kind: 'address', text: '测试起点' })
+  expect(manual.location?.device).toEqual(current.location?.device)
+  await weather.getByLabel('天气地点').fill('上海')
+  expect((await lookup('查询')).query).toBe('查询这个地点的天气：上海')
+})
+
+test('chat shows ambiguous map destinations and a choice asks for the route origin', async ({ page }) => {
+  await page.goto(origin + '/v2')
+  await page.getByLabel('座舱访问凭据').fill(operator)
+  await page.getByRole('button', { name: '登录', exact: true }).click()
+  await expect(page.getByText('车况实时同步')).toBeVisible()
+  const before = await (await page.request.get(origin + '/api/v2/vehicle/state')).json() as V2['VehicleSnapshot']
+  await page.getByLabel('给座舱发送指令').fill('我想去示例餐厅')
+  await page.getByRole('button', { name: '发送', exact: true }).click()
+
+  const map = page.getByRole('region', { name: '地图与路线' })
+  const choices = map.getByRole('button', { name: /^前往/ })
+  await expect(choices).toHaveCount(2)
+  await expect(choices.first()).toBeEnabled()
+  await choices.first().click()
+
+  const chat = page.getByRole('region', { name: '座舱助手' })
+  await expect(chat.getByText(/已确定目的地/)).toBeVisible()
+  await expect(chat.getByText(/从什么地址出发/)).toBeVisible()
+  const after = await (await page.request.get(origin + '/api/v2/vehicle/state')).json() as V2['VehicleSnapshot']
+  expect(after).toEqual(before)
+})

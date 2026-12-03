@@ -1,0 +1,15 @@
+UTC start: 2026-12-03T07:30:42Z
+Commit: 1ee3b54c8748cbddb03e2bf9309ceded5ec92c97
+Git status (empty means clean):
+Command: timeout 120 node /work/browser-probe.cjs
+{"name":"official_login_and_unauthenticated_403","result":"PASS","duration_ms":591,"detail":"invalid login and anonymous state rejected; operator authenticated; dev and blank AMap key confirmed"}
+{"name":"two_tabs_ten_turns_sync_and_isolation","result":"PASS","duration_ms":21460,"detail":{"initial_version":0,"final_version":2,"driver_temperature_c":23,"turns":10}}
+{"name":"authorized_history_and_two_invalid_cursors","result":"PASS","duration_ms":16,"detail":{"operation_count":2,"future_cursor":"history_cursor_expired","other_stream":"vehicle_stream_changed"}}
+{"name":"three_socket_reconnects_and_authoritative_state","result":"PASS","duration_ms":5676,"detail":"3 native WebSocket closes and reconnects; temperature and revision retained"}
+{"name":"observer_guard_and_foreign_session_403","result":"PASS","duration_ms":730,"detail":"observer write denied; temperature unchanged; operator session access rejected"}
+{"name":"official_dev_weather_route_music_observations","result":"PASS","duration_ms":5270,"detail":[{"name":"weather","status":"success","tools":[],"reply":"你好，我可以协助你了解当前座舱能力。"},{"name":"route","status":"success","tools":[],"reply":"你好，我可以协助你了解当前座舱能力。"},{"name":"music_search","status":"success","tools":[],"reply":"你好，我可以协助你了解当前座舱能力。"}]}
+{"name":"browser_no_uncaught_exceptions","result":"PASS","duration_ms":1,"detail":[]}
+
+Exit status: 0
+Duration ms: 34673
+UTC end: 2026-12-03T07:31:17Z

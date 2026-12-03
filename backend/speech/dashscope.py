@@ -2,15 +2,20 @@
 
 import asyncio
 import json
+import logging
 import os
 import re
+import ssl
 from uuid import uuid4
 
 from websockets.asyncio.client import connect
-from websockets.exceptions import WebSocketException
+from websockets.exceptions import InvalidStatus, WebSocketException
 
 from backend.speech.provider import AudioClip, Transcription
+from backend.upstream import upstream_proxy
 from contracts.v2.events import MAX_AUDIO_BYTES, MAX_AUDIO_MS, AudioUpload
+
+LOGGER = logging.getLogger(__name__)
 
 ENDPOINT = "wss://dashscope.aliyuncs.com/api-ws/v1/inference"
 SAMPLE_RATE = 16000
@@ -86,9 +91,15 @@ class _Provider:
         self.model = model
         self._connect = connector
 
+    def log_failure(self, stage: str, error: Exception):
+        status = error.response.status_code if isinstance(error, InvalidStatus) else None
+        LOGGER.warning("DashScope speech failed at %s (%s, HTTP status=%s)", stage, type(error).__name__, status)
+
     def connection(self):
+        proxy = upstream_proxy()
+        tls = {"ssl": ssl.create_default_context()} if proxy else {}
         return self._connect(ENDPOINT, additional_headers={"Authorization": f"Bearer {self._key}"},
-                             open_timeout=6, close_timeout=1, max_size=MAX_SYNTHESIS_BYTES, proxy=None)
+                             open_timeout=6, close_timeout=1, max_size=MAX_SYNTHESIS_BYTES, proxy=proxy, **tls)
 
 
 class ParaformerTranscriber(_Provider):
@@ -98,15 +109,20 @@ class ParaformerTranscriber(_Provider):
         super().__init__(key, model, connector)
 
     async def transcribe(self, metadata: AudioUpload, audio: bytes) -> Transcription:
+        stage = "asr_decode"
         try:
             async with asyncio.timeout(17):
                 audio = await pcm_audio(metadata, audio)
+                stage = "asr_connect"
                 async with self.connection() as socket:
+                    stage = "asr_start"
                     task = _Task(socket)
                     await task.start("asr", "recognition", self.model, {"format": "pcm", "sample_rate": SAMPLE_RATE})
+                    stage = "asr_upload"
                     for start in range(0, len(audio), FRAME_SIZE):
                         await socket.send(audio[start:start + FRAME_SIZE])
                     await task.finish()
+                    stage = "asr_result"
                     final: dict[tuple[object, object], str] = {}
                     while True:
                         event, payload = await task.receive()
@@ -121,7 +137,11 @@ class ParaformerTranscriber(_Provider):
                     if not text:
                         raise ValueError("No final recognition result.")
                     return Transcription(text[:2000])
-        except (WebSocketException, OSError, AttributeError, KeyError, TypeError):
+        except TimeoutError as error:
+            self.log_failure(stage, error)
+            raise
+        except (WebSocketException, OSError, AttributeError, KeyError, TypeError, ValueError) as error:
+            self.log_failure(stage, error)
             raise ValueError("DashScope transcription unavailable.") from None
 
 
@@ -135,15 +155,18 @@ class CosyVoiceSynthesizer(_Provider):
     async def synthesize(self, text: str) -> AudioClip:
         if not text.strip() or len(text) > 400:
             raise ValueError("Speech text is outside the allowed size.")
+        stage = "tts_connect"
         try:
             async with asyncio.timeout(15):
                 async with self.connection() as socket:
+                    stage = "tts_start"
                     task = _Task(socket)
                     await task.start("tts", "SpeechSynthesizer", self.model, {
                         "text_type": "PlainText", "voice": self.voice, "format": "mp3", "sample_rate": 22050,
                     })
                     await task.send("continue-task", {"input": {"text": text}})
                     await task.finish()
+                    stage = "tts_result"
                     audio = bytearray()
                     while True:
                         event, payload = await task.receive()
@@ -158,5 +181,9 @@ class CosyVoiceSynthesizer(_Provider):
                     if not (audio.startswith(b"ID3") or len(audio) > 1 and audio[0] == 255 and audio[1] & 224 == 224):
                         raise ValueError("No MP3 audio was produced.")
                     return AudioClip(bytes(audio), "audio/mpeg")
-        except (WebSocketException, OSError, AttributeError, KeyError, TypeError):
+        except TimeoutError as error:
+            self.log_failure(stage, error)
+            raise
+        except (WebSocketException, OSError, AttributeError, KeyError, TypeError, ValueError) as error:
+            self.log_failure(stage, error)
             raise ValueError("DashScope synthesis unavailable.") from None

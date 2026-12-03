@@ -1,3 +1,5 @@
+import asyncio
+import re
 from collections import OrderedDict
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -31,6 +33,35 @@ _REFERENCE_TTL_S = 300
 _MAX_REFERENCES = 1024
 _ENERGY_ROUTE_LIMIT = 3
 _ENERGY_SEARCH_RADIUS_M = 10_000
+
+
+def usable_device(location: LocationContext | None, now: datetime) -> DeviceLocation | None:
+    device = location.device if location is not None else None
+    if isinstance(device, DeviceLocation):
+        age = now - device.captured_at
+        if -_LOCATION_CLOCK_TOLERANCE <= age <= _LOCATION_MAX_AGE and device.accuracy_m <= _LOCATION_MAX_ACCURACY_M:
+            return device
+    return None
+
+
+def _named_candidates(text: str, candidates: tuple[ResolvedPlace, ...]) -> tuple[ResolvedPlace, ...]:
+    name, separator, gate = text.rpartition(" ")
+    if separator and re.fullmatch(r"(?:[东西南北]{1,2}|正|大)?门", gate):
+        clean_name = re.sub(r"[\s()（）]", "", name)
+        return tuple(
+            place for place in candidates
+            if clean_name in re.sub(r"[\s()（）]", "", place.name)
+            and (
+                re.search(r"(?:门|门口|出入口)$", place.name)
+                if gate == "门" else re.search(re.escape(gate) + r"(?:口)?$", place.name)
+            )
+        )
+    if text.endswith(("大学", "学院", "学校", "中学")):
+        campus = re.compile(re.escape(text) + r"(?:[（(][^）)]{1,20}校区[）)]|[^()（）]{1,20}校区)")
+        parents = tuple(place for place in candidates if campus.fullmatch(place.name))
+        if len(parents) > 1:
+            return parents
+    return candidates
 
 
 class TravelServices:
@@ -100,6 +131,8 @@ class TravelServices:
             candidates = (place,) if place is not None else ()
         else:
             candidates = await provider.resolve(selector)
+            if remember and isinstance(selector, PoiQuery):
+                candidates = _named_candidates(selector.text, candidates)
             if remember:
                 for candidate in candidates:
                     self._remember(profile, session_id, candidate)
@@ -117,11 +150,8 @@ class TravelServices:
         location: LocationContext | None,
     ) -> Coordinates:
         if isinstance(selector, CurrentLocation):
-            device = location.device if location is not None else None
-            if not isinstance(device, DeviceLocation):
-                raise ServiceError(ErrorCode.LOCATION_UNAVAILABLE)
-            age = self._now() - device.captured_at
-            if not -_LOCATION_CLOCK_TOLERANCE <= age <= _LOCATION_MAX_AGE or device.accuracy_m > _LOCATION_MAX_ACCURACY_M:
+            device = usable_device(location, self._now())
+            if device is None:
                 raise ServiceError(ErrorCode.LOCATION_UNAVAILABLE)
             return await self._coordinate(device.coordinates, provider)
         if isinstance(selector, ManualOrigin):
@@ -138,6 +168,22 @@ class TravelServices:
             raise ServiceError(ErrorCode.CLARIFICATION_REQUIRED)
         return result.candidates[0].location
 
+    @staticmethod
+    async def _station_route(provider: TravelProvider, origin: Coordinates, place: Place) -> Place:
+        try:
+            # A slow driving estimate should not erase the already verified station.
+            async with asyncio.timeout(3):
+                routes = await provider.routes(origin, place.location, (), 1)
+        except TimeoutError:
+            return place
+        except ServiceError as error:
+            if error.code in {ErrorCode.PROVIDER_TIMEOUT, ErrorCode.NO_ROUTE}:
+                return place
+            raise
+        if not routes:
+            return place
+        return place.model_copy(update={"driving_m": routes[0].distance_m, "eta_s": routes[0].duration_s})
+
     async def _nearby(
         self, arguments: PlaceSearchArguments | EnergySearchArguments, origin: Coordinates,
         provider: TravelProvider, profile: ExecutionProfile, session_id: UUID,
@@ -149,16 +195,17 @@ class TravelServices:
         else:
             candidates = await provider.nearby(origin, arguments.category, arguments.radius_m, arguments.limit)
         ordered = sorted(candidates, key=lambda pair: (pair[0].straight_line_m is None, pair[0].straight_line_m, pair[0].entity_id))
-        places: list[Place] = []
+        places = [place for place, _ in ordered]
         references = {place.entity_id: resolved for place, resolved in ordered}
-        for index, (place, _) in enumerate(ordered):
-            if isinstance(arguments, EnergySearchArguments) and index < _ENERGY_ROUTE_LIMIT:
-                routes = await provider.routes(origin, place.location, (), 1)
-                if routes:
-                    route = routes[0]
-                    place = place.model_copy(update={"driving_m": route.distance_m, "eta_s": route.duration_s})
-            places.append(place)
         if isinstance(arguments, EnergySearchArguments):
+            estimates = await asyncio.gather(
+                *(self._station_route(provider, origin, place) for place in places[:_ENERGY_ROUTE_LIMIT]),
+                return_exceptions=True,
+            )
+            for index, estimate in enumerate(estimates):
+                if isinstance(estimate, BaseException):
+                    raise estimate
+                places[index] = estimate
             metric = "eta_s" if arguments.sort == "eta" else "driving_m"
             places.sort(key=lambda place: (
                 getattr(place, metric) is None, getattr(place, metric), place.straight_line_m is None,
@@ -194,6 +241,12 @@ class TravelServices:
             if not routes:
                 raise ServiceError(ErrorCode.NO_ROUTE)
             return RouteOptions(kind="route_options", routes=routes)
+        if name == "get_weather" and isinstance(provider, AMapProvider):
+            selector = arguments.location
+            if isinstance(selector, ManualOrigin) and location is not None:
+                selector = location.manual_origin
+            if isinstance(selector, AddressQuery):
+                return await provider.address_weather(selector)
         point = await self._point(arguments.location, provider, profile, session_id, location)
         if name == "get_weather":
             return await provider.weather(point)

@@ -1,0 +1,15 @@
+dataset_sha256 d558645a15c9f5cfb64c734871ee17b4bff2b6d9493577e8bded105863c332df
+business_fixture_sha256 887208fc862936ead857b38c1432dd4f4feb906b65edffbe5568f28f358a1319
+music_fixture_sha256 05ba4a2b82be960da29253106652ef93873998191927f8020c6fceecb8ae17b6
+unseen-natural-temperature / turn 1: tools: expected ['set_driver_temperature'], got [] | vehicle: expected {'driver_temperature_c': 24}, got {}
+implicit-cold / turn 1: tools: expected ['set_driver_temperature'], got []
+implicit-stuffy / turn 1: tools: expected ['set_fan_level'], got []
+implicit-dry-mouth / turn 1: tools: expected ['find_places'], got []
+three-domains / turn 1: tools: expected ['set_driver_temperature', 'get_weather', 'find_songs'], got []
+condition-true / turn 1: tools: expected ['get_weather', 'set_driver_temperature'], got [] | outcomes: expected ['succeeded', 'succeeded'], got []
+condition-false / turn 1: tools: expected ['get_weather'], got [] | outcomes: expected ['succeeded', 'condition_false'], got []
+condition-error / turn 1: status: expected 'failed', got 'success' | tools: expected ['get_weather'], got [] | error: expected 'tool_failure', got None | outcomes: expected ['failed', 'dependency_failed'], got []
+weather-provenance / turn 1: tools: expected ['get_weather'], got [] | sources: expected ['fixture'], got []
+base3 dev: 7/16; all nine original failed turns identical.
+Step 1: 25/25, exact candidate and clean working tree.
+Full suites: 583 Pytest, 18 Playwright; all passed with no skips or flaky results.

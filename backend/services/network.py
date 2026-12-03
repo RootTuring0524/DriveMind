@@ -12,6 +12,7 @@ import ssl
 import httpx
 
 from backend.services.errors import ServiceError
+from backend.upstream import amap_transport, upstream_proxy
 from contracts.v2.core import ErrorCode, ExecutionProfile, RunMode, ServiceGrant
 
 
@@ -106,16 +107,23 @@ class AMapTransport:
         self._max_concurrency = max_concurrency
         self._retry = retry_read_once
         self._resolver = resolver if resolver is not None else _system_resolver
-        self._transport = transport if transport is not None else httpx.AsyncHTTPTransport(
-            verify=True,
-            trust_env=False,
-            retries=0,
-            limits=httpx.Limits(max_connections=max_concurrency, max_keepalive_connections=0),
-        )
+        self._proxy = upstream_proxy()
+        self._transport = transport if transport is not None else amap_transport(self._proxy, max_concurrency)
+        self._proxy_dns_cache: tuple[float, tuple[IPv4Address | IPv6Address, ...]] | None = None
+        self._proxy_dns_lock = asyncio.Lock()
+
         self._arrivals: deque[float] = deque()
         self._in_flight = 0
 
     async def __aenter__(self) -> "AMapTransport":
+        if self._proxy:
+            try:
+                # Keep the first live turn's budget for actual provider calls.
+                async with asyncio.timeout(self._timeout):
+                    await self._addresses()
+            except (TimeoutError, OSError, ValueError):
+                # A failed check never authorizes network traffic; each read still validates.
+                pass
         return self
 
     async def __aexit__(self, *_exc: object) -> None:
@@ -167,12 +175,28 @@ class AMapTransport:
         assert previous is not None
         raise ServiceError(previous.code) from None
 
+    async def _addresses(self) -> tuple[IPv4Address | IPv6Address, ...]:
+        if not self._proxy:
+            return tuple(_public_address(value) for value in await self._resolver(AMAP_HOST))
+        async with self._proxy_dns_lock:
+            loop = asyncio.get_running_loop()
+            if self._proxy_dns_cache is not None:
+                expires_at, addresses = self._proxy_dns_cache
+                if loop.time() < expires_at:
+                    return addresses
+            addresses = tuple(_public_address(value) for value in await self._resolver(AMAP_HOST))
+            if addresses:
+                # Only cache successful public DNS checks, for a short period, on the
+                # fixed authority delegated to the trusted egress proxy.
+                self._proxy_dns_cache = (loop.time() + 30, addresses)
+            return addresses
+
     async def _read(self, path: str, params: Mapping[str, str], budget: float) -> dict[str, object]:
         received_headers = False
         try:
             async with asyncio.timeout(budget):
                 try:
-                    addresses = tuple(_public_address(value) for value in await self._resolver(AMAP_HOST))
+                    addresses = await self._addresses()
                 except socket.gaierror as exc:
                     if exc.errno == socket.EAI_AGAIN:
                         raise _RetryableRead(ErrorCode.PROVIDER_ERROR) from None
@@ -183,7 +207,7 @@ class AMapTransport:
                     raise ServiceError(ErrorCode.PROVIDER_ERROR)
                 address = next((value for value in addresses if value.version == 4), addresses[0])
                 request = httpx.Request(
-                    "GET", httpx.URL(scheme="https", host=str(address), path=path),
+                    "GET", httpx.URL(scheme="https", host=AMAP_HOST if self._proxy else str(address), path=path),
                     params=params,
                     headers={"Host": AMAP_HOST, "Accept": "application/json", "Accept-Encoding": "identity"},
                     extensions={
@@ -192,8 +216,8 @@ class AMapTransport:
                         "trace": _redact_transport_trace,
                     },
                 )
-                # A numeric origin pins the validated connection address for TLS, while the
-                # Host header and SNI preserve hostname routing and certificate verification.
+                # Direct connections pin the checked IP. A configured public egress proxy
+                # enforces destination policy itself and receives the fixed vendor authority.
                 # Calling the transport directly avoids AsyncClient INFO logging of query keys.
                 response = await self._transport.handle_async_request(request)
                 received_headers = True

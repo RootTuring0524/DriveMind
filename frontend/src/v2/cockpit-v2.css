@@ -44,6 +44,10 @@
 .s2 .s2-compose label { margin-bottom: 6px; }
 .s2 .s2-map-plot { margin-top: 12px; display: grid; place-items: center; min-height: 132px; height: clamp(132px, 25vh, 235px); overflow: hidden; border-radius: 9px; color: var(--s2-dim); background: #101d2a; background-image: linear-gradient(#203347 1px, transparent 1px), linear-gradient(90deg, #203347 1px, transparent 1px); background-size: 32px 32px; }
 .s2 .s2-map-plot canvas { display: block; width: 100%; height: 100%; object-fit: contain; }
+.s2 .s2-place-choices { display: grid; gap: 6px; margin-top: 8px; max-height: 220px; overflow: auto; }
+.s2 .s2-place-option { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 8px; background: var(--s2-panel, #192633); border-radius: 6px; }
+.s2 .s2-place-option small { display: block; margin-top: 3px; }
+.s2 .s2-route-details { margin-top: 6px; font-size: 0.85rem; }
 .s2 .s2-route-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-top: 12px; }
 .s2 .s2-business { flex: 1; min-height: 110px; max-height: 290px; overflow: auto; }
 .s2 .s2-step { padding: 6px 0; border-bottom: 1px solid var(--s2-line); font-size: 13px; }

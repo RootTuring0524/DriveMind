@@ -116,3 +116,37 @@ def test_model_configuration_requires_explicit_trusted_provider_and_secret():
         GatewaySettings("qwen", "synthetic", "https://unapproved.example/v1", "fake")
     with pytest.raises(ValueError):
         GatewaySettings("qwen", "synthetic", PROVIDER_ENDPOINTS["qwen"][0])
+
+
+def test_deepseek_flash_disables_reasoning_and_keeps_tool_feedback_and_usage():
+    async def scenario():
+        settings = GatewaySettings("deepseek", "deepseek-flash", PROVIDER_ENDPOINTS["deepseek"][0], "fixture", retries=0)
+        requests = []
+
+        def handler(request):
+            body = json.loads(request.content)
+            requests.append(body)
+            assert body["thinking"] == {"type": "disabled"}
+            answer = payload(tool=len(requests) == 1, input_tokens=13, output_tokens=2)
+            answer["choices"][0]["message"]["reasoning_content"] = "provider-private fixture"
+            return httpx.Response(200, json=answer)
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            gateway = CompletionGateway(settings, OpenAICompatibleCompletion(settings, client))
+            evidence = TurnEvidence(uuid4())
+            messages = (ModelMessage(role="user", content="读取车况"),)
+            tools = (ModelToolSchema(tool_id="get_vehicle_state", description="读状态", parameters_schema={"type": "object"}),)
+            first = await gateway.complete(messages, tools, evidence, 1)
+            feedback = ModelMessage(role="tool", tool_call_id="call_example", content='{"status":"succeeded"}')
+            second = await gateway.complete((*messages, first.message, feedback), tools, evidence, 1)
+
+        assert second.message.content == "合成回复"
+        assert requests[1]["messages"][-1] == {
+            "role": "tool", "content": '{"status":"succeeded"}', "tool_call_id": "call_example",
+        }
+        assert requests[1]["messages"][-2]["tool_calls"][0]["id"] == "call_example"
+        usage = evidence.usage()
+        assert (usage.llm_calls, usage.input_tokens, usage.output_tokens) == (2, 26, 4)
+        assert "provider-private fixture" not in usage.model_dump_json()
+
+    asyncio.run(scenario())

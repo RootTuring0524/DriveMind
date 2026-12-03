@@ -1,8 +1,7 @@
 """Explicit loopback-only launcher for the isolated development cockpit."""
 from contextlib import asynccontextmanager
 
-import httpx
-
+from backend.upstream import upstream_client
 from backend.bootstrap_v2 import RuntimeConfigV2
 from backend.speech.asr import SpeechAdapter
 from backend.speech.config import speech_providers
@@ -17,7 +16,7 @@ def create_workbench():
 
     @asynccontextmanager
     async def with_speech(host):
-        async with httpx.AsyncClient(follow_redirects=False, trust_env=False) as client:
+        async with upstream_client() as client:
             speech.provider, speech.synthesizer = speech_providers(client)
             try:
                 async with lifespan(host):
