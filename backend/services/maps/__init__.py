@@ -1,3 +1,4 @@
+import re
 from collections import OrderedDict
 from collections.abc import Callable
 from datetime import datetime, timedelta
@@ -40,6 +41,26 @@ def usable_device(location: LocationContext | None, now: datetime) -> DeviceLoca
         if -_LOCATION_CLOCK_TOLERANCE <= age <= _LOCATION_MAX_AGE and device.accuracy_m <= _LOCATION_MAX_ACCURACY_M:
             return device
     return None
+
+
+def _named_candidates(text: str, candidates: tuple[ResolvedPlace, ...]) -> tuple[ResolvedPlace, ...]:
+    name, separator, gate = text.rpartition(" ")
+    if separator and re.fullmatch(r"(?:[东西南北]{1,2}|正|大)?门", gate):
+        clean_name = re.sub(r"[\s()（）]", "", name)
+        return tuple(
+            place for place in candidates
+            if clean_name in re.sub(r"[\s()（）]", "", place.name)
+            and (
+                re.search(r"(?:门|门口|出入口)$", place.name)
+                if gate == "门" else re.search(re.escape(gate) + r"(?:口)?$", place.name)
+            )
+        )
+    if text.endswith(("大学", "学院", "学校", "中学")):
+        campus = re.compile(re.escape(text) + r"(?:[（(][^）)]{1,20}校区[）)]|[^()（）]{1,20}校区)")
+        parents = tuple(place for place in candidates if campus.fullmatch(place.name))
+        if len(parents) > 1:
+            return parents
+    return candidates
 
 
 class TravelServices:
@@ -109,6 +130,8 @@ class TravelServices:
             candidates = (place,) if place is not None else ()
         else:
             candidates = await provider.resolve(selector)
+            if remember and isinstance(selector, PoiQuery):
+                candidates = _named_candidates(selector.text, candidates)
             if remember:
                 for candidate in candidates:
                     self._remember(profile, session_id, candidate)

@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 from backend.agent.planning_v2 import model_messages, model_tools, proposal, tool_feedback
 from backend.agent.scheduling_v2 import ExecutionBindings, schedule
+from backend.agent.route_dialogue import plan_route, prepare_route, route_result
 from backend.context.reference import relative_delta
 from backend.context.v2 import BusySessions, ContextV2, RESTORABLE_SETTINGS, SessionWindow, result_entities
 from backend.observability.v2 import MemoryUsageLedger
@@ -17,7 +18,7 @@ from contracts.v2.core import DomainProfile, ErrorCode, ErrorDetail, ExecutionPr
 from contracts.v2.interfaces import ToolRegistry
 from contracts.v2.events import SpokenReply
 from contracts.v2.music import MusicControlRequest, MusicDispatch
-from contracts.v2.places import LocationContext, PlaceResolution
+from contracts.v2.places import LocationContext, LocationSelector, PlaceResolution
 from contracts.v2.results import ResultList, RouteOptions, VehicleResult, Weather
 from contracts.v2.schemas import ChatRequest, ChatResponse, Fault, ModelErrorFault, ModelTimeoutFault, ToolFailureFault
 from contracts.v2.tools import (
@@ -154,11 +155,29 @@ class RuntimeV2:
                         response = failed(ErrorCode.UI_CONTEXT_INVALID, "页面结果已经失效，请重新选择。", "clarify")
                 if request.ui is None or selected is not None:
                     snapshot = window.capture(now, self.context.budget, role=principal.role)
-                    decision = await self._decide(
-                        request, principal, snapshot, selected, deadline, evidence, fault, failed, submitted_plan,
-                    )
+                    navigation = None
+                    if self.profile.domain_profile == DomainProfile.STEP2_EXTENSION and submitted_plan is None and fault is None:
+                        navigation = prepare_route(request, snapshot, selected, window.pending_destination, now)
+                    if navigation is not None and navigation.clarification:
+                        decision = DecisionResult(failed(ErrorCode.CLARIFICATION_REQUIRED, navigation.clarification, "clarify"))
+                    elif navigation is not None and navigation.details:
+                        decision = DecisionResult(ChatResponse(
+                            request_id=request.request_id, session_id=request.session_id,
+                            status="success", reply=navigation.details,
+                        ))
+                    else:
+                        decision = await self._decide(
+                            request, principal, snapshot, selected, deadline, evidence, fault, failed,
+                            navigation.plan if navigation is not None else submitted_plan,
+                            route_origin=navigation.origin if navigation is not None else None,
+                        )
                     response, interruption = decision.response, decision.interruption
-                    if request.input_source == "edited_transcript" and response.status in {"success", "partial", "clarify"}:
+                    if navigation is not None:
+                        response, window.pending_destination = route_result(
+                            navigation, response, window.pending_destination, now, snapshot,
+                        )
+                    if ((request.input_source == "edited_transcript" or navigation is not None)
+                            and response.status in {"success", "partial", "clarify"}):
                         response = response.model_copy(update={"speech": SpokenReply(
                             playback_id=uuid4(), spoken_text=response.reply[:400],
                         )})
@@ -175,7 +194,10 @@ class RuntimeV2:
         self.ledger.record(evidence.usage())
         return CompletedTurn(response, evidence, round((perf_counter() - started) * 1000))
 
-    async def _decide(self, request, principal, snapshot, selected, deadline, evidence, fault, failed, submitted_plan):
+    async def _decide(
+        self, request, principal, snapshot, selected, deadline, evidence, fault, failed, submitted_plan,
+        *, route_origin: LocationSelector | None = None,
+    ):
         loop = asyncio.get_running_loop()
         try:
             registered = self.tools()
@@ -254,6 +276,13 @@ class RuntimeV2:
                 interruption = _interrupted(scheduled.interruption)
                 break
             if message is None:
+                if route_origin is not None:
+                    route_match = next((o.result for o in scheduled.outcomes if isinstance(o, ToolSucceeded)
+                                        and isinstance(o.result, PlaceResolution) and o.result.status == "resolved"), None)
+                    if route_match is not None:
+                        direct = plan_route(route_origin, route_match.candidates[0].entity_id)
+                        route_origin = None
+                        continue
                 break
             stopped = any(isinstance(outcome, (ToolDenied, ToolFailed)) for outcome in scheduled.outcomes)
             unresolved = any(isinstance(outcome, ToolSucceeded) and isinstance(outcome.result, PlaceResolution)
@@ -348,7 +377,11 @@ class RuntimeV2:
                 else:
                     lines.append(f"已获得车辆状态，版本 {result.state.version}。")
             elif isinstance(result, RouteOptions):
-                lines.append(f"已获得 {len(result.routes)} 条路线。")
+                first = result.routes[0]
+                lines.append(
+                    f"已获得 {len(result.routes)} 条路线。推荐路线约 {first.distance_m / 1000:.2f} 公里，"
+                    f"预计 {(first.duration_s + 59) // 60} 分钟。"
+                )
             elif isinstance(result, ResultList):
                 lines.append(f"已获得 {len(result.items)} 条结果。")
         if unresolved:
