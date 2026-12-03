@@ -169,7 +169,7 @@ class TravelServices:
         return result.candidates[0].location
 
     @staticmethod
-    async def _station_route(provider: TravelProvider, origin: Coordinates, place: Place) -> Place | ServiceError:
+    async def _station_route(provider: TravelProvider, origin: Coordinates, place: Place) -> Place:
         try:
             # A slow driving estimate should not erase the already verified station.
             async with asyncio.timeout(3):
@@ -179,7 +179,7 @@ class TravelServices:
         except ServiceError as error:
             if error.code in {ErrorCode.PROVIDER_TIMEOUT, ErrorCode.NO_ROUTE}:
                 return place
-            return error
+            raise
         if not routes:
             return place
         return place.model_copy(update={"driving_m": routes[0].distance_m, "eta_s": routes[0].duration_s})
@@ -198,14 +198,14 @@ class TravelServices:
         places = [place for place, _ in ordered]
         references = {place.entity_id: resolved for place, resolved in ordered}
         if isinstance(arguments, EnergySearchArguments):
-            tasks = []
-            async with asyncio.TaskGroup() as group:
-                for place in places[:_ENERGY_ROUTE_LIMIT]:
-                    tasks.append(group.create_task(self._station_route(provider, origin, place)))
-            estimates = [task.result() for task in tasks]
-            if error := next((item for item in estimates if isinstance(item, ServiceError)), None):
-                raise error
-            places[:_ENERGY_ROUTE_LIMIT] = [place for place in estimates if isinstance(place, Place)]
+            estimates = await asyncio.gather(
+                *(self._station_route(provider, origin, place) for place in places[:_ENERGY_ROUTE_LIMIT]),
+                return_exceptions=True,
+            )
+            for index, estimate in enumerate(estimates):
+                if isinstance(estimate, BaseException):
+                    raise estimate
+                places[index] = estimate
             metric = "eta_s" if arguments.sort == "eta" else "driving_m"
             places.sort(key=lambda place: (
                 getattr(place, metric) is None, getattr(place, metric), place.straight_line_m is None,
