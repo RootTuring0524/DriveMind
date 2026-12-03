@@ -126,7 +126,7 @@ class ParaformerTranscriber(_Provider):
 
 
 class CosyVoiceSynthesizer(_Provider):
-    def __init__(self, key: str, model: str = "cosyvoice-v2", voice: str = "longxiaochun_v2", connector=connect):
+    def __init__(self, key: str, model: str = "cosyvoice-v1", voice: str = "longxiaochun", connector=connect):
         if not re.fullmatch(r"cosyvoice-v[1-3](?:-[a-z0-9]+)?", model) or not re.fullmatch(r"[a-zA-Z0-9_-]{1,80}", voice):
             raise ValueError("Set a supported CosyVoice model and voice.")
         super().__init__(key, model, connector)

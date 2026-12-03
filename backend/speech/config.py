@@ -29,7 +29,7 @@ def speech_providers(client: httpx.AsyncClient):
         synthesizer = None
     elif tts == "dashscope":
         synthesizer = CosyVoiceSynthesizer(
-            tts_key, os.getenv("SPEECH_TTS_MODEL") or "cosyvoice-v2", os.getenv("SPEECH_TTS_VOICE") or "longxiaochun_v2",
+            tts_key, os.getenv("SPEECH_TTS_MODEL") or "cosyvoice-v1", os.getenv("SPEECH_TTS_VOICE") or "longxiaochun",
         )
     else:
         raise ValueError("Unknown SPEECH_TTS_PROVIDER.")

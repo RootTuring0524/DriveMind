@@ -3,6 +3,9 @@
 import asyncio
 import io
 import json
+import os
+import shutil
+import subprocess
 import wave
 from datetime import timedelta
 from uuid import uuid4
@@ -15,7 +18,7 @@ from starlette.websockets import WebSocketDisconnect
 from backend.api.v2_ports import PortError
 from backend.speech.asr import SpeechAdapter, verify_recording
 from backend.speech.config import speech_providers
-from backend.speech.dashscope import ENDPOINT, CosyVoiceSynthesizer, ParaformerTranscriber
+from backend.speech.dashscope import ENDPOINT, CosyVoiceSynthesizer, ParaformerTranscriber, pcm_audio
 from backend.speech.provider import AudioClip, OpenAITranscriber, Transcription
 from contracts.schemas import utc_now
 from contracts.v2.core import DomainProfile
@@ -77,7 +80,12 @@ def wav_upload():
                        size_bytes=len(content), duration_ms=1000), content
 
 
-def test_paraformer_converts_pcm_and_uses_only_vendor_final_sentences():
+def test_paraformer_uses_only_vendor_final_sentences(monkeypatch):
+    async def converted(metadata, audio):
+        assert metadata.mime_type == "audio/wav" and audio.startswith(b"RIFF")
+        return b"\x00" * 32000
+
+    monkeypatch.setattr("backend.speech.dashscope.pcm_audio", converted)
     def speech(text, begin, end):
         return "result-generated", {"output": {"sentence": {"text": text, "begin_time": begin, "end_time": end}}}
 
@@ -100,6 +108,29 @@ def test_paraformer_converts_pcm_and_uses_only_vendor_final_sentences():
         assert [len(chunk) for chunk in chunks] == [12800, 12800, 6400]
         assert finish["header"]["action"] == "finish-task"
         assert socket.closed
+
+    asyncio.run(check())
+
+
+@pytest.mark.skipif(
+    not (shutil.which(os.getenv("SPEECH_FFMPEG", "ffmpeg")) and shutil.which(os.getenv("SPEECH_FFPROBE", "ffprobe"))),
+    reason="Real codec smoke requires operator-installed FFmpeg and FFprobe; protocol tests use an explicit PCM fixture.",
+)
+@pytest.mark.parametrize("container", ["wav", "webm", "ogg"])
+def test_real_codec_validation_and_pcm_conversion(container):
+    async def check():
+        meta, wav = wav_upload()
+        content = wav
+        if container != "wav":
+            content = subprocess.run(
+                [os.getenv("SPEECH_FFMPEG", "ffmpeg"), "-v", "error", "-f", "wav", "-i", "pipe:0",
+                 "-c:a", "libopus", "-f", container, "pipe:1"],
+                input=wav, capture_output=True, check=True, timeout=8,
+            ).stdout
+        upload = meta.model_copy(update={"mime_type": f"audio/{container}", "size_bytes": len(content)})
+        await verify_recording(upload, content)
+        decoded = await pcm_audio(upload, content)
+        assert 31_000 <= len(decoded) <= 32_000 and len(decoded) % 2 == 0
 
     asyncio.run(check())
 
