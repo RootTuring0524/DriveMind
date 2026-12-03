@@ -118,6 +118,7 @@ test('chat shows ambiguous map destinations and a choice asks for the route orig
   await page.getByLabel('座舱访问凭据').fill(operator)
   await page.getByRole('button', { name: '登录', exact: true }).click()
   await expect(page.getByText('车况实时同步')).toBeVisible()
+  const before = await (await page.request.get(origin + '/api/v2/vehicle/state')).json() as V2['VehicleSnapshot']
   await page.getByLabel('给座舱发送指令').fill('我想去示例餐厅')
   await page.getByRole('button', { name: '发送', exact: true }).click()
 
@@ -130,5 +131,6 @@ test('chat shows ambiguous map destinations and a choice asks for the route orig
   const chat = page.getByRole('region', { name: '座舱助手' })
   await expect(chat.getByText(/已确定目的地/)).toBeVisible()
   await expect(chat.getByText(/从什么地址出发/)).toBeVisible()
-  await expect(page.getByTestId('s2-driver')).toHaveText('22°')
+  const after = await (await page.request.get(origin + '/api/v2/vehicle/state')).json() as V2['VehicleSnapshot']
+  expect(after).toEqual(before)
 })
