@@ -1,0 +1,152 @@
+[
+  {
+    "name": "login_and_live_vehicle_socket",
+    "result": "PASS",
+    "login": 204,
+    "anonymous": 403,
+    "mode": "live",
+    "playback": "cloud",
+    "state": {
+      "http": 200,
+      "driver": 22,
+      "passenger": 22,
+      "version": 0
+    }
+  },
+  {
+    "name": "real_route_shortcut",
+    "result": "PASS",
+    "http": 200,
+    "turn": "success",
+    "outcomes": [
+      {
+        "tool": "plan_route",
+        "state": "succeeded",
+        "kind": "route_options",
+        "routes": 1
+      }
+    ],
+    "before": {
+      "http": 200,
+      "driver": 22,
+      "passenger": 22,
+      "version": 0
+    },
+    "after": {
+      "http": 200,
+      "driver": 22,
+      "passenger": 22,
+      "version": 0
+    }
+  },
+  {
+    "name": "compound_weather_and_relative_temperature",
+    "result": "PASS",
+    "http": 200,
+    "turn": "success",
+    "outcomes": [
+      {
+        "tool": "set_driver_temperature",
+        "state": "succeeded",
+        "kind": "vehicle",
+        "source": "simulator"
+      },
+      {
+        "locationKind": "address",
+        "tool": "get_weather",
+        "state": "succeeded",
+        "kind": "weather",
+        "source": "live",
+        "temperature": 8
+      }
+    ],
+    "before": {
+      "http": 200,
+      "driver": 22,
+      "passenger": 22,
+      "version": 0
+    },
+    "after": {
+      "http": 200,
+      "driver": 23,
+      "passenger": 22,
+      "version": 1
+    }
+  },
+  {
+    "name": "live_asr_with_synthetic_file_microphone",
+    "result": "PASS",
+    "http": 200,
+    "state": "final",
+    "recognized": true
+  },
+  {
+    "name": "voice_command_and_server_playback_registration",
+    "result": "PASS",
+    "http": 200,
+    "turn": "success",
+    "outcomes": [
+      {
+        "tool": "set_driver_temperature",
+        "state": "succeeded",
+        "kind": "vehicle",
+        "source": "simulator"
+      }
+    ],
+    "before": {
+      "http": 200,
+      "driver": 23,
+      "passenger": 22,
+      "version": 1
+    },
+    "after": {
+      "http": 200,
+      "driver": 25,
+      "passenger": 22,
+      "version": 2
+    }
+  },
+  {
+    "name": "live_tts_delivery",
+    "result": "PASS",
+    "http": 200,
+    "mime": "audio/mpeg"
+  },
+  {
+    "name": "weather_for_selected_city",
+    "result": "PASS",
+    "http": 200,
+    "turn": "success",
+    "outcomes": [
+      {
+        "locationKind": "address",
+        "tool": "get_weather",
+        "state": "succeeded",
+        "kind": "weather",
+        "source": "live",
+        "temperature": 8
+      }
+    ],
+    "before": {
+      "http": 200,
+      "driver": 25,
+      "passenger": 22,
+      "version": 2
+    },
+    "after": {
+      "http": 200,
+      "driver": 25,
+      "passenger": 22,
+      "version": 2
+    }
+  },
+  {
+    "name": "map_browser_network",
+    "result": "OBSERVED",
+    "traffic": {
+      "amap_js_host_http_200": 4,
+      "/_AMapService/v3/log/init_http_400": 1,
+      "amap_fetch_net::ERR_ABORTED": 1
+    }
+  }
+]
