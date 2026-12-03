@@ -391,7 +391,7 @@ def test_live_station_is_retained_if_optional_driving_estimate_times_out():
         })
         service = TravelServices(transport=transport, api_key="fixture-for-http-decoder", now=lambda: NOW)
         result = await execute(service, "find_energy_stations", {
-            "location": HUB, "category": "charging", "limit": 3,
+            "location": HUB, "category": "charging", "sort": "distance", "limit": 3,
         }, mode=RunMode.LIVE, grant=GRANT)
         station, = result.items
         assert station.name == "测试充电站" and station.straight_line_m > 0
