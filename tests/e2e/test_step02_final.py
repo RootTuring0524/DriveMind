@@ -453,13 +453,17 @@ def test_amap_bootstrap_jsonp_has_fixed_upstream_and_validated_callback():
             assert request.url.path == "/v3/log/init"
             assert "callback" not in request.url.params
             assert request.url.params["jscode"] == SECURITY
+            assert request.url.params["appname"] == ORIGIN
+            assert request.url.params["resolution"] == "1440*900"
             return httpx.Response(200, json={"status": "1", "text": "</script>"})
 
         proxy = AMapJSProxy(JS_KEY, SECURITY, ORIGIN, resolver=dns, transport=httpx.MockTransport(vendor))
         try:
             with pytest.raises(PortError):
                 await proxy.get("/v3/log/init", [("callback", "bad();alert")])
-            body, media_type = await proxy.get("/v3/log/init", [("callback", "AMap.loader")])
+            body, media_type = await proxy.get("/v3/log/init", [
+                ("callback", "AMap.loader"), ("appname", "http%3A%2F%2Funtrusted"), ("resolution", "1440*900"),
+            ])
             assert media_type == "application/javascript"
             assert body.startswith(b"AMap.loader(") and b"</script>" not in body
             assert SECURITY.encode() not in body

@@ -53,8 +53,13 @@ class AMapJSProxy:
         selected = {}
         allowed = _INIT_PARAMS if path == _INIT_PATH else _PARAMS
         for name, value in params:
+            if path == _INIT_PATH and name == "appname":
+                value = self._origin
+            pattern = r"[A-Za-z0-9_.$~,:+/=-]*" if path == _INIT_PATH else r"[A-Za-z0-9_.~,:+-]*"
+            if path == _INIT_PATH and name == "resolution":
+                pattern = r"[0-9]{1,5}[*x][0-9]{1,5}"
             if (name not in allowed or name in selected or len(value) > 256
-                    or re.fullmatch(r"[A-Za-z0-9_.$~,:+/=-]*" if path == _INIT_PATH else r"[A-Za-z0-9_.~,:+-]*", value) is None):
+                    or re.fullmatch(pattern, value) is None):
                 raise PortError(400, ErrorCode.INVALID_ARGUMENTS, "高德代理参数无效。")
             if name == "key" and value != self._key:
                 raise PortError(403, ErrorCode.PERMISSION_DENIED, "高德 JS Key 不匹配。")
@@ -62,8 +67,6 @@ class AMapJSProxy:
         callback = selected.pop("callback", None)
         if callback and re.fullmatch(r"[$A-Za-z_][$A-Za-z_0-9]*(?:\.[$A-Za-z_][$A-Za-z_0-9]*)*", callback) is None:
             raise PortError(400, ErrorCode.INVALID_ARGUMENTS, "高德地图回调无效。")
-        if "appname" in selected:
-            selected["appname"] = self._origin
         selected.update(key=self._key, jscode=self._code)
         if self._active >= 12:
             raise PortError(429, ErrorCode.QUOTA_EXCEEDED, "高德底图请求过多。")
