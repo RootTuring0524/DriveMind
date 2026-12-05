@@ -1,0 +1,672 @@
+{
+  "generated_at": "2026-12-05T14:41:28.465213+00:00",
+  "internal_only": true,
+  "official_scoring": false,
+  "configuration": {
+    "run_mode": "dev",
+    "planner": "mock",
+    "paid": false,
+    "reason": "mode is not live/contest; --allow-paid-calls not given; DeepSeek credentials/model not configured",
+    "credentials": false
+  },
+  "datasets": {
+    "m6_a1": {
+      "file": "m6_a1_30.jsonl",
+      "rows": 40,
+      "phases": {
+        "probe": 10,
+        "test": 25,
+        "warmup": 5
+      }
+    },
+    "a2": {
+      "file": "a2_50.jsonl",
+      "rows": 50,
+      "phases": {
+        "test": 50
+      }
+    },
+    "a2_fault": {
+      "file": "a2_fault.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a3": {
+      "file": "a3_fast.jsonl",
+      "rows": 20,
+      "phases": {
+        "probe": 8,
+        "test": 12
+      }
+    },
+    "a4": {
+      "file": "a4_group.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a5": {
+      "file": "a5_ui.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    }
+  },
+  "suites": {
+    "a2": {
+      "status": "blocked",
+      "measured": false,
+      "reason": "mode is not live/contest; --allow-paid-calls not given; DeepSeek credentials/model not configured",
+      "cases": 50,
+      "cases_evaluated": 50,
+      "cases_passed": 13,
+      "case_pass_rate": null,
+      "mock_mode_case_pass_rate": 0.26,
+      "metrics": {
+        "cases": 50,
+        "cases_skipped": 0,
+        "tool_selection_accuracy": null,
+        "cases_correct": 13,
+        "llm_calls_total": 0,
+        "measured": false,
+        "internal_note": "内部自测口径；组委会统计窗口未公布。"
+      }
+    },
+    "a2_fault": {
+      "status": "blocked",
+      "measured": false,
+      "reason": "mode is not live/contest; --allow-paid-calls not given; DeepSeek credentials/model not configured",
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_passed": 6,
+      "case_pass_rate": null,
+      "mock_mode_case_pass_rate": 0.6,
+      "metrics": {
+        "cases": 10,
+        "cases_skipped": 0,
+        "fault_completion_rate": null,
+        "injected_cases": 2,
+        "llm_calls_total": 0,
+        "measured": false,
+        "internal_note": "内部口径：允许重试/换路径/如实告知失败 且 独立步骤继续视为完成；非官方故障计分细则。"
+      }
+    },
+    "a3": {
+      "status": "partial",
+      "measured": true,
+      "reason": "mode is not live/contest; --allow-paid-calls not given; DeepSeek credentials/model not configured",
+      "cases": 20,
+      "cases_evaluated": 16,
+      "cases_passed": 15,
+      "case_pass_rate": 0.9375,
+      "mock_mode_case_pass_rate": 0.9375,
+      "metrics": {
+        "fast_cases": 10,
+        "fast_expectation_pass_rate": 1.0,
+        "fast_zero_llm_cases": 10,
+        "fast_zero_llm_rate": 1.0,
+        "latency_ms": {
+          "samples": 10,
+          "mean": 0.288,
+          "p50": 0.2255,
+          "p95": 0.5654999999999997,
+          "max": 0.723
+        },
+        "ledger_messages_evidence": 1,
+        "continuity_probes": 8,
+        "continuity_accuracy": null,
+        "measured": true,
+        "continuity_measured": false,
+        "internal_note": "时延取自同一运行时 TurnResult.latency_ms；official T 阈值未公布；本机数值非官方。"
+      }
+    },
+    "a4": {
+      "status": "blocked",
+      "measured": false,
+      "reason": "mode is not live/contest; --allow-paid-calls not given; DeepSeek credentials/model not configured",
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_passed": 10,
+      "case_pass_rate": null,
+      "mock_mode_case_pass_rate": 1.0,
+      "metrics": {
+        "measured": false,
+        "base3": {
+          "cases": 10,
+          "tool_selection_accuracy": null,
+          "provider_input_tokens": {
+            "samples": 0,
+            "mean": null
+          },
+          "payload_chars": {
+            "mean": 2447.3
+          },
+          "payload_token_estimate": 611.8,
+          "llm_calls": 0
+        },
+        "all10": {
+          "cases": 10,
+          "tool_selection_accuracy": null,
+          "provider_input_tokens": {
+            "samples": 0,
+            "mean": null
+          },
+          "payload_chars": {
+            "mean": 9331.1
+          },
+          "payload_token_estimate": 2332.8,
+          "llm_calls": 0
+        },
+        "payload_increase_ratio": 2.8128,
+        "internal_note": "无真实模型时只报告 messages payload 字符数及 chars/4 估算（明确标注为估算，不是供应商 usage）；真实 token 增幅与选择正确率需 --allow-paid-calls。"
+      }
+    },
+    "a5": {
+      "status": "component",
+      "measured": true,
+      "reason": "scripted component mode",
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_passed": 10,
+      "case_pass_rate": 1.0,
+      "mock_mode_case_pass_rate": 1.0,
+      "metrics": {
+        "cases": 10,
+        "ui_resolution_accuracy": 1.0,
+        "zero_llm_cases": 9,
+        "component_mode": true,
+        "internal_note": "组件级测量：脚本化 seed 结果视图后，仅测本地 UI 指代解析；不代表端到端模型指代。"
+      }
+    },
+    "m6_a1": {
+      "status": "blocked",
+      "measured": false,
+      "reason": "mode is not live/contest; --allow-paid-calls not given; DeepSeek credentials/model not configured",
+      "cases": 40,
+      "cases_evaluated": 40,
+      "cases_passed": 15,
+      "case_pass_rate": null,
+      "mock_mode_case_pass_rate": 0.375,
+      "metrics": {
+        "rounds": 30,
+        "probes": 10,
+        "usage_known_rounds": 11,
+        "provider_usage_known_rounds": 0,
+        "messages_evidence_rounds": 29,
+        "llm_calls_total": 0,
+        "external_outbound_attempts": 0,
+        "token_curve": [
+          {
+            "round": 1,
+            "id": "m6-01",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 2,
+            "id": "m6-02",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 3,
+            "id": "m6-03",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 4,
+            "id": "m6-04",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 5,
+            "id": "m6-05",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "success",
+            "messages_evidence": true
+          },
+          {
+            "round": 6,
+            "id": "m6-06",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "success",
+            "messages_evidence": true
+          },
+          {
+            "round": 7,
+            "id": "m6-07",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "success",
+            "messages_evidence": true
+          },
+          {
+            "round": 8,
+            "id": "m6-08",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "success",
+            "messages_evidence": true
+          },
+          {
+            "round": 9,
+            "id": "m6-09",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "success",
+            "messages_evidence": true
+          },
+          {
+            "round": 10,
+            "id": "m6-10",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "success",
+            "messages_evidence": true
+          },
+          {
+            "round": 11,
+            "id": "m6-11",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 12,
+            "id": "m6-12",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 13,
+            "id": "m6-13",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 14,
+            "id": "m6-14",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 15,
+            "id": "m6-15",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 16,
+            "id": "m6-16",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 17,
+            "id": "m6-17",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 18,
+            "id": "m6-18",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 19,
+            "id": "m6-19",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 20,
+            "id": "m6-20",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "ui",
+            "status": "clarify",
+            "messages_evidence": false
+          },
+          {
+            "round": 21,
+            "id": "m6-21",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 22,
+            "id": "m6-22",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 23,
+            "id": "m6-23",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 24,
+            "id": "m6-24",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "success",
+            "messages_evidence": true
+          },
+          {
+            "round": 25,
+            "id": "m6-25",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 26,
+            "id": "m6-26",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 27,
+            "id": "m6-27",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 28,
+            "id": "m6-28",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 29,
+            "id": "m6-29",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 30,
+            "id": "m6-30",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "fast",
+            "status": "success",
+            "messages_evidence": false
+          },
+          {
+            "round": 31,
+            "id": "m6-31",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 32,
+            "id": "m6-32",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 33,
+            "id": "m6-33",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 34,
+            "id": "m6-34",
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "path": "ui",
+            "status": "clarify",
+            "messages_evidence": false
+          },
+          {
+            "round": 35,
+            "id": "m6-35",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 36,
+            "id": "m6-36",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 37,
+            "id": "m6-37",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 38,
+            "id": "m6-38",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 39,
+            "id": "m6-39",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          },
+          {
+            "round": 40,
+            "id": "m6-40",
+            "input_tokens": null,
+            "output_tokens": null,
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "path": "slow",
+            "status": "clarify",
+            "messages_evidence": true
+          }
+        ],
+        "internal_observations": {
+          "note": "没有足够的真实供应商 usage 轮次（需真实模型），token 曲线仅作证据链展示",
+          "provider_usage_rounds": 0
+        },
+        "memory_probe_accuracy": null,
+        "official_thresholds": {
+          "T0": null,
+          "T": null,
+          "T2": null,
+          "note": "官方未公布，缺失保持 null，不猜测"
+        },
+        "measured": false
+      }
+    }
+  },
+  "totals": {
+    "turns": 140,
+    "llm_calls": 0,
+    "external_outbound_attempts": 0,
+    "paid_calls_authorised": false
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null
+  },
+  "cost_note": "未配置真实凭证或未获授权时不会发起付费调用，费用 0。真实调用费用以供应商账单为准；本报告只记录提交次数 evidence，不估算金额。"
+}

@@ -1,0 +1,2 @@
+normalised_equal=True
+note=Windows checkout uses CRLF; openapi-typescript 7.13.0 compares raw bytes so --check reports not-up-to-date on this Windows working tree. After normalising line endings the generated types are identical to the committed frontend/src/v3/contracts.ts. Contract files are not modified by this branch; Linux/CI with LF checkout is expected to pass.

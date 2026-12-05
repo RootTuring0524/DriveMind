@@ -1,0 +1,148 @@
+{
+  "items": [
+    {
+      "id": "nav-sh-01",
+      "label": "星港购物中心",
+      "city": "上海",
+      "address": "云杉路88号",
+      "longitude": 121.4597,
+      "latitude": 31.2290,
+      "distance_m": 850,
+      "rating": 4.6,
+      "typecode": "060101",
+      "tags": ["购物中心", "商圈"]
+    },
+    {
+      "id": "nav-sh-02",
+      "label": "云杉公园",
+      "city": "上海",
+      "address": "湖滨大道12号",
+      "longitude": 121.4805,
+      "latitude": 31.2350,
+      "distance_m": 850,
+      "rating": 4.4,
+      "typecode": "110101",
+      "tags": ["公园", "绿地"]
+    },
+    {
+      "id": "nav-bj-01",
+      "label": "星屿体育公园",
+      "city": "北京",
+      "address": "青禾街5号",
+      "longitude": 116.3950,
+      "latitude": 39.9120,
+      "distance_m": 1200,
+      "rating": 4.7,
+      "typecode": "110101",
+      "tags": ["公园", "运动"]
+    },
+    {
+      "id": "nav-bj-02",
+      "label": "青禾书店",
+      "city": "北京",
+      "address": "星屿路27号",
+      "longitude": 116.4210,
+      "latitude": 39.8980,
+      "distance_m": 2100,
+      "rating": 4.7,
+      "typecode": "060401",
+      "tags": ["书店", "文化"]
+    },
+    {
+      "id": "nav-hz-01",
+      "label": "云岚文化馆",
+      "city": "杭州",
+      "address": "云岚街9号",
+      "longitude": 120.1630,
+      "latitude": 30.2800,
+      "distance_m": 1500,
+      "rating": 4.5,
+      "typecode": "080301",
+      "tags": ["文化馆", "展览"]
+    },
+    {
+      "id": "nav-hz-02",
+      "label": "临湖游船码头",
+      "city": "杭州",
+      "address": "临湖路3号",
+      "longitude": 120.1420,
+      "latitude": 30.2520,
+      "distance_m": 2600,
+      "rating": 4.2,
+      "typecode": "110203",
+      "tags": ["码头", "景区"]
+    },
+    {
+      "id": "nav-gz-01",
+      "label": "南岸创意园",
+      "city": "广州",
+      "address": "南岸大道66号",
+      "longitude": 113.2760,
+      "latitude": 23.1190,
+      "distance_m": 1800,
+      "rating": 4.3,
+      "typecode": "120201",
+      "tags": ["园区", "创意"]
+    },
+    {
+      "id": "nav-gz-02",
+      "label": "榕荫步行街",
+      "city": "广州",
+      "address": "榕荫路18号",
+      "longitude": 113.2540,
+      "latitude": 23.1400,
+      "distance_m": 3200,
+      "rating": 4.1,
+      "typecode": "060102",
+      "tags": ["步行街", "商圈"]
+    },
+    {
+      "id": "nav-cd-01",
+      "label": "青竹茶舍",
+      "city": "成都",
+      "address": "青竹巷2号",
+      "longitude": 104.0740,
+      "latitude": 30.6520,
+      "distance_m": 700,
+      "rating": 4.4,
+      "typecode": "050501",
+      "tags": ["茶馆", "休闲"]
+    },
+    {
+      "id": "nav-cd-02",
+      "label": "青竹植物园",
+      "city": "成都",
+      "address": "云竹路31号",
+      "longitude": 104.0520,
+      "latitude": 30.6760,
+      "distance_m": 2400,
+      "rating": 4.6,
+      "typecode": "110101",
+      "tags": ["植物园", "公园"]
+    },
+    {
+      "id": "nav-sz-01",
+      "label": "港湾艺术中心",
+      "city": "深圳",
+      "address": "港湾路7号",
+      "longitude": 114.0640,
+      "latitude": 22.5350,
+      "distance_m": 1100,
+      "rating": 4.5,
+      "typecode": "080301",
+      "tags": ["艺术中心", "展览"]
+    },
+    {
+      "id": "nav-sz-02",
+      "label": "海风观景步道",
+      "city": "深圳",
+      "address": "海风路21号",
+      "longitude": 114.0390,
+      "latitude": 22.5590,
+      "distance_m": 2900,
+      "rating": 4.0,
+      "typecode": "110205",
+      "tags": ["步道", "海滨"]
+    }
+  ]
+}

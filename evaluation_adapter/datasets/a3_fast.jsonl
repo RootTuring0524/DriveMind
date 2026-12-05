@@ -1,0 +1,20 @@
+{"id": "a3-01", "phase": "test", "query": "把主驾的空调温度调到24度", "expect": {"tools": ["temperature_set"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 24}, "no_llm": true}}
+{"id": "a3-02", "phase": "test", "query": "再高两度", "expect": {"tools": ["temperature_set"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 26}, "no_llm": true}}
+{"id": "a3-03", "phase": "test", "query": "把音量调到40", "expect": {"tools": ["volume_set"], "status": ["success"], "path": ["fast"], "vehicle": {"volume": 40}, "no_llm": true}}
+{"id": "a3-04", "phase": "test", "query": "打开除湿模式", "expect": {"tools": ["climate_mode"], "status": ["success"], "path": ["fast"], "vehicle": {"climate": "dry"}, "no_llm": true}}
+{"id": "a3-05", "phase": "test", "query": "开启通风模式", "expect": {"tools": ["climate_mode"], "status": ["success"], "path": ["fast"], "vehicle": {"climate": "fan"}, "no_llm": true}}
+{"id": "a3-06", "phase": "test", "query": "把音量调到30", "expect": {"tools": ["volume_set"], "status": ["success"], "path": ["fast"], "vehicle": {"volume": 30}, "no_llm": true}}
+{"id": "a3-07", "phase": "test", "query": "查看车辆状态", "expect": {"tools": ["vehicle_status"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 26, "volume": 30}, "reply_contains": ["26", "30"], "no_llm": true}}
+{"id": "a3-08", "phase": "test", "query": "温度调低三度", "expect": {"tools": ["temperature_set"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 23}, "no_llm": true}}
+{"id": "a3-09", "phase": "test", "query": "把音量调到35", "expect": {"tools": ["volume_set"], "status": ["success"], "path": ["fast"], "vehicle": {"volume": 35}, "no_llm": true}}
+{"id": "a3-10", "phase": "test", "query": "撤销刚才的温度调整", "expect": {"tools": ["vehicle_recovery"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 26}, "no_llm": true}}
+{"id": "a3-11", "phase": "test", "query": "重做温度调整", "expect": {"tools": ["vehicle_recovery"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 23}, "no_llm": true}}
+{"id": "a3-12", "phase": "test", "query": "查看当前温度", "expect": {"tools": ["vehicle_status"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 23}, "reply_contains": ["23"], "no_llm": true}}
+{"id": "a3-13", "phase": "probe", "query": "查一下杭州天气，然后播放音乐", "expect": {"tools": ["weather_lookup", "music_playback"], "status": ["success"], "vehicle": {"playing": true}, "reply_contains": ["21"]}}
+{"id": "a3-14", "phase": "probe", "query": "再查一下那里的天气", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["21"]}}
+{"id": "a3-15", "phase": "probe", "query": "查看当前温度", "expect": {"tools": ["vehicle_status"], "status": ["success"], "reply_contains": ["23"]}}
+{"id": "a3-16", "phase": "probe", "query": "再高两度", "expect": {"tools": ["temperature_set"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 25}, "reply_contains": ["25"]}}
+{"id": "a3-17", "phase": "probe", "query": "查看当前温度", "expect": {"tools": ["vehicle_status"], "status": ["success"], "reply_contains": ["25"]}}
+{"id": "a3-18", "phase": "probe", "query": "再高两度", "expect": {"tools": ["temperature_set"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 27}, "reply_contains": ["27"]}}
+{"id": "a3-19", "phase": "probe", "query": "撤销刚才的温度调整", "expect": {"tools": ["vehicle_recovery"], "status": ["success"], "vehicle": {"temperature_c": 25}, "reply_contains": ["撤销"]}}
+{"id": "a3-20", "phase": "probe", "query": "重做温度调整", "expect": {"tools": ["vehicle_recovery"], "status": ["success"], "vehicle": {"temperature_c": 27}, "reply_contains": ["重做"]}}

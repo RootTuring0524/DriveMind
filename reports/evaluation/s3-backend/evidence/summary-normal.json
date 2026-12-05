@@ -1,0 +1,22 @@
+{
+  "turns": 4,
+  "status": {
+    "success": 4,
+    "partial": 0,
+    "failed": 0,
+    "clarify": 0
+  },
+  "paths": {
+    "fast": 2,
+    "slow": 2,
+    "fallback": 0,
+    "ui": 0
+  },
+  "llm_calls": 0,
+  "model_attempts": 2,
+  "input_tokens": null,
+  "output_tokens": null,
+  "injected_fault_rows": 0,
+  "injected_turns": 0,
+  "invalid_rows": 0
+}

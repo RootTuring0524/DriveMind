@@ -1,0 +1,4 @@
+﻿{"action":"reset"}
+{"query":"查上海天气，如果下雨就开启除湿，无论如何把音量调到40","fault":{"kind":"tool_failure","tool":"weather_lookup"}}
+{"query":"查上海天气","fault":{"kind":"model_timeout"}}
+{"query":"查上海天气","fault":{"kind":"model_error"}}

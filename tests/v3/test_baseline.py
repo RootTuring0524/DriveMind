@@ -205,18 +205,21 @@ def test_extension_registry_and_transactional_failure(settings):
         return ToolResult(source="mock", title="手册", text="模拟手册条目")
 
     runtime = create_runtime(replace(settings, catalog="all10"))
-    runtime.registry.register(Tool("manual_search", Domain.MANUAL, "Search manual", Wire, manual))
+    # S3 DSH extension domains register the real ``manual_search`` through the
+    # public hook, so this baseline probe uses a distinct fixture tool name to
+    # keep validating registration and failure isolation without a duplicate.
+    runtime.registry.register(Tool("fixture_manual_search", Domain.MANUAL, "Search manual", Wire, manual))
     runtime.registry.register(Tool("faulty_write", Domain.VEHICLE, "Faulty test write", Wire, fail))
     assert len(runtime.registry.domains) == 10
-    assert runtime.registry.get("manual_search")
-    assert create_runtime(settings).registry.get("manual_search") is None
+    assert runtime.registry.get("fixture_manual_search")
+    assert create_runtime(settings).registry.get("fixture_manual_search") is None
 
     from drivemind.core.state import Session
 
     plan = Plan.model_validate({"steps": [
         {"id": "a", "tool": "faulty_write", "arguments": {}},
-        {"id": "b", "tool": "manual_search", "arguments": {}, "requires": ["a"]},
-        {"id": "c", "tool": "manual_search", "arguments": {}},
+        {"id": "b", "tool": "fixture_manual_search", "arguments": {}, "requires": ["a"]},
+        {"id": "c", "tool": "fixture_manual_search", "arguments": {}},
     ]})
     session = Session()
     outcomes = asyncio.run(runtime.executor.execute(plan, session, uuid4(), "driver", None))

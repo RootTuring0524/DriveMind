@@ -1,0 +1,31 @@
+{
+  "measured": false,
+  "base3": {
+    "cases": 10,
+    "tool_selection_accuracy": null,
+    "provider_input_tokens": {
+      "samples": 0,
+      "mean": null
+    },
+    "payload_chars": {
+      "mean": 2447.3
+    },
+    "payload_token_estimate": 611.8,
+    "llm_calls": 0
+  },
+  "all10": {
+    "cases": 10,
+    "tool_selection_accuracy": null,
+    "provider_input_tokens": {
+      "samples": 0,
+      "mean": null
+    },
+    "payload_chars": {
+      "mean": 9331.1
+    },
+    "payload_token_estimate": 2332.8,
+    "llm_calls": 0
+  },
+  "payload_increase_ratio": 2.8128,
+  "internal_note": "无真实模型时只报告 messages payload 字符数及 chars/4 估算（明确标注为估算，不是供应商 usage）；真实 token 增幅与选择正确率需 --allow-paid-calls。"
+}
