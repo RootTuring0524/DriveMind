@@ -19,6 +19,7 @@ const autoSpeak = defineModel<boolean>('autoSpeak', { default: false })
 const emit = defineEmits<{
   submit: [query: string, via: 'text' | 'voice']
   mic: []
+  'mic-cancel': []
   replay: [speech: string]
   stop: []
 }>()
@@ -79,9 +80,11 @@ function submit() {
     </div>
     <form class="composer" @submit.prevent="submit">
       <button type="button" class="mic" :class="{ recording }" data-testid="mic"
-              :disabled="busy || recognizing" :title="recording ? '结束录音并识别' : '按住说话'" @click="emit('mic')">
+              :disabled="busy || recognizing" :title="recording ? '结束录音并识别' : '点击说话'" @click="emit('mic')">
         {{ recording ? '■' : recognizing ? '识别中' : '🎙' }}
       </button>
+      <button v-if="recording" type="button" class="mic cancel" data-testid="mic-cancel"
+              title="取消录音并释放麦克风" @click="emit('mic-cancel')">✕</button>
       <label class="sr-only" for="query">输入指令</label>
       <input id="query" v-model="draft" maxlength="1000" placeholder="输入指令，或点击麦克风说话…" :disabled="busy"
              autocomplete="off" />

@@ -91,3 +91,66 @@ test('integrated dev backend returns unavailable map configuration and degrades 
   await expect(page.getByTestId('map-unconfigured')).toHaveText(/服务端地图不可用/)
   await expect(page.getByTestId('map-unconfigured')).toHaveText(/路线与地点仍以卡片展示/)
 })
+
+test('dining and energy entries render structured cards and place markers (fixture stand-in)', async ({ page }) => {
+  routeAmapStub(page)
+  const diningCard: ToolResult = {
+    source: 'mock', title: '附近餐饮', degraded: false, text: '找到两家餐厅（模拟数据）。',
+    data: {
+      items: [
+        {
+          kind: 'dining', id: 'd1', label: '老地方面馆', source: 'mock', provider: 'fixture',
+          location: { crs: 'gcj02', longitude: 116.397, latitude: 39.908 },
+          address: '东城区安定路 1 号',
+          attributes: { price_cny: 45, rating: 4.6, distance_m: 850, cuisine: '面食' },
+        },
+        {
+          kind: 'dining', id: 'd2', label: '川味小馆', source: 'mock', provider: 'fixture',
+          location: { crs: 'gcj02', longitude: 116.402, latitude: 39.915 },
+          address: null,
+          attributes: { price_cny: 78, rating: 4.2, distance_m: 2100 },
+        },
+      ] as BusinessItem[],
+    },
+  }
+  const energyCard: ToolResult = {
+    source: 'real', title: '附近充电站', degraded: false, text: '找到 1 个充电站。',
+    data: {
+      items: [
+        {
+          kind: 'poi', id: 'c1', label: '国家电网充电站（工体站）', source: 'real', provider: 'amap',
+          location: { crs: 'gcj02', longitude: 116.447, latitude: 39.931 },
+          address: '朝阳区工人体育场东路',
+          attributes: { distance_m: 3200 },
+        },
+      ] as BusinessItem[],
+    },
+  }
+  routeTurn(page, () => makeTurn({
+    view: { view_id: crypto.randomUUID(), revision: 1, cards: { s1: diningCard, s2: energyCard } },
+  }))
+
+  await page.goto('/')
+  await page.getByRole('textbox', { name: '输入指令' }).fill('找地方吃饭和充电')
+  await page.getByRole('button', { name: '发送' }).click()
+
+  // Structured fields per M4: price/rating/distance formatting, address, source labels.
+  const dining = page.getByRole('button', { name: /老地方面馆/ })
+  await expect(dining).toContainText('东城区安定路 1 号')
+  await expect(dining).toContainText('¥45')
+  await expect(dining).toContainText('评分 4.6')
+  await expect(dining).toContainText('850 m')
+  await expect(dining).toContainText('模拟数据')
+  const energy = page.getByRole('button', { name: /国家电网充电站/ })
+  await expect(energy).toContainText('朝阳区工人体育场东路')
+  await expect(energy).toContainText('3.2 km')
+  await expect(energy).toContainText('实时服务')
+
+  // Both dining entries and the energy station appear as sourced markers on the map.
+  const state = await page.evaluate(() => window.__amap)
+  expect(state!.markers).toHaveLength(3)
+  const titles = state!.markers.map(marker => marker.title ?? '')
+  expect(titles.filter(title => title.includes('面馆'))).toHaveLength(1)
+  expect(titles.filter(title => title.includes('充电站'))).toHaveLength(1)
+  expect(state!.fitViews).toBeGreaterThan(0)
+})

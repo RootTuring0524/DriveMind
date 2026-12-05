@@ -71,6 +71,7 @@ h2 { font-size: 1rem; margin: 0; }
 .composer input { min-width: 0; color: var(--ink); background: #0f1820; border: 1px solid var(--line); border-radius: 9px; padding: .6rem .8rem; }
 .composer .send { background: var(--accent); color: #10241e; border-color: var(--accent); font-weight: 700; }
 .mic { font-size: 1.05rem; padding: .5rem .75rem; text-align: center; }
+.mic.cancel { border-color: #c96a72; color: #ffd9d9; padding: .5rem .6rem; }
 .mic.recording { background: #3d1f24; border-color: #c96a72; color: #ffd9d9; animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 .feedback { display: flex; align-items: baseline; gap: .8rem; flex-wrap: wrap; min-height: 1.4rem; }

@@ -10,7 +10,7 @@ import type { Exchange, MapEntry } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
 import { AUDIO_LIMIT_BYTES, fetchHealth, postAsr, postTts, postTurn, RequestError } from './services/api'
-import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
+import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, WAV_HEADER_BYTES, type Recorder } from './services/speech'
 
 type Turn = components['schemas']['TurnResult']
 type TurnRequest = components['schemas']['TurnRequest']
@@ -165,13 +165,20 @@ const micReady = ref(typeof navigator.mediaDevices?.getUserMedia === 'function' 
 const asrCloudDown = ref(false)
 let recorder: Recorder | null = null
 
-async function toggleMic() {
+function micClick() {
   if (recording.value) {
-    recorder?.stop().then(recognizeFile)
-    recording.value = false
+    finishRecording()
+    return
+  }
+  if (browserAsrAvailable && asrCloudDown.value) {
+    void recognizeLive()
     return
   }
   notice.value = ''
+  void startRecording()
+}
+
+async function startRecording() {
   recorder = await createRecorder()
   if (recorder) {
     recording.value = true
@@ -184,14 +191,33 @@ async function toggleMic() {
   }
 }
 
-async function recognizeFile({ blob }: { blob: Blob }) {
+function finishRecording() {
+  const pending = recorder?.stop().then(result => recognizeFile(result))
+  recording.value = false
+  recorder = null
+  void pending
+}
+
+function cancelRecording() {
+  // Cancel discards the capture and releases the device without uploading anything.
+  recorder?.cancel()
+  recording.value = false
+  recorder = null
+  recognizing.value = false
+}
+
+async function recognizeFile(result: { blob: Blob } | null) {
   recognizing.value = true
   try {
-    if (blob.size > AUDIO_LIMIT_BYTES) {
+    if (!result || result.blob.size <= WAV_HEADER_BYTES) {
+      notice.value = '未能录到声音，请再试一次或使用文字输入。'
+      return
+    }
+    if (result.blob.size > AUDIO_LIMIT_BYTES) {
       notice.value = '录音超过 5MB 上限，请缩短后重试或使用文字输入。'
       return
     }
-    const outcome = asrCloudDown.value ? { status: 'missing' as const, reason: '' } : await postAsr(blob)
+    const outcome = asrCloudDown.value ? { status: 'missing' as const, reason: '' } : await postAsr(result.blob)
     if (outcome.status === 'ok') {
       await send(outcome.transcript, 'voice')
       return
@@ -215,21 +241,6 @@ async function recognizeLive() {
   } finally {
     recognizing.value = false
   }
-}
-
-function micClick() {
-  if (recording.value) {
-    const pending = recorder?.stop().then(recognizeFile)
-    recording.value = false
-    recorder = null
-    void pending
-    return
-  }
-  if (browserAsrAvailable && asrCloudDown.value) {
-    void recognizeLive()
-    return
-  }
-  void toggleMic()
 }
 
 // ---------------------------------------------------------------- boot
@@ -256,7 +267,7 @@ onMounted(async () => {
     <main class="workspace">
       <DialoguePanel class="dialogue" :turns="turns" :busy="busy" :notice="notice" :speaking="speaking"
                      v-model:auto-speak="autoSpeak" :recording="recording" :recognizing="recognizing" :mic-ready="micReady"
-                     @submit="send" @mic="micClick" @replay="speak" @stop="stopSpeaking" />
+                     @submit="send" @mic="micClick" @mic-cancel="cancelRecording" @replay="speak" @stop="stopSpeaking" />
 
       <aside class="side">
         <VehiclePanel :vehicle="vehicle" @send="query => send(query, 'text')" />
