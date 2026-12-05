@@ -1,133 +1,272 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref } from 'vue'
+/** DriveMind V3 cockpit page. One shared product entry (/api/v3/turn) drives dialogue,
+ * vehicle state, cards, map and voice; the UI reports its real view snapshot so the
+ * runtime can resolve references, and every failure is surfaced explicitly. */
+import { computed, onMounted, ref } from 'vue'
 import type { components } from './contracts'
-import ResultCard from './ResultCard.vue'
+import DialoguePanel from './components/DialoguePanel.vue'
+import MapPanel from './components/MapPanel.vue'
+import type { Exchange, MapEntry } from './components/types'
+import ResultCard from './components/ResultCard.vue'
+import VehiclePanel from './components/VehiclePanel.vue'
+import { AUDIO_LIMIT_BYTES, fetchHealth, postAsr, postTts, postTurn, RequestError } from './services/api'
+import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
 
 type Turn = components['schemas']['TurnResult']
 type TurnRequest = components['schemas']['TurnRequest']
 
 const mode = ref<Turn['mode']>()
-const query = ref('')
+const turns = ref<Exchange[]>([])
 const busy = ref(false)
-const error = ref('')
-const turns = ref<{ query: string; answer: Turn }[]>([])
+const notice = ref('')
+const selected = ref<string>()
 const last = computed(() => turns.value.at(-1)?.answer)
 const vehicle = computed(() => last.value?.vehicle)
-const cards = computed(() => Object.entries(last.value?.view?.cards ?? {}))
+const view = computed(() => last.value?.view)
+const cards = computed(() => Object.entries(view.value?.cards ?? {}))
+
+/** Reported in real display order; ids match the runtime's `步骤ID.业务ID` scheme. */
 const visibleIds = computed(() => cards.value.flatMap(([id, card]) =>
-  card.data ? card.data.items.map(item => `${id}.${item.id}`) : [id],
+  card.data?.items.length ? card.data.items.map(item => `${id}.${item.id}`) : [id],
 ))
-const selected = ref<string>()
+
+const mapData = computed(() => {
+  const entries: MapEntry[] = []
+  let wgs84Count = 0
+  for (const [stepId, card] of cards.value) {
+    for (const item of card.data?.items ?? []) {
+      const refId = `${stepId}.${item.id}`
+      if (item.kind === 'route') {
+        if (item.geometry.crs !== 'gcj02' || item.geometry.points.length < 2) {
+          wgs84Count += item.geometry.crs === 'wgs84' ? 1 : 0
+          continue
+        }
+        entries.push({
+          refId, kind: 'route', label: item.label, source: item.source,
+          longitude: item.geometry.points[0].longitude, latitude: item.geometry.points[0].latitude,
+          path: item.geometry.points.map(point => [point.longitude, point.latitude] as [number, number]),
+        })
+      } else if (item.kind === 'poi' || item.kind === 'dining') {
+        if (item.location.crs !== 'gcj02') {
+          wgs84Count += 1
+          continue
+        }
+        entries.push({
+          refId, kind: item.kind, label: item.label, source: item.source,
+          longitude: item.location.longitude, latitude: item.location.latitude,
+        })
+      }
+    }
+  }
+  return { entries, wgs84Count }
+})
+
 function toggleSelection(id: string) {
   selected.value = selected.value === id ? undefined : id
 }
-const latestLine = ref<HTMLElement>()
-const modeLabels = { dev: '本地模拟', live: '联网模式', contest: '赛事评测' }
-const climateLabels = { comfort: '舒适', fan: '通风', dry: '除湿' }
-const canSpeak = typeof window.speechSynthesis?.speak === 'function'
 
-onMounted(async () => {
-  try {
-    const response = await fetch('/api/v3/health')
-    if (!response.ok) throw new Error()
-    mode.value = (await response.json()).mode as Turn['mode']
-  } catch {
-    error.value = '服务暂未连接，请检查启动窗口。'
-  }
-})
-
-async function send() {
-  const text = query.value.trim()
-  if (!text || busy.value) return
+// ---------------------------------------------------------------- turn flow
+async function send(query: string, via: 'text' | 'voice') {
+  if (!query.trim() || busy.value) return
   const request: TurnRequest = {
-    query: text, session_id: last.value?.session_id, speaker: 'driver', input_source: 'text',
+    query, session_id: last.value?.session_id, speaker: 'driver',
+    input_source: via === 'voice' ? 'transcript' : 'text',
   }
-  const view = last.value?.view
-  if (view) {
-    request.ui = { view_id: view.view_id, revision: view.revision, visible_ids: visibleIds.value,
-      selected_id: selected.value }
+  const displayedView = view.value
+  if (displayedView) {
+    request.ui = {
+      view_id: displayedView.view_id, revision: displayedView.revision,
+      visible_ids: visibleIds.value, selected_id: selected.value,
+    }
   }
 
   busy.value = true
-  error.value = ''
+  notice.value = ''
   try {
-    const response = await fetch('/api/v3/turn', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(request),
-    })
-    if (!response.ok) throw new Error()
-    const answer: Turn = await response.json()
-    turns.value.push({ query: text, answer })
+    const answer: Turn = await postTurn(request)
+    turns.value.push({ query, via, answer })
     mode.value = answer.mode
-    query.value = ''
-    selected.value = answer.view?.view_id === view?.view_id ? (answer.ui_target?.id ?? selected.value) : undefined
-    await nextTick()
-    latestLine.value?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
-  } catch {
-    error.value = '请求未取得回复，请检查服务连接。'
+    // Compare against the view that WAS displayed: a new view invalidates the old
+    // selection, while a resolved reference carries its id over within the same view.
+    selected.value = answer.ui_target?.id
+      ?? (answer.view?.view_id === displayedView?.view_id ? selected.value : undefined)
+    if (answer.status === 'failed') {
+      notice.value = `本轮执行失败${answer.error ? '：' + answer.error : ''}，已如实反馈，请重试或换个说法。`
+    }
+    if (autoSpeak.value) speak(answer.speech)
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '请求未取得回复，请检查服务连接。'
   } finally {
     busy.value = false
   }
 }
 
-function speak(text: string) {
-  const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'zh-CN'
-  window.speechSynthesis.cancel()
-  window.speechSynthesis.speak(utterance)
+// ---------------------------------------------------------------- speech output
+const speaking = ref(false)
+const autoSpeak = ref(false)
+const ttsCloudDown = ref(false)
+let audio: HTMLAudioElement | null = null
+let audioUrl: string | null = null
+let ttsController: AbortController | null = null
+
+async function speak(text: string) {
+  stopSpeaking()
+  if (!text.trim()) return
+  speaking.value = true
+  if (!ttsCloudDown.value) {
+    ttsController = new AbortController()
+    const blob = await postTts(text, ttsController.signal)
+    ttsController = null
+    if (blob) {
+      audioUrl = URL.createObjectURL(blob)
+      audio = new Audio(audioUrl)
+      audio.onended = () => resetSpeaking()
+      audio.onerror = () => resetSpeaking()
+      try {
+        await audio.play()
+        return
+      } catch {
+        resetSpeaking()
+      }
+    } else {
+      ttsCloudDown.value = true
+    }
+  }
+  if (browserTtsAvailable) {
+    browserSpeak(text, () => resetSpeaking())
+  } else {
+    notice.value = '云端播报不可用且浏览器不支持语音合成，本轮仅保留文字。'
+    speaking.value = false
+  }
 }
+
+function resetSpeaking() {
+  speaking.value = false
+}
+
+function stopSpeaking() {
+  // Per core contract: abort the in-flight synthesize request, pause audio and release its URL.
+  ttsController?.abort()
+  ttsController = null
+  audio?.pause()
+  audio = null
+  if (audioUrl) {
+    URL.revokeObjectURL(audioUrl)
+    audioUrl = null
+  }
+  stopBrowserSpeak()
+  speaking.value = false
+}
+
+// ---------------------------------------------------------------- speech input
+const recording = ref(false)
+const recognizing = ref(false)
+const micReady = ref(typeof navigator.mediaDevices?.getUserMedia === 'function' || browserAsrAvailable)
+const asrCloudDown = ref(false)
+let recorder: Recorder | null = null
+
+async function toggleMic() {
+  if (recording.value) {
+    recorder?.stop().then(recognizeFile)
+    recording.value = false
+    return
+  }
+  notice.value = ''
+  recorder = await createRecorder()
+  if (recorder) {
+    recording.value = true
+    return
+  }
+  if (browserAsrAvailable) {
+    await recognizeLive()
+  } else {
+    notice.value = '麦克风不可用，请使用文字输入。'
+  }
+}
+
+async function recognizeFile({ blob }: { blob: Blob }) {
+  recognizing.value = true
+  try {
+    if (blob.size > AUDIO_LIMIT_BYTES) {
+      notice.value = '录音超过 5MB 上限，请缩短后重试或使用文字输入。'
+      return
+    }
+    const outcome = asrCloudDown.value ? { status: 'missing' as const, reason: '' } : await postAsr(blob)
+    if (outcome.status === 'ok') {
+      await send(outcome.transcript, 'voice')
+      return
+    }
+    if (outcome.status === 'unavailable') {
+      notice.value = `云端识别不可用（${outcome.reason}），`
+      notice.value += browserAsrAvailable ? '改用浏览器识别，请再次点击麦克风说话。' : '请使用文字输入。'
+    }
+    asrCloudDown.value = true
+  } finally {
+    recognizing.value = false
+  }
+}
+
+async function recognizeLive() {
+  recognizing.value = true
+  try {
+    const result = await browserRecognize()
+    if (result?.transcript) await send(result.transcript, 'voice')
+    else notice.value = '未能识别到内容，请再试一次或使用文字输入。'
+  } finally {
+    recognizing.value = false
+  }
+}
+
+function micClick() {
+  if (recording.value) {
+    const pending = recorder?.stop().then(recognizeFile)
+    recording.value = false
+    recorder = null
+    void pending
+    return
+  }
+  if (browserAsrAvailable && asrCloudDown.value) {
+    void recognizeLive()
+    return
+  }
+  void toggleMic()
+}
+
+// ---------------------------------------------------------------- boot
+onMounted(async () => {
+  const health = await fetchHealth()
+  mode.value = health.mode ?? undefined
+  if (!health.reachable) notice.value = '服务暂未连接，请检查启动窗口。'
+})
 </script>
 
 <template>
   <div class="cockpit">
     <header class="topbar">
       <div class="brand"><span class="mark" aria-hidden="true">D</span><h1>DriveMind <span>座舱助手</span></h1></div>
-      <span class="mode">{{ mode ? modeLabels[mode] : '连接中' }}</span>
+      <div class="topbar-status">
+        <span v-if="asrCloudDown && browserAsrAvailable" class="chip warn">语音识别：浏览器</span>
+        <span v-else-if="asrCloudDown" class="chip warn">语音识别不可用</span>
+        <span v-if="ttsCloudDown" class="chip warn">播报：浏览器</span>
+        <span v-if="mapData.wgs84Count > 0" class="chip">WGS84×{{ mapData.wgs84Count }}</span>
+        <span class="mode" data-testid="mode">{{ mode ? { dev: '本地模拟', live: '联网模式', contest: '赛事评测' }[mode] : '连接中' }}</span>
+      </div>
     </header>
 
     <main class="workspace">
-      <section class="panel dialogue" aria-labelledby="dialogue">
-        <h2 id="dialogue">对话</h2>
-        <div class="thread" role="log" aria-label="座舱对话">
-          <div v-if="turns.length === 0" class="welcome">
-            <h3>今天想做什么？</h3>
-            <p>调节空调、查看城市天气，或安排多个操作。</p>
-            <button type="button" @click="query = '把主驾驶空调调到24度'">设置空调温度</button>
-            <button type="button" @click="query = '查上海天气，然后播放音乐'">查询天气与音乐</button>
-          </div>
-          <div v-for="turn in turns" :key="turn.answer.turn_id" class="exchange">
-            <p class="question">{{ turn.query }}</p>
-            <div class="answer">
-              <p>{{ turn.answer.reply }}</p>
-              <button v-if="canSpeak" type="button" @click="speak(turn.answer.speech)">播报</button>
-            </div>
-          </div>
-          <div ref="latestLine"></div>
-        </div>
-        <form class="composer" @submit.prevent="send">
-          <label class="sr-only" for="query">输入指令</label>
-          <input id="query" v-model="query" maxlength="1000" placeholder="输入指令…" :disabled="busy" autocomplete="off" />
-          <button type="submit" :disabled="busy || !query.trim()">{{ busy ? '处理中' : '发送' }}</button>
-        </form>
-        <p v-if="error" class="notice" role="alert">{{ error }}</p>
-      </section>
+      <DialoguePanel class="dialogue" :turns="turns" :busy="busy" :notice="notice" :speaking="speaking"
+                     v-model:auto-speak="autoSpeak" :recording="recording" :recognizing="recognizing" :mic-ready="micReady"
+                     @submit="send" @mic="micClick" @replay="speak" @stop="stopSpeaking" />
 
       <aside class="side">
-        <section class="panel" aria-labelledby="vehicle-heading">
-          <div class="panel-heading">
-            <h2 id="vehicle-heading">车辆状态</h2>
-            <small v-if="vehicle">仿真 · 版本 {{ vehicle.revision }}</small>
-          </div>
-          <dl class="state">
-            <div><dt>主驾温度</dt><dd data-testid="temperature">{{ vehicle ? vehicle.temperature_c + '°C' : '—' }}</dd></div>
-            <div><dt>音量</dt><dd>{{ vehicle ? vehicle.volume + '%' : '—' }}</dd></div>
-            <div><dt>空调模式</dt><dd>{{ vehicle ? climateLabels[vehicle.climate] : '—' }}</dd></div>
-            <div><dt>模拟音乐</dt><dd>{{ vehicle ? (vehicle.playing ? '播放中' : '已暂停') : '—' }}</dd></div>
-          </dl>
-        </section>
+        <VehiclePanel :vehicle="vehicle" @send="query => send(query, 'text')" />
+        <MapPanel :entries="mapData.entries" :wgs84-count="mapData.wgs84Count" :selected-id="selected"
+                  @select="toggleSelection" />
         <section class="panel" aria-labelledby="results-heading">
-          <h2 id="results-heading">本轮结果</h2>
+          <div class="panel-heading">
+            <h2 id="results-heading">本轮结果</h2>
+            <small v-if="cards.length > 0">点击条目可作为“这个/第 N 个”指代目标</small>
+          </div>
           <p v-if="cards.length === 0" class="empty">完成操作后在这里查看结果。</p>
           <ResultCard v-for="[id, result] in cards" :key="id" :card-id="id" :result="result" :selected-id="selected"
                       @select="toggleSelection" />

@@ -12,7 +12,12 @@ export default defineConfig({
   use: {
     ...devices['Desktop Chrome'],
     baseURL: origin,
-    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
+    launchOptions: {
+      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE,
+      // Fake microphone stream so recorder flows are testable headless.
+      args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+    },
+    contextOptions: { permissions: ['microphone'] },
   },
   webServer: {
     command: `"${python}" -m uvicorn drivemind.api:create_app --factory --host 127.0.0.1 --port 18773 --no-access-log`,
