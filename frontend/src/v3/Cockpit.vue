@@ -10,7 +10,8 @@ import type { Exchange, MapEntry } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
 import { AUDIO_LIMIT_BYTES, fetchHealth, postAsr, postTts, postTurn, RequestError } from './services/api'
-import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, WAV_HEADER_BYTES, type Recorder } from './services/speech'
+import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
+import { WAV_HEADER_BYTES } from './services/wav'
 
 type Turn = components['schemas']['TurnResult']
 type TurnRequest = components['schemas']['TurnRequest']

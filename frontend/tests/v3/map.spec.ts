@@ -45,7 +45,12 @@ test('gcj02 route and poi entries render on the stand-in AMap map', async ({ pag
   await page.goto('/')
   await page.getByRole('textbox', { name: '输入指令' }).fill('导航去西湖')
   await page.getByRole('button', { name: '发送' }).click()
-  await expect(page.getByTestId('map-canvas')).toBeVisible()
+  // Overlay rendering is async (config fetch → SDK script → map create → render):
+  // conditionally wait for the exact expected counts instead of reading once.
+  await page.waitForFunction(
+    () => (window.__amap?.markers?.length ?? 0) === 1 && (window.__amap?.polylines?.length ?? 0) === 1,
+    undefined, { timeout: 10000 },
+  )
 
   const state = await page.evaluate(() => window.__amap)
   expect(state).toBeDefined()
@@ -147,6 +152,12 @@ test('dining and energy entries render structured cards and place markers (fixtu
   await expect(energy).toContainText('实时服务')
 
   // Both dining entries and the energy station appear as sourced markers on the map.
+  // Overlays render asynchronously after the SDK script loads — wait on the exact
+  // expected count (CI read 0 here once; a single evaluate is not a valid read).
+  await page.waitForFunction(
+    () => (window.__amap?.markers?.length ?? 0) === 3,
+    undefined, { timeout: 10000 },
+  )
   const state = await page.evaluate(() => window.__amap)
   expect(state!.markers).toHaveLength(3)
   const titles = state!.markers.map(marker => marker.title ?? '')

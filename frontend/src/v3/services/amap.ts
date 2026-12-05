@@ -46,19 +46,28 @@ export function loadAmap(jsKey: string, securityServiceUrl?: string): Promise<AM
     script.src = `${SCRIPT_URL}&key=${encodeURIComponent(jsKey)}`
     script.async = true
     const deadline = Date.now() + LOAD_TIMEOUT_MS
+    const stopPolling = () => window.clearInterval(poll)
     const poll = window.setInterval(() => {
       if (window.AMap) {
-        window.clearInterval(poll)
+        stopPolling()
         resolve(window.AMap as unknown as AMapNamespace)
       } else if (Date.now() > deadline) {
-        window.clearInterval(poll)
+        stopPolling()
         script.remove()
         loader = null
         reject(new Error('amap-load-timeout'))
       }
     }, 200)
+    // The load event resolves immediately; the poll is only a fallback for cached
+    // globals, so overlays never race a 200ms tick.
+    script.onload = () => {
+      if (window.AMap) {
+        stopPolling()
+        resolve(window.AMap as unknown as AMapNamespace)
+      }
+    }
     script.onerror = () => {
-      window.clearInterval(poll)
+      stopPolling()
       script.remove()
       loader = null
       reject(new Error('amap-load-failed'))

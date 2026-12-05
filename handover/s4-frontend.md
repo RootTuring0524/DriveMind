@@ -24,22 +24,65 @@
 | 命令 | 结果 |
 | --- | --- |
 | `npm --prefix frontend run typecheck` | 通过（0 错误） |
-| `npm --prefix frontend run build` | 通过（js 94.55kB / gzip 37.50kB） |
-| `PLAYWRIGHT_CHROMIUM_EXECUTABLE=<chromium-1228>/chrome.exe npm --prefix frontend run test:e2e` | **17/17 通过 ×2 轮**（24.2s / 36.1s）：13 项既有全保留（含模拟 404 与真实 dev 配置降级两项地图测试）+ 3 项 WAV + 1 项餐饮/补能 |
+| `npm --prefix frontend run build` | 通过（js 94.61kB / gzip 37.53kB） |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE=<chromium-1228>/chrome.exe npm --prefix frontend run test:e2e` | **22/22 通过 ×2 轮**：13 项既有全保留（含模拟 404 与真实 dev 配置降级）+ 3 项 WAV + 1 项餐饮/补能 + 5 项 WAV 纯函数单元回归 |
 | `powershell scripts/start-v3.ps1 -NoBrowser -Port 8774` | 一键启动：health 200（2s）→ 页面 200 → `map/config` 正确返回 dev unavailable |
-| IAB 浏览器实测（8774 dist） | 快路径 23°C→快捷 +1°C→24°C、版本号联动正常；录音取消按钮逻辑在 E2E 确定性覆盖（IAB 无麦克风权限，走降级链属预期，未见错误提示） |
+| IAB 浏览器实测（8774 dist） | 快路径 23°C→快捷 +1°C→24°C、版本号联动正常 |
 
-E2E 期间修复的问题：headless 下 AudioContext 默认 suspended 导致 `onaudioprocess` 不触发（显式 resume 修复）；极短录音在首帧到达前停止判空（改轮询宽限）。WAV 二进制断言（RIFF/WAVE/fmt/PCM/mono/16000Hz/16bit/data 长度一致性）在测试内逐字节校验。
+## PR #28 CI 失败修复（负责人指派）
+
+CI 47540500648 中餐饮/补能地图测试「预期 3 个标记，实际读取 0 个」：本地侥幸通过、CI 必现。根因是**测试在标记渲染完成前单次读取**——地图渲染链（config 获取 → SDK 脚本加载 → 建图 → 画覆盖物）为异步，其中 `loadAmap` 以 200ms 轮询探测 `window.AMap`，卡片断言先通过而覆盖物尚未绘制。修复（未删除、未放宽任何断言）：
+
+1. `services/amap.ts`：SDK 脚本 `onload` 事件即时 resolve，轮询仅作兜底——消除 200ms 竞态窗口（产品侧延迟同样受益）。
+2. 两个地图渲染测试改为**条件等待实际结果**：`page.waitForFunction(() => (window.__amap?.markers?.length ?? 0) === N, { timeout: 10000 })`（路线测试 N=1+1 条折线，餐饮/补能测试 N=3），等待后再执行原逐项断言。
+
+## speech.ts 健壮性修复（负责人指派）与单元回归
+
+纯 WAV 数学抽至 `services/wav.ts`（导入期无 DOM 访问，可单元测试）；`speech.ts` 只保留采集接线。最小修复三处：
+
+1. **零帧异常**：`resampleTo16k([], rate)` 此前会读 `frames[0].length` 抛 TypeError（空录音路径从未走到提示而是未处理 rejection）；现返回空数组，`stop()` 依 `pcm16.length===0` 返回 null → UI「未能录到声音」。
+2. **跨帧插值边界**：位置落入帧尾与下一帧首样之间的缝隙 `(len-1, len)` 时，此前钳制到帧尾造成波形台阶；现跨缝插值（帧尾→下一帧首样），缝内与缝后数值连续；任意输入不含 NaN（`Number.isFinite` 兜底归零）。
+3. **设备释放顺序**：`stop()` 将封装放入 `try/finally release()`——即使打包抛错（死上下文/OOM）麦克风轨道与 AudioContext 也必被释放。
+
+新增 `tests/v3/wav-encode.spec.ts` 5 项纯函数回归：零帧/全空帧安全、帧内中点插值、精确采样点、跨缝插值（比例 3.5 时位置 3.5 → (尾0.5+首0.25)/2=0.375）、逐字节容器校验。比较容差 4 位小数=PCM16 量化步长（1/32767≈3.05e-5），非断言放宽。
+
+## 高德真实 SDK 探测（负责人批准，脱敏证据）
+
+凭据经负责人本地 `.env` 配置（仅存在性核查：`DRIVEMIND_MODE`/`AMAP_JS_KEY`/`AMAP_JS_SECURITY_CODE`/`AMAP_WEB_KEY` 均 set，未读取、未打印任何值）。探测流程：live 后端（127.0.0.1:8775）→ Playwright Chromium 单次页面加载，**不发送任何 turn、不触发任何服务端付费工具**，等待地图就绪后静置 6 秒采集网络证据（查询串整体剥离，不含密钥）。
+
+**结果：真实地图渲染成功**——北京中心路网、地标 POI、高德 Logo 完整显示，「高德地图 · 真实渲染」徽标、`map-live` 状态可见、无降级提示（截图存 `.drivemind/amap-probe.png`）。
+
+脱敏网络证据（21 个相关请求，全部 200 除注明外）：
+
+| 主机 | 路径（查询串已剥离） | 方法 | 状态 | 类型 | 走代理? |
+| --- | --- | --- | --- | --- | --- |
+| webapi.amap.com | `/maps` | GET | 200 | application/javascript | 直连 CDN（SDK 主脚本） |
+| 127.0.0.1:8775 | `/_AMapService/v3/log/init` | GET | **404** | （空） | **是（serviceHost）** |
+| jsapi.amap.com | `/web/init`、`/web_map/get_tile` ×3 | GET/XHR | 200 | application/json | 直连（SDK 自带凭据参数） |
+| jsapi-service.amap.com | `/mapsplugincdn` | GET | 200 | application/javascript | 直连 |
+| webapi.amap.com | `/theme/v2.0/logo@1x.png` | GET | 200 | image/png | 直连 |
+| o4.amap.com | `/style/2.0.2.45/v1/pbf/1_0_s_migrate`、`/icon/2.0.2.45/v1/1_0_s/icons_*` ×4 | GET | 200 | protobuf/png | 直连 |
+| jsapi-data1–5.amap.com | `/tile/.../v2/building_region_road_transit/pbf/0/…` ×4、`/tile/.../v2/poi_region_road_transit/pbf/0/…` ×4 | GET | 200 | application/x-protobuf | 直连 |
+
+**关键发现（供负责人/Codex 决策，未自行开放任何代理）**：
+
+1. SDK（样式版本 2.0.2.45）通过 serviceHost 代理**只请求了 `/_AMapService/v3/log/init`（GET，SDK 遥测初始化）→ 404**——超出 Codex 现行白名单（`/v4/map/styles`、`/v3/vectormap`）。
+2. 白名单内的两条路径在本次 SDK 版本下**未被调用**：矢量瓦片与样式改由 SDK 直连 jsapi-data*.amap.com / o4.amap.com（请求自带 JS Key 参数）。
+3. 404 的 `v3/log/init` 未影响地图渲染（画布可见、瓦片全部 200）。
+
+**选项**：(a) 保持白名单不变——渲染正常，仅 SDK 遥测丢失，零改动；(b) Codex 将 `/_AMapService/v3/log/init` 增补进白名单（上游按其映射规则推断为 webapi.amap.com 同路径，须 Codex 核实）以消除 404；(c) 结合 (a)/(b) 并将 SDK 版本钉住防止后续偏移。推荐 (a) 或 (c)：证据显示白名单差异无功能影响，扩大代理面反而增加凭据泄漏面；最终由负责人决定。
+
+**费用**：全部请求为 JSAPI 地图展示类（脚本/样式/矢量瓦片/图标），属 JSAPI 免费展示配额；未调用任何 Web 服务付费 API；本轮真实费用 **0 元**，请求数 21（单次页面加载，最少化）。
 
 ## 真实服务验证状态（如实标注）
 
-- **高德 SDK 真实加载与代理：未验证，待凭据**。本机任何位置均未发现配置；探测流程与对照清单已就绪，属本分支唯一待办。
+- **高德 SDK 真实加载与地图渲染：已验证**（live 凭据单次页面加载，证据见上）。路线/POI 覆盖物渲染基于替身测试（真实业务条目需 DSH live 数据后联测）；SDK 遥测路径 404 待负责人决策（见选项 a/b/c）。
 - **百炼新协议（Paraformer/CosyVoice）真实端到端：按授权待 DSH 完成并合并后进行**；本轮未运行任何真实语音请求，未将旧适配器故障当新协议结论。
-- **本轮真实 API 调用 0 次，费用 0 元**；未运行批量付费测试。
+- **本轮真实费用 0 元**（JSAPI 展示配额 21 请求）；未运行批量付费测试。
 - 人工审核状态：ZCode 自写自审，待负责人 PR 审核。
 
 ## 待决事项
 
-1. **AMAP_JS_KEY / AMAP_JS_SECURITY_CODE 配置位置**：请负责人在仓库根创建 `.env`（`DRIVEMIND_MODE=live` + 两项密钥；`.gitignore` 已忽略，不会提交）或告知已配置位置；我随即执行真实探测并补充网络证据。
-2. 若真实 SDK 请求超出代理白名单的路径，按 S4_TASKS 由 Codex 依据我的网络证据决策，前端不做任何代理扩展。
-3. 百炼真实端到端在 DSH 适配器合并后补做；届时仅需 live 凭证 + 本分支（无前端改动预期）。
+1. **代理白名单增补决策**（证据见上）：是否为 `/_AMapService/v3/log/init` 开放白名单由负责人决定；前端不做任何代理扩展。
+2. 百炼真实端到端在 DSH 适配器合并后补做；届时仅需 live 凭证 + 本分支（前端按 core.md 协议消费，无预期改动）。
+3. CI（PR #28）本次推送后以 GitHub 运行结果为准。
