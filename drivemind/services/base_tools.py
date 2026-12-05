@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 from drivemind.contracts import Domain, ToolResult, Wire
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
+from .music import register_music_tools
 from .weather import WeatherLookup
 
 
@@ -23,6 +24,10 @@ class Temperature(Wire):
 
 class Volume(Wire):
     value: int = Field(ge=0, le=100, strict=True)
+
+
+class VolumeDelta(Wire):
+    delta: int = Field(ge=-50, le=50, strict=True)
 
 
 class Climate(Wire):
@@ -48,6 +53,14 @@ async def temperature(context: ToolContext, args: Temperature) -> ToolResult:
 async def volume(context: ToolContext, args: Volume) -> ToolResult:
     context.update_vehicle(volume=args.value)
     return ToolResult(source="simulator", title="座舱音量", text=f"音量已设为 {args.value}%")
+
+
+async def volume_adjust(context: ToolContext, args: VolumeDelta) -> ToolResult:
+    value = context.vehicle.volume + args.delta
+    if not 0 <= value <= 100:
+        raise ToolFailure("volume_out_of_bounds")
+    context.update_vehicle(volume=value)
+    return ToolResult(source="simulator", title="座舱音量", text=f"音量已调到 {value}%")
 
 
 async def climate(context: ToolContext, args: Climate) -> ToolResult:
@@ -77,9 +90,11 @@ def register_base_tools(registry: Registry, lookup: WeatherLookup) -> None:
     for tool in (
         Tool("temperature_set", Domain.VEHICLE, "Set driver temperature (Celsius) or apply a signed delta to current state.", Temperature, temperature),
         Tool("volume_set", Domain.VEHICLE, "Set cockpit volume percentage.", Volume, volume),
+        Tool("volume_adjust", Domain.VEHICLE, "Raise or lower cockpit volume by a signed delta percentage.", VolumeDelta, volume_adjust),
         Tool("climate_mode", Domain.VEHICLE, "Set comfort, ventilation (fan) or dehumidification (dry).", Climate, climate),
         Tool("vehicle_status", Domain.VEHICLE, "Read current vehicle temperature and volume.", Wire, vehicle_status),
         Tool("weather_lookup", Domain.WEATHER, "Get current weather for the named city.", City, weather),
         Tool("music_playback", Domain.MUSIC, "Play or pause simulated music.", Music, playback),
     ):
         registry.register(tool)
+    register_music_tools(registry)

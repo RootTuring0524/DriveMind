@@ -1,0 +1,19 @@
+{
+  "items": [
+    {"id": "song-001", "title": "清晨的第一班车", "artist": "晨雾电台", "album": "早班车", "genre": "民谣", "duration_s": 218},
+    {"id": "song-002", "title": "环城夜行", "artist": "晨雾电台", "album": "夜行地图", "genre": "电子", "duration_s": 245},
+    {"id": "song-003", "title": "纸飞机飞过天台", "artist": "纸飞机乐队", "album": "天台日记", "genre": "流行", "duration_s": 203},
+    {"id": "song-004", "title": "山谷里的回声", "artist": "林间回响", "album": "山谷来信", "genre": "民谣", "duration_s": 232},
+    {"id": "song-005", "title": "海边的第七封信", "artist": "北岸六号", "album": "潮汐信箱", "genre": "流行", "duration_s": 256},
+    {"id": "song-006", "title": "向阳而行的午后", "artist": "沐光合唱团", "album": "向阳", "genre": "流行", "duration_s": 194},
+    {"id": "song-007", "title": "老巷口的猫", "artist": "青瓦巷", "album": "巷子深处", "genre": "民谣", "duration_s": 227},
+    {"id": "song-008", "title": "远山的雾", "artist": "远山乐队", "album": "远山", "genre": "摇滚", "duration_s": 261},
+    {"id": "song-009", "title": "星光落在方向盘", "artist": "微光计划", "album": "夜间驾驶", "genre": "电子", "duration_s": 238},
+    {"id": "song-010", "title": "慢速生活", "artist": "午后书房", "album": "慢速生活", "genre": "爵士", "duration_s": 273},
+    {"id": "song-011", "title": "云上的散步", "artist": "云上漫步", "album": "云端散步", "genre": "纯音乐", "duration_s": 186},
+    {"id": "song-012", "title": "雨天便利店", "artist": "雨季限定", "album": "便利店之夜", "genre": "流行", "duration_s": 214},
+    {"id": "song-013", "title": "街角咖啡馆", "artist": "街角咖啡", "album": "街角", "genre": "爵士", "duration_s": 249},
+    {"id": "song-014", "title": "白鹭与晚风", "artist": "白鹭组合", "album": "晚风收件箱", "genre": "民谣", "duration_s": 236},
+    {"id": "song-015", "title": "北纬三十一度", "artist": "晨雾电台", "album": "夜行地图", "genre": "摇滚", "duration_s": 252}
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "items": [
+    {"id": "trip-hz-001", "destination": "镜湖景区", "city": "杭州", "aliases": ["镜湖", "镜湖公园"],
+     "stops": [
+       {"name": "镜湖东门", "category": "入口", "stay_min": 30, "distance_m": 1200},
+       {"name": "湖心观景台", "category": "观景", "stay_min": 50, "distance_m": 900},
+       {"name": "竹影步道", "category": "漫步", "stay_min": 40, "distance_m": 1500},
+       {"name": "湖畔茶舍", "category": "餐饮", "stay_min": 60, "distance_m": 700}
+     ]},
+    {"id": "trip-sh-001", "destination": "云杉古镇", "city": "上海", "aliases": ["云杉", "古镇老街"],
+     "stops": [
+       {"name": "古镇牌坊", "category": "入口", "stay_min": 20, "distance_m": 800},
+       {"name": "老手艺街", "category": "购物", "stay_min": 45, "distance_m": 600},
+       {"name": "石桥码头", "category": "观景", "stay_min": 30, "distance_m": 1000},
+       {"name": "古巷饭馆", "category": "餐饮", "stay_min": 55, "distance_m": 500}
+     ]},
+    {"id": "trip-bj-001", "destination": "星野艺术区", "city": "北京", "aliases": ["星野", "艺术区"],
+     "stops": [
+       {"name": "星野广场", "category": "入口", "stay_min": 25, "distance_m": 1100},
+       {"name": "工业记忆馆", "category": "展览", "stay_min": 50, "distance_m": 900},
+       {"name": "露天剧场", "category": "演出", "stay_min": 60, "distance_m": 700},
+       {"name": "文创市集", "category": "购物", "stay_min": 40, "distance_m": 600}
+     ]},
+    {"id": "trip-gz-001", "destination": "江畔绿廊", "city": "广州", "aliases": ["江畔", "绿廊"],
+     "stops": [
+       {"name": "江畔码头", "category": "入口", "stay_min": 20, "distance_m": 1300},
+       {"name": "花田步道", "category": "漫步", "stay_min": 45, "distance_m": 1200},
+       {"name": "观霞平台", "category": "观景", "stay_min": 35, "distance_m": 800},
+       {"name": "夜航船屋", "category": "餐饮", "stay_min": 70, "distance_m": 1000}
+     ]},
+    {"id": "trip-cd-001", "destination": "青瓦老街", "city": "成都", "aliases": ["青瓦街", "老街"],
+     "stops": [
+       {"name": "老街东口", "category": "入口", "stay_min": 25, "distance_m": 700},
+       {"name": "竹编工坊", "category": "体验", "stay_min": 50, "distance_m": 500},
+       {"name": "盖碗茶台", "category": "餐饮", "stay_min": 60, "distance_m": 400},
+       {"name": "川剧小剧场", "category": "演出", "stay_min": 70, "distance_m": 800}
+     ]}
+  ]
+}

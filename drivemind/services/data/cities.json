@@ -1,0 +1,16 @@
+{
+  "上海": {"adcode": "310000", "longitude": 121.473701, "latitude": 31.230416},
+  "北京": {"adcode": "110000", "longitude": 116.407526, "latitude": 39.904030},
+  "杭州": {"adcode": "330100", "longitude": 120.155070, "latitude": 30.274084},
+  "广州": {"adcode": "440100", "longitude": 113.264385, "latitude": 23.129112},
+  "成都": {"adcode": "510100", "longitude": 104.065735, "latitude": 30.659462},
+  "深圳": {"adcode": "440300", "longitude": 114.057868, "latitude": 22.543099},
+  "南京": {"adcode": "320100", "longitude": 118.796877, "latitude": 32.060255},
+  "苏州": {"adcode": "320500", "longitude": 120.585316, "latitude": 31.298886},
+  "武汉": {"adcode": "420100", "longitude": 114.305392, "latitude": 30.593098},
+  "西安": {"adcode": "610100", "longitude": 108.939840, "latitude": 34.341574},
+  "重庆": {"adcode": "500000", "longitude": 106.550464, "latitude": 29.563761},
+  "天津": {"adcode": "120000", "longitude": 117.200983, "latitude": 39.084158},
+  "青岛": {"adcode": "370200", "longitude": 120.382639, "latitude": 36.067082},
+  "厦门": {"adcode": "350200", "longitude": 118.089425, "latitude": 24.479833}
+}
