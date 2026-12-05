@@ -1,0 +1,10 @@
+# S3 — 并行开发任务（负责人已授权）
+共同读取AGENTS.md、REQUIREMENTS.md、ARCHITECTURE.md、HANDOVER.md。赛事评分细则以REQUIREMENTS为准。以同一公共基线开始；保持现有Pydantic/TS契约，接口重大变更先提出选择，不擅自实现多个版本。共同完成100分功能目标但不承诺正式得分。优先可运行闭环、L1及评测适配；不提前追求无评分价值的复杂功能。
+## Codex：feature/v3-core
+负责drivemind/core、language、contracts.py、assembly.py、api.py、config.py、services/model.py、生成TS合同以及独立核心测试 tests/v3/test_core_s3*.py。完善M1自然语言/隐式及非固定句、M2跨域计划和条件/故障隔离、M3至少10轮有效记忆、A1至少30轮后事实/说话人/指代检索及真实上下文稳态、A3快路径零LLM和操作前后记录/恢复撤销、A4按需工具schema加载及可扩展路由、A5已验证目标传递及泛化。计划空steps时能使用合法对话/澄清message，回复不虚构成功；多源降级提示正确；实际模型messages/usage账本与缺值语义。动态加载须覆盖跨域，不把精确测试句写死。模型配置/真实探测限额遵守规范。与DSH/ZCode确认语音及地图配置HTTP合同，由Codex统一维护公共API及生成类型；具体尚未定的协议先呈报，不阻断其他已确认任务。维护handover/core.md；不修改DSH业务模块或ZCode页面。余额不足保存交接并报告。
+## DSH：feature/v3-backend
+负责drivemind/services（除model.py）、evaluate.py、独立业务/评测测试 tests/v3/test_backend_s3*.py 及评测资料目录，维护handover/backend.md。通过extension_domains.register_tools注册其余七域；完善基础车控、天气、音乐工具及十域真实/Mock业务，遵守REQUIREMENTS。高德真实天气、POI、路线及补能/停车等适用服务，失败明确来源及降级；餐饮赛事Mock；模拟音乐及电影票务/行程/手册按规则，不发生真实交易或抓取平台。结构化条目、稳定ID、坐标系、排序/座位确定性计算和ToolContext.ui_target验证。百炼真实ASR/TTS适配及可用降级，公开HTTP入口由Codex协作确认，勿自改core/api/contract。实现真实评测CLI/批处理、故障注入、M6/A1 30轮曲线及记忆题、A2通用50条自测及故障、A3时延/账本/衔接、A4同组3→10对比、A5界面顺序及属性测试。未知T0/T/T2标为未知，自测不冒充官方；替身值不冒充真实模型usage。依赖、环境变量新增涉及公共配置时先呈报；已确认工作继续。真实请求限额统一，不自行大规模付费调用。
+## ZCode：feature/v3-frontend
+负责frontend/src/v3除生成contracts.ts的页面及组件、frontend/tests/v3、必要Windows启动联调及独立前端资源，维护handover/frontend.md。完成现代智能座舱同页对话、卡片、权威车控、高德地图真实渲染/路线/POI、音频交互及明确降级状态、ASR麦克风/识别/TTS播报停止、可用文字降级；可见条目顺序与稳定ID/版本/选中项上报、界面指代和真实状态更新、失败反馈及浏览器实际端到端验证。前端不解析回复文本计算业务数据、不伪造车辆状态、不放服务端密钥，不把模拟地图当真。API尚缺时先向Codex/负责人提合同需求，使用明确标注的测试fixture或接口替身进行UI开发，不自建另一套后端。Windows干净启动、浏览器调试；保留已有用例并增加测试，真实地图和云音频未测即标未验证。
+## 协作与交付
+三个Agent分别提交各自测试、来源/改动/弃用方案及真实人工审核状态（不可伪造），在各自handover文件中记录，集成时由负责人协调汇总versions.md；共享文档和配置修改由总控协调。每个分支发布PR至rebuild/v3，记录SHA、真实执行命令、测试结果、费用、失败、剩余任务、待决事项。不要自动进入S4。项目真实模式最终默认live、评测显式contest；dev是开发替身，不冒充产品真实模式。使用独立本地工作区/不同端口；密钥在安全环境中配置，.env及账本不提交。

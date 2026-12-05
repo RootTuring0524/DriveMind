@@ -1,6 +1,6 @@
-# DriveMind V3.0 · S2 交接
+# DriveMind V3.0 · S3 启动交接
 
-S2 公共接口专项修复提交到 PR #21，等待负责人验收。候选 SHA 以本次提交的 `git rev-parse HEAD` 为准。授权起点为 `cfd79aa40b293d2d6d743b5b4b46293315163693`，原 main 为 `c16eaa6d942e1636d961fa1297e904010977d60f`。S3 尚未授权。
+S2已由负责人验收，PR #21已合并，候选e1e79b45d5cad3b73e1dd433a9ce1b6391fecea7；合并源码SHA 9ad1fbc6bd678a90512c26ef4d3d4dbc28966b9e，集成CI 47525081813通过。原main仍为c16eaa6d942e1636d961fa1297e904010977d60f。S3已授权；三分支从包含本授权的同一提交创建。
 
 ## 实际验收
 
@@ -26,4 +26,6 @@ DeepSeek 及高德的协议测试使用本地 HTTP 替身。Token 测试覆盖�
 - Windows PowerShell 一键启动已编写，Windows 实机尚未运行。Linux 云端验证了等效的安装、构建、后台服务、健康端点和页面。
 - 已实现三个基础域及十域注册范围。其余七域、真实地图与百炼音频接入、正式 3→10 域对照、M1–M6/A1–A5 的完整量化和正式题目阈值均待后续。开发 fixture 不作为赛事官方数据。
 - 当前 UI 可播报并上报卡片或业务条目 ID、版本及选中项。已用替身验证属性选择、重排和基础指代。Windows 中文语音、真实业务接入后的完整指代及 A5 量化仍待验证。旧业务源码保留作为回归与溯源材料。
-- 目录、共同接口和 Codex／DSH／ZCode 的测试及交接边界见 [ARCHITECTURE.md](ARCHITECTURE.md)，移植文件及人工审核状态见 [versions.md](versions.md)。负责人验收前不创建正式并行开发分支。
+- 目录、共同接口和 Codex／DSH／ZCode 的测试及交接边界见 [ARCHITECTURE.md](ARCHITECTURE.md)，移植文件及人工审核状态见 [versions.md](versions.md)。现已获负责人验收及并行开发授权，具体工作范围见S3_TASKS.md。
+
+S3工作中使用各自handover/core.md、handover/backend.md、handover/frontend.md，报告真实结果，不重复编辑此共享文件。

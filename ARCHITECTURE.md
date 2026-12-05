@@ -31,4 +31,4 @@
 | DSH | `drivemind/services/` 中除 model.py 的业务适配器、`extension_domains.py` 及后续各域模块、`drivemind/evaluate.py` 和批量评测。通过 Registry、ToolContext 和 TurnRequest 接入。 | 批量 3→10 域对照、业务 fixture 与来源、商用服务受控验证及各类故障。报告原始结果、调用数量和费用依据。 |
 | ZCode | `frontend/src/v3/` 中除生成类型的 Vue 页面、卡片、地图、录音、播放与界面快照，`frontend/tests/v3/` 及 Windows 启动联调。 | 浏览器端到端测试、干净 Windows 启动、语音降级、视图重排与拒绝过期引用。 |
 
-核心负责人管理公共契约，业务和 UI 通过已确认的生成类型联调。未来收到 S3 授权后，三个工作分支从负责人批准的公共 SHA 建立。交接附源提交、复现命令、测试输出、已知失败及服务费用。当前根目录旧后端、旧前端和历史文档用于代码溯源及回归，V3 入口是 `drivemind.api:create_app` 和 `frontend/src/v3/main.ts`。
+核心负责人管理公共契约，业务和 UI 通过已确认的生成类型联调。S3已获授权，三个工作分支从同一冻结授权提交建立。详细任务与接口协作规则见 S3_TASKS.md。交接附源提交、复现命令、测试输出、已知失败及服务费用。当前根目录旧后端、旧前端和历史文档用于代码溯源及回归，V3 入口是 `drivemind.api:create_app` 和 `frontend/src/v3/main.ts`。
