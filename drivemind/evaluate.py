@@ -5,13 +5,19 @@ import asyncio
 import sys
 from dataclasses import replace
 from pathlib import Path
+from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import Field, ValidationError
 
+from .assembly import create_runtime
 from .config import Settings
-from .contracts import Fault, Mode, TurnRequest, Wire
+from .contracts import Fault, Mode, TurnRequest, ViewReference, ViewSelection, Wire
 from .core.runtime import Runtime
+
+
+class LatestView(ViewSelection):
+    view: Literal["latest"]
 
 
 class EvaluationRow(Wire):
@@ -19,7 +25,9 @@ class EvaluationRow(Wire):
     session_id: UUID | None = None
     query: str | None = Field(default=None, min_length=1, max_length=1000)
     fault: Fault | None = None
-    speaker: str = "driver"
+    speaker: Literal["driver", "passenger"] = "driver"
+    input_source: Literal["text", "transcript"] = "text"
+    ui: ViewReference | LatestView | None = None
 
 
 async def run(runtime: Runtime) -> int:
@@ -32,7 +40,7 @@ async def run(runtime: Runtime) -> int:
         count += 1
         try:
             row = EvaluationRow.model_validate_json(line)
-            if row.action == "reset" and row.query is None and row.fault is None:
+            if row.action == "reset" and row.query is None and row.fault is None and row.ui is None:
                 previous = sessions.pop(row.session_id, None)
                 if previous:
                     runtime.sessions.pop(previous, None)
@@ -46,7 +54,15 @@ async def run(runtime: Runtime) -> int:
                 session_id = row.session_id
             else:
                 session_id = sessions.setdefault(row.session_id, uuid4())
-            request = TurnRequest(query=row.query, session_id=session_id, speaker=row.speaker)
+            ui = row.ui
+            if isinstance(ui, LatestView):
+                session = runtime.sessions.get(session_id)
+                if session is None or session.view is None:
+                    raise ValueError("No result view exists in this evaluation session.")
+                ui = ViewReference(view_id=session.view.view_id, revision=session.view.revision,
+                                   visible_ids=ui.visible_ids, selected_id=ui.selected_id)
+            request = TurnRequest(query=row.query, session_id=session_id, speaker=row.speaker,
+                                  input_source=row.input_source, ui=ui)
             answer = await runtime.turn(request, fault=row.fault)
             print(answer.model_dump_json(), flush=True)
             failed |= answer.status in {"failed", "partial"}
@@ -66,7 +82,7 @@ def main() -> int:
     settings = Settings.from_env(Mode(args.mode))
     if args.ledger is not None:
         settings = replace(settings, ledger_path=args.ledger)
-    return asyncio.run(run(Runtime(settings)))
+    return asyncio.run(run(create_runtime(settings)))
 
 
 if __name__ == "__main__":

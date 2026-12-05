@@ -3,13 +3,14 @@
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
+from .assembly import create_runtime
 from .config import ROOT, Settings
 from .contracts import TurnRequest, TurnResult
 from .core.runtime import Runtime
 
 
 def create_app(runtime: Runtime | None = None) -> FastAPI:
-    runtime = runtime if runtime is not None else Runtime(Settings.from_env())
+    runtime = runtime if runtime is not None else create_runtime(Settings.from_env())
     app = FastAPI(title="DriveMind V3", version="3.0.0")
 
     @app.get("/api/v3/health")

@@ -4,7 +4,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, Field, FiniteFloat, StrictBool, StrictInt, StrictStr, StringConstraints, model_validator
 
 
 class Wire(BaseModel):
@@ -33,14 +33,19 @@ class Domain(StrEnum):
 BASE_DOMAINS = frozenset((Domain.VEHICLE, Domain.WEATHER, Domain.MUSIC))
 
 Identifier = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,64}$")]
+ViewEntryId = Annotated[str, StringConstraints(pattern=r"^[a-zA-Z0-9_-]{1,64}(\.[a-zA-Z0-9_-]{1,64})?$")]
+Source = Literal["simulator", "mock", "real", "cache"]
 WeatherCondition = Literal["rain", "clear", "cloudy", "snow", "unknown"]
 
 
-class ViewReference(Wire):
+class ViewSelection(Wire):
+    visible_ids: tuple[ViewEntryId, ...] = Field(max_length=800)
+    selected_id: ViewEntryId | None = None
+
+
+class ViewReference(ViewSelection):
     view_id: UUID
     revision: int = Field(ge=1, strict=True)
-    visible_ids: tuple[Identifier, ...] = Field(max_length=100)
-    selected_id: Identifier | None = None
 
 
 class TurnRequest(Wire):
@@ -98,13 +103,76 @@ class Operation(Wire):
     after: Vehicle
 
 
+class Coordinate(Wire):
+    longitude: float = Field(ge=-180, le=180, strict=True)
+    latitude: float = Field(ge=-90, le=90, strict=True)
+
+
+class Location(Coordinate):
+    crs: Literal["wgs84", "gcj02"]
+
+
+class RouteGeometry(Wire):
+    crs: Literal["wgs84", "gcj02"]
+    points: tuple[Coordinate, ...] = Field(min_length=2, max_length=5000)
+
+
+AttributeValue = StrictStr | StrictInt | Annotated[FiniteFloat, Field(strict=True)] | StrictBool | None
+
+
+class Item(Wire):
+    id: Identifier
+    label: str = Field(min_length=1, max_length=120)
+    source: Source
+    provider: Identifier
+    attributes: dict[Identifier, AttributeValue] = Field(default_factory=dict, max_length=24)
+
+
+class ListItem(Item):
+    kind: Literal["item"]
+
+
+class PlaceItem(Item):
+    kind: Literal["poi", "dining"]
+    location: Location
+    address: str | None = Field(default=None, max_length=240)
+
+
+class RouteItem(Item):
+    kind: Literal["route"]
+    geometry: RouteGeometry
+    distance_m: int = Field(ge=0, strict=True)
+    duration_s: int = Field(ge=0, strict=True)
+
+
+class SeatItem(Item):
+    kind: Literal["seat"]
+    row: str = Field(min_length=1, max_length=16)
+    number: int = Field(ge=1, strict=True)
+    available: bool = Field(strict=True)
+
+
+BusinessItem = Annotated[ListItem | PlaceItem | RouteItem | SeatItem, Field(discriminator="kind")]
+
+
+class BusinessData(Wire):
+    items: tuple[BusinessItem, ...] = Field(max_length=100)
+
+    @model_validator(mode="after")
+    def unique_item_ids(self):
+        if len({item.id for item in self.items}) != len(self.items):
+            raise ValueError("Business item IDs must be unique in the result.")
+        return self
+
+
 class ToolResult(Wire):
-    source: Literal["simulator", "mock", "real", "cache"]
+    source: Source
     title: str
     text: str
     weather: WeatherCondition | None = None
     degraded: bool = False
     detail: str | None = None
+    data: BusinessData | None = None
 
 
 class Outcome(Wire):
@@ -125,17 +193,35 @@ class Usage(Wire):
     model_attempts: int = 0
 
 
+class ViewEntry(Wire):
+    id: ViewEntryId
+    label: str
+    source: Source
+    item: BusinessItem | None = None
+
+
 class ResultView(Wire):
     view_id: UUID
     revision: int = Field(ge=1)
     cards: dict[Identifier, ToolResult]
+
+    def entries(self) -> dict[str, ViewEntry]:
+        entries = {}
+        for step_id, card in self.cards.items():
+            if card.data is None:
+                entries[step_id] = ViewEntry(id=step_id, label=card.title, source=card.source)
+                continue
+            for item in card.data.items:
+                entry_id = f"{step_id}.{item.id}"
+                entries[entry_id] = ViewEntry(id=entry_id, label=item.label, source=item.source, item=item)
+        return entries
 
 
 class TurnResult(Wire):
     turn_id: UUID
     session_id: UUID
     mode: Mode
-    path: Literal["fast", "slow", "fallback"]
+    path: Literal["fast", "slow", "fallback", "ui"]
     status: Literal["success", "partial", "failed", "clarify"]
     reply: str
     speech: str
@@ -144,6 +230,7 @@ class TurnResult(Wire):
     actual_calls: tuple[Outcome, ...]
     operations: tuple[Operation, ...]
     view: ResultView | None = None
+    ui_target: ViewEntry | None = None
     error: str | None = None
     usage: Usage
     latency_ms: float

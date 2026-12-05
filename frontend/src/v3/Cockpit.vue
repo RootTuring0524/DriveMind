@@ -14,7 +14,13 @@ const turns = ref<{ query: string; answer: Turn }[]>([])
 const last = computed(() => turns.value.at(-1)?.answer)
 const vehicle = computed(() => last.value?.vehicle)
 const cards = computed(() => Object.entries(last.value?.view?.cards ?? {}))
+const visibleIds = computed(() => cards.value.flatMap(([id, card]) =>
+  card.data ? card.data.items.map(item => `${id}.${item.id}`) : [id],
+))
 const selected = ref<string>()
+function toggleSelection(id: string) {
+  selected.value = selected.value === id ? undefined : id
+}
 const latestLine = ref<HTMLElement>()
 const modeLabels = { dev: '本地模拟', live: '联网模式', contest: '赛事评测' }
 const climateLabels = { comfort: '舒适', fan: '通风', dry: '除湿' }
@@ -37,8 +43,8 @@ async function send() {
     query: text, session_id: last.value?.session_id, speaker: 'driver', input_source: 'text',
   }
   const view = last.value?.view
-  if (view && selected.value) {
-    request.ui = { view_id: view.view_id, revision: view.revision, visible_ids: cards.value.map(([id]) => id),
+  if (view) {
+    request.ui = { view_id: view.view_id, revision: view.revision, visible_ids: visibleIds.value,
       selected_id: selected.value }
   }
 
@@ -55,7 +61,7 @@ async function send() {
     turns.value.push({ query: text, answer })
     mode.value = answer.mode
     query.value = ''
-    selected.value = undefined
+    selected.value = answer.view?.view_id === view?.view_id ? (answer.ui_target?.id ?? selected.value) : undefined
     await nextTick()
     latestLine.value?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   } catch {
@@ -123,8 +129,8 @@ function speak(text: string) {
         <section class="panel" aria-labelledby="results-heading">
           <h2 id="results-heading">本轮结果</h2>
           <p v-if="cards.length === 0" class="empty">完成操作后在这里查看结果。</p>
-          <ResultCard v-for="[id, result] in cards" :key="id" :result="result" :selected="selected === id"
-                      @select="selected = selected === id ? undefined : id" />
+          <ResultCard v-for="[id, result] in cards" :key="id" :card-id="id" :result="result" :selected-id="selected"
+                      @select="toggleSelection" />
         </section>
       </aside>
     </main>

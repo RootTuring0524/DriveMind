@@ -53,6 +53,14 @@ Linux 运行：
 
 Windows PowerShell 可用 `cmd /c ".venv\Scripts\python.exe -m drivemind.evaluate --mode dev < turns.jsonl"` 将文件字节送到 stdin。每个 CLI 进程有独立的模拟会话。多场景可提供 `session_id`，或使用 reset 重新初始化当前别名。故障种类为 `model_timeout`、`model_error`、`tool_failure`。工具故障需传工具名，例如 `"fault":{"kind":"tool_failure","tool":"weather_lookup"}`。执行失败或部分完成时退出码为 1，故障注入验收应同时核对返回码和故障字段。
 
+CLI 的 `ui` 可传产品接口的 `view_id`、`revision`、`visible_ids` 和可选的 `selected_id`。固定输入文件可用 `"view":"latest"` 代替会话生成的 ID 与版本，CLI 将它解析为同一个 `TurnRequest`。以下示例按页面顺序重排两条结果，随后通过序号定位除湿结果。
+
+    {"action":"reset"}
+    {"query":"查上海天气，如果下雨就开启除湿，否则播放音乐"}
+    {"query":"第一个","ui":{"view":"latest","visible_ids":["s2","s1"]}}
+
+结构化条目用 `步骤ID.业务ID` 表示。评测可更换 `visible_ids` 顺序、提供选中项或查询最低价，并在 `ui_target` 验证实际命中。详情见 [公共接口](ARCHITECTURE.md#公共接口)。
+
 JSONL 账本默认保存于 `.drivemind/ledger.jsonl`。包含已脱敏请求、实际提交给模型的 messages、原始 usage、调用尝试、计划、实际调用、结果和车辆操作。外部请求尝试、Mock 计划和注入拦截分别记录。供应商缺失的 Token 保持 null，快路径没有模型尝试时记零。请在演示或交付前排除环境文件、账本和本地依赖目录。
 
 运行测试及契约检查：

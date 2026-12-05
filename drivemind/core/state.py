@@ -5,7 +5,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from uuid import UUID
 
-from drivemind.contracts import Operation, ResultView, Vehicle
+from drivemind.contracts import Operation, ResultView, Vehicle, ViewEntry
 
 
 @dataclass
@@ -25,6 +25,7 @@ class ToolContext:
     step_id: str
     tool: str
     speaker: str
+    ui_target: ViewEntry | None = None
     _pending: Operation | None = field(default=None, init=False)
 
     @property

@@ -11,3 +11,5 @@ S2 授权基准为 `cfd79aa40b293d2d6d743b5b4b46293315163693`。本轮新增 V3 
 | Windows 安装与启动 | 延用旧 DriveMind 的 `scripts/setup.ps1` 与锁文件，新增 V3 启动脚本、健康检查和自动开浏览器，Linux 单端口可复现。 | 延续已知依赖版本。Windows 实机结果待验证。 | 待审 |
 
 Cockpit Agent 源码按 Apache-2.0 使用，版权为 Copyright 2026 SuperdeMan。完整许可随代码保存在 [third_party/cockpit-agent/LICENSE](third_party/cockpit-agent/LICENSE)。只移植上述 Python 文件。
+
+PR #21 专项修复由 Codex 实现结构化业务条目、扩展装配和服务端 UI 解析，并同步 CLI 与前端契约。未引入新的第三方源码或依赖。接口人工复验待负责人完成。

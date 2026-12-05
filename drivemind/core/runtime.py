@@ -5,17 +5,16 @@ from time import perf_counter
 from uuid import UUID, uuid4
 
 from drivemind.config import Settings
-from drivemind.contracts import Fault, Mode, Plan, ResultView, TurnRequest, TurnResult, ViewReference
-from drivemind.services.base_tools import register_base_tools
+from drivemind.contracts import Fault, Mode, Plan, ResultView, TurnRequest, TurnResult
 from drivemind.services.model import (
     Attempt, DeepSeekPlanner, MockPlanner, ModelFailure, Planner, model_messages, run_planner, usage,
 )
-from drivemind.services.weather import Weather, WeatherLookup
 from .executor import Executor
 from .language import fast_plan, local_plan
 from .ledger import Ledger, Redactor
 from .registry import Registry
 from .state import Session
+from .ui import INSPECT, REFERENCE, planning_view, resolve_reference, visible_entries
 
 MESSAGES = {
     "model_not_configured": "云端模型尚未配置",
@@ -36,13 +35,11 @@ MESSAGES = {
 
 
 class Runtime:
-    def __init__(self, settings: Settings, *, planner: Planner | None = None,
-                 weather: WeatherLookup | None = None):
+    def __init__(self, settings: Settings, registry: Registry, *, planner: Planner | None = None):
         self.settings = settings
         self.redactor = Redactor(settings.redactions())
         self.ledger = Ledger(settings.ledger_path, self.redactor)
-        self.registry = Registry(settings.catalog)
-        register_base_tools(self.registry, weather if weather is not None else Weather(settings))
+        self.registry = registry
         self.executor = Executor(self.registry, settings.timeout_s)
         self.planner = planner if planner is not None else (
             MockPlanner() if settings.mode == Mode.DEV else DeepSeekPlanner(settings)
@@ -68,18 +65,29 @@ class Runtime:
         turn_id = uuid4()
         query = self.redactor.text(request.query)
         session.revision += 1
-        ui = validated_ui(request.ui, session.view)
         attempts: list[Attempt] = []
         error = None
         path = "fast"
         plan = Plan()
-        if request.ui is not None and ui is None:
-            error = "ui_context_invalid"
+        ui = None
+        target = None
+        fast = fast_plan(query)
+        if fast and not (fault and fault.kind.startswith("model_")):
+            plan = fast
         else:
-            fast = fast_plan(query) if request.ui is None else None
-            if fast and not (fault and fault.kind.startswith("model_")):
-                plan = fast
-            else:
+            if not fast and REFERENCE.search(query):
+                path = "ui"
+                ref = request.ui
+                entries = visible_entries(ref, session.view) if ref else None
+                if entries is None:
+                    error = "ui_context_invalid"
+                else:
+                    target = resolve_reference(query, entries, ref.selected_id)
+                    if target is None:
+                        error = "ui_reference_ambiguous"
+                    elif not INSPECT.fullmatch(query.strip()):
+                        ui = self.redactor.data(planning_view(target))
+            if path != "ui" or ui is not None:
                 path = "slow"
                 messages = model_messages(query, request.speaker, list(session.recent), self.registry.schemas(), ui)
                 attempt = Attempt(self.planner.provider, self.planner.model, messages)
@@ -88,48 +96,36 @@ class Runtime:
                     plan = await run_planner(self.planner, attempt, fault, self.settings.timeout_s)
                 except ModelFailure as exc:
                     error = str(exc)
-                    supported = local_plan(query) if request.ui is None else Plan()
+                    supported = local_plan(query) if ui is None else Plan()
                     if self.settings.mode == Mode.LIVE and len(supported.steps) == 1:
                         path = "fallback"
                         plan = supported
 
-        outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault)
+        outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault, ui_target=target)
         status, reply, speech = describe(outcomes, error)
+        if path == "ui" and target is not None:
+            status, reply, speech = "success", f"已定位到{target.label}。", f"已定位到{target.label}。"
         cards = {item.step_id: item.result for item in outcomes if item.result is not None}
-        session.view = ResultView(view_id=turn_id, revision=session.revision, cards=cards) if cards else None
+        if cards:
+            session.view = ResultView(view_id=turn_id, revision=session.revision, cards=cards)
         operations = tuple(item for item in session.operations if item.turn_id == turn_id)
         result = TurnResult(
             turn_id=turn_id, session_id=session_id, mode=self.settings.mode, path=path, status=status,
             reply=reply, speech=speech, vehicle=session.vehicle, outcomes=outcomes,
             actual_calls=tuple(item for item in outcomes if item.invoked), operations=operations,
-            view=session.view, error=error, usage=usage(attempts),
+            view=session.view, ui_target=target, error=error, usage=usage(attempts),
             latency_ms=round((perf_counter() - started) * 1000, 3),
         )
         # Only keep bounded, already redacted content in the context sent to later model calls.
         session.recent.append({"speaker": request.speaker, "query": query[:220], "reply": self.redactor.text(reply)[:220]})
         self.ledger.append({
             "query": query, "speaker": request.speaker, "input_source": request.input_source,
+            "ui": request.ui.model_dump(mode="json") if request.ui else None,
             "fault": fault.model_dump(mode="json") if fault else None,
             "plan": plan.model_dump(mode="json"), "model_attempts": [asdict(item) for item in attempts],
             **result.model_dump(mode="json"),
         })
         return result
-
-
-def validated_ui(reference: ViewReference | None, view: ResultView | None) -> dict | None:
-    if reference is None or view is None:
-        return None
-    if reference.view_id != view.view_id or reference.revision != view.revision:
-        return None
-    ids = reference.visible_ids
-    if len(set(ids)) != len(ids) or any(item not in view.cards for item in ids):
-        return None
-    if reference.selected_id is not None and reference.selected_id not in ids:
-        return None
-    return {
-        "visible": [{"id": item, **view.cards[item].model_dump(mode="json")} for item in ids],
-        "selected_id": reference.selected_id,
-    }
 
 
 def describe(outcomes, error: str | None) -> tuple[str, str, str]:
@@ -139,6 +135,9 @@ def describe(outcomes, error: str | None) -> tuple[str, str, str]:
     )]
     if error == "ui_context_invalid":
         message = "页面结果已失效，请重新选择。"
+        return "clarify", message, message
+    if error == "ui_reference_ambiguous":
+        message = "无法确定指的是哪个条目，请重新选择。"
         return "clarify", message, message
     if successes:
         status = "partial" if issues or error else "success"

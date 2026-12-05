@@ -9,10 +9,10 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr, ValidationError
 
 from drivemind.api import create_app
+from drivemind.assembly import create_runtime
 from drivemind.config import Settings
 from drivemind.contracts import Domain, Fault, Mode, Plan, ToolResult, TurnRequest, Wire
 from drivemind.core.registry import Tool, ToolFailure
-from drivemind.core.runtime import Runtime
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def rows(settings):
 
 
 def test_http_turns_update_shared_state_and_log_steps(settings):
-    with TestClient(create_app(Runtime(settings))) as client:
+    with TestClient(create_app(create_runtime(settings))) as client:
         first = client.post("/api/v3/turn", json={"query": "将主驾温度调到24度"}).json()
         assert first["path"] == "fast"
         assert first["usage"] == {"input_tokens": 0, "output_tokens": 0, "llm_calls": 0, "model_attempts": 0}
@@ -56,7 +56,7 @@ def test_http_turns_update_shared_state_and_log_steps(settings):
 )
 def test_weather_branches(settings, city, climate, playing, outcomes):
     request = TurnRequest(query=f"查{city}天气，如果下雨就开启除湿，否则播放音乐")
-    result = asyncio.run(Runtime(settings).turn(request))
+    result = asyncio.run(create_runtime(settings).turn(request))
     assert [item.status for item in result.outcomes] == outcomes
     assert result.vehicle.climate == climate
     assert result.vehicle.playing == playing
@@ -65,7 +65,7 @@ def test_weather_branches(settings, city, climate, playing, outcomes):
 
 def test_weather_failure_skips_dependents_and_keeps_independent_step(settings):
     request = TurnRequest(query="查上海天气，如果下雨就开启除湿，无论如何把音量调到40")
-    result = asyncio.run(Runtime(settings).turn(request, fault=Fault(kind="tool_failure", tool="weather_lookup")))
+    result = asyncio.run(create_runtime(settings).turn(request, fault=Fault(kind="tool_failure", tool="weather_lookup")))
     assert result.status == "partial"
     assert result.outcomes[0].injected
     assert not result.outcomes[0].invoked
@@ -79,7 +79,7 @@ def test_weather_failure_skips_dependents_and_keeps_independent_step(settings):
 @pytest.mark.parametrize("fault", ["model_timeout", "model_error"])
 def test_injected_model_fault_is_recorded_without_external_calls(settings, fault):
     request = TurnRequest(query="查上海天气，然后播放音乐")
-    result = asyncio.run(Runtime(settings).turn(request, fault=Fault(kind=fault)))
+    result = asyncio.run(create_runtime(settings).turn(request, fault=Fault(kind=fault)))
     assert result.error == fault
     assert result.status == "failed"
     assert result.usage.llm_calls == 0
@@ -94,7 +94,7 @@ def test_injected_model_fault_is_recorded_without_external_calls(settings, fault
     "查上海天气，如果下雨就播放音乐，开启除湿",
 ])
 def test_local_paths_clarify_unsafe_or_ambiguous_commands(settings, query):
-    result = asyncio.run(Runtime(settings).turn(TurnRequest(query=query)))
+    result = asyncio.run(create_runtime(settings).turn(TurnRequest(query=query)))
     assert not result.actual_calls
     assert result.vehicle.revision == 0
 
@@ -111,7 +111,7 @@ def test_live_fallback_labels_weather_and_does_not_evaluate_mock_condition(setti
                  "condition": {"step_id": "w", "is_weather": "rain"}},
             ]})
 
-    result = asyncio.run(Runtime(replace(settings, mode=Mode.LIVE), planner=UnavailableModel()).turn(
+    result = asyncio.run(create_runtime(replace(settings, mode=Mode.LIVE), planner=UnavailableModel()).turn(
         TurnRequest(query="查看上海天气，雨天除湿")
     ))
     assert result.outcomes[0].result.source == "mock"
@@ -121,7 +121,7 @@ def test_live_fallback_labels_weather_and_does_not_evaluate_mock_condition(setti
 
 
 def test_live_missing_model_degrades_single_command(settings):
-    result = asyncio.run(Runtime(replace(settings, mode=Mode.LIVE)).turn(TurnRequest(query="查上海天气")))
+    result = asyncio.run(create_runtime(replace(settings, mode=Mode.LIVE)).turn(TurnRequest(query="查上海天气")))
     assert result.path == "fallback"
     assert result.status == "partial"
     assert result.error == "model_not_configured"
@@ -148,7 +148,7 @@ def test_deepseek_wire_and_usage_with_local_transport(settings, monkeypatch):
 
     async_client = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient", lambda **params: async_client(transport=httpx.MockTransport(transport), **params))
-    runtime = Runtime(replace(settings, mode=Mode.CONTEST, deepseek_key=SecretStr(secret),
+    runtime = create_runtime(replace(settings, mode=Mode.CONTEST, deepseek_key=SecretStr(secret),
                               deepseek_model="configured-model", amap_web_key=SecretStr("unused-amap-key")))
     result = asyncio.run(runtime.turn(TurnRequest(query=f"查上海天气 {secret} redacted@example.org")))
     assert result.actual_calls[0].result.source == "mock"
@@ -167,7 +167,7 @@ def test_missing_or_malformed_input_usage_stays_unknown(settings, monkeypatch, r
 
     async_client = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient", lambda **params: async_client(transport=httpx.MockTransport(transport), **params))
-    runtime = Runtime(replace(settings, mode=Mode.CONTEST, deepseek_key=SecretStr("fake-deepseek-key"),
+    runtime = create_runtime(replace(settings, mode=Mode.CONTEST, deepseek_key=SecretStr("fake-deepseek-key"),
                               deepseek_model="configured-model"))
     result = asyncio.run(runtime.turn(TurnRequest(query="查上海天气")))
     assert result.usage.llm_calls == 1 and result.usage.input_tokens is None
@@ -189,7 +189,7 @@ def test_amap_protocol_and_fallback_are_distinguished(settings, monkeypatch):
 
     async_client = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient", lambda **params: async_client(transport=httpx.MockTransport(transport), **params))
-    runtime = Runtime(replace(settings, mode=Mode.LIVE, amap_web_key=SecretStr("fake-amap-key")))
+    runtime = create_runtime(replace(settings, mode=Mode.LIVE, amap_web_key=SecretStr("fake-amap-key")))
     result = asyncio.run(runtime.turn(TurnRequest(query="查上海天气")))
     assert result.outcomes[0].result.source == "real"
     assert result.outcomes[0].result.text == "小雨，16°C"
@@ -204,12 +204,12 @@ def test_extension_registry_and_transactional_failure(settings):
     async def manual(context, parameters):
         return ToolResult(source="mock", title="手册", text="模拟手册条目")
 
-    runtime = Runtime(replace(settings, catalog="all10"))
+    runtime = create_runtime(replace(settings, catalog="all10"))
     runtime.registry.register(Tool("manual_search", Domain.MANUAL, "Search manual", Wire, manual))
     runtime.registry.register(Tool("faulty_write", Domain.VEHICLE, "Faulty test write", Wire, fail))
     assert len(runtime.registry.domains) == 10
     assert runtime.registry.get("manual_search")
-    assert Runtime(settings).registry.get("manual_search") is None
+    assert create_runtime(settings).registry.get("manual_search") is None
 
     from drivemind.core.state import Session
 
@@ -232,7 +232,7 @@ def test_contract_rejects_future_dependencies():
 
 def test_concurrent_relative_turns_use_committed_vehicle_state(settings):
     async def run():
-        runtime = Runtime(settings)
+        runtime = create_runtime(settings)
         session = uuid4()
         initial = await runtime.turn(TurnRequest(session_id=session, query="把温度调到24度"))
         assert initial.vehicle.temperature_c == 24
@@ -245,7 +245,7 @@ def test_concurrent_relative_turns_use_committed_vehicle_state(settings):
 
 
 def test_ledger_failure_does_not_publish_vehicle_mutation(settings, monkeypatch):
-    runtime = Runtime(settings)
+    runtime = create_runtime(settings)
 
     def unavailable(record):
         raise OSError("ledger unavailable")
@@ -261,11 +261,11 @@ def test_ledger_failure_does_not_publish_vehicle_mutation(settings, monkeypatch)
 
 def test_stale_result_view_is_rejected_before_any_model_attempt(settings):
     async def run():
-        runtime = Runtime(settings)
+        runtime = create_runtime(settings)
         result = await runtime.turn(TurnRequest(query="查北京天气"))
         await runtime.turn(TurnRequest(session_id=result.session_id, query="把温度调到24度"))
         request = TurnRequest.model_validate({
-            "session_id": result.session_id, "query": "再高两度",
+            "session_id": result.session_id, "query": "这个",
             "ui": {"view_id": result.view.view_id, "revision": result.view.revision, "visible_ids": ["s1"]},
         })
         stale = await runtime.turn(request)

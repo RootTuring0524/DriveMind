@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 
 from drivemind.api import create_app
 from drivemind.config import Settings
-from drivemind.core.runtime import Runtime
+from drivemind.assembly import create_runtime
 
 
 def main() -> None:
@@ -22,7 +22,7 @@ def main() -> None:
     args = parser.parse_args()
     with TemporaryDirectory() as sandbox:
         schema = Path(sandbox) / "openapi.json"
-        schema.write_text(json.dumps(create_app(Runtime(Settings())).openapi()), encoding="utf-8")
+        schema.write_text(json.dumps(create_app(create_runtime(Settings())).openapi()), encoding="utf-8")
         binary = ROOT / "frontend/node_modules/.bin" / ("openapi-typescript.cmd" if os.name == "nt" else "openapi-typescript")
         output = ROOT / "frontend/src/v3/contracts.ts"
         argv = [str(binary), str(schema), "-o", str(output)]

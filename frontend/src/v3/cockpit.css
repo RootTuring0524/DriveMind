@@ -53,7 +53,8 @@ h2 { font-size: 1rem; margin: 0; }
 dt { font-size: .83rem; }
 dd { margin: .15rem 0 0; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .result-card { display: grid; width: 100%; margin-top: .65rem; gap: .25rem; }
-.result-card[aria-pressed="true"] { border-color: var(--accent); }
+article.result-card { padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 9px; }
+.result-card[aria-pressed="true"], .result-card button[aria-pressed="true"] { border-color: var(--accent); }
 .empty, .notice { font-size: .88rem; }
 .notice { color: #f5ce94; margin: 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }

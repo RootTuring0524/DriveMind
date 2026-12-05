@@ -42,10 +42,57 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** BusinessData */
+        BusinessData: {
+            /** Items */
+            items: (components["schemas"]["ListItem"] | components["schemas"]["PlaceItem"] | components["schemas"]["RouteItem"] | components["schemas"]["SeatItem"])[];
+        };
+        /** Coordinate */
+        Coordinate: {
+            /** Longitude */
+            longitude: number;
+            /** Latitude */
+            latitude: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** ListItem */
+        ListItem: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "mock" | "real" | "cache";
+            /** Provider */
+            provider: string;
+            /** Attributes */
+            attributes?: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "item";
+        };
+        /** Location */
+        Location: {
+            /** Longitude */
+            longitude: number;
+            /** Latitude */
+            latitude: number;
+            /**
+             * Crs
+             * @enum {string}
+             */
+            crs: "wgs84" | "gcj02";
         };
         /**
          * Mode
@@ -100,6 +147,32 @@ export interface components {
             code?: string | null;
             result?: components["schemas"]["ToolResult"] | null;
         };
+        /** PlaceItem */
+        PlaceItem: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "mock" | "real" | "cache";
+            /** Provider */
+            provider: string;
+            /** Attributes */
+            attributes?: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "dining" | "poi";
+            location: components["schemas"]["Location"];
+            /** Address */
+            address?: string | null;
+        };
         /** ResultView */
         ResultView: {
             /**
@@ -113,6 +186,73 @@ export interface components {
             cards: {
                 [key: string]: components["schemas"]["ToolResult"];
             };
+        };
+        /** RouteGeometry */
+        RouteGeometry: {
+            /**
+             * Crs
+             * @enum {string}
+             */
+            crs: "wgs84" | "gcj02";
+            /** Points */
+            points: components["schemas"]["Coordinate"][];
+        };
+        /** RouteItem */
+        RouteItem: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "mock" | "real" | "cache";
+            /** Provider */
+            provider: string;
+            /** Attributes */
+            attributes?: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "route";
+            geometry: components["schemas"]["RouteGeometry"];
+            /** Distance M */
+            distance_m: number;
+            /** Duration S */
+            duration_s: number;
+        };
+        /** SeatItem */
+        SeatItem: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "mock" | "real" | "cache";
+            /** Provider */
+            provider: string;
+            /** Attributes */
+            attributes?: {
+                [key: string]: string | number | boolean | null;
+            };
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "seat";
+            /** Row */
+            row: string;
+            /** Number */
+            number: number;
+            /** Available */
+            available: boolean;
         };
         /** ToolResult */
         ToolResult: {
@@ -134,6 +274,7 @@ export interface components {
             degraded: boolean;
             /** Detail */
             detail?: string | null;
+            data?: components["schemas"]["BusinessData"] | null;
         };
         /** TurnRequest */
         TurnRequest: {
@@ -172,7 +313,7 @@ export interface components {
              * Path
              * @enum {string}
              */
-            path: "fast" | "slow" | "fallback";
+            path: "fast" | "slow" | "fallback" | "ui";
             /**
              * Status
              * @enum {string}
@@ -190,6 +331,7 @@ export interface components {
             /** Operations */
             operations: components["schemas"]["Operation"][];
             view?: components["schemas"]["ResultView"] | null;
+            ui_target?: components["schemas"]["ViewEntry"] | null;
             /** Error */
             error?: string | null;
             usage: components["schemas"]["Usage"];
@@ -255,8 +397,26 @@ export interface components {
              */
             playing: boolean;
         };
+        /** ViewEntry */
+        ViewEntry: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "mock" | "real" | "cache";
+            /** Item */
+            item?: (components["schemas"]["ListItem"] | components["schemas"]["PlaceItem"] | components["schemas"]["RouteItem"] | components["schemas"]["SeatItem"]) | null;
+        };
         /** ViewReference */
         ViewReference: {
+            /** Visible Ids */
+            visible_ids: string[];
+            /** Selected Id */
+            selected_id?: string | null;
             /**
              * View Id
              * Format: uuid
@@ -264,10 +424,6 @@ export interface components {
             view_id: string;
             /** Revision */
             revision: number;
-            /** Visible Ids */
-            visible_ids: string[];
-            /** Selected Id */
-            selected_id?: string | null;
         };
     };
     responses: never;
