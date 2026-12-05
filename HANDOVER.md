@@ -1,6 +1,23 @@
-# DriveMind V3.0 — 当前交接
-阶段：S1审查已获负责人技术决策确认；S2公共开发基线已授权，尚未实施。
-原main基线 c16eaa6d942e1636d961fa1297e904010977d60f；S1初始上下文 a2aab9b0fd58392cb22c3540c4ed52ca26dfa40d。旧业务代码仍保留，main不动。
-S1报告摘要（Codex报告，未经总控独立复验）：上游分句/快路径760通过，云执行器235通过2失败；V3起点189通过，旧Step2定向66通过，实验分支定向96通过，Chromium 17通过；旧开发Mock基准7/16通过；真实API及Windows实机未验证。Codex五小时额度报告剩91%、周额度84%，仅为当时快照。
-负责人确认精选移植+FastAPI、Vue、十域、DeepSeek Flash+百炼、内存+JSONL；S2真实API探测上限20元。详见REQUIREMENTS.md。
-下一项：Codex在rebuild/v3完成精简纵向基线、实际测试、公共契约及具体文件归属，提交候选SHA和交接证据；不得自动进入S3。DSH/ZCode暂不开发。初赛12月6日截止时刻未知；优先可运行交付。
+# DriveMind V3.0 · S2 交接
+
+S2 公共基线候选已完成，等待负责人验收。候选 SHA 以本次提交的 `git rev-parse HEAD` 为准。授权起点为 `cfd79aa40b293d2d6d743b5b4b46293315163693`，原 main 为 `c16eaa6d942e1636d961fa1297e904010977d60f`。S3 尚未授权。
+
+## 实际验收
+
+| 命令 | 云端结果 |
+| --- | --- |
+| `sh scripts/start-v3.sh`，随后请求 `/api/v3/health`、`/`、`POST /api/v3/turn` | Linux 单端口启动通过，健康接口和 Vue 静态页面返回成功。HTTP 快路径设为 24°C，模型请求和 Token 均为零。 |
+| `.venv/bin/python -m pytest -q` | 210 项通过，其中 V3 21 项。Starlette TestClient 有一条弃用警告。 |
+| `.venv/bin/python scripts/generate-v3-contract.py --check`、`npm --prefix frontend run build` | FastAPI OpenAPI 与生成类型一致，Vue 类型检查及 Vite 构建通过。 |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e` | 1 项浏览器端到端通过，实际请求 API 执行 24→26°C，并在上海模拟雨天更新除湿、跳过音乐。 |
+| `.venv/bin/python -m drivemind.evaluate --mode dev --ledger <path>` | 正常批返回 0，跨域按天气→音乐真实调用两个本地处理器，相对温度从 24°C 变为 26°C，北京模拟晴天跳过除湿并执行音乐。故障批返回 1，分别记录工具故障、模型超时和模型错误。注入天气故障时，依赖除湿因条件未知跳过，独立音量设为 40。 |
+
+DeepSeek 及高德的协议测试使用本地 HTTP 替身。Token 测试覆盖供应商 usage 原样记录、缓存命中不扣减、缺失 usage 为 null、快路径确实为零和注入故障不计外部调用。替身数值用于校验账本逻辑。复现输入见 README 及测试。
+
+## 未验证和下一阶段边界
+
+- 根据负责人选择，真实服务验收留到已安全配置的本地环境。云端无 DeepSeek、高德、百炼的相应绑定和出站授权，本轮真实探测请求 0 次，已知探测费用 0 元。后验先确认模型 ID、单次费用、可核对账单和剩余 20 元探测上限。
+- Windows PowerShell 一键启动已编写，Windows 实机尚未运行。Linux 云端验证了等效的安装、构建、后台服务、健康端点和页面。
+- 已实现三个基础域及十域注册范围。其余七域、真实地图与百炼音频接入、正式 3→10 域对照、M1–M6/A1–A5 的完整量化和正式题目阈值均待后续。开发 fixture 不作为赛事官方数据。
+- 当前 UI 可播报并上报卡片 ID、版本及选中项。Windows 中文语音、属性选择、重排和完整指代仍待验证。旧业务源码保留作为回归与溯源材料。
+- 目录、共同接口和 Codex／DSH／ZCode 的测试及交接边界见 [ARCHITECTURE.md](ARCHITECTURE.md)，移植文件及人工审核状态见 [versions.md](versions.md)。负责人验收前不创建正式并行开发分支。

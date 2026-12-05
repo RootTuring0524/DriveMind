@@ -231,3 +231,6 @@ __marimo__/
 /frontend/dist/
 /frontend/playwright-report/
 /frontend/test-results/
+
+# DriveMind V3 local evidence
+/.drivemind/

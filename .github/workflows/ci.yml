@@ -1,12 +1,12 @@
-name: Bootstrap CI
+name: DriveMind V3 CI
 on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  bootstrap:
+  baseline:
     runs-on: ubuntu-latest
     env:
-      MODEL_ADAPTER: mock
+      DRIVEMIND_MODE: dev
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,7 +19,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: sh scripts/setup.sh
       - run: .venv/bin/python -m pytest -q
-      - run: .venv/bin/python -m scripts.contracts.validate_contracts
+      - run: .venv/bin/python scripts/generate-v3-contract.py --check
       - run: npm --prefix frontend run build
       - run: npx --no-install playwright install --with-deps chromium
         working-directory: frontend

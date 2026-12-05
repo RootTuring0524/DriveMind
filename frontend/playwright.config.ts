@@ -3,30 +3,21 @@ import { fileURLToPath } from 'node:url'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const python = process.platform === 'win32' ? '.venv/Scripts/python.exe' : '.venv/bin/python'
-const backend = 'http://127.0.0.1:18765'
-const frontend = 'http://127.0.0.1:15173'
-const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE
+const origin = 'http://127.0.0.1:18773'
 
 export default defineConfig({
-  testDir: 'tests/integration',
+  testDir: 'tests/v3',
   reporter: 'list',
   workers: 1,
   use: {
     ...devices['Desktop Chrome'],
-    baseURL: frontend,
-    launchOptions: { executablePath },
+    baseURL: origin,
+    launchOptions: { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE },
   },
-  webServer: [
-    {
-      command: `"${python}" -m uvicorn backend.main:app --host 127.0.0.1 --port 18765`,
-      cwd: root,
-      env: { MODEL_ADAPTER: 'mock', MODEL_NAME: 'drivemind-mock' },
-      url: `${backend}/api/v1/health`,
-    },
-    {
-      command: 'npm run dev -- --port 15173',
-      env: { VITE_BACKEND_URL: backend },
-      url: frontend,
-    },
-  ],
+  webServer: {
+    command: `"${python}" -m uvicorn drivemind.api:create_app --factory --host 127.0.0.1 --port 18773 --no-access-log`,
+    cwd: root,
+    env: { DRIVEMIND_MODE: 'dev', DRIVEMIND_LEDGER: '.drivemind/playwright.jsonl' },
+    url: `${origin}/api/v3/health`,
+  },
 })
