@@ -2,6 +2,7 @@ import asyncio
 import json
 from dataclasses import replace
 
+import certifi
 import pytest
 from fastapi.testclient import TestClient
 
@@ -18,11 +19,36 @@ from drivemind.services.model import MockPlanner
 def local_config(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "ROOT", tmp_path)
     for name in ("DRIVEMIND_MODE", "DRIVEMIND_CATALOG", "DEEPSEEK_MODEL", "DEEPSEEK_API_KEY",
+                 "DRIVEMIND_LIVE_TIMEOUT_S", "DRIVEMIND_DEV_TIMEOUT_S", "DRIVEMIND_CONTEST_TIMEOUT_S",
+                 "SSL_CERT_FILE", "DEEPSEEK_THINKING",
                  "AMAP_JS_KEY", "AMAP_JS_SECURITY_CODE", "AMAP_WEB_KEY",
                  "DASHSCOPE_API_KEY", "DASHSCOPE_ASR_MODEL", "DASHSCOPE_TTS_MODEL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("DRIVEMIND_LEDGER", str(tmp_path / "ledger.jsonl"))
     return tmp_path
+
+
+def test_timeouts_are_independent_for_each_mode(local_config, monkeypatch):
+    defaults = {Mode.LIVE: 60.0, Mode.DEV: 8.0, Mode.CONTEST: 8.0}
+    for mode, timeout in defaults.items():
+        assert Settings(mode=mode).timeout_s == Settings.from_env(mode).timeout_s == timeout
+    monkeypatch.setenv("DRIVEMIND_CONTEST_TIMEOUT_S", "21.5")
+    assert Settings.from_env(Mode.CONTEST).timeout_s == 21.5
+    assert Settings.from_env(Mode.DEV).timeout_s == 8.0
+    assert Settings.from_env().timeout_s == 60.0
+    monkeypatch.setenv("DRIVEMIND_LIVE_TIMEOUT_S", "NaN")
+    with pytest.raises(ValueError, match="finite positive"):
+        Settings.from_env()
+
+
+def test_trusted_ca_bundle_and_thinking_config(local_config, monkeypatch):
+    assert Settings.from_env().deepseek_thinking is False
+    monkeypatch.setenv("DEEPSEEK_THINKING", "enabled")
+    monkeypatch.setenv("SSL_CERT_FILE", certifi.where())
+    assert Settings.from_env().deepseek_thinking is True
+    monkeypatch.setenv("SSL_CERT_FILE", str(local_config / "missing.pem"))
+    with pytest.raises(ValueError, match="SSL_CERT_FILE"):
+        Settings.from_env()
 
 
 def test_product_factory_defaults_to_live_all10_and_fast_path_is_offline(local_config):

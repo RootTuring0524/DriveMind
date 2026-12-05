@@ -43,6 +43,8 @@ def test_map_proxy_uses_only_configured_js_credentials_and_known_upstreams(tmp_p
         assert "JSCODE" not in request.url.params and "server-web-key" not in str(request.url)
         assert "cookie" not in request.headers
         upstream.append(request.url)
+        if request.url.params.get("timeout"):
+            raise httpx.ReadTimeout("map transport fixture timed out")
         if secret := request.url.params.get("echo"):
             return httpx.Response(200, json={"echo": f"server-{secret}"})
         if request.url.params.get("redirect"):
@@ -84,9 +86,10 @@ def test_map_proxy_uses_only_configured_js_credentials_and_known_upstreams(tmp_p
             assert echoed.status_code == 502 and echoed.content == b""
         redirect = client.get("/_AMapService/v3/vectormap?redirect=1", headers={"Origin": LOCAL_ORIGIN})
         assert redirect.status_code == 502 and "location" not in redirect.headers
-        assert len(upstream) == 5
+        assert client.get("/_AMapService/v3/vectormap?timeout=1", headers=BROWSER_HEADERS).status_code == 504
+        assert len(upstream) == 6
     upstream_logs = [record.getMessage() for record in caplog.records if "amap.com/" in record.getMessage()]
-    assert len(upstream_logs) == len(upstream)
+    assert len(upstream_logs) == len(upstream) - 1  # no HTTP response to log on timeout
     assert all(secret not in message for message in upstream_logs
                for secret in ("server-js-code", "server-web-key", "browser-js-key"))
 

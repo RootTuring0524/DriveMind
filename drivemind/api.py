@@ -162,7 +162,9 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
                 async with httpx.AsyncClient(timeout=settings.timeout_s, follow_redirects=False) as client:
                     result = await client.get(upstream, params=params)
             result.raise_for_status()
-        except (httpx.HTTPError, TimeoutError):
+        except (TimeoutError, httpx.TimeoutException):
+            return Response(status_code=504, headers=MAP_HEADERS)
+        except httpx.HTTPError:
             return Response(status_code=502, headers=MAP_HEADERS)
         content_type = result.headers.get("content-type", "application/octet-stream")
         mime = content_type.partition(";")[0].strip().lower()

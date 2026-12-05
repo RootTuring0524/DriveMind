@@ -53,6 +53,21 @@ DRIVEMIND_MODE=dev DRIVEMIND_CATALOG=all10 sh scripts/start-v3.sh
 
 地图在 `live` 下使用受限的浏览器 JS Key 和同源 `/_AMapService` 代理。代理仅服务回环地址的同源请求，JS 安全码与高德 Web Key 由服务端保管。地图不可用时，界面保留结构化结果卡片。
 
+### 超时、模型和可信证书
+
+`DRIVEMIND_LIVE_TIMEOUT_S` 默认 60 秒，`DRIVEMIND_DEV_TIMEOUT_S` 和 `DRIVEMIND_CONTEST_TIMEOUT_S` 各默认 8 秒。配置为大于零的有限秒数。超时适用于每次规划、每个工具步骤、语音请求或地图代理请求。高德业务适配器在步骤上限内预留降级时间。快路径仍直接执行本地操作。
+
+DeepSeek 默认发送 `thinking: {"type":"disabled"}`。可设置 `DEEPSEEK_THINKING=enabled`，模型 ID 由 `DEEPSEEK_MODEL` 继续决定。实际发送的 thinking 参数与该次模型请求一起写到账本。
+
+使用已验证的系统 CA。若 Windows 上的受管网络需要额外信任根，从管理员取得并核验 PEM CA 证书包。该包应包含请求所需的信任根。启动前在同一 PowerShell 会话设置绝对路径。
+
+```powershell
+$env:SSL_CERT_FILE = 'C:\certs\verified-ca-bundle.pem'
+.\scripts\start-v3.ps1
+```
+
+也可在本地 `.env` 设置 `SSL_CERT_FILE`。配置的文件会在启动时校验为可读取的 PEM CA 包，所有 HTTPS/WSS 请求保留证书验证。
+
 ## CLI 与验证
 
 Linux 使用 `.venv/bin/python`，Windows 使用 `.venv\Scripts\python.exe`。示例 CLI 接收 UTF-8 JSONL，stdout 返回同一运行时的结构化结果。可将下面内容写入 `turns.jsonl`。

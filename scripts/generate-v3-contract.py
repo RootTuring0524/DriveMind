@@ -25,10 +25,10 @@ def main() -> None:
         schema.write_text(json.dumps(create_app(create_runtime(Settings())).openapi()), encoding="utf-8")
         binary = ROOT / "frontend/node_modules/.bin" / ("openapi-typescript.cmd" if os.name == "nt" else "openapi-typescript")
         output = ROOT / "frontend/src/v3/contracts.ts"
-        argv = [str(binary), str(schema), "-o", str(output)]
-        if args.check:
-            argv.append("--check")
-        subprocess.run(argv, check=True, cwd=ROOT)
+        generated = Path(sandbox) / output.name if args.check else output
+        subprocess.run([str(binary), str(schema), "-o", str(generated)], check=True, cwd=ROOT)
+        if args.check and generated.read_text(encoding="utf-8") != output.read_text(encoding="utf-8"):
+            parser.exit(1, "V3 TypeScript contract differs. Run scripts/generate-v3-contract.py to update it.\n")
 
 
 if __name__ == "__main__":
