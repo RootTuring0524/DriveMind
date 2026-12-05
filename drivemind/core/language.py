@@ -9,19 +9,26 @@ from drivemind.language.deferred_condition import defers_to_later
 from drivemind.language.polarity import is_negated_directive, is_withdrawn_directive
 from drivemind.language.question_shape import is_non_directive_question
 from drivemind.language.reported_speech import is_reported_speech
+from .memory import EARLIEST, RECALL, speaker_filter, topic_set
 
 NUM = r"[0-9]{1,3}|[零〇一二两三四五六七八九十]{1,4}"
-SET_TEMP = re.compile(rf"(?:将|把)?(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度)(?:设为|设置为|调到|调至|设到)\s*(?P<n>{NUM})(?:度|℃|°C)?")
-DELTA = re.compile(rf"(?:(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度))?(?:再|调|再调)?(?P<d>升高|降低|高|低|升|降)\s*(?P<n>{NUM})(?:摄氏)?度")
-SET_VOLUME = re.compile(rf"(?:将|把)?音量(?:调到|调至|设为|设置为)\s*(?P<n>{NUM})\s*(?:%|％)?")
+SET_TEMP = re.compile(rf"(?:将|把)?(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度)(?:设为|设置为|调到|调至|调成|设到|设置到|定在)\s*(?P<n>{NUM})(?:度|℃|°C)?")
+DELTA = re.compile(rf"(?:(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度))?(?:再)?(?:往)?(?:调)?(?P<d>升高|降低|调高|调低|上调|下调|高|低|升|降|上|下)\s*(?P<n>{NUM})(?:摄氏)?度")
+SET_VOLUME = re.compile(rf"(?:将|把)?音量(?:调到|调至|调成|设为|设置为|定在)\s*(?P<n>{NUM})\s*(?:%|％)?")
 WEATHER = re.compile(r"(?:先)?(?:查(?:看|询|一下)?|看看)?\s*(?P<city>[\u4e00-\u9fff]{2,12}?)(?:市)?(?:的)?(?:当前)?天气(?:怎么样|如何)?")
 CONDITION = re.compile(r"(?:如果|若|要是)(?P<neg>不)?(?P<kind>下雨|下雪|晴天|多云)(?:的话)?(?:就|则)?(?P<action>.+)")
+WEATHER_QUESTION = re.compile(r"(?P<city>[\u4e00-\u9fff]{2,12}?)(?:市)?(?:现在|今天|当前)?(?:会|在)?(?:不会|有没|有没有)?(?:下雨|下雪|多云|是晴天)(?:吗|么|不)?")
+RECOVERY = re.compile(r"(?:帮我)?(?:(?P<redo>重做|恢复(?:刚才|上次)?撤销的)|(?:撤销|取消刚才的|恢复到?之前的|恢复到?上一次的))(?:刚才(?:的)?|上次(?:的)?|上一步(?:的)?)?(?P<field>温度|空调温度|音量|空调模式|通风|音乐|播放)?(?:调整|变更|操作|设置)?")
+RECOVERY_FIELDS = {"温度": "temperature_c", "空调温度": "temperature_c", "音量": "volume",
+                   "空调模式": "climate", "通风": "climate", "音乐": "playing", "播放": "playing"}
+WEATHER_FOLLOWUP = re.compile(r"(?:再查(?:一下)?|看看|查询)?(?:那里|那边|上次那个城市|刚才那个城市)(?:的)?天气(?:如何|怎么样)?")
+RECALL_ACTION = re.compile(r"(?:调到|设置|改成|重新|再次|再查|播放|暂停|开启|关闭|重做|撤销)")
 WEATHER_WORDS = {"下雨": "rain", "下雪": "snow", "晴天": "clear", "多云": "cloudy"}
 
 
 def clean(text: str) -> str:
     text = text.strip().rstrip("。！!？?").strip()
-    return re.sub(r"^(?:请|帮我|麻烦你)\s*", "", text).strip()
+    return re.sub(r"^(?:(?:请|帮我|给我|麻烦你|能不能帮我|可以帮我)\s*)+", "", text).strip()
 
 
 def blocked(text: str) -> bool:
@@ -37,10 +44,17 @@ def number(text: str) -> int:
 
 
 def vehicle_command(text: str) -> tuple[str, dict] | None:
+    if match := RECOVERY.fullmatch(text):
+        arguments = {"action": "redo" if match["redo"] else "undo"}
+        if match["field"]:
+            arguments["field"] = RECOVERY_FIELDS[match["field"]]
+        return "vehicle_recovery", arguments
     if match := SET_TEMP.fullmatch(text):
         return "temperature_set", {"value": number(match["n"])}
     if match := DELTA.fullmatch(text):
-        sign = -1 if match["d"] in {"低", "降", "降低"} else 1
+        if match["d"] in {"高", "低", "上", "下"} and match.start("d") == 0:
+            return None
+        sign = -1 if match["d"] in {"低", "降", "降低", "调低", "下", "下调"} else 1
         return "temperature_set", {"delta": sign * number(match["n"])}
     if match := SET_VOLUME.fullmatch(text):
         return "volume_set", {"value": number(match["n"])}
@@ -56,15 +70,15 @@ def vehicle_command(text: str) -> tuple[str, dict] | None:
 def command(text: str) -> tuple[str, dict] | None:
     if direct := vehicle_command(text):
         return direct
-    if match := WEATHER.fullmatch(text):
+    if match := WEATHER.fullmatch(text) or WEATHER_QUESTION.fullmatch(text):
         return "weather_lookup", {"city": match["city"]}
-    if re.fullmatch(r"(?:播放|放|来点|继续播放)(?:一首|点)?(?:音乐|歌曲)", text):
+    if re.fullmatch(r"(?:播放|放|来点|继续播放)(?:一首|几首|点)?(?:音乐|歌曲|歌)", text):
         return "music_playback", {"action": "play"}
     if re.fullmatch(r"(?:暂停|停止)(?:播放)?(?:音乐|歌曲)", text):
         return "music_playback", {"action": "pause"}
-    if re.fullmatch(r"(?:我)?(?:觉得|感觉)?(?:有点|太)?冷(?:了)?", text):
+    if re.fullmatch(r"(?:车里|车内|座舱|我)?(?:觉得|感觉)?(?:有点儿?|太|好|挺)?(?:冷|凉)(?:了|啊)?|(?:冻得|冻)慌", text):
         return "temperature_set", {"delta": 1}
-    if re.fullmatch(r"(?:车里|车内|我)?(?:觉得|感觉)?(?:有点|太)?闷(?:了)?", text):
+    if re.fullmatch(r"(?:车里|车内|座舱|我)?(?:觉得|感觉)?(?:有点儿?|太|好|挺)?(?:闷|不透气)(?:了|啊)?", text):
         return "climate_mode", {"mode": "fan"}
     return None
 
@@ -72,7 +86,7 @@ def command(text: str) -> tuple[str, dict] | None:
 def fast_plan(query: str) -> Plan | None:
     text = clean(query)
     try:
-        if blocked(text) or not (proposal := vehicle_command(text)):
+        if (not RECOVERY.fullmatch(text) and blocked(text)) or not (proposal := vehicle_command(text)):
             return None
     except ValueError:
         return None
@@ -80,12 +94,16 @@ def fast_plan(query: str) -> Plan | None:
     return Plan(steps=(Step(id="s1", tool=tool, arguments=arguments),))
 
 
+def action_clauses(query: str) -> list[str]:
+    query = re.sub(r"([^，,；;后\s])\s*再(?=(?:查询|查看|把|播放|暂停|开启|打开))", r"\1，然后", query)
+    return split_clauses(query.replace("；", "，").replace(";", "，"))
+
+
 def local_plan(query: str) -> Plan:
     """Parse bounded developer commands and typed weather branches."""
-    if is_reported_speech(query) or is_withdrawn_directive(query):
+    if is_reported_speech(query) or (is_withdrawn_directive(query) and not RECOVERY.fullmatch(clean(query))):
         return Plan()
-    query = re.sub(r"([^，,；;])\s*再(?=(?:查询|查看|把|播放|暂停|开启|打开))", r"\1，然后", query)
-    clauses = split_clauses(query.replace("；", "，").replace(";", "，"))
+    clauses = action_clauses(query)
     if len(clauses) > 8:
         return Plan()
     latest_weather = None
@@ -94,6 +112,12 @@ def local_plan(query: str) -> Plan:
     for raw in clauses:
         text = re.sub(r"^先\s*", "", clean(raw))
         condition = None
+        requires = ()
+        if match := re.fullmatch(r"(?:等)?(?:查询|查找|执行|完成)?成功(?:之)?后(?:再|就)?(.+)", text):
+            if not steps:
+                return Plan()
+            requires = (steps[-1].id,)
+            text = clean(match[1])
         if match := CONDITION.fullmatch(text):
             if latest_weather is None:
                 return Plan()
@@ -111,7 +135,9 @@ def local_plan(query: str) -> Plan:
                 return Plan()
             text = clean(text.removeprefix("无论如何"))
             last_condition = None
-        if blocked(text):
+        if condition is not None and is_negated_directive(text):
+            continue
+        if blocked(text) and not (WEATHER_QUESTION.fullmatch(text) or RECOVERY.fullmatch(text)):
             return Plan()
         try:
             proposal = command(text)
@@ -123,5 +149,52 @@ def local_plan(query: str) -> Plan:
         step_id = f"s{len(steps) + 1}"
         if tool == "weather_lookup":
             latest_weather = step_id
-        steps.append(Step(id=step_id, tool=tool, arguments=arguments, condition=condition))
+        steps.append(Step(id=step_id, tool=tool, arguments=arguments, condition=condition, requires=requires))
     return Plan(steps=tuple(steps))
+
+
+def local_dialogue(query: str, speaker: str, history: list[dict]) -> Plan | None:
+    text = clean(query)
+    subject = speaker_filter(text)
+    if subject is None and "我" in text:
+        subject = speaker
+    candidates = sorted(
+        (turn for turn in history if subject is None or turn["speaker"] == subject),
+        key=lambda turn: turn["turn"], reverse=not EARLIEST.search(text),
+    )
+    if WEATHER_FOLLOWUP.fullmatch(text):
+        for turn in candidates:
+            for result in reversed(turn["verified_results"]):
+                if result["tool"] == "weather_lookup" and result.get("city"):
+                    return Plan(steps=(Step(id="s1", tool="weather_lookup", arguments={"city": result["city"]}),))
+        return Plan(message="还没有可引用的城市。请告诉我想查哪里的天气。")
+    topics = topic_set(text)
+    # Read-only recollection can quote what was said. A follow-up command still
+    # goes through planning and the executor.
+    if RECALL.search(text) and not RECOVERY.fullmatch(text) and (
+        not RECALL_ACTION.search(text) or re.search(r"吗$|么$|是谁|多少|几度|什么", text)
+    ):
+        for turn in candidates:
+            if RECALL.search(turn["query"]) and not turn["verified_results"]:
+                continue
+            if topics and not topics & topic_set(turn["query"]):
+                continue
+            speaker_label = "主驾" if turn["speaker"] == "driver" else "副驾"
+            field = "temperature_c" if "temperature" in topics else "volume" if "volume" in topics else None
+            if field and re.search(r"多少|几度|多少度", text):
+                for result in reversed(turn["verified_results"]):
+                    if change := result.get("changes", {}).get(field):
+                        before = bool(re.search(r"调整前|变更前|升温前|降温前|调[整高低]?之前", text))
+                        value = change["before" if before else "after"]
+                        label = "主驾温度" if field == "temperature_c" else "音量"
+                        unit = "度" if field == "temperature_c" else "%"
+                        phase = "操作前" if before else "那次操作后"
+                        return Plan(message=f"{speaker_label}{phase}，{label}是{value}{unit}。")
+                continue
+            return Plan(message=f"{speaker_label}之前说过：“{turn['query']}”")
+        return Plan(message="我没找到相关的历史记录，可以再告诉我一次吗？")
+    if re.fullmatch(r"你好|嗨|早上好|晚上好|谢谢(?:你)?|多谢", text):
+        return Plan(message="你好，有什么可以帮你？" if "谢" not in text else "不客气。")
+    if len(action_clauses(text)) == 1 and re.match(r"^(?:记住|我喜欢|我偏好|我习惯|我爱听)", text):
+        return Plan(message="这条信息会保留在本次会话里。")
+    return None

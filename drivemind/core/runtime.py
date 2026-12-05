@@ -1,18 +1,21 @@
 """The shared conversation and execution entry point."""
 
+import re
 from dataclasses import asdict, replace
 from time import perf_counter
 from uuid import UUID, uuid4
 
 from drivemind.config import Settings
-from drivemind.contracts import Fault, Mode, Plan, ResultView, TurnRequest, TurnResult
+from drivemind.contracts import Domain, Fault, Mode, Outcome, Plan, ResultView, TurnRequest, TurnResult, ViewEntry
 from drivemind.services.model import (
     Attempt, DeepSeekPlanner, MockPlanner, ModelFailure, Planner, model_messages, run_planner, usage,
 )
 from .executor import Executor
-from .language import fast_plan, local_plan
+from .language import WEATHER_FOLLOWUP, action_clauses, clean, fast_plan, local_plan
 from .ledger import Ledger, Redactor
+from .memory import recall, remember
 from .registry import Registry
+from .routing import select_domains
 from .state import Session
 from .ui import INSPECT, REFERENCE, planning_view, resolve_reference, visible_entries
 
@@ -31,6 +34,30 @@ MESSAGES = {
     "tool_failure": "工具故障",
     "tool_timeout": "工具响应超时",
     "tool_error": "工具未能完成",
+    "no_recoverable_operation": "没有可恢复的匹配操作",
+    "recovery_speaker_mismatch": "这次变更由另一位乘员执行，请明确给出要设定的值",
+}
+
+
+EXECUTION_CLAIM = re.compile(
+    r"(?:已(?:经)?(?:为你|帮你|成功)?|完成了|成功)(?:将|把|开启|打开|关闭|启动|暂停|播放|设置|调整|调到|"
+    r"切换|导航|预订|下单|查询|设定|执行|恢复|撤销|修改|更新|找到|保存)"
+    r"|(?:操作|设置|执行|调整|预订|导航|播放|查询)(?:已完成|成功)"
+    r"|(?:车控|空调|音量|温度|音乐|导航|路线|订单)已(?:好|完成|调好|生效)"
+)
+FOLLOWUP = re.compile(r"^(?:请|帮我)?(?:再来一[个首次]|换一[个首]|换个|继续|照刚才的)[。！!？?]?$")
+SPEECH_MARKUP = re.compile(r'[`*_#~<>\[\]{}|]')
+SOURCES = {
+    "simulator": ("（模拟车辆）", ""),
+    "mock": ("（模拟）", "模拟结果，"),
+    "cache": ("（缓存）", "缓存结果，"),
+    "real": ("", ""),
+}
+DEGRADED = {
+    "mock": ("（服务不可用，使用模拟数据）", "服务不可用，模拟结果，"),
+    "cache": ("（服务不可用，使用缓存数据）", "服务不可用，缓存结果，"),
+    "simulator": ("（服务降级，使用模拟车辆）", "服务降级，"),
+    "real": ("（服务部分降级）", "服务部分降级，"),
 }
 
 
@@ -50,12 +77,15 @@ class Runtime:
         session_id = request.session_id or uuid4()
         session = self.sessions.setdefault(session_id, Session())
         async with session.lock:
-            draft = replace(session, operations=session.operations.copy(), recent=session.recent.copy())
+            draft = replace(session, operations=session.operations.copy(), recent=session.recent.copy(),
+                            reversals=session.reversals.copy())
             result = await self._turn(session_id, draft, request, fault)
             session.vehicle = draft.vehicle
             session.operations = draft.operations
             session.recent = draft.recent
             session.view = draft.view
+            session.view_domains = draft.view_domains
+            session.reversals = draft.reversals
             session.revision = draft.revision
             return result
 
@@ -75,7 +105,8 @@ class Runtime:
         if fast and not (fault and fault.kind.startswith("model_")):
             plan = fast
         else:
-            if not fast and REFERENCE.search(query):
+            memory_reference = request.ui is None and WEATHER_FOLLOWUP.fullmatch(clean(query))
+            if not fast and not memory_reference and REFERENCE.search(query):
                 path = "ui"
                 ref = request.ui
                 entries = visible_entries(ref, session.view) if ref else None
@@ -89,25 +120,25 @@ class Runtime:
                         ui = self.redactor.data(planning_view(target))
             if path != "ui" or ui is not None:
                 path = "slow"
-                messages = model_messages(query, request.speaker, list(session.recent), self.registry.schemas(), ui)
-                attempt = Attempt(self.planner.provider, self.planner.model, messages)
-                attempts.append(attempt)
                 try:
-                    plan = await run_planner(self.planner, attempt, fault, self.settings.timeout_s)
+                    plan = await self.plan(session, query, request.speaker, target, ui, fault, attempts)
                 except ModelFailure as exc:
                     error = str(exc)
-                    supported = local_plan(query) if ui is None else Plan()
-                    if self.settings.mode == Mode.LIVE and len(supported.steps) == 1:
-                        path = "fallback"
-                        plan = supported
+                    if self.settings.mode == Mode.LIVE and ui is None and not memory_reference:
+                        supported = local_plan(query) if len(action_clauses(query)) == 1 else Plan()
+                        if len(supported.steps) == 1:
+                            path, plan = "fallback", supported
 
         outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault, ui_target=target)
-        status, reply, speech = describe(outcomes, error)
+        status, reply, speech = describe(outcomes, error, self.redactor.text(plan.message) if plan.message else None)
         if path == "ui" and target is not None:
-            status, reply, speech = "success", f"已定位到{target.label}。", f"已定位到{target.label}。"
+            reply = f"已定位到{target.label}。"
+            status, speech = "success", speech_text(reply)
         cards = {item.step_id: item.result for item in outcomes if item.result is not None}
         if cards:
             session.view = ResultView(view_id=turn_id, revision=session.revision, cards=cards)
+            session.view_domains = {item.step_id: tool.domain for item in outcomes
+                                    if item.step_id in cards and (tool := self.registry.get(item.tool))}
         operations = tuple(item for item in session.operations if item.turn_id == turn_id)
         result = TurnResult(
             turn_id=turn_id, session_id=session_id, mode=self.settings.mode, path=path, status=status,
@@ -116,8 +147,8 @@ class Runtime:
             view=session.view, ui_target=target, error=error, usage=usage(attempts),
             latency_ms=round((perf_counter() - started) * 1000, 3),
         )
-        # Only keep bounded, already redacted content in the context sent to later model calls.
-        session.recent.append({"speaker": request.speaker, "query": query[:220], "reply": self.redactor.text(reply)[:220]})
+        session.recent.append(remember(session.revision, request, query, self.redactor.text(reply),
+                                       outcomes, operations, self.redactor.data))
         self.ledger.append({
             "query": query, "speaker": request.speaker, "input_source": request.input_source,
             "ui": request.ui.model_dump(mode="json") if request.ui else None,
@@ -127,8 +158,50 @@ class Runtime:
         })
         return result
 
+    async def plan(self, session: Session, query: str, speaker: str, target: ViewEntry | None,
+                   ui: dict | None, fault: Fault | None, attempts: list[Attempt]) -> Plan:
+        recent, older = recall(session.recent, query, speaker)
+        ui_domain = session.view_domains.get(target.id.split(".", 1)[0]) if target else None
+        domains = select_domains(query, clauses=action_clauses(query), ui_domain=ui_domain)
+        if domains is None and FOLLOWUP.fullmatch(query.strip()):
+            for turn in reversed(recent):
+                if turn["speaker"] != speaker:
+                    continue
+                domains = {tool.domain for result in turn["verified_results"]
+                           if (tool := self.registry.get(result["tool"]))}
+                if domains:
+                    break
+        all_tools = self.registry.names()
+        names = self.registry.names(domains)
+        if not names:
+            names, domains = all_tools, None
+        payload = {
+            "query": query, "speaker": speaker, "recent_turns": recent, "recalled_turns": older,
+            "vehicle": session.vehicle.model_dump(mode="json"), "ui": ui,
+        }
 
-def describe(outcomes, error: str | None) -> tuple[str, str, str]:
+        async def request(tool_domains: set[Domain] | None) -> Plan:
+            messages = model_messages(self.redactor.data(payload | {"tools": self.registry.schemas(tool_domains)}))
+            attempt = Attempt(self.planner.provider, self.planner.model, messages)
+            attempts.append(attempt)
+            return await run_planner(self.planner, attempt, fault, self.settings.timeout_s)
+
+        plan = await request(domains)
+        if names != all_tools and any(step.tool in all_tools and step.tool not in names for step in plan.steps):
+            # No tools have been invoked yet. Replan once with the entire
+            # enabled catalog so the model can see every requested schema.
+            attempts[-1].status = "catalog_expansion"
+            plan = await request(None)
+        return plan
+
+
+def speech_text(message: str) -> str:
+    text = re.sub(r"(\d+)\s*%", r"百分之\1", message.replace("°C", "度"))
+    return SPEECH_MARKUP.sub("", text).strip()[:300]
+
+
+def describe(outcomes: tuple[Outcome, ...], error: str | None,
+             dialogue: str | None = None) -> tuple[str, str, str]:
     successes = [item for item in outcomes if item.status == "succeeded"]
     issues = [item for item in outcomes if item.status == "failed" or (
         item.status == "skipped" and item.code != "condition_false"
@@ -154,15 +227,17 @@ def describe(outcomes, error: str | None) -> tuple[str, str, str]:
     for item in outcomes:
         value = item.result
         if value is not None:
-            label = "（高德不可用，以下为模拟数据）" if value.degraded else ("（模拟）" if value.source == "mock" else "")
-            details.append(f"{value.title}{label}：{value.text}。")
-            spoken.append(f"{value.title}，{value.text.replace('°C', '度').replace('%', '百分比')}。")
+            display_source, spoken_source = (DEGRADED if value.degraded else SOURCES)[value.source]
+            details.append(f"{value.title}{display_source}：{value.text}。")
+            spoken.append(speech_text(f"{value.title}，{spoken_source}{value.text}。"))
         elif item.code:
             details.append(MESSAGES.get(item.code, "步骤未完成") + "。")
     if not details:
+        if dialogue and dialogue.strip() and not EXECUTION_CLAIM.search(dialogue):
+            return status, dialogue.strip(), speech_text(dialogue.strip())
         return status, "请明确要操作的功能、城市或参数。", "请再说清楚一点。"
+    summary = "".join(spoken[:3])[:300]
     if issues:
-        spoken.append("有些操作未完成。" if successes else "操作未完成。")
-    if any(item.result and item.result.degraded for item in outcomes):
-        spoken.insert(0, "天气服务不可用，以下是模拟天气。")
-    return status, "".join(details), "".join(spoken[:3]) or "操作未完成。"
+        note = "有些操作未完成。" if successes else "操作未完成。"
+        summary = "".join(spoken[:2])[:300 - len(note)] + note
+    return status, "".join(details), summary or "操作未完成。"

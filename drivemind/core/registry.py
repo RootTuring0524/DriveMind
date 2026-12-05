@@ -40,8 +40,12 @@ class Registry:
         tool = self._tools.get(name)
         return tool if tool and tool.domain in self.domains else None
 
-    def schemas(self) -> list[dict]:
-        return [tool.schema() for tool in self._tools.values() if tool.domain in self.domains]
+    def names(self, domains: set[Domain] | None = None) -> tuple[str, ...]:
+        allowed = self.domains if domains is None else self.domains & domains
+        return tuple(tool.name for tool in self._tools.values() if tool.domain in allowed)
+
+    def schemas(self, domains: set[Domain] | None = None) -> list[dict]:
+        return [self._tools[name].schema() for name in self.names(domains)]
 
 
 class ToolFailure(Exception):

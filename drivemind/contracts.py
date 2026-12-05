@@ -245,3 +245,29 @@ class Fault(Wire):
         if (self.kind == "tool_failure") != (self.tool is not None):
             raise ValueError("tool_failure requires a tool; model faults do not accept a tool.")
         return self
+
+
+class MapConfig(Wire):
+    status: Literal["available", "unavailable"]
+    provider: Literal["amap"] = "amap"
+    js_key: str | None = None
+    security_service_url: str | None = None
+
+
+class SpeechRequest(Wire):
+    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
+
+
+class SpeechTranscript(Wire):
+    status: Literal["ok"] = "ok"
+    provider: Literal["bailian"] = "bailian"
+    transcript: str
+
+
+class SpeechUnavailable(Wire):
+    status: Literal["unavailable"] = "unavailable"
+    provider: Literal["bailian"] = "bailian"
+    reason: Literal[
+        "not_configured", "request_too_large", "unsupported_format", "service_unavailable",
+        "service_timeout", "cross_origin",
+    ]
