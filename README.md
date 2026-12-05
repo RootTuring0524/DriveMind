@@ -1,10 +1,10 @@
 # DriveMind V3.0
 
-DriveMind 是运行在浏览器里的智能座舱模拟器。S2 公共基线覆盖主驾空调、音量、天气和模拟音乐。对话页面与评测 CLI 共用同一运行时。
+DriveMind 是运行在浏览器里的智能座舱模拟器，支持车控、天气、音乐、导航、餐饮、补能、电影票务、停车、行程和手册问答。对话页面与评测 CLI 共用同一运行时。
 
 ## 启动
 
-需要 Python 3.12 和 Node.js 24。默认 dev 模式使用本地规划和固定业务数据，首次安装依赖需要网络。日常启动可复用已安装依赖。
+需要 Python 3.12 和 Node.js 24。正常启动默认 `live` / `all10`。首次安装依赖需要网络，日常启动可复用已安装依赖。两个启动脚本使用同一套公共配置，进程环境优先于本地 `.env`。
 
 **Windows PowerShell**
 
@@ -17,6 +17,18 @@ DriveMind 是运行在浏览器里的智能座舱模拟器。S2 公共基线覆�
     sh scripts/start-v3.sh
 
 默认页面地址为 `http://127.0.0.1:8773`。健康接口为 `GET /api/v3/health`，本地 API 契约可从 `/openapi.json` 查看。启动端口可通过 Linux 的 `DRIVEMIND_PORT` 或 Windows 的 `-Port` 指定。
+
+要用固定业务数据复现下面的演示，可在启动前显式选择 `dev`。
+
+```powershell
+$env:DRIVEMIND_MODE = 'dev'
+$env:DRIVEMIND_CATALOG = 'all10'
+.\scripts\start-v3.ps1
+```
+
+```sh
+DRIVEMIND_MODE=dev DRIVEMIND_CATALOG=all10 sh scripts/start-v3.sh
+```
 
 在页面依次输入：
 
@@ -31,11 +43,15 @@ DriveMind 是运行在浏览器里的智能座舱模拟器。S2 公共基线覆�
 
 | 模式 | 模型 | 业务 |
 | --- | --- | --- |
-| dev | 本地语法规划，用于开发和验收闭环 | 固定天气、模拟车辆和音乐 |
-| live | 已配置的 DeepSeek Flash | 高德天气优先。不可用时，已覆盖城市可以回落到标注降级的固定天气，降级天气不触发条件操作 |
-| contest | 已配置的 DeepSeek Flash | 固定业务数据。S2 提供开发 fixture，正式数据及协议待组委会确认 |
+| `dev` | 本地语法规划，用于开发及 CI | 模拟车辆和固定业务数据 |
+| `live`（产品默认） | 已配置的 DeepSeek Flash | 已配置且可用的高德服务优先。天气降级后仅供展示，相关条件操作按条件未知处理。音乐和车控使用模拟数据 |
+| `contest` | 已配置的 DeepSeek Flash | 固定业务数据，正式数据及协议待组委会确认 |
 
-本机配置可复制 [.env.example](.env.example) 为已忽略的 `.env`，或从安全环境注入。DeepSeek 模型 ID 以账户可用的 Flash 模型为准。高德 Web Key 仅由服务端使用。百炼和地图前端配置已留入口，S2 页面使用浏览器语音，地图渲染及云音频后续接入。模拟音乐更新车辆媒体状态。
+`DRIVEMIND_CATALOG=all10` 开启十域。A4 对照显式使用 `base3` 与 `all10`，其中 `base3` 只开放车控、天气、音乐。
+
+可复制 [.env.example](.env.example) 为本地 `.env`，或从安全环境注入配置。DeepSeek 模型 ID 以账户可用的 Flash 模型为准。百炼示例列出已批准的 `paraformer-realtime-v2` 与 `cosyvoice-v3-flash`，地域、音色和账户可用性需实际核对。云语音不可用时，界面保留浏览器语音或文字输入。
+
+地图在 `live` 下使用受限的浏览器 JS Key 和同源 `/_AMapService` 代理。代理仅服务回环地址的同源请求，JS 安全码与高德 Web Key 由服务端保管。地图不可用时，界面保留结构化结果卡片。
 
 ## CLI 与验证
 
@@ -47,11 +63,11 @@ Linux 使用 `.venv/bin/python`，Windows 使用 `.venv\Scripts\python.exe`。�
     {"query":"查上海天气，如果下雨就开启除湿，否则播放音乐"}
     {"query":"查北京天气","fault":{"kind":"model_timeout"}}
 
-Linux 运行：
+Linux 使用 `--mode dev --catalog all10` 运行。
 
-    .venv/bin/python -m drivemind.evaluate --mode dev < turns.jsonl
+    .venv/bin/python -m drivemind.evaluate --mode dev --catalog all10 < turns.jsonl
 
-Windows PowerShell 可用 `cmd /c ".venv\Scripts\python.exe -m drivemind.evaluate --mode dev < turns.jsonl"` 将文件字节送到 stdin。每个 CLI 进程有独立的模拟会话。多场景可提供 `session_id`，或使用 reset 重新初始化当前别名。故障种类为 `model_timeout`、`model_error`、`tool_failure`。工具故障需传工具名，例如 `"fault":{"kind":"tool_failure","tool":"weather_lookup"}`。执行失败或部分完成时退出码为 1，故障注入验收应同时核对返回码和故障字段。
+Windows PowerShell 可用 `cmd /c ".venv\Scripts\python.exe -m drivemind.evaluate --mode dev --catalog all10 < turns.jsonl"` 将文件字节送到 stdin。赛事配置显式传入 `--mode contest`。每个 CLI 进程有独立的模拟会话。多场景可提供 `session_id`，或使用 reset 重新初始化当前别名。故障种类为 `model_timeout`、`model_error`、`tool_failure`。工具故障需传工具名，例如 `"fault":{"kind":"tool_failure","tool":"weather_lookup"}`。执行失败或部分完成时退出码为 1，故障注入验收应同时核对返回码和故障字段。
 
 CLI 的 `ui` 可传产品接口的 `view_id`、`revision`、`visible_ids` 和可选的 `selected_id`。固定输入文件可用 `"view":"latest"` 代替会话生成的 ID 与版本，CLI 将它解析为同一个 `TurnRequest`。以下示例按页面顺序重排两条结果，随后通过序号定位除湿结果。
 
@@ -65,9 +81,9 @@ JSONL 账本默认保存于 `.drivemind/ledger.jsonl`。包含已脱敏请求、
 
 运行测试及契约检查：
 
-    .venv/bin/python -m pytest -q tests/v3
-    .venv/bin/python scripts/generate-v3-contract.py --check
+    DRIVEMIND_MODE=dev DRIVEMIND_CATALOG=all10 .venv/bin/python -m pytest -q
+    DRIVEMIND_MODE=dev .venv/bin/python scripts/generate-v3-contract.py --check
     npm --prefix frontend run build
-    PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e
+    DRIVEMIND_MODE=dev DRIVEMIND_CATALOG=all10 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e
 
 可省略 Chromium 路径，并在 frontend 目录用 `npx playwright install chromium` 安装 Playwright 管理的 Chromium。后续协作边界见 [架构](ARCHITECTURE.md)，移植来源见 [versions.md](versions.md)，当前验收与交接见 [HANDOVER.md](HANDOVER.md)。

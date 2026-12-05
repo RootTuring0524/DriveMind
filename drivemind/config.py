@@ -10,6 +10,8 @@ from pydantic import SecretStr
 from .contracts import Mode
 
 ROOT = Path(__file__).resolve().parent.parent
+PRODUCT_MODE = Mode.LIVE
+PRODUCT_CATALOG = "all10"
 
 
 def secret(name: str) -> SecretStr:
@@ -33,13 +35,14 @@ class Settings:
     timeout_s: float = 8.0
 
     @classmethod
-    def from_env(cls, mode: Mode | None = None):
+    def from_env(cls, mode: Mode | None = None) -> "Settings":
+        """Load product defaults, honoring explicit process or .env overrides."""
         load_dotenv(ROOT / ".env")
-        catalog = os.getenv("DRIVEMIND_CATALOG", "base3")
+        catalog = os.getenv("DRIVEMIND_CATALOG", PRODUCT_CATALOG)
         if catalog not in {"base3", "all10"}:
             raise ValueError("DRIVEMIND_CATALOG must be base3 or all10.")
         return cls(
-            mode=mode if mode is not None else Mode(os.getenv("DRIVEMIND_MODE", "dev")),
+            mode=mode if mode is not None else Mode(os.getenv("DRIVEMIND_MODE", PRODUCT_MODE.value)),
             catalog=catalog,
             ledger_path=Path(os.getenv("DRIVEMIND_LEDGER", str(cls.ledger_path))),
             deepseek_model=os.getenv("DEEPSEEK_MODEL", "").strip(),
