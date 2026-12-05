@@ -3,7 +3,10 @@
 - 分支：`fix/v3-s4-backend`（从统一基线 `15adae30d97fd218113155952baed2ccc8da7167` 创建）
 - 公共基线源码：`4fe4ad8f300da4387e40a6a18f0f089a128d43f0`（S3 三方集成 + 回归修复，CI 47537146454）
 - 负责人决策：D-005（Paraformer/CosyVoice 真实协议）、D-006（浏览器优先 WAV，FFmpeg 可选）、
-  D-007（探测 20 元 + 批量评测 20 元，两阶段记账）、D-008（S4 专项授权）
+  D-007（探测 20 元 + 批量评测 20 元，两阶段记账）、D-008（S4 专项授权）、
+  D-009（live 执行上限可配置、默认 60 秒；dev 8 秒；contest 独立配置）、
+  D-010（IPv4/可信 CA/代理兼容性检查，不关闭 TLS、不改代理路由）、
+  D-011（缺失供应商用量保持 null/unknown，不得等同于零费用；独立记录请求/时长/估算/免费额度/账单待核对）
 - 未修改 `main`、未合并任何分支、未进入 S5；未修改核心公共文件（`core/`、`contracts.py`、
   `assembly.py`、`api.py`、`config.py`、`model.py`、`api`/契约生成类型）或前端。
 
@@ -94,64 +97,100 @@
 | 高德加油站 POI（live，真实） | `source=real`，3 条，未虚构油价/枪位 | 1 HTTP | 真实 POI | 0（免费额度） |
 | 高德驾车路线（adapter 级，真实） | `source=real`，GCJ-02，283 点 | 2 HTTP | 10055 米 / 2756 秒 | 0（免费额度） |
 | CosyVoice v3-flash（真实） | 成功，`audio/wav`，容器修正后严格解析合法 | 1 次任务 | 20 计费字符，81324 字节，16kHz/单声道/PCM16 | ≈0.002 元 |
-| Paraformer realtime v2（真实） | 成功，转写与 TTS 输入文本完全一致 | 1 次任务 | 音频 2.54 秒；本次 `billable_duration_s` 未返回（unknown） | ≈0.0006 元（按秒估算） |
+| Paraformer realtime v2（真实） | 成功，转写与 TTS 输入文本完全一致 | 1 次任务 | 音频 2.54 秒；供应商未返回 `billable_duration_s`（保持 unknown） | 估算 ≈0.0006 元（按音频 2.54s×0.00024 元/秒；实际账单待控制台核对） |
 
 - 本轮所有探测（含失败尝试与诊断）记录证据合计估算 **0.0147 元**；保守上限 ≤0.05 元，远低于
   共享 20 元探测池与 DSH 1 元切片。**未发生充值，未自动增加费用**。
 - 首次尝试失败证据保留：`live-probe-attempt1-tls-error.json`（TLS 证书拦截）、
-  `live-probe-attempt2-default-timeout.json`（产品 8s 超时）、
-  `live-probe-attempt3/4-*.json`（AMap 链路波动）。最终成功证据为 `live-probe.json`。
+  `live-probe-attempt2-default-timeout.json`（原 8s 执行上限下超时）、
+  `live-probe-attempt3/4-*.json`（AMap 链路波动）。最终成功证据为 `live-probe.json`；
+  **历史证据本轮未被改写**，派生统计见 `probe-accounting.json`（见 §1.5）。
 - 账单核对：DeepSeek/CosyVoice/Paraformer 最终以供应商控制台账单为准（本层只记录实际返回
-  usage 与请求数）；高德为免费额度内请求。脚本不读取、不输出、不提交任何密钥。
+  usage 与请求数）；Paraformer 计费时长缺失，只按独立音频时长估算并标注；高德为免费额度内
+  请求（假设，待控制台核对）。脚本不读取、不输出、不提交任何密钥。
+
+### 1.5 S4 最小补充修复（D-009 ~ D-011，本轮无真实 API 调用）
+
+1. **高德业务子请求时限（D-009）**：`drivemind/services/common.py` 新增 `tool_budget()`：
+   内部预算 = `Settings.timeout_s × 0.8`（下限 0.5s），**删除原 AMap 固定 30 秒内部上限**；
+   `amap.budget()` 与 `weather.py` 统一改用该函数。协调后 live 默认 60 秒可配置、dev 8 秒、
+   contest 独立配置，因此内部预算随之缩放（60s→48s、8s→6.4s、120s→96s），既不在仍有充足
+   执行余量时提前降级，也保留 20% 时间用于明确失败反馈和显式 Mock 降级。
+2. **IPv4 / 可信 CA / 代理兼容性（D-010）**：`amap.async_client()` 改为条件式 IPv4 钉扎——
+   仅当“真实 httpx 客户端（未被测试替身替换）+ 无环境代理 + 主机可绑定 IPv4”时使用
+   `AsyncHTTPTransport(local_address="0.0.0.0")`；存在 `HTTPS_PROXY/HTTP_PROXY/ALL_PROXY`
+   等环境代理时保留 httpx 默认客户端，不绕过代理路由。**从不关闭 TLS 验证**（源码扫描断言
+   无 `verify=False`/`CERT_NONE`），可信拦截 CA 继续通过标准 `SSL_CERT_FILE` 环境提供；
+   未改变本机代理路由策略（无需向负责人申请路由变更）。
+3. **缺失用量与计费证据（D-011）**：`live_probe._probe_speech()` 对 Paraformer 改为
+   - `billable_duration_s` 缺失时保持 `null` 且 `usage_missing=true`；
+   - 费用估算优先用供应商计费时长，否则用独立记录的 `audio_seconds_sent`×官方单价，并在
+     `estimate_basis` 明确标注；无任何时长时估算为 `null`（绝不等于 0）；
+   - 记录 `request_count`、`audio_seconds_sent`、`free_quota_assumption`
+     （北京地域每月 36,000 秒，假设未验证）、`actual_bill_status="pending_console_verification"`；
+     DeepSeek usage 缺失同样返回 unknown 而非 0；TTS 字符数缺失时按请求文本回退并标注。
+   - 新增 `--summarise-dir`：只读取历史探测证据并生成派生 `probe-accounting.json`，
+     标注每个文件的请求数、音频时长、用量是否未知、历史估算与“账单待核对”状态；
+     历史实际调用结果文件保持字节不变（回归测试断言）。
+   此前交接中“Paraformer ≈0.0006 元”应理解为**按时长估算**，不是账单为零的证据；实际费用以
+   供应商控制台核对为准，共享预算仍需按保守上限计入。
+4. 本轮**未调用任何真实 API**、未运行批量付费评测、未修改核心公共配置/前端；此前真实探测证据
+   全部保留不变。
 
 ## 2. 测试与回归（实际执行）
 
 ```powershell
 $env:DRIVEMIND_MODE='dev'; $env:DRIVEMIND_CATALOG='base3'
-.venv\Scripts\python.exe -m pytest -q tests/v3            # 312 项：310 通过 + 2 项 Windows 本地编码失败（见下）
-.venv\Scripts\python.exe -m pytest -q                     # 全量 501 项：499 通过 + 同一 2 项失败
-.venv\Scripts\python.exe -m evaluation_adapter --suite all --mode dev --out-dir reports/evaluation/s4-backend/regression
+.venv\Scripts\python.exe -m pytest -q tests/v3            # 329 项：327 通过 + 2 项 Windows 本地编码失败（见下）
+.venv\Scripts\python.exe -m pytest -q                     # 全量 518 项：516 通过 + 同一 2 项失败
+.venv\Scripts\python.exe -m evaluation_adapter --suite all --mode dev --out-dir reports/evaluation/s4-backend/regression-supplement
 npm --prefix frontend run build                           # 通过（本分支未改前端）
 ```
 
-- 本分支新增/替换测试：`test_backend_s4_speech.py` 37（替代 S3 旧 HTTP 协议替身测试）、
-  `test_backend_s4_domains.py` 22、`test_backend_s4_probe.py` 11；旧
-  `test_backend_s3_speech.py` 已删除（其验证的是已被 D-005 否定的旧 HTTP 协议，不保留误导性证据）。
-- 全量本地失败仅 2 项，均为 **core 归属测试在 Windows 本地编码下的既有问题**：
+- 本分支测试：`test_backend_s4_speech.py` 37（替代 S3 旧 HTTP 协议替身测试）、
+  `test_backend_s4_domains.py` 22、`test_backend_s4_probe.py` 16、`test_backend_s4_runtime_compat.py` 12；
+  旧 `test_backend_s3_speech.py` 已删除（其验证的是已被 D-005 否定的旧 HTTP 协议，不保留误导性证据）。
+- 所有本地失败仅 2 项，均为 **core 归属测试在 Windows 本地编码下的既有问题**：
   `test_core_s3_memory.py` 与 `test_core_s3_routing.py` 使用 `Path.read_text()` 未指定
   encoding，在 GBK 默认编码下读取 UTF-8 账本失败；Linux/CI（UTF-8）不受影响，故未修改
   Codex 归属测试。本分支新增测试均显式 `encoding="utf-8"`。
 - 评测回归：`python -m evaluation_adapter --suite all --mode dev` 正常执行（真实模型套件仍按
-  未授权付费标记 `blocked` / `partial` / `component`，不冒充官方口径），证据在
-  `reports/evaluation/s4-backend/regression/`。
+  未授权付费标记 `blocked` / `partial` / `component`，不冒充官方口径），新增证据在
+  `reports/evaluation/s4-backend/regression-supplement/`。
 - 契约检查：本分支未改 API/契约/生成类型；Windows 工作区 CRLF 使
   `scripts/generate-v3-contract.py --check` 的字节比较报 not-up-to-date，规范化换行后生成内容
   与已提交 `frontend/src/v3/contracts.ts` 完全一致（`evidence-contract-normalised-compare.txt`），
   Linux/CI 预期通过。前端构建通过（`evidence-frontend-build.log`）。
 - 全量测试日志：`reports/evaluation/s4-backend/evidence-pytest-v3.log`、
-  `evidence-pytest-full.log`。
+  `evidence-pytest-full.log`；补充修复后的日志为 `evidence-pytest-v3-supplement.log`、
+  `evidence-pytest-supplement.log`。
 
 ## 3. 待决事项 / 需要负责人或核心协调（本轮未擅自修改核心）
 
-1. **【需要核心/负责人】产品超时与模型时延**：本机真实调用 DeepSeek 规划单次 10–28 秒、
-   高德业务 6–36 秒（代理链路波动），而核心 `Settings.timeout_s` 固定 8 秒且无环境变量覆盖，
-   live 产品会触发模型超时降级与地图 Mock 降级。证据：attempt2/attempt4 与最终 probe。选项：
-   (a) Codex 在公共配置增加可配置超时（如 `DRIVEMIND_TIMEOUT_S`，live 建议 20–45s，dev/contest
-   保持 8s）；(b) `model.py` 对 `deepseek-flash` 关闭默认 thinking（官方支持参数）以降低时延；
-   (c) 负责人调整本机代理路由使外部端点直连；(d) 接受降级。**DSH 未改 config.py/model.py**。
-2. **【需要负责人/核心】TLS 拦截环境**：本机对外端点（api.deepseek.com）使用 TLS 拦截代理，
-   Python/httpx 不信任系统根证书，真实 DeepSeek 请求在 TLS 阶段失败（无计费）。本轮探测通过
-   导出系统 CA 的 `SSL_CERT_FILE` 完成验证；产品启动脚本若要在本机 live 运行，需要同类 CA
-   配置（共享启动配置由 Codex/总控协调）或调整代理规则。未修改核心代码，证据见 attempt1。
-3. **【需要负责人确认】** Paraformer 真实事件中未返回 `billable_duration_s`（usage 为 unknown），
-   本轮费用按“音频秒数×0.00024 元/秒”估算、并注明免费额度；是否需要在 A3/M6 证据中额外记录
-   请求计数与音频秒数，请确认口径（当前证据已记录请求数与 `audio_seconds_sent`）。
+1. **【已协调 D-009，待核心合并】执行上限与模型时延**：负责人已确认 live 执行上限可配置、
+   默认 60 秒，dev 保持 8 秒，contest 独立配置。DSH 已按该协调完成：AMap/天气内部预算随配置值
+   0.8 倍缩放且无固定内部上限，为明确失败/Mock 降级保留 20% 余量（60s→48s、8s→6.4s）。
+   历史真实探测是在旧 8 秒上限下记录的（DeepSeek 10–28 秒、高德 6–36 秒），因此 product core
+   的 60 秒配置需随核心分支合并后才在产品路径生效；本分支未改 `config.py/model.py`。
+   仍建议核心评估对 `deepseek-flash` 关闭默认 thinking 以进一步降低时延（可选，不影响本分支）。
+2. **【已按 D-010 检查，需负责人环境处理】TLS 拦截环境**：本机对外端点（api.deepseek.com）使用
+   TLS 拦截代理，真实 DeepSeek 请求需要可信 CA 配置。本轮补充修复确认：TLS 验证**从未关闭**，
+   `SSL_CERT_FILE` 等标准 CA 机制不会被适配器覆盖/剥离；当配置了环境代理时保留 httpx 默认客户端，
+   不会绕过代理路由——**未改变代理路由策略**（无需申请路由变更）。产物在本机 live 运行仍需负责人
+   在启动环境提供系统 CA（`SSL_CERT_FILE`）或调整代理规则（共享启动配置由核心/总控协调）。
+   证据见 attempt1。
+3. **【已按 D-011 处理】Paraformer 计费时长缺失**：供应商未返回 `billable_duration_s` 时适配器与
+   探测脚本均保持 `null/unknown`，**不再把缺失用量折算为 0 元**；费用改用独立记录的
+   `audio_seconds_sent`×官方单价估算并标注 `estimate_basis`，同时记录请求次数、免费额度假设
+   （北京每月 36,000 秒，未验证）与 `actual_bill_status="pending_console_verification"`。
+   历史证据未改写，派生统计见 `probe-accounting.json`；实际账单仍需负责人到供应商控制台核对。
 4. **【需要核心】** 语音新协议仍需核心分支合并后由 `create_speech_adapter` 实际装配联调；本分支
    仅改 `drivemind/services/speech.py` 服务层，未改 API/契约；ZCode 端真实端到端需合并后验证。
 5. **FFmpeg**：保持 D-006 结论——浏览器优先合法 WAV；webm/ogg/mp4/mp3 只有在可选 ffmpeg 存在时
    兼容转换，否则 415 文字降级；未打包 ffmpeg 二进制。
-6. **Amap IPv4 强制**：属 DSH 代码内的网络健壮性修复；若后续 CI/部署为 IPv6 正常环境，该参数
-   仍安全（绑定 0.0.0.0），协议替身测试不受影响。请在集成评审时确认。
+6. **Amap IPv4 钉扎（已按 D-010 收窄）**：仅在“真实客户端 + 无环境代理 + 主机有 IPv4”时生效；
+   有代理环境保留 httpx 默认客户端不绕过代理；IPv6-only 主机自动跳过。TLS 验证从未关闭，
+   协议替身测试不受影响（新增 12 项兼容性回归测试覆盖）。
 7. **S4 真实探测剩余预算**：本轮使用 ≤0.05 元（保守上限）估算，共享 20 元池剩余充足；ZCode 的
    浏览器地图探测与后续合并后的 20 元批量评测仍按 D-007 两阶段记账，需负责人控制合计。
 
@@ -175,15 +214,18 @@ npm --prefix frontend run build                           # 通过（本分支�
 
 新增：`drivemind/services/data/fuel.json`、`evaluation_adapter/live_probe.py`、
 `tests/v3/test_backend_s4_speech.py`、`tests/v3/test_backend_s4_domains.py`、
-`tests/v3/test_backend_s4_probe.py`、`reports/evaluation/s4-backend/*`。
+`tests/v3/test_backend_s4_probe.py`、`tests/v3/test_backend_s4_runtime_compat.py`、
+`reports/evaluation/s4-backend/*`（含派生统计 `probe-accounting.json` 与补充修复证据）。
 修改：`drivemind/services/speech.py`（官方 WS 协议重写）、`dining.py`（live POI）、
-`energy.py`（live 加油站）、`amap.py`（IPv4 客户端 + budget 上限）、`weather.py`（IPv4 客户端）、
-`evaluation_adapter/README.md`、`evaluation_adapter/datasets/README.md`、`a2_50.jsonl`（a2-13）、
+`energy.py`（live 加油站）、`common.py`（`tool_budget()` 缩放预算）、`amap.py`（条件 IPv4 客户端、
+无固定上限预算）、`weather.py`（复用缩放预算与条件客户端）、`evaluation_adapter/README.md`、
+`evaluation_adapter/datasets/README.md`、`a2_50.jsonl`（a2-13）、
 `tests/v3/test_backend_s3_integration.py`（工具集合 17）、
 `tests/v3/test_backend_s3_dining_cinema_trip_manual.py`（详情文案断言）。
 删除：`tests/v3/test_backend_s3_speech.py`（旧 HTTP 协议替身测试，已由 S4 WS 测试替代）。
 
 ## 6. 边界
 
-不自行合并、不修改 `main`、不进入 S5；未运行付费批量评测（第二笔 20 元保留至专项合并后）；
-未修改核心公共契约、API、配置、启动脚本或前端；真实密钥未出现在任何文件、日志、证据或提交中。
+不自行合并、不修改 `main`、不进入 S5；S4 最小补充修复本轮**未调用任何真实 API**、未运行
+批量付费评测（第二笔 20 元保留至专项合并后）；未修改核心公共契约、API、配置、启动脚本或前端；
+未改变代理路由策略、未关闭 TLS 验证；真实密钥未出现在任何文件、日志、证据或提交中。

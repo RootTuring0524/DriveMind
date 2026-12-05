@@ -1,0 +1,10 @@
+{
+  "latency_ms": {
+    "samples": 12,
+    "mean": 0.28,
+    "p50": 0.2735,
+    "p95": 0.3283,
+    "max": 0.347
+  },
+  "fast_zero_llm_rate": 1.0
+}

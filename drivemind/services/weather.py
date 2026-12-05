@@ -9,6 +9,9 @@ from drivemind.config import Settings
 from drivemind.contracts import Mode, ToolResult
 from drivemind.core.registry import ToolFailure
 
+from .amap import async_client
+from .common import tool_budget
+
 FIXTURES = {
     "上海": ("rain", "小雨", 19),
     "北京": ("clear", "晴", 16),
@@ -18,19 +21,6 @@ FIXTURES = {
     "深圳": ("clear", "晴", 27),
 }
 WeatherLookup = Callable[[str], Awaitable[ToolResult]]
-_STOCK_ASYNC_CLIENT = httpx.AsyncClient
-
-
-def async_client(**kwargs) -> httpx.AsyncClient:
-    """Force IPv4 connect for the real AMap client (see ``amap.async_client``).
-
-    The local dual-stack network advertises IPv6 for the AMap endpoints without
-    a working IPv6 route, which otherwise burns seconds per weather request.
-    Tests that monkeypatch ``httpx.AsyncClient`` still get their substitute.
-    """
-    if httpx.AsyncClient is _STOCK_ASYNC_CLIENT and "transport" not in kwargs:
-        kwargs["transport"] = httpx.AsyncHTTPTransport(local_address="0.0.0.0")
-    return httpx.AsyncClient(**kwargs)
 
 
 def weather_kind(description: str) -> str:
@@ -70,8 +60,9 @@ class Weather:
         if not self.settings.amap_web_key.get_secret_value():
             return fixture(city, "amap_not_configured")
         try:
-            # Reserve time within the executor deadline for an explicit fallback.
-            async with asyncio.timeout(self.settings.timeout_s * 0.8):
+            # Keep the labelled fallback inside the executor deadline; the
+            # internal budget scales with the configured live/dev/contest value.
+            async with asyncio.timeout(tool_budget(self.settings)):
                 return await self.lookup(city)
         except (TimeoutError, httpx.HTTPError, KeyError, IndexError, ValueError, TypeError, AttributeError, ToolFailure):
             return fixture(city, "amap_unavailable")

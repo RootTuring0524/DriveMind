@@ -61,6 +61,11 @@ MAX_TTS_CHARS_ESTIMATE = 300
 MAX_ASR_SECONDS_ESTIMATE = 60
 MAX_AMAP_CALLS_ESTIMATE = 12
 
+#: CN Beijing Paraformer free quota documented on the official pricing page.
+PARAFORMER_FREE_QUOTA_SECONDS_PER_MONTH = 36_000
+PARAFORMER_REGION = "cn-beijing"
+ACTUAL_BILL_STATUS = "pending_console_verification"
+
 
 def budget_estimate() -> dict[str, Any]:
     """Conservative worst-case cost of this probe before any real call."""
@@ -297,19 +302,31 @@ async def _probe_speech(settings: Settings) -> dict[str, Any]:
             wav_valid = {"valid": True, "rate": rate, "pcm_bytes": len(frames)}
         except Exception as exc:  # evidence only; provider audio may be mp3 if configured
             wav_valid = {"valid": False, **_sanitize_error(exc)}
+        characters = tts_usage.get("characters")
+        if isinstance(characters, int) and characters >= 0:
+            tts_basis = "provider_characters"
+            tts_usage_missing = False
+        else:
+            characters = len(PROBE_TTS_TEXT)
+            tts_basis = "request_text_characters_fallback"
+            tts_usage_missing = True
         record["tts"] = {
             "ok": True,
             "text": PROBE_TTS_TEXT,
+            "request_count": 1,
             "audio_bytes": len(audio),
             "media_type": media_type,
             "usage": tts_usage,
+            "characters": characters,
+            "usage_missing": tts_usage_missing,
+            "estimate_basis": tts_basis,
             "wav": wav_valid,
             "latency_ms": round((time.perf_counter() - tts_started) * 1000, 3),
-            "estimated_cny": round(int(tts_usage.get("characters") or len(PROBE_TTS_TEXT))
-                                   * COSYVOICE_CNY_PER_CHARACTER, 6),
+            "estimated_cny": round(characters * COSYVOICE_CNY_PER_CHARACTER, 6),
+            "actual_bill_status": ACTUAL_BILL_STATUS,
         }
     except Exception as exc:
-        record["tts"] = {"ok": False, **_sanitize_error(exc),
+        record["tts"] = {"ok": False, "request_count": 1, **_sanitize_error(exc),
                          "latency_ms": round((time.perf_counter() - tts_started) * 1000, 3)}
         record["ok"] = False
         return record
@@ -317,35 +334,67 @@ async def _probe_speech(settings: Settings) -> dict[str, Any]:
     try:
         transcript = await speech.transcribe(audio, media_type)
         asr_usage = speech.last_asr_usage or {}
-        duration = asr_usage.get("billable_duration_s")
+        billable = asr_usage.get("billable_duration_s")
+        audio_seconds = asr_usage.get("audio_seconds_sent")
+        # Missing provider billing usage must stay unknown; never equate it to
+        # zero cost. An explicit audio-duration estimate is recorded separately.
+        if isinstance(billable, int):
+            estimate_seconds = billable
+            estimate_basis = "provider_billable_duration_s"
+            usage_missing = False
+        elif isinstance(audio_seconds, (int, float)) and audio_seconds >= 0:
+            estimate_seconds = float(audio_seconds)
+            estimate_basis = "audio_seconds_sent (provider billing duration unknown)"
+            usage_missing = True
+        else:
+            estimate_seconds = None
+            estimate_basis = None
+            usage_missing = True
+        estimated = (round(estimate_seconds * PARAFORMER_CNY_PER_SECOND, 6)
+                     if estimate_seconds is not None else None)
         record["asr"] = {
             "ok": bool(transcript),
+            "request_count": 1,
             "transcript": transcript,
             "usage": asr_usage,
+            "billable_duration_s": billable if isinstance(billable, int) else None,
+            "audio_seconds_sent": audio_seconds if isinstance(audio_seconds, (int, float)) else None,
+            "usage_missing": usage_missing,
+            "estimate_seconds": estimate_seconds,
+            "estimate_basis": estimate_basis,
+            "estimated_cny": estimated,
+            "free_quota_assumption": {
+                "model": "paraformer-realtime-v2",
+                "region": PARAFORMER_REGION,
+                "free_seconds_per_month": PARAFORMER_FREE_QUOTA_SECONDS_PER_MONTH,
+                "note": "free quota is assumed, not verified; the provider console remains authoritative",
+            },
             "latency_ms": round((time.perf_counter() - asr_started) * 1000, 3),
-            "estimated_cny": round((int(duration) if isinstance(duration, int) else 0)
-                                   * PARAFORMER_CNY_PER_SECOND, 6),
+            "actual_bill_status": ACTUAL_BILL_STATUS,
         }
     except Exception as exc:
-        record["asr"] = {"ok": False, **_sanitize_error(exc),
+        record["asr"] = {"ok": False, "request_count": 1, **_sanitize_error(exc),
                          "latency_ms": round((time.perf_counter() - asr_started) * 1000, 3)}
     record["ok"] = bool(record.get("tts", {}).get("ok") and record.get("asr", {}).get("ok"))
     return record
 
 
-def _deepseek_cost(usage: dict[str, Any]) -> float:
+def _deepseek_cost(usage: dict[str, Any]) -> tuple[float | None, str | None]:
+    """Return (estimated CNY, basis); missing provider usage stays unknown (None)."""
+    if not usage:
+        return None, "provider_usage_missing"
     prompt = usage.get("prompt_tokens")
     completion = usage.get("completion_tokens")
-    cost = 0.0
-    if isinstance(prompt, int):
-        cost += prompt / 1_000_000 * DEEPSEEK_INPUT_CNY_PER_M
-    if isinstance(completion, int):
-        cost += completion / 1_000_000 * DEEPSEEK_OUTPUT_CNY_PER_M
-    return round(cost, 6)
+    if not isinstance(prompt, int) or not isinstance(completion, int):
+        return None, "provider_usage_incomplete"
+    cost = (prompt / 1_000_000 * DEEPSEEK_INPUT_CNY_PER_M
+            + completion / 1_000_000 * DEEPSEEK_OUTPUT_CNY_PER_M)
+    return round(cost, 6), "provider_tokens_x_official_list_price"
+
 
 
 async def run_probe(settings: Settings, *, out: Path, budget_cny: float,
-                    allow_paid_calls: bool, timeout_s: float = 30.0) -> dict[str, Any]:
+                    allow_paid_calls: bool, timeout_s: float = 60.0) -> dict[str, Any]:
     """Run the minimal live probe and return sanitised evidence."""
     preflight_info = preflight(settings, allow_paid_calls=allow_paid_calls, budget_cny=budget_cny)
     evidence: dict[str, Any] = {
@@ -357,15 +406,15 @@ async def run_probe(settings: Settings, *, out: Path, budget_cny: float,
             "probe_timeout_s": timeout_s,
             "note": (
                 "This Windows host uses a TLS-intercepting local proxy for foreign endpoints "
-                "(e.g. api.deepseek.com). Live runs therefore need an exported system CA bundle "
-                "via SSL_CERT_FILE / equivalent CA configuration; without it DeepSeek requests "
-                "fail at TLS before any provider-side billing. This is an environment "
-                "configuration item reported to the owner, not a code change. The probe uses an "
-                "extended timeout to verify provider protocols; the product default 8 s runtime "
-                "timeout currently degrades on this host (see the preserved attempt evidence) and "
-                "is reported as an integration/config decision."
+                "(e.g. api.deepseek.com). Live runs need an exported system CA bundle via "
+                "SSL_CERT_FILE / equivalent trusted-CA configuration; TLS verification is never "
+                "disabled and proxy environment variables are never bypassed. S4 coordination: "
+                "the core provides a configurable live execution cap (default 60 s), dev stays "
+                "8 s and contest is configured independently; DSH internal AMap/weather budgets "
+                "now scale at 0.8x the configured deadline with no fixed internal cap. Historical "
+                "probe evidence was recorded before this change and is preserved unchanged."
             ),
-            "amap_ipv4_forced": True,
+            "amap_ipv4_pinning": "conditional: real client only, no proxy env, IPv4 available",
         },
         "request_counts": {},
         "steps": [],
@@ -375,6 +424,7 @@ async def run_probe(settings: Settings, *, out: Path, budget_cny: float,
             "dashscope_pricing_source": "https://help.aliyun.com/zh/model-studio/model-pricing",
             "amap_free_quota_note": "AMap Web service calls stay inside the free daily quota assumption; verify on console",
             "actual_bill_requires_provider_console": True,
+            "actual_bill_status": ACTUAL_BILL_STATUS,
         },
     }
     ledger = out.parent / "live-probe-ledger.jsonl"
@@ -398,28 +448,62 @@ async def run_probe(settings: Settings, *, out: Path, budget_cny: float,
         evidence["steps"].append(await _probe_speech(settings))
     finally:
         counter.restore()
+    speech_evidence = next((step for step in evidence["steps"]
+                            if step.get("step") == "bailian_speech"), {})
+    tts_evidence = speech_evidence.get("tts") or {}
+    asr_evidence = speech_evidence.get("asr") or {}
     evidence["request_counts"] = {
         "amap_http_requests": counter.count,
         "amap_request_kinds": counter.paths,
         "deepseek_http_requests": deepseek.get("outbound_requests", 0)
         if isinstance(deepseek, dict) else 0,
-        "bailian_tts_requests": 1 if evidence["steps"] and evidence["steps"][-1].get("tts", {}).get("ok") else 0,
-        "bailian_asr_requests": 1 if evidence["steps"] and evidence["steps"][-1].get("asr", {}).get("ok") else 0,
+        "bailian_tts_requests": tts_evidence.get("request_count", 1 if tts_evidence.get("ok") else 0),
+        "bailian_asr_requests": asr_evidence.get("request_count", 1 if asr_evidence.get("ok") else 0),
     }
-    deepseek_cost = _deepseek_cost(deepseek.get("usage") or {}) if isinstance(deepseek, dict) else 0.0
-    speech = evidence["steps"][-1] if evidence["steps"] else {}
-    tts_cost = (speech.get("tts") or {}).get("estimated_cny", 0.0)
-    asr_cost = (speech.get("asr") or {}).get("estimated_cny", 0.0)
-    estimated = round(deepseek_cost + float(tts_cost) + float(asr_cost), 6)
+    deepseek_cost, deepseek_basis = (
+        _deepseek_cost(deepseek.get("usage") or {}) if isinstance(deepseek, dict) else (None, "probe_not_run"))
+    tts_cost = tts_evidence.get("estimated_cny")
+    asr_cost = asr_evidence.get("estimated_cny")
+    components = {
+        "deepseek": {"cny": deepseek_cost, "basis": deepseek_basis},
+        "cosyvoice": {"cny": tts_cost, "basis": tts_evidence.get("estimate_basis")},
+        "paraformer": {"cny": asr_cost, "basis": asr_evidence.get("estimate_basis")},
+        "amap": {"cny": 0.0, "basis": "free_quota_assumption"},
+    }
+    known_costs = [component["cny"] for component in components.values()
+                   if isinstance(component["cny"], (int, float))]
+    estimated = round(sum(known_costs), 6) if known_costs else None
+    usage_complete = (isinstance(deepseek_cost, (int, float))
+                      and not tts_evidence.get("usage_missing", True)
+                      and not asr_evidence.get("usage_missing", True))
     evidence["totals"] = {
         "llm_calls": deepseek.get("outbound_requests", 0) if isinstance(deepseek, dict) else 0,
         "deepseek_cny": deepseek_cost,
         "cosyvoice_cny": tts_cost,
         "paraformer_cny": asr_cost,
-        "amap_cny": 0.0,
+        "amap_cny": None,  # free-quota assumption, not a measured zero invoice
         "estimated_cost_cny": estimated,
+        "estimated_cost_complete": usage_complete,
+        "estimate_components": components,
+        "estimate_notes": [
+            "missing provider usage stays unknown (null); it is never converted to a zero fee",
+            "Paraformer estimate uses provider billable duration when available, otherwise the "
+            "independently recorded audio_seconds_sent and is labelled as such",
+            "AMap calls are assumed to stay inside the free daily quota; this is an assumption, not a bill",
+            "actual invoices must be verified on the provider console",
+        ],
+        "free_quota_assumptions": {
+            "paraformer": {
+                "model": "paraformer-realtime-v2",
+                "region": PARAFORMER_REGION,
+                "free_seconds_per_month": PARAFORMER_FREE_QUOTA_SECONDS_PER_MONTH,
+                "assumed_not_verified": True,
+            },
+            "amap": {"free_daily_quota_assumed": True, "assumed_not_verified": True},
+        },
+        "actual_bill_status": ACTUAL_BILL_STATUS,
         "authorised_probe_budget_cny": budget_cny,
-        "within_budget": estimated <= budget_cny,
+        "within_budget": (estimated is not None and estimated <= budget_cny) if estimated is not None else None,
         "note": "estimated from provider usage fields and official list prices; the provider console is the bill of record",
     }
     evidence["unknowns"] = {
@@ -431,6 +515,85 @@ async def run_probe(settings: Settings, *, out: Path, budget_cny: float,
     return evidence
 
 
+def summarise_evidence(directory: Path) -> dict[str, Any]:
+    """Summarise historical probe evidence without altering any recorded result.
+
+    Historical JSON files are treated as immutable evidence: this function only
+    reads them and writes a separate derived accounting summary. Missing
+    provider usage stays ``null`` and is never converted to a zero fee.
+    """
+    rows: list[dict[str, Any]] = []
+    for path in sorted(directory.glob("live-probe*.json")):
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if not isinstance(data, dict):
+            continue
+        steps = {step.get("step"): step for step in data.get("steps", [])
+                 if isinstance(step, dict) and isinstance(step.get("step"), str)}
+        speech = steps.get("bailian_speech") or {}
+        asr = speech.get("asr") or {}
+        tts = speech.get("tts") or {}
+        deepseek = steps.get("deepseek_planner_turn") or {}
+        usage = (asr.get("usage") or {}) if isinstance(asr, dict) else {}
+        billable = usage.get("billable_duration_s")
+        audio_seconds = usage.get("audio_seconds_sent")
+        if isinstance(billable, int):
+            duration_status = "known"
+        elif isinstance(audio_seconds, (int, float)):
+            duration_status = "unknown_billable_duration_audio_duration_recorded"
+        else:
+            duration_status = "not_recorded"
+        counts = data.get("request_counts") or {}
+        totals = data.get("totals") or {}
+        deepseek_usage = deepseek.get("usage") if isinstance(deepseek, dict) else None
+        deepseek_known = (isinstance(deepseek_usage, dict)
+                          and isinstance(deepseek_usage.get("prompt_tokens"), int)
+                          and isinstance(deepseek_usage.get("completion_tokens"), int))
+        rows.append({
+            "file": path.name,
+            "deepseek_requests": counts.get("deepseek_http_requests"),
+            "amap_requests": counts.get("amap_http_requests"),
+            "tts_requests": counts.get("bailian_tts_requests"),
+            "asr_requests": counts.get("bailian_asr_requests"),
+            "deepseek_usage": deepseek_usage,
+            "deepseek_usage_status": "known" if deepseek_known else "unknown_not_returned",
+            "deepseek_note": (
+                None if deepseek_known else
+                "DeepSeek usage was not returned (possible TLS failure or client timeout); a "
+                "timed-out request may still be billed by the provider, so this is not a zero fee"
+            ),
+            "tts_characters": (tts.get("usage") or {}).get("characters"),
+            "asr_billable_duration_s": billable if isinstance(billable, int) else None,
+            "asr_audio_seconds_sent": audio_seconds if isinstance(audio_seconds, (int, float)) else None,
+            "asr_duration_status": duration_status,
+            "historical_estimated_cost_cny": totals.get("estimated_cost_cny"),
+            "historical_estimate_complete": totals.get("estimated_cost_complete"),
+            "note": (
+                "historical evidence is kept exactly as recorded; an unknown Paraformer billing "
+                "duration must not be read as a zero fee"
+            ),
+        })
+    return {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "directory": str(directory),
+        "historical_evidence_preserved": True,
+        "files": rows,
+        "accounting_notes": [
+            "provider usage that was not returned stays unknown (null), never zero",
+            "a client-side timeout does not prove the provider did not bill the request; console "
+            "verification is required",
+            "Paraformer cost estimate: provider billable duration if known, otherwise the recorded "
+            "audio duration multiplied by the official list price, clearly labelled as an estimate",
+            "free-quota assumptions (Paraformer CN-Beijing monthly 36,000 s; AMap free daily quota) "
+            "are assumptions, not verified bills",
+            "actual invoices require the provider console; no automatic top-up or extra paid calls",
+        ],
+        "actual_bill_status": ACTUAL_BILL_STATUS,
+    }
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -439,12 +602,21 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--budget-cny", type=float, default=1.0,
                         help="DSH slice of the shared probe budget (default 1.0 CNY)")
     parser.add_argument("--out", type=Path, default=Path("reports/evaluation/s4-backend/live-probe.json"))
-    parser.add_argument("--timeout-s", type=float, default=30.0,
-                        help="Probe-only provider timeout; product default remains the core value")
+    parser.add_argument("--timeout-s", type=float, default=60.0,
+                        help="Probe-only provider timeout aligned with the coordinated live cap; "
+                             "does not change core product configuration")
+    parser.add_argument("--summarise-dir", type=Path,
+                        help="read existing probe evidence and write probe-accounting.json (no network)")
     parser.add_argument("--dry-run", action="store_true",
                         help="only print configuration checks and the worst-case estimate")
     args = parser.parse_args(argv)
     settings = Settings.from_env()
+    if args.summarise_dir is not None:
+        summary = summarise_evidence(args.summarise_dir)
+        target = args.summarise_dir / "probe-accounting.json"
+        target.write_text(json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({**summary, "summary_file": str(target)}, ensure_ascii=False, indent=2))
+        return 0
     if args.dry_run:
         try:
             info = preflight(settings, allow_paid_calls=True, budget_cny=args.budget_cny)

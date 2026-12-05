@@ -9,6 +9,8 @@ mock data. Coordinates returned by AMap are GCJ-02 and are kept that way.
 from __future__ import annotations
 
 import asyncio
+import os
+import socket
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
@@ -19,23 +21,53 @@ from drivemind.contracts import Location, Mode, ToolResult
 from drivemind.core.registry import ToolFailure
 
 from .common import gcj_location
-from .common import integer, number, scalar
+from .common import integer, number, scalar, tool_budget
 
 BASE_URL = "https://restapi.amap.com"
 MAX_LIMIT = 20
 _STOCK_ASYNC_CLIENT = httpx.AsyncClient
+PROXY_ENV_VARS = ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
+
+
+def _ipv4_available() -> bool:
+    """True when the host can create/bind an IPv4 socket (normal on all targets)."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind(("0.0.0.0", 0))
+        return True
+    except OSError:
+        return False
+
+
+def _proxy_configured() -> bool:
+    """True when the environment asks httpx to use a proxy for outbound calls."""
+    return any(os.environ.get(name) for name in PROXY_ENV_VARS)
+
+
+_IPV4_AVAILABLE = _ipv4_available()
 
 
 def async_client(**kwargs) -> httpx.AsyncClient:
-    """Build the provider client, forcing IPv4 connect when not substituted.
+    """Build the provider client keeping TLS verification and proxy rules intact.
 
-    This Windows network advertises IPv6 for restapi.amap.com but cannot route
-    it, so a stock client spends seconds on unreachable IPv6 attempts per call.
-    Binding the local address to IPv4 keeps real AMap calls inside the runtime
-    timeout. Protocol tests that monkeypatch ``httpx.AsyncClient`` keep using
-    their own substitute transport untouched.
+    On this dual-stack Windows host ``restapi.amap.com`` advertises IPv6 that is
+    not routable, so a stock client spends seconds on unreachable IPv6 attempts
+    per call. When (and only when) the caller uses the real client, no environment
+    proxy is configured and the host has IPv4, the transport is pinned to IPv4.
+
+    Compatibility/safety notes:
+
+    - TLS verification is **never** disabled: the transport keeps its default
+      ``verify=True``; a trusted intercepting CA must be supplied through the
+      standard ``SSL_CERT_FILE`` environment (httpx honours it), exactly as used
+      by the authorised live probe.
+    - When an environment proxy is configured the default httpx client is left
+      untouched, so the proxy route is never bypassed by a custom transport.
+    - Protocol tests that monkeypatch ``httpx.AsyncClient`` keep their own
+      substitute transport and never open a real connection.
     """
-    if httpx.AsyncClient is _STOCK_ASYNC_CLIENT and "transport" not in kwargs:
+    if (httpx.AsyncClient is _STOCK_ASYNC_CLIENT and "transport" not in kwargs
+            and _IPV4_AVAILABLE and not _proxy_configured()):
         kwargs["transport"] = httpx.AsyncHTTPTransport(local_address="0.0.0.0")
     return httpx.AsyncClient(**kwargs)
 
@@ -46,15 +78,15 @@ def configured(settings: Settings) -> bool:
 
 
 def budget(settings: Settings) -> float:
-    """Wall-clock budget reserved for one AMap call chain inside a tool.
+    """Wall-clock budget for one AMap call chain inside a tool.
 
-    The executor timeout is the hard ceiling; reserving a fraction of it keeps a
-    graceful labelled-mock fallback possible inside the same tool step. The cap
-    allows the authorised live probe (extended timeout) to verify slower real
-    AMap business endpoints on high-latency links without changing product
-    defaults.
+    Scales with the configured executor deadline (live is expected to be
+    configurable at 60 s; dev 8 s; contest configured independently) with no
+    fixed internal cap, so a larger deadline is not silently shortened. The
+    remaining 20% of the deadline is reserved for explicit failure feedback and
+    labelled mock degradation before the executor kills the step.
     """
-    return max(1.0, min(settings.timeout_s * 0.7, 30.0))
+    return tool_budget(settings)
 
 
 @dataclass(frozen=True)

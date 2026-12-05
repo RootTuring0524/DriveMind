@@ -109,9 +109,26 @@ S4 真实服务专项使用独立的最小探测脚本 `evaluation_adapter.live_
   20 计费字符、Paraformer `paraformer-realtime-v2` 真实转写与合成文本一致。证据与多次尝试
   记录见 `reports/evaluation/s4-backend/`。
 - 已知环境约束（需负责人/核心协调）：本机对外部端点使用 TLS 拦截代理，真实 DeepSeek 需要
-  导出系统 CA（`SSL_CERT_FILE`）才能通过 TLS；产品默认 8 秒超时在本机高延迟链路上会触发
-  天气/POI/路线降级与模型超时，需核心提供可配置超时或网络路由调整。详见
-  `handover/s4-backend.md`。
+  导出系统 CA（`SSL_CERT_FILE`）才能通过 TLS；产品默认执行上限已按 D-009 协调为 live 可配置
+  60 秒（dev 8 秒、contest 独立配置），DSH 内部 AMap/天气预算按配置值 0.8 倍缩放、不再有固定
+  30 秒内部上限，并为明确失败/降级保留 20% 余量。详见 `handover/s4-backend.md`。
+
+### 缺失 usage 与计费证据口径（D-011）
+
+- 供应商未返回的用量（如 Paraformer `billable_duration_s`、DeepSeek token）保持 `null/unknown`，
+  **不得把缺失用量等同于零费用**；客户端超时也不能证明供应商未计费。
+- Paraformer 费用估算：优先用供应商计费时长；缺失时使用独立记录的 `audio_seconds_sent`
+  乘官方单价，并在 `estimate_basis` 明确标注为“按时长估算”。`free_quota_assumption` 记录
+  免费额度假设（北京地域每月 36,000 秒）且注明未验证；`actual_bill_status` 固定为
+  `pending_console_verification`，真实账单以供应商控制台为准。
+- 既有历史探测证据不被改写；可用以下命令生成派生统计（不联网、不调用真实 API）：
+
+```powershell
+.venv\Scripts\python.exe -m evaluation_adapter.live_probe --summarise-dir reports/evaluation/s4-backend
+```
+
+该命令写出 `probe-accounting.json`，标注每个历史文件的实际请求数、音频时长、用量是否已知、
+历史估算与“账单待核对”状态。
 
 ## 3. 数据集
 
