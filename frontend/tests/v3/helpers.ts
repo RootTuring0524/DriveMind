@@ -7,7 +7,7 @@ import type { components } from '../../src/v3/contracts'
 type TurnResult = components['schemas']['TurnResult']
 export type ToolResult = components['schemas']['ToolResult']
 
-/** Shape recorded by the stand-in AMap script injected in map tests. */
+/** Shapes recorded by test hooks: stand-in AMap script and getUserMedia tracker. */
 declare global {
   interface Window {
     __amap?: {
@@ -16,6 +16,7 @@ declare global {
       markers: { title?: string; position?: [number, number] }[]
       fitViews: number
     }
+    __micTracks?: MediaStreamTrack[]
   }
 }
 

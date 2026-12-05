@@ -76,7 +76,9 @@ export async function postAsr(audio: Blob): Promise<AsrOutcome> {
   let response: Response
   try {
     const body = new FormData()
-    body.append('audio', audio, 'input.webm')
+    const ext = audio.type.includes('wav') ? 'wav' : audio.type.includes('mp4') ? 'm4a'
+      : audio.type.includes('mpeg') ? 'mp3' : audio.type.includes('ogg') ? 'ogg' : 'webm'
+    body.append('audio', audio, `input.${ext}`)
     response = await fetch('/api/v3/speech/transcribe', { method: 'POST', body })
   } catch {
     return { status: 'missing', reason: '网络不可达' }

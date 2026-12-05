@@ -43,46 +43,86 @@ export function stopBrowserSpeak(): void {
   window.speechSynthesis?.cancel()
 }
 
-/** Live microphone capture uploaded to the cloud ASR endpoint as one file. */
+/** Live microphone capture for the cloud ASR endpoint. Per D-006 the browser records
+ * actual 16kHz mono PCM16 WAV: capture at the context rate, resample, then package a
+ * standard RIFF/WAV container — no MediaRecorder codec roulette, no server-side ffmpeg.
+ * The pure math lives in wav.ts so regressions can test it without a microphone. */
+import { encodeWav, resampleTo16k, TARGET_SAMPLE_RATE } from './wav'
+
 export interface Recorder {
-  stop(): Promise<{ blob: Blob; format: string }>
+  stop(): Promise<{ blob: Blob; format: string; sampleRate: number; durationMs: number } | null>
   cancel(): void
 }
 
 export async function createRecorder(): Promise<Recorder | null> {
-  if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') return null
+  if (!navigator.mediaDevices?.getUserMedia || typeof AudioContext === 'undefined') return null
   let stream: MediaStream
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true },
+    })
   } catch {
     return null
   }
-  const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find(
-    candidate => MediaRecorder.isTypeSupported(candidate),
-  )
-  const recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined)
-  const chunks: Blob[] = []
-  recorder.ondataavailable = event => {
-    if (event.data.size > 0) chunks.push(event.data)
-  }
-  recorder.start()
-  const finished = new Promise<{ blob: Blob; format: string }>(resolve => {
-    recorder.onstop = () => {
-      const format = (recorder.mimeType ?? mime ?? 'audio/webm').split(';')[0]
-      resolve({ blob: new Blob(chunks, { type: format }), format: format.split('/')[1] ?? 'webm' })
+  const context = new AudioContext()
+  // Headless and autoplay-policy contexts can start suspended; without running audio
+  // ScriptProcessor never fires and the recording would be empty.
+  if (context.state === 'suspended') {
+    try {
+      await context.resume()
+    } catch {
+      // Keep going: empty recordings surface as explicit notices instead of hangs.
     }
-  })
+  }
+  const source = context.createMediaStreamSource(stream)
+  // ScriptProcessorNode is deprecated but universally available; AudioWorklet needs a
+  // separate module file — revisit only if a browser drops ScriptProcessor.
+  const processor = context.createScriptProcessor(4096, 1, 1)
+  const frames: Float32Array[] = []
+  processor.onaudioprocess = event => {
+    frames.push(new Float32Array(event.inputBuffer.getChannelData(0)))
+  }
+  source.connect(processor)
+  processor.connect(context.destination)
+
+  const release = () => {
+    processor.disconnect()
+    source.disconnect()
+    stream.getTracks().forEach(track => track.stop())
+    void context.close()
+  }
+  const encode = () => {
+    const pcm16 = resampleTo16k(frames, context.sampleRate)
+    return { blob: encodeWav(pcm16, TARGET_SAMPLE_RATE), pcm16 }
+  }
+
   return {
     stop: async () => {
-      // The native stop triggers dataavailable+stop; awaiting `finished` before it deadlocks.
-      if (recorder.state !== 'inactive') recorder.stop()
-      const result = await finished
-      stream.getTracks().forEach(track => track.stop())
-      return result
+      // Very short taps may stop before the first audio callback arrives; wait briefly
+      // for real frames instead of returning silence.
+      const deadline = Date.now() + 600
+      while (frames.length === 0 && Date.now() < deadline) {
+        await new Promise(resolve => window.setTimeout(resolve, 50))
+      }
+      // The device is always released, even when packaging throws (dead context, OOM).
+      let packaged: { blob: Blob; pcm16: Int16Array }
+      try {
+        const pcm16 = resampleTo16k(frames, context.sampleRate)
+        packaged = { blob: encodeWav(pcm16, TARGET_SAMPLE_RATE), pcm16 }
+      } finally {
+        release()
+      }
+      if (packaged.pcm16.length === 0) return null
+      return {
+        blob: packaged.blob,
+        sampleRate: TARGET_SAMPLE_RATE,
+        durationMs: Math.round((packaged.pcm16.length / TARGET_SAMPLE_RATE) * 1000),
+        format: 'wav',
+      }
     },
     cancel: () => {
-      if (recorder.state !== 'inactive') recorder.stop()
-      stream.getTracks().forEach(track => track.stop())
+      frames.length = 0
+      release()
     },
   }
 }
