@@ -23,6 +23,21 @@ from .common import integer, number, scalar
 
 BASE_URL = "https://restapi.amap.com"
 MAX_LIMIT = 20
+_STOCK_ASYNC_CLIENT = httpx.AsyncClient
+
+
+def async_client(**kwargs) -> httpx.AsyncClient:
+    """Build the provider client, forcing IPv4 connect when not substituted.
+
+    This Windows network advertises IPv6 for restapi.amap.com but cannot route
+    it, so a stock client spends seconds on unreachable IPv6 attempts per call.
+    Binding the local address to IPv4 keeps real AMap calls inside the runtime
+    timeout. Protocol tests that monkeypatch ``httpx.AsyncClient`` keep using
+    their own substitute transport untouched.
+    """
+    if httpx.AsyncClient is _STOCK_ASYNC_CLIENT and "transport" not in kwargs:
+        kwargs["transport"] = httpx.AsyncHTTPTransport(local_address="0.0.0.0")
+    return httpx.AsyncClient(**kwargs)
 
 
 def configured(settings: Settings) -> bool:
@@ -31,8 +46,15 @@ def configured(settings: Settings) -> bool:
 
 
 def budget(settings: Settings) -> float:
-    """Wall-clock budget reserved for one AMap call chain inside a tool."""
-    return max(1.0, min(settings.timeout_s * 0.7, 6.0))
+    """Wall-clock budget reserved for one AMap call chain inside a tool.
+
+    The executor timeout is the hard ceiling; reserving a fraction of it keeps a
+    graceful labelled-mock fallback possible inside the same tool step. The cap
+    allows the authorised live probe (extended timeout) to verify slower real
+    AMap business endpoints on high-latency links without changing product
+    defaults.
+    """
+    return max(1.0, min(settings.timeout_s * 0.7, 30.0))
 
 
 @dataclass(frozen=True)
@@ -115,7 +137,7 @@ class Amap:
         name = _normal(city)
         if not name:
             raise ToolFailure("map_city_not_found")
-        async with httpx.AsyncClient(base_url=BASE_URL, timeout=self.settings.timeout_s) as client:
+        async with async_client(base_url=BASE_URL, timeout=self.settings.timeout_s) as client:
             data = await self._get(client, "/v3/geocode/geo", address=name)
         rows = data.get("geocodes")
         if not isinstance(rows, list):
@@ -152,7 +174,7 @@ class Amap:
         }
         if city:
             params["city"] = _normal(city)
-        async with httpx.AsyncClient(base_url=BASE_URL, timeout=self.settings.timeout_s) as client:
+        async with async_client(base_url=BASE_URL, timeout=self.settings.timeout_s) as client:
             data = await self._get(client, "/v3/place/text", **params)
         rows = data.get("pois")
         if not isinstance(rows, list):
@@ -191,7 +213,7 @@ class Amap:
             raise ToolFailure("map_crs_unsupported")
         origin_text = f"{origin.longitude:.6f},{origin.latitude:.6f}"
         destination_text = f"{destination.longitude:.6f},{destination.latitude:.6f}"
-        async with httpx.AsyncClient(base_url=BASE_URL, timeout=self.settings.timeout_s) as client:
+        async with async_client(base_url=BASE_URL, timeout=self.settings.timeout_s) as client:
             data = await self._get(client, "/v3/direction/driving", origin=origin_text,
                                   destination=destination_text, strategy=0, extensions="base")
         paths = ((data.get("route") or {}).get("paths") if isinstance(data.get("route"), dict) else None)

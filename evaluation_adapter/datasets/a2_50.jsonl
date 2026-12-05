@@ -10,7 +10,7 @@
 {"id": "a2-10", "reset": true, "query": "搜索周杰伦的歌曲", "expect": {"tools": ["music_search"], "status": ["success"]}}
 {"id": "a2-11", "reset": true, "query": "导航去外滩", "expect": {"tools": ["navigation_route"], "status": ["success"]}}
 {"id": "a2-12", "reset": true, "query": "从人民广场到外滩怎么走", "expect": {"tools": ["navigation_route"], "status": ["success"]}}
-{"id": "a2-13", "reset": true, "query": "帮我找一下人民广场附近按距离排序的加油站", "expect": {"tools": ["navigation_poi"], "status": ["success"], "sorted_by": "distance_m"}}
+{"id": "a2-13", "reset": true, "query": "帮我找一下人民广场附近按距离排序的加油站", "expect": {"tools": [["energy_fuel_search", "navigation_poi"]], "status": ["success"], "sorted_by": "distance_m"}}
 {"id": "a2-14", "reset": true, "query": "推荐一家上海的本帮菜餐厅", "expect": {"tools": ["dining_search"], "status": ["success"]}}
 {"id": "a2-15", "reset": true, "query": "找一家评分高的火锅店", "expect": {"tools": ["dining_search"], "status": ["success"]}}
 {"id": "a2-16", "reset": true, "query": "附近有什么咖啡店", "expect": {"tools": ["dining_search"], "status": ["success"]}}

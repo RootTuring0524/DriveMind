@@ -22,7 +22,7 @@ BASE_TOOLS = {
 EXTENSION_TOOLS = {
     "navigation_poi", "navigation_route",
     "dining_search", "dining_detail",
-    "energy_charging", "energy_station_detail",
+    "energy_charging", "energy_station_detail", "energy_fuel_search", "energy_fuel_detail",
     "cinema_movies", "cinema_showtimes", "cinema_seats", "cinema_book",
     "parking_search", "parking_detail",
     "trip_plan",
@@ -57,7 +57,7 @@ def test_public_extension_hook_registers_seven_domains_without_core_changes(sett
     }
     base = runtime_for(Settings(catalog="base3", ledger_path=settings.ledger_path))
     assert registry_tool_names(base.registry) == BASE_TOOLS
-    assert len(EXTENSION_TOOLS) == 15
+    assert len(EXTENSION_TOOLS) == 17
 
 
 def test_registered_tool_schemas_are_serialisable_and_concise(settings):

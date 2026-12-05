@@ -1,0 +1,2 @@
+normalised_equal=True
+Windows checkout CRLF makes openapi-typescript --check report not-up-to-date; generated content equals committed contracts.ts after line-ending normalisation. No contract files changed.

@@ -18,6 +18,19 @@ FIXTURES = {
     "深圳": ("clear", "晴", 27),
 }
 WeatherLookup = Callable[[str], Awaitable[ToolResult]]
+_STOCK_ASYNC_CLIENT = httpx.AsyncClient
+
+
+def async_client(**kwargs) -> httpx.AsyncClient:
+    """Force IPv4 connect for the real AMap client (see ``amap.async_client``).
+
+    The local dual-stack network advertises IPv6 for the AMap endpoints without
+    a working IPv6 route, which otherwise burns seconds per weather request.
+    Tests that monkeypatch ``httpx.AsyncClient`` still get their substitute.
+    """
+    if httpx.AsyncClient is _STOCK_ASYNC_CLIENT and "transport" not in kwargs:
+        kwargs["transport"] = httpx.AsyncHTTPTransport(local_address="0.0.0.0")
+    return httpx.AsyncClient(**kwargs)
 
 
 def weather_kind(description: str) -> str:
@@ -65,7 +78,7 @@ class Weather:
 
     async def lookup(self, city: str) -> ToolResult:
         key = self.settings.amap_web_key.get_secret_value()
-        async with httpx.AsyncClient(base_url="https://restapi.amap.com", timeout=self.settings.timeout_s) as client:
+        async with async_client(base_url="https://restapi.amap.com", timeout=self.settings.timeout_s) as client:
             geocode = await self._get(client, "/v3/geocode/geo", key=key, address=city)
             matches = tuple(item for item in geocode["geocodes"] if (
                 isinstance(item.get("city"), str) and item["city"].removesuffix("市") == city

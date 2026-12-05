@@ -1,0 +1,223 @@
+{
+  "generated_at": "2026-12-05T16:13:29.468859+00:00",
+  "internal_only": true,
+  "authorised_budget": {
+    "configured": {
+      "mode": "live",
+      "catalog": "all10",
+      "deepseek_model": "deepseek-flash",
+      "asr_model": "paraformer-realtime-v2",
+      "tts_model": "cosyvoice-v3-flash",
+      "tts_voice": "longxiaochun_v3",
+      "amap_web_key": "configured",
+      "dashscope_key": "configured",
+      "deepseek_key": "configured"
+    },
+    "estimate": {
+      "deepseek_cny": 0.0511,
+      "cosyvoice_cny": 0.03,
+      "paraformer_cny": 0.0144,
+      "amap_cny": 0.0,
+      "total_cny": 0.0955,
+      "assumptions": {
+        "deepseek_peak_input_cny_per_m": 2.22,
+        "deepseek_peak_output_cny_per_m": 8.88,
+        "cosyvoice_cny_per_character": 0.0001,
+        "paraformer_cny_per_second": 0.00024,
+        "amap_free_quota_assumed": true
+      }
+    },
+    "budget_cny": 1.0,
+    "shared_pool_note": "project-wide 20 CNY S4 probe pool; this probe uses only a small slice"
+  },
+  "environment": {
+    "ssl_cert_file_configured": true,
+    "note": "This Windows host uses a TLS-intercepting local proxy for foreign endpoints (e.g. api.deepseek.com). Live runs therefore need an exported system CA bundle via SSL_CERT_FILE / equivalent CA configuration; without it DeepSeek requests fail at TLS before any provider-side billing. This is an environment configuration item reported to the owner, not a code change.",
+    "amap_ipv4_forced": true
+  },
+  "request_counts": {
+    "amap_http_requests": 6,
+    "amap_request_kinds": [
+      "geo",
+      "geo",
+      "weatherInfo",
+      "text",
+      "text",
+      "text"
+    ],
+    "deepseek_http_requests": 1,
+    "bailian_tts_requests": 1,
+    "bailian_asr_requests": 1
+  },
+  "steps": [
+    {
+      "step": "deepseek_planner_turn",
+      "ok": false,
+      "query": "查一下上海天气",
+      "path": "fallback",
+      "status": "partial",
+      "error": "model_timeout",
+      "tools": [
+        "weather_lookup"
+      ],
+      "latency_ms": 14864.724,
+      "outbound_requests": 1,
+      "model_attempts": 1,
+      "models": [
+        "deepseek-flash"
+      ],
+      "usage": {},
+      "messages_evidence": true,
+      "reply": "模型响应超时，已使用本地指令。上海天气（服务不可用，使用模拟数据）：小雨，19°C。"
+    },
+    {
+      "step": "amap_weather",
+      "tool": "weather_lookup",
+      "status": "succeeded",
+      "code": null,
+      "source": "mock",
+      "degraded": true,
+      "detail": "amap_unavailable",
+      "latency_ms": 6409.825,
+      "text": "小雨，19°C"
+    },
+    {
+      "step": "amap_dining_poi",
+      "tool": "dining_search",
+      "status": "succeeded",
+      "code": null,
+      "source": "mock",
+      "degraded": true,
+      "detail": "amap_timeout",
+      "latency_ms": 6125.604,
+      "text": "为你找到3家模拟餐厅：弄堂小馆（上海·本帮菜，人均78元，评分4.6）；巷尾面铺（上海·面食，人均32元，评分4.4）；江畔茶餐厅（上海·粤菜，人均96元，评分4.7）。以上为自造模拟数据。",
+      "item_count": 3,
+      "item_kinds": [
+        "dining"
+      ],
+      "attribute_keys": [
+        "city",
+        "cuisine",
+        "distance_m",
+        "domain",
+        "open_hours",
+        "price_cny",
+        "rating",
+        "tags"
+      ]
+    },
+    {
+      "step": "amap_fuel_poi",
+      "tool": "energy_fuel_search",
+      "status": "succeeded",
+      "code": null,
+      "source": "mock",
+      "degraded": true,
+      "detail": "amap_timeout",
+      "latency_ms": 6268.832,
+      "text": "找到 3 个模拟加油站：云杉路综合能源站（850米，92号约7.68元/升，92号汽油、95号汽油、0号柴油）、滨江大道加油站（1.6公里，92号约7.62元/升，92号汽油、95号汽油）、浦东环城加油站（3.2公里，92号约7.75元/升，92号汽油、95号汽油、98号汽油）。",
+      "item_count": 3,
+      "item_kinds": [
+        "poi"
+      ],
+      "attribute_keys": [
+        "category",
+        "city",
+        "distance_m",
+        "domain",
+        "fuel_types",
+        "hours",
+        "price_cny",
+        "rating",
+        "tags"
+      ]
+    },
+    {
+      "step": "amap_driving_route",
+      "tool": "navigation_route",
+      "status": "succeeded",
+      "code": null,
+      "source": "mock",
+      "degraded": true,
+      "detail": "amap_timeout",
+      "latency_ms": 6190.148,
+      "text": "模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，全程1米，预计1分钟。",
+      "item_count": 1,
+      "item_kinds": [
+        "route"
+      ],
+      "attribute_keys": [
+        "destination",
+        "destination_simulated",
+        "domain",
+        "origin_simulated"
+      ],
+      "route": {
+        "distance_m": 1,
+        "duration_s": 1,
+        "points": 2
+      }
+    },
+    {
+      "step": "bailian_speech",
+      "tts": {
+        "ok": true,
+        "text": "你好，请帮我打开空调。",
+        "audio_bytes": 81324,
+        "media_type": "audio/wav",
+        "usage": {
+          "model": "cosyvoice-v3-flash",
+          "task_id": "b433000a-bc77-4110-b57a-acca6259ff65",
+          "voice": "longxiaochun_v3",
+          "characters": 20,
+          "audio_bytes": 81324,
+          "container_normalized": true
+        },
+        "wav": {
+          "valid": true,
+          "rate": 16000,
+          "pcm_bytes": 81280
+        },
+        "latency_ms": 5061.712,
+        "estimated_cny": 0.002
+      },
+      "asr": {
+        "ok": true,
+        "transcript": "你好，请帮我打开空调。",
+        "usage": {
+          "model": "paraformer-realtime-v2",
+          "task_id": "3bcafed2-0044-492f-bb38-d4d72a478d33",
+          "audio_seconds_sent": 2.54,
+          "billable_duration_s": null
+        },
+        "latency_ms": 5623.42,
+        "estimated_cny": 0.0
+      },
+      "ok": true
+    }
+  ],
+  "billing": {
+    "model": "pay-as-you-go list prices from official pages, verified 2026-12-05",
+    "deepseek_pricing_source": "https://api-docs.deepseek.com/quick_start/pricing",
+    "dashscope_pricing_source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+    "amap_free_quota_note": "AMap Web service calls stay inside the free daily quota assumption; verify on console",
+    "actual_bill_requires_provider_console": true
+  },
+  "totals": {
+    "llm_calls": 1,
+    "deepseek_cny": 0.0,
+    "cosyvoice_cny": 0.002,
+    "paraformer_cny": 0.0,
+    "amap_cny": 0.0,
+    "estimated_cost_cny": 0.002,
+    "authorised_probe_budget_cny": 1.0,
+    "within_budget": true,
+    "note": "estimated from provider usage fields and official list prices; the provider console is the bill of record"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "note": "official scoring thresholds are not published; this probe does not score"
+  }
+}
