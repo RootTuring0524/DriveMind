@@ -1,3 +1,3 @@
 # DriveMind V3.0 · S4 当前交接
-S0–S3 已完成，S4 初次三方集成已通过。PR #22 核心、#23 后端、#24 前端及修复 #25/#26 均已合入 rebuild/v3；最终源码 4fe4ad8f300da4387e40a6a18f0f089a128d43f0，CI 47537146454 成功（pytest、契约、构建、Chromium E2E）。原 main c16eaa6d942e1636d961fa1297e904010977d60f 不变。候选#26 CI原始日志495项Python、13项E2E通过；集成CI各步骤成功。
-负责人已批准D-005—D-008，见 REQUIREMENTS.md。S4专项开发已授权，具体范围和三新分支见 S4_TASKS.md，历史 S3 交接在 handover/core.md、backend.md、frontend.md。真实服务尚未验收；此前各Agent报告零真实调用。当前缺口：Paraformer/CosyVoice协议、浏览器WAV、真实餐饮与加油站、产品默认all10/live、真实地图/语音/Windows完整系统及量化。S4先专项与最小探测，后续合并才进入S5。预算探测20元、批量评测额外20元，合计40元。不得伪造证据、擅自充值、覆盖main。
+S0–S3 已完成。S4 初次集成CI 47537146454通过；专项PR #27 核心、#29 后端、#28 前端均已合入 rebuild/v3。最终源码 a4309fb60073d9cc54251a251fbbe5b091bbccb6，逐次CI 47545028982、47545200587、47545370239全部成功；最终原始日志524项Python通过、1条警告、22项浏览器测试通过。原main c16eaa6d942e1636d961fa1297e904010977d60f 不变。
+D-005至D-012已确认，见 REQUIREMENTS.md。专项交接见 handover/s4-core.md、s4-backend.md、s4-frontend.md。已取得真实DeepSeek、高德天气/路线/餐饮/加油站、Paraformer、CosyVoice适配器探测及前端SDK基础地图渲染证据；尚非合并后完整实机端到端验收。历史费用估算、免费额度假设及实际账单待核对分别记录，缺失usage保持unknown。Windows最终完整回归、真实业务覆盖物、实际录音与云播报仍待验收。当前只执行 S4_TASKS.md 末尾 Windows 整机验收，原20元探测池内控制开销，另20元批量评测预算保留；禁止追加预算、修改main、提前进入S5。
