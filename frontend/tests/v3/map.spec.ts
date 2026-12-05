@@ -1,6 +1,6 @@
 /** Map rendering and degradation. The AMap SDK and /api/v3/map/config are TEST STAND-INS
  * here (no real JS Key on this machine); real rendering stays marked 未验证 in handover.
- * The 404 case exercises the real S2 backend, which has no map endpoint yet. */
+ * The legacy 404 is explicitly intercepted; the integrated dev backend is tested without interception. */
 import { expect, test } from '@playwright/test'
 import type { components } from '../../src/v3/contracts'
 import { makeTurn, routeAmapStub, routeTurn } from './helpers'
@@ -71,7 +71,23 @@ test('unavailable map config degrades explicitly and keeps structured cards', as
   await expect(page.getByTestId('map-unconfigured')).toBeVisible()
 })
 
-test('missing map endpoint (real S2 backend) also degrades explicitly', async ({ page }) => {
+test('missing map endpoint (explicit legacy 404 stand-in) also degrades explicitly', async ({ page }) => {
+  await page.route('**/api/v3/map/config', route =>
+    route.fulfill({ status: 404, json: { detail: 'Not Found' } }))
+
   await page.goto('/')
   await expect(page.getByTestId('map-unconfigured')).toHaveText(/地图配置接口未部署/)
+})
+
+test('integrated dev backend returns unavailable map configuration and degrades explicitly', async ({ page }) => {
+  const configResponse = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/api/v3/map/config' && response.request().method() === 'GET')
+  await page.goto('/')
+  const response = await configResponse
+  expect(response.status()).toBe(200)
+  expect(await response.json()).toMatchObject({
+    status: 'unavailable', provider: 'amap', js_key: null, security_service_url: null,
+  })
+  await expect(page.getByTestId('map-unconfigured')).toHaveText(/服务端地图不可用/)
+  await expect(page.getByTestId('map-unconfigured')).toHaveText(/路线与地点仍以卡片展示/)
 })
