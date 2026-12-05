@@ -76,8 +76,9 @@ def test_cross_domain_dependencies_negation_and_independent_steps(settings):
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("thinking", ["disabled", "enabled"])
 def test_catalog_expansion_records_each_actual_transport_attempt_and_executes_once(
-    settings, monkeypatch, extension_tools,
+    settings, monkeypatch, extension_tools, thinking,
 ):
     requests = []
     invoked = []
@@ -88,6 +89,8 @@ def test_catalog_expansion_records_each_actual_transport_attempt_and_executes_on
 
     def transport(request):
         sent = json.loads(request.content)
+        assert sent["thinking"] == {"type": thinking}
+        assert request.extensions["timeout"]["read"] == 1.25
         requests.append(sent["messages"])
         tools = {tool["name"] for tool in json.loads(sent["messages"][-1]["content"])["tools"]}
         assert "weather_lookup" in tools
@@ -101,13 +104,15 @@ def test_catalog_expansion_records_each_actual_transport_attempt_and_executes_on
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client(transport=httpx.MockTransport(transport), **kw))
     extension_tools.append(Tool("manual_search", Domain.MANUAL, "Manual search", Wire, run_manual))
     runtime = create_runtime(replace(settings, mode=Mode.CONTEST, deepseek_model="fixture",
+                                      timeout_s=1.25, deepseek_thinking=thinking == "enabled",
                                       deepseek_key=SecretStr("local-transport-placeholder")))
     result = asyncio.run(runtime.turn(TurnRequest(query="下雨时该怎么处理玻璃起雾")))
     assert invoked == [result.turn_id]
     assert result.usage.model_dump() == {"input_tokens": 300, "output_tokens": 40, "llm_calls": 2, "model_attempts": 2}
-    evidence = json.loads(settings.ledger_path.read_text())["model_attempts"]
+    evidence = json.loads(settings.ledger_path.read_text(encoding="utf-8"))["model_attempts"]
     assert [entry["status"] for entry in evidence] == ["catalog_expansion", "succeeded"]
     assert [entry["messages"] for entry in evidence] == requests
+    assert [entry["thinking"] for entry in evidence] == [{"type": thinking}] * 2
     assert [entry["usage"]["prompt_cache_hit_tokens"] for entry in evidence] == [30, 30]
 
 

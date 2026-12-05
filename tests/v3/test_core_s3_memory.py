@@ -55,7 +55,7 @@ def test_recall_after_thirty_turns_keeps_speaker_values_and_verified_place(setti
         assert relative.operations[0].before.temperature_c == 24
 
     asyncio.run(scenario())
-    ledger = [json.loads(line) for line in settings.ledger_path.read_text().splitlines()]
+    ledger = [json.loads(line) for line in settings.ledger_path.read_text(encoding="utf-8").splitlines()]
     outbound = [attempt for row in ledger for attempt in row["model_attempts"]]
     payloads = [json.loads(attempt["messages"][-1]["content"]) for attempt in outbound]
     assert len(ledger) == 40

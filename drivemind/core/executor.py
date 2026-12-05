@@ -3,6 +3,7 @@
 import asyncio
 from uuid import UUID
 
+import httpx
 from pydantic import ValidationError
 
 from drivemind.contracts import Fault, Outcome, Plan, ToolResult, ViewEntry
@@ -56,7 +57,7 @@ class Executor:
             async with asyncio.timeout(self.timeout_s):
                 result = ToolResult.model_validate(await tool.run(context, parameters))
             context.commit()
-        except TimeoutError:
+        except (TimeoutError, httpx.TimeoutException):
             return Outcome(**values, status="failed", invoked=True, code="tool_timeout")
         except ToolFailure as exc:
             return Outcome(**values, status="failed", invoked=True, code=str(exc))

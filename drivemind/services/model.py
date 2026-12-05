@@ -41,6 +41,7 @@ class Attempt:
     injected: bool = False
     status: str = "pending"
     usage: dict | None = field(default=None)
+    thinking: dict[str, str] | None = None
 
 
 class ModelFailure(Exception):
@@ -76,11 +77,12 @@ class DeepSeekPlanner:
         if not key or not self.model:
             raise ModelFailure("model_not_configured")
         async with httpx.AsyncClient(timeout=self.settings.timeout_s) as client:
+            attempt.thinking = {"type": "enabled" if self.settings.deepseek_thinking else "disabled"}
             attempt.outbound = True
             response = await client.post(
                 "https://api.deepseek.com/chat/completions", headers={"Authorization": f"Bearer {key}"},
                 json={"model": self.model, "messages": messages, "response_format": {"type": "json_object"},
-                      "max_tokens": 750, "temperature": 0},
+                      "max_tokens": 750, "temperature": 0, "thinking": attempt.thinking},
             )
         try:
             data = response.json(parse_constant=reject_constant)

@@ -1,7 +1,9 @@
 """Application settings. Secrets are read only by server adapters."""
 
 import os
+import ssl
 from dataclasses import dataclass
+from math import isfinite
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -10,6 +12,9 @@ from pydantic import SecretStr
 from .contracts import Mode
 
 ROOT = Path(__file__).resolve().parent.parent
+PRODUCT_MODE = Mode.LIVE
+PRODUCT_CATALOG = "all10"
+MODE_TIMEOUTS = {Mode.LIVE: 60.0, Mode.DEV: 8.0, Mode.CONTEST: 8.0}
 
 
 def secret(name: str) -> SecretStr:
@@ -30,16 +35,40 @@ class Settings:
     asr_model: str = ""
     tts_model: str = ""
     tts_voice: str = ""
-    timeout_s: float = 8.0
+    timeout_s: float | None = None
+    deepseek_thinking: bool = False
+
+    def __post_init__(self) -> None:
+        timeout = MODE_TIMEOUTS[self.mode] if self.timeout_s is None else self.timeout_s
+        if not isfinite(timeout) or timeout <= 0:
+            raise ValueError("The mode timeout must be a finite positive number of seconds.")
+        object.__setattr__(self, "timeout_s", timeout)
 
     @classmethod
-    def from_env(cls, mode: Mode | None = None):
+    def from_env(cls, mode: Mode | None = None) -> "Settings":
+        """Load product defaults, honoring explicit process or .env overrides."""
         load_dotenv(ROOT / ".env")
-        catalog = os.getenv("DRIVEMIND_CATALOG", "base3")
+        catalog = os.getenv("DRIVEMIND_CATALOG", PRODUCT_CATALOG)
         if catalog not in {"base3", "all10"}:
             raise ValueError("DRIVEMIND_CATALOG must be base3 or all10.")
+        mode = mode if mode is not None else Mode(os.getenv("DRIVEMIND_MODE", PRODUCT_MODE.value))
+        timeout_var = f"DRIVEMIND_{mode.value.upper()}_TIMEOUT_S"
+        try:
+            timeout = float(os.getenv(timeout_var, str(MODE_TIMEOUTS[mode])))
+        except ValueError:
+            raise ValueError(f"{timeout_var} must be a number of seconds.") from None
+        thinking = os.getenv("DEEPSEEK_THINKING", "disabled").strip().lower()
+        if thinking not in {"enabled", "disabled"}:
+            raise ValueError("DEEPSEEK_THINKING must be enabled or disabled.")
+        if ca_file := os.getenv("SSL_CERT_FILE"):
+            # HTTPX and OpenSSL-backed WebSockets read the same environment
+            # setting. Validate the bundle before starting any provider calls.
+            try:
+                ssl.create_default_context(cafile=ca_file)
+            except (OSError, ValueError):
+                raise ValueError("SSL_CERT_FILE must point to a readable PEM CA bundle.") from None
         return cls(
-            mode=mode if mode is not None else Mode(os.getenv("DRIVEMIND_MODE", "dev")),
+            mode=mode,
             catalog=catalog,
             ledger_path=Path(os.getenv("DRIVEMIND_LEDGER", str(cls.ledger_path))),
             deepseek_model=os.getenv("DEEPSEEK_MODEL", "").strip(),
@@ -51,6 +80,8 @@ class Settings:
             asr_model=os.getenv("DASHSCOPE_ASR_MODEL", "").strip(),
             tts_model=os.getenv("DASHSCOPE_TTS_MODEL", "").strip(),
             tts_voice=os.getenv("DASHSCOPE_TTS_VOICE", "").strip(),
+            timeout_s=timeout,
+            deepseek_thinking=thinking == "enabled",
         )
 
     def redactions(self) -> tuple[str, ...]:
