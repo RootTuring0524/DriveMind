@@ -19,3 +19,25 @@
 ## 工具路由
 
 沿用 `Tool(name, domain, description, parameters, run)`。DSH 注册到既有域即可。跨域请求合并相关域的 schema，未知请求发全量，模型引用了已注册但本次未展示的工具时先扩大到全量并重新规划，执行器只执行最终计划一次。UI 指代保持 `TurnRequest.ui`、`ToolContext.ui_target` 和结构化业务条目接口。
+
+## 代码与验证
+
+代码提交 `cbc7589dbb8fd56b42f19dfa160c5cc6d7450bb4`。工作分支 `feature/v3-core`，PR 目标 `rebuild/v3`。本轮沿用冻结基线的工具注册、会话锁、分句规则、确定性执行器与 JSONL 账本。既有上游分句与安全判断来源及许可证未变。新增核心代码和测试由 Codex 编写并运行，负责人对公共接口决策已审批，代码人工审核待 PR。
+
+| 复现命令或检查 | 本轮结果 |
+| --- | --- |
+| `.venv/bin/python -m pytest -q` | 241 通过，包含基线 32 项 V3 和新增 20 项独立 S3 用例。Starlette TestClient 有一条既有弃用警告。 |
+| `.venv/bin/python scripts/generate-v3-contract.py --check` | 通过。地图与语音 OpenAPI 和生成 TypeScript 一致。 |
+| `DRIVEMIND_MODE=dev DRIVEMIND_LEDGER=/tmp/drivemind-s3-product.jsonl DRIVEMIND_PORT=8873 sh scripts/start-v3.sh --install` | 哈希锁安装、前端类型检查、Vite 构建、回环 HTTP 与座舱首页均通过。配置缺失时地图返回 unavailable，TTS 返回 503。 |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium npm --prefix frontend run test:e2e` | 1 通过。Chromium 调用产品 API 执行快路径车控与天气条件步骤。 |
+| `.venv/bin/python -m drivemind.evaluate --mode dev --ledger /tmp/drivemind-s3-eval-ledger.jsonl` | 正常批退出 0，跨域执行并验证音量 36→30→36。注入批退出 1，天气失败时除湿跳过、独立音量步骤实际执行，另两行分别报告模型超时和报错。 |
+| 上述产品 HTTP 服务的 10 次顺序请求 | 全走快路径，包含相对温度、音量、通风和除湿、撤销及重做。实际产品 `latency_ms` 平均 0.349 ms，最大 0.900 ms，均为单机运行时计时。10 个匹配 turn_id 的账本条目均无模型尝试，input/output token 为零。这是本地验证数据。 |
+| 30 轮后再执行 10 次回归检查 | 测试覆盖按说话人归属召回、已提交前后值、天气地点指代和共享状态上的相对调整。每次规划最多注入 3 条近期及 3 条召回记录。会话内存保留 128 条，操作和撤销记录各保留 100 条。 |
+
+CLI 输入样例与 HTTP 故障范围详见 `tests/v3/test_core_s3_*.py`。服务端模型账本按实际发出的 HTTP 尝试汇总供应商返回值。替身测试验证两次尝试汇总、缓存命中量单列、错误响应中已报告 usage 的保留及缺失值为 null。替身返回的 token 只用于校验汇总；本轮没有真实供应商 token 样本。
+
+## 交接与剩余验证
+
+- 下一步联调以本文件前半部分的地图、语音与现有 Registry 为合同。云语音业务适配器由 DSH 接入，高德地图和录音由 ZCode 接入。代理经过本地 HTTP 替身验证，真实 SDK 的请求路径和播放器行为待供应商环境验证。当前云环境没有已配置的 DeepSeek、高德、百炼变量，真实服务调用 0 次，本轮真实服务调用费用 0 元。
+- 动态路由复用域元数据和界面来源。没有引入向量检索、二次独立运行时、平行 HTTP 契约或语音供应商实现。按需加载的 3→10 真实 token 差值、官方 A1 稳态及 T/T0/T2、真实长轮次模型表现仍待有授权的环境和 DSH 评测批提供原始证据。歌手切换及嗓子干触发餐饮可由模型基于接入后的业务工具规划，核心分支只具备基础音乐播放/暂停和扩展入口。
+- S3-C01 至 S3-C05 均已由负责人选择。待负责人审核本 PR 和两个兄弟分支后安排集成；真实地图、百炼格式与 Windows 实机未验收。
