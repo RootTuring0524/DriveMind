@@ -16,7 +16,7 @@ from evaluation_adapter.adapter import evaluate_turn
 from evaluation_adapter.runner import ScriptedPlanner, registry_tool_names
 
 BASE_TOOLS = {
-    "temperature_set", "volume_set", "volume_adjust", "climate_mode", "vehicle_status",
+    "temperature_set", "volume_set", "volume_adjust", "climate_mode", "vehicle_status", "vehicle_recovery",
     "weather_lookup", "music_playback", "music_search",
 }
 EXTENSION_TOOLS = {
