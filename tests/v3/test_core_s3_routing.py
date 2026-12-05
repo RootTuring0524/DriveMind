@@ -11,6 +11,7 @@ from drivemind.assembly import create_runtime
 from drivemind.config import Settings
 from drivemind.contracts import Domain, Fault, Mode, Plan, ToolResult, TurnRequest, ViewReference, Wire
 from drivemind.core.registry import Tool
+from drivemind.services import extension_domains
 from drivemind.services.model import MockPlanner
 
 
@@ -19,14 +20,29 @@ def settings(tmp_path):
     return Settings(ledger_path=tmp_path / "s3-ledger.jsonl", catalog="all10")
 
 
+@pytest.fixture
+def extension_tools(monkeypatch):
+    """Supply only the extension tools required by the test during assembly."""
+    tools = []
+
+    def register(registry, settings):
+        for tool in tools:
+            registry.register(tool)
+
+    monkeypatch.setattr(extension_domains, "register_tools", register)
+    return tools
+
+
 async def fixture_result(context, params):
     return ToolResult(source="mock", title="测试", text="测试数据")
 
 
-def test_dynamic_catalog_schema_is_lazy_and_keeps_cross_domain_order(settings, monkeypatch):
+def test_dynamic_catalog_schema_is_lazy_and_keeps_cross_domain_order(settings, monkeypatch, extension_tools):
+    extension_tools.extend((
+        Tool("manual_search", Domain.MANUAL, "Manual search", Wire, fixture_result),
+        Tool("cinema_search", Domain.CINEMA, "Cinema", Wire, fixture_result),
+    ))
     runtime = create_runtime(settings)
-    runtime.registry.register(Tool("manual_search", Domain.MANUAL, "Manual search", Wire, fixture_result))
-    runtime.registry.register(Tool("cinema_search", Domain.CINEMA, "Cinema", Wire, fixture_result))
     generated = []
     original = Tool.schema
 
@@ -60,7 +76,9 @@ def test_cross_domain_dependencies_negation_and_independent_steps(settings):
     asyncio.run(scenario())
 
 
-def test_catalog_expansion_records_each_actual_transport_attempt_and_executes_once(settings, monkeypatch):
+def test_catalog_expansion_records_each_actual_transport_attempt_and_executes_once(
+    settings, monkeypatch, extension_tools,
+):
     requests = []
     invoked = []
 
@@ -81,9 +99,9 @@ def test_catalog_expansion_records_each_actual_transport_attempt_and_executes_on
 
     client = httpx.AsyncClient
     monkeypatch.setattr(httpx, "AsyncClient", lambda **kw: client(transport=httpx.MockTransport(transport), **kw))
+    extension_tools.append(Tool("manual_search", Domain.MANUAL, "Manual search", Wire, run_manual))
     runtime = create_runtime(replace(settings, mode=Mode.CONTEST, deepseek_model="fixture",
                                       deepseek_key=SecretStr("local-transport-placeholder")))
-    runtime.registry.register(Tool("manual_search", Domain.MANUAL, "Manual search", Wire, run_manual))
     result = asyncio.run(runtime.turn(TurnRequest(query="下雨时该怎么处理玻璃起雾")))
     assert invoked == [result.turn_id]
     assert result.usage.model_dump() == {"input_tokens": 300, "output_tokens": 40, "llm_calls": 2, "model_attempts": 2}
@@ -122,7 +140,7 @@ def test_reported_usage_survives_provider_error_and_invalid_numeric_plan(setting
     asyncio.run(scenario())
 
 
-def test_verified_view_target_filters_schema_and_is_passed_to_business_tool(settings):
+def test_verified_view_target_filters_schema_and_is_passed_to_business_tool(settings, extension_tools):
     context_targets = []
 
     class Planner(MockPlanner):
@@ -148,9 +166,11 @@ def test_verified_view_target_filters_schema_and_is_passed_to_business_tool(sett
         context_targets.append(context.ui_target.id)
         return ToolResult(source="cache", title="停车", text="打开了地点详情", degraded=True)
 
+    extension_tools.extend((
+        Tool("parking_search", Domain.PARKING, "Parking", Wire, search),
+        Tool("parking_details", Domain.PARKING, "Details", Wire, detail),
+    ))
     runtime = create_runtime(settings, planner=Planner())
-    runtime.registry.register(Tool("parking_search", Domain.PARKING, "Parking", Wire, search))
-    runtime.registry.register(Tool("parking_details", Domain.PARKING, "Details", Wire, detail))
 
     async def scenario():
         listed = await runtime.turn(TurnRequest(query="附近的停车位"))
