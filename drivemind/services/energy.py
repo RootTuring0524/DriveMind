@@ -1,11 +1,12 @@
-"""Charging domain tools (DSH S3).
+"""Energy domain tools (DSH S3/S4): charging stations and fuel stations.
 
 Live mode uses AMap POI search with the server-side Web key and only exposes
-fields the provider really returned (never invented charger availability).
-Development and contest modes answer from the self-authored ``energy.json``
-fixture and are labelled ``source="mock"``. Details are rendered from an
+fields the provider really returned (never invented charger availability, fuel
+price or queue state). Development and contest modes answer from the
+self-authored ``energy.json`` / ``fuel.json`` fixtures and are labelled
+``source="mock"``; they never use the network. Details are rendered from an
 already-verified UI target; a bare station ID is only resolvable against the
-local fixture. No tool mutates the simulated vehicle.
+local fixture. No tool mutates the simulated vehicle or performs a purchase.
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from .common import (
 from .fixtures import fixture_items, normalize_city
 
 PROVIDER = "fixture-energy"
+FUEL_PROVIDER = "fixture-fuel"
 DOMAIN = Domain.ENERGY.value
 FIXTURE_FIELDS = ("id", "label", "address", "tags")
 PROVENANCE = {"mock": "模拟数据", "real": "高德地图实时数据", "cache": "缓存数据", "simulator": "模拟器数据"}
@@ -63,6 +65,17 @@ class EnergyQuery(Wire):
 
 
 class EnergyDetail(Wire):
+    station_id: str | None = Field(default=None, min_length=1, max_length=64)
+
+
+class FuelQuery(Wire):
+    city: str | None = Field(default=None, min_length=1, max_length=30)
+    near: str | None = Field(default=None, min_length=1, max_length=40)
+    sort_by: Literal["distance", "price", "rating"] | None = None
+    limit: int = Field(default=5, ge=1, le=10, strict=True)
+
+
+class FuelDetail(Wire):
     station_id: str | None = Field(default=None, min_length=1, max_length=64)
 
 
@@ -272,14 +285,201 @@ async def _energy_station_detail(context: ToolContext, args: EnergyDetail,
     return result(source=item.source, title=f"{item.label}详情", text=text)
 
 
+# ---------------------------------------------------------------- fuel stations
+
+FUEL_NOTE = "高德未返回实时油价与枪位状态，均按未知处理。"
+FUEL_DETAIL_LABELS = {
+    "city": "城市",
+    "distance_m": "距离",
+    "price_cny": "92号汽油参考价",
+    "rating": "评分",
+    "fuel_types": "油品种类",
+    "hours": "营业时间",
+    "tags": "标签",
+    "typecode": "类型编码",
+}
+
+
+def _fuel_rows() -> tuple[dict, ...]:
+    return fixture_items("fuel")
+
+
+def _fuel_fixture_attributes(row: dict) -> dict[str, object]:
+    return {
+        "category": "fuel",
+        "city": row.get("city"),
+        "distance_m": row.get("distance_m"),
+        "price_cny": row.get("price_cny"),
+        "rating": row.get("rating"),
+        "fuel_types": _joiner(row.get("fuel_types")),
+        "hours": row.get("hours"),
+        "tags": _joiner(row.get("tags")),
+    }
+
+
+def _fuel_item(row: dict) -> PlaceItem:
+    return place_item(
+        item_id=stable_id(row["id"]),
+        label=str(row["label"]),
+        source="mock",
+        provider=FUEL_PROVIDER,
+        domain=DOMAIN,
+        longitude=float(row["longitude"]),
+        latitude=float(row["latitude"]),
+        address=str(row.get("address") or "") or None,
+        attributes=_fuel_fixture_attributes(row),
+    )
+
+
+def _amap_fuel_attributes(poi: Poi) -> dict[str, object]:
+    """Only fields AMap really returned; category is our own query classification."""
+    attributes: dict[str, object] = {"category": "fuel"}
+    if poi.distance_m is not None:
+        attributes["distance_m"] = poi.distance_m
+    if poi.rating is not None:
+        attributes["rating"] = poi.rating
+    if poi.typecode:
+        attributes["typecode"] = poi.typecode
+    return attributes
+
+
+def _amap_fuel_item(poi: Poi) -> PlaceItem:
+    return place_item(
+        item_id=stable_id("amap", poi.id),
+        label=poi.name,
+        source="real",
+        provider="amap",
+        domain=DOMAIN,
+        longitude=poi.location.longitude,
+        latitude=poi.location.latitude,
+        crs=poi.location.crs,
+        address=poi.address,
+        attributes=_amap_fuel_attributes(poi),
+    )
+
+
+def _fuel_line(item: PlaceItem) -> str:
+    parts: list[str] = []
+    distance = item.attributes.get("distance_m")
+    if type(distance) in (int, float):
+        parts.append(fmt_distance(int(distance)))
+    price = item.attributes.get("price_cny")
+    if type(price) in (int, float):
+        parts.append(f"92号约{_fmt_number(price)}元/升")
+    fuel_types = item.attributes.get("fuel_types")
+    if isinstance(fuel_types, str) and fuel_types:
+        parts.append(fuel_types)
+    return f"{item.label}（{'，'.join(parts)}）" if parts else item.label
+
+
+def _fuel_summary(items: list[PlaceItem], *, source: str, degraded: bool = False,
+                  detail: str | None = None, notes: str = "") -> ToolResult:
+    if not items:
+        noun = "模拟加油站" if source == "mock" else "加油站"
+        return empty_result(source=source, title="加油站", text=f"未找到符合条件的{noun}。",
+                            degraded=degraded, detail=detail)
+    noun = "模拟加油站" if source == "mock" else "加油站（高德地图实时数据）"
+    text = "、".join(_fuel_line(item) for item in items)
+    suffix = notes or ("" if source == "mock" else FUEL_NOTE)
+    return result(source=source, title="加油站", text=f"找到 {len(items)} 个{noun}：{text}。{suffix}",
+                  items=items, degraded=degraded, detail=detail)
+
+
+def _mock_fuel(args: FuelQuery, reason: str | None) -> ToolResult:
+    city = normalize_city(args.city) if args.city else None
+    near = args.near.strip() if args.near else None
+    selected: list[PlaceItem] = []
+    for row in _fuel_rows():
+        if city is not None and normalize_city(str(row.get("city", ""))) != city:
+            continue
+        if near is not None and not _matches(row, near):
+            continue
+        selected.append(_fuel_item(row))
+    ordered = sorted_items(selected, args.sort_by)
+    shown = limited(ordered, args.limit)
+    return _fuel_summary(shown, source="mock", degraded=reason is not None, detail=reason)
+
+
+async def _energy_fuel_search(settings: Settings, amap: Amap, args: FuelQuery) -> ToolResult:
+    async def real() -> ToolResult:
+        keywords = f"加油站 {args.near}" if args.near else "加油站"
+        try:
+            pois = await amap.text_search(keywords, city=args.city, limit=10)
+        except ToolFailure as exc:
+            if str(exc) != "amap_no_results":
+                raise
+            return empty_result(source="real", title="加油站", text="高德地图未找到符合条件的加油站。")
+        items = [_amap_fuel_item(poi) for poi in pois]
+        ordered = sorted_items(items, args.sort_by)
+        shown = limited(ordered, args.limit)
+        return _fuel_summary(shown, source="real")
+
+    return await with_amap(settings, amap, real, lambda reason: _mock_fuel(args, reason))
+
+
+def _fuel_detail_text(label: str, attributes: dict, address: str | None, provider: str,
+                      source: Source) -> str:
+    parts: list[str] = []
+    if address:
+        parts.append(f"地址：{address}")
+    for key, value in attributes.items():
+        if key in {ATTRIBUTE_DOMAIN, "category", "address"} or value is None:
+            continue
+        if key == "distance_m":
+            rendered = fmt_distance(int(value))  # type: ignore[arg-type]
+        elif key == "price_cny":
+            rendered = f"92号约{_fmt_number(value)}元/升"
+        elif key == "rating":
+            rendered = f"{_fmt_number(value)}分"
+        else:
+            rendered = str(value)
+        parts.append(f"{FUEL_DETAIL_LABELS.get(key, key)}：{rendered}")
+    body = "；".join(parts) if parts else "暂无更多信息"
+    provenance = PROVENANCE.get(str(source), str(source))
+    suffix = "" if source == "mock" else FUEL_NOTE
+    return f"{label}详情：{body}。数据来源：{provenance}，提供方：{provider}。{suffix}"
+
+
+def _fixture_fuel_detail(row: dict) -> ToolResult:
+    label = str(row["label"])
+    text = _fuel_detail_text(label, _fuel_fixture_attributes(row),
+                             str(row.get("address") or "") or None, FUEL_PROVIDER, "mock")
+    return result(source="mock", title=f"{label}详情", text=text)
+
+
+async def _fuel_detail(context: ToolContext, args: FuelDetail, settings: Settings) -> ToolResult:
+    if context.ui_target is not None:
+        item = require_target(context, domain=DOMAIN, kinds=("poi",))
+        if item.attributes.get("category") != "fuel":
+            raise ToolFailure("ui_target_invalid")
+        address = item.address if isinstance(item, PlaceItem) else None
+        text = _fuel_detail_text(item.label, item.attributes, address, item.provider, item.source)
+        return result(source=item.source, title=f"{item.label}详情", text=text)
+    if settings.mode == Mode.LIVE:
+        raise ToolFailure("ui_target_missing")
+    if args.station_id is None:
+        raise ToolFailure("ui_target_missing")
+    row = next((row for row in _fuel_rows() if str(row.get("id")) == args.station_id), None)
+    if row is None:
+        raise ToolFailure("station_not_found")
+    return _fixture_fuel_detail(row)
+
+
 def register(registry: Registry, settings: Settings, amap: Amap) -> None:
-    """Register the charging search and station detail tools."""
+    """Register the charging and fuel station search/detail tools."""
 
     async def charging(context: ToolContext, args: EnergyQuery) -> ToolResult:
         return await _energy_charging(settings, amap, args)
 
     async def detail(context: ToolContext, args: EnergyDetail) -> ToolResult:
         return await _energy_station_detail(context, args, settings)
+
+    async def fuel_search(context: ToolContext, args: FuelQuery) -> ToolResult:
+        del context  # read-only tool: no vehicle change is staged
+        return await _energy_fuel_search(settings, amap, args)
+
+    async def fuel_detail(context: ToolContext, args: FuelDetail) -> ToolResult:
+        return await _fuel_detail(context, args, settings)
 
     registry.register(Tool(
         "energy_charging", Domain.ENERGY,
@@ -293,3 +493,16 @@ def register(registry: Registry, settings: Settings, amap: Amap) -> None:
         "resolve a local station ID; live mode requires a verified interface target.",
         EnergyDetail, detail,
     ))
+    registry.register(Tool(
+        "energy_fuel_search", Domain.ENERGY,
+        "Find petrol/gas stations by city, nearby keyword, distance, fuel price or rating. Live "
+        "mode uses real AMap POI data and keeps unreturned fuel prices unknown; mock elsewhere.",
+        FuelQuery, fuel_search,
+    ))
+    registry.register(Tool(
+        "energy_fuel_detail", Domain.ENERGY,
+        "Show readable details for the interface-selected fuel station target. Mock mode may "
+        "resolve a local fuel station ID; live mode requires a verified interface target.",
+        FuelDetail, fuel_detail,
+    ))
+

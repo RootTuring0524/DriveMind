@@ -9,6 +9,9 @@ from drivemind.config import Settings
 from drivemind.contracts import Mode, ToolResult
 from drivemind.core.registry import ToolFailure
 
+from .amap import async_client
+from .common import tool_budget
+
 FIXTURES = {
     "上海": ("rain", "小雨", 19),
     "北京": ("clear", "晴", 16),
@@ -57,15 +60,16 @@ class Weather:
         if not self.settings.amap_web_key.get_secret_value():
             return fixture(city, "amap_not_configured")
         try:
-            # Reserve time within the executor deadline for an explicit fallback.
-            async with asyncio.timeout(self.settings.timeout_s * 0.8):
+            # Keep the labelled fallback inside the executor deadline; the
+            # internal budget scales with the configured live/dev/contest value.
+            async with asyncio.timeout(tool_budget(self.settings)):
                 return await self.lookup(city)
         except (TimeoutError, httpx.HTTPError, KeyError, IndexError, ValueError, TypeError, AttributeError, ToolFailure):
             return fixture(city, "amap_unavailable")
 
     async def lookup(self, city: str) -> ToolResult:
         key = self.settings.amap_web_key.get_secret_value()
-        async with httpx.AsyncClient(base_url="https://restapi.amap.com", timeout=self.settings.timeout_s) as client:
+        async with async_client(base_url="https://restapi.amap.com", timeout=self.settings.timeout_s) as client:
             geocode = await self._get(client, "/v3/geocode/geo", key=key, address=city)
             matches = tuple(item for item in geocode["geocodes"] if (
                 isinstance(item.get("city"), str) and item["city"].removesuffix("市") == city

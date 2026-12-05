@@ -21,12 +21,12 @@ A5（界面顺序/属性指代）由代码侧套件负责（`a5_ui.jsonl` + `run
 | 文件 | 行数 | 阶段分布 | 域覆盖（按期望工具） | 跨域行 | 条件/依赖行 | 纯 base3 行 | 副驾/语音输入行 |
 | --- | ---: | --- | --- | ---: | ---: | ---: | --- |
 | `m6_a1_30.jsonl` | 40 | warmup 5 / test 25 / probe 10 | 10/10 域（vehicle 14、weather 7、music 6、cinema 2、dining 2、navigation 2、energy 1、parking 1、trip 1、manual 1） | 6 | 3 | 21 | 3 / 2 |
-| `a2_50.jsonl` | 50 | test 50 | 10/10 域（vehicle 13、weather 11、music 8、navigation 5、cinema 4、energy 4、parking 4、trip 4、manual 3、dining 3），每域 ≥3 | 11 | 5 | 22 | 0 / 1 |
+| `a2_50.jsonl` | 50 | test 50 | 10/10 域（vehicle 13、weather 11、music 8、navigation 4、cinema 4、energy 5、parking 4、trip 4、manual 3、dining 3），每域 ≥3 | 11 | 5 | 22 | 0 / 1 |
 | `a2_fault.jsonl` | 10 | test 10 | 故障目标 6 个工具域 + 独立成功步骤覆盖 vehicle/weather/music | 0（按故障任务设计） | 1 | 5 | 0 / 1 |
 | `a3_fast.jsonl` | 20 | test 12 / probe 8 | 前 12 条快路径全部为车控/状态/恢复（vehicle 18）；探针 1 条天气+音乐多域（慢路径） | 1 | 0 | 20 | 0 / 0 |
 | `a4_group.jsonl` | 10 | test 10 | 3/3 base3 域（vehicle 9、music 4、weather 4） | 6（含 1 条三工具） | 2 | 10 | 0 / 0 |
 
-结构校验通过：每行可 `json.loads`、`load_cases` 全部通过、id 文件内唯一、query 1–1000 字符、expect 只含允许键；所有期望工具与 `fault.tool` 均在 catalog 内（base3 9 个 + 扩展 15 个工具名）。
+结构校验通过：每行可 `json.loads`、`load_cases` 全部通过、id 文件内唯一、query 1–1000 字符、expect 只含允许键；所有期望工具与 `fault.tool` 均在 catalog 内（base3 9 个 + 扩展 17 个工具名；S4 新增 live 餐饮与加油站不影响 base3 对照集）。
 
 ## 2. 统一 JSONL schema
 
@@ -89,6 +89,8 @@ A5（界面顺序/属性指代）由代码侧套件负责（`a5_ui.jsonl` + `run
 - 50 条独立会话，每条 `reset: true`。
 - 十域每域 ≥3 条；11 条跨域（≥2 工具）；5 条条件/依赖（如果/否则/查询成功后）；5 条含干扰工具（“查天气，别播放音乐”“打开除湿，不要查天气”等，只应选择相关域工具）；22 条只用 base3 域（车控/天气/音乐）便于对照。
 - 期望值只用代码可验证的确定性结果：车控后的 `vehicle` 精确值、条件成立/不成立后的工具序列、`sorted_by` 排序（按查询中明确的“按距离从近到远”语义）、`view_min_items` 条数下限；**不写需要真实高德/真实供应商的字段值**。
+- S4 起 live 模式具备真实餐饮 POI 与加油站工具：a2-13“附近按距离排序的加油站”允许
+  `energy_fuel_search` 或 `navigation_poi` 任一相关工具，仍以 `sorted_by: distance_m` 校验确定性排序。
 - 2 条拒答/澄清：`tools: []` + `status: ["clarify"]`（其中“把那个东西关掉”还期望 `error: "ui_context_invalid"`，为运行时的界面上下文缺失语义）。
 - 口径：工具选择正确率 = 完全满足 expectations 的用例数 / 被评估用例数（不计因工具未注册而跳过的用例）；官方“≥90% 满档”是官方要求，本自测不宣称达到，只报告内部数值。
 

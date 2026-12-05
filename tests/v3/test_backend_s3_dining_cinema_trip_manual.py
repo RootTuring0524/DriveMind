@@ -214,7 +214,7 @@ def test_dining_detail_prefers_ui_target_and_accepts_explicit_id(runtime):
 
     by_id = ok(run_tool(runtime, "dining_detail", {"restaurant_id": "dining-sh-003"}))
     assert items_of(by_id)[0].label == "江畔茶餐厅"
-    assert "营业时间" in by_id.text and "不涉及真实预订" in by_id.text
+    assert "营业时间" in by_id.text and "不提供真实预订或交易" in by_id.text
 
 
 def test_cinema_movies_orders_by_rating_and_filters_city(runtime):

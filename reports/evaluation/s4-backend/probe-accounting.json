@@ -1,0 +1,112 @@
+{
+  "generated_at": "2026-12-05T16:42:04.492875+00:00",
+  "directory": "reports\\evaluation\\s4-backend",
+  "historical_evidence_preserved": true,
+  "files": [
+    {
+      "file": "live-probe-attempt1-tls-error.json",
+      "deepseek_requests": 1,
+      "amap_requests": 7,
+      "tts_requests": 1,
+      "asr_requests": 1,
+      "deepseek_usage": {},
+      "deepseek_usage_status": "unknown_not_returned",
+      "deepseek_note": "DeepSeek usage was not returned (possible TLS failure or client timeout); a timed-out request may still be billed by the provider, so this is not a zero fee",
+      "tts_characters": 20,
+      "asr_billable_duration_s": null,
+      "asr_audio_seconds_sent": 2.54,
+      "asr_duration_status": "unknown_billable_duration_audio_duration_recorded",
+      "historical_estimated_cost_cny": 0.002,
+      "historical_estimate_complete": null,
+      "note": "historical evidence is kept exactly as recorded; an unknown Paraformer billing duration must not be read as a zero fee"
+    },
+    {
+      "file": "live-probe-attempt2-default-timeout.json",
+      "deepseek_requests": 1,
+      "amap_requests": 6,
+      "tts_requests": 1,
+      "asr_requests": 1,
+      "deepseek_usage": {},
+      "deepseek_usage_status": "unknown_not_returned",
+      "deepseek_note": "DeepSeek usage was not returned (possible TLS failure or client timeout); a timed-out request may still be billed by the provider, so this is not a zero fee",
+      "tts_characters": 20,
+      "asr_billable_duration_s": null,
+      "asr_audio_seconds_sent": 2.54,
+      "asr_duration_status": "unknown_billable_duration_audio_duration_recorded",
+      "historical_estimated_cost_cny": 0.002,
+      "historical_estimate_complete": null,
+      "note": "historical evidence is kept exactly as recorded; an unknown Paraformer billing duration must not be read as a zero fee"
+    },
+    {
+      "file": "live-probe-attempt3-partial.json",
+      "deepseek_requests": 1,
+      "amap_requests": 8,
+      "tts_requests": 1,
+      "asr_requests": 1,
+      "deepseek_usage": {
+        "prompt_tokens": 546,
+        "completion_tokens": 39,
+        "total_tokens": 585
+      },
+      "deepseek_usage_status": "known",
+      "deepseek_note": null,
+      "tts_characters": 20,
+      "asr_billable_duration_s": null,
+      "asr_audio_seconds_sent": 2.54,
+      "asr_duration_status": "unknown_billable_duration_audio_duration_recorded",
+      "historical_estimated_cost_cny": 0.003558,
+      "historical_estimate_complete": null,
+      "note": "historical evidence is kept exactly as recorded; an unknown Paraformer billing duration must not be read as a zero fee"
+    },
+    {
+      "file": "live-probe-attempt4-route-tool-timeout.json",
+      "deepseek_requests": 1,
+      "amap_requests": 8,
+      "tts_requests": 1,
+      "asr_requests": 1,
+      "deepseek_usage": {
+        "prompt_tokens": 546,
+        "completion_tokens": 39,
+        "total_tokens": 585
+      },
+      "deepseek_usage_status": "known",
+      "deepseek_note": null,
+      "tts_characters": 20,
+      "asr_billable_duration_s": null,
+      "asr_audio_seconds_sent": 2.54,
+      "asr_duration_status": "unknown_billable_duration_audio_duration_recorded",
+      "historical_estimated_cost_cny": 0.003558,
+      "historical_estimate_complete": null,
+      "note": "historical evidence is kept exactly as recorded; an unknown Paraformer billing duration must not be read as a zero fee"
+    },
+    {
+      "file": "live-probe.json",
+      "deepseek_requests": 1,
+      "amap_requests": 8,
+      "tts_requests": 1,
+      "asr_requests": 1,
+      "deepseek_usage": {
+        "prompt_tokens": 546,
+        "completion_tokens": 46,
+        "total_tokens": 592
+      },
+      "deepseek_usage_status": "known",
+      "deepseek_note": null,
+      "tts_characters": 20,
+      "asr_billable_duration_s": null,
+      "asr_audio_seconds_sent": 2.54,
+      "asr_duration_status": "unknown_billable_duration_audio_duration_recorded",
+      "historical_estimated_cost_cny": 0.003621,
+      "historical_estimate_complete": null,
+      "note": "historical evidence is kept exactly as recorded; an unknown Paraformer billing duration must not be read as a zero fee"
+    }
+  ],
+  "accounting_notes": [
+    "provider usage that was not returned stays unknown (null), never zero",
+    "a client-side timeout does not prove the provider did not bill the request; console verification is required",
+    "Paraformer cost estimate: provider billable duration if known, otherwise the recorded audio duration multiplied by the official list price, clearly labelled as an estimate",
+    "free-quota assumptions (Paraformer CN-Beijing monthly 36,000 s; AMap free daily quota) are assumptions, not verified bills",
+    "actual invoices require the provider console; no automatic top-up or extra paid calls"
+  ],
+  "actual_bill_status": "pending_console_verification"
+}

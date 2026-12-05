@@ -13,6 +13,7 @@ import re
 from collections.abc import Iterable, Sequence
 from typing import Literal
 
+from drivemind.config import Settings
 from drivemind.contracts import (
     BusinessData,
     BusinessItem,
@@ -34,8 +35,27 @@ SORT_ATTRIBUTES = {"distance": "distance_m", "price": "price_cny", "rating": "ra
 MAX_ITEMS = 20
 GCJ02 = "gcj02"
 ATTRIBUTE_DOMAIN = "domain"
+#: Fraction of the shared execution deadline used inside one provider tool call;
+#: the remainder is reserved for an explicit failure reply or labelled mock fallback.
+TOOL_BUDGET_RATIO = 0.8
 _SLUG = re.compile(r"[^a-zA-Z0-9_-]+")
 _NUMERIC = re.compile(r"-?\d+(?:\.\d+)?")
+
+
+def tool_budget(settings: Settings, ratio: float = TOOL_BUDGET_RATIO) -> float:
+    """Wall-clock budget for one external provider call chain inside a tool.
+
+    The executor deadline (``Settings.timeout_s``) is the hard ceiling. Product
+    live mode is expected to be configurable at 60 s (dev stays 8 s, contest is
+    configured independently), so this helper scales with the configured value
+    and deliberately has **no fixed upper cap**: a hard cap would degrade real
+    calls while the surrounding deadline still had plenty of headroom. Keeping
+    ``TOOL_BUDGET_RATIO`` of the deadline leaves the remaining time for a clear
+    failure code or a labelled mock fallback within the same tool step.
+    """
+    if not 0 < ratio < 1:
+        raise ValueError("tool budget ratio must be between 0 and 1")
+    return max(0.5, settings.timeout_s * ratio)
 
 
 def stable_id(*parts: object) -> str:

@@ -1,0 +1,221 @@
+{
+  "generated_at": "2026-12-05T16:18:17.215654+00:00",
+  "internal_only": true,
+  "authorised_budget": {
+    "configured": {
+      "mode": "live",
+      "catalog": "all10",
+      "deepseek_model": "deepseek-flash",
+      "asr_model": "paraformer-realtime-v2",
+      "tts_model": "cosyvoice-v3-flash",
+      "tts_voice": "longxiaochun_v3",
+      "amap_web_key": "configured",
+      "dashscope_key": "configured",
+      "deepseek_key": "configured"
+    },
+    "estimate": {
+      "deepseek_cny": 0.0511,
+      "cosyvoice_cny": 0.03,
+      "paraformer_cny": 0.0144,
+      "amap_cny": 0.0,
+      "total_cny": 0.0955,
+      "assumptions": {
+        "deepseek_peak_input_cny_per_m": 2.22,
+        "deepseek_peak_output_cny_per_m": 8.88,
+        "cosyvoice_cny_per_character": 0.0001,
+        "paraformer_cny_per_second": 0.00024,
+        "amap_free_quota_assumed": true
+      }
+    },
+    "budget_cny": 1.0,
+    "shared_pool_note": "project-wide 20 CNY S4 probe pool; this probe uses only a small slice"
+  },
+  "environment": {
+    "ssl_cert_file_configured": true,
+    "probe_timeout_s": 45.0,
+    "note": "This Windows host uses a TLS-intercepting local proxy for foreign endpoints (e.g. api.deepseek.com). Live runs therefore need an exported system CA bundle via SSL_CERT_FILE / equivalent CA configuration; without it DeepSeek requests fail at TLS before any provider-side billing. This is an environment configuration item reported to the owner, not a code change. The probe uses an extended timeout to verify provider protocols; the product default 8 s runtime timeout currently degrades on this host (see the preserved attempt evidence) and is reported as an integration/config decision.",
+    "amap_ipv4_forced": true
+  },
+  "request_counts": {
+    "amap_http_requests": 8,
+    "amap_request_kinds": [
+      "geo",
+      "weatherInfo",
+      "geo",
+      "weatherInfo",
+      "text",
+      "text",
+      "text",
+      "driving"
+    ],
+    "deepseek_http_requests": 1,
+    "bailian_tts_requests": 1,
+    "bailian_asr_requests": 1
+  },
+  "steps": [
+    {
+      "step": "deepseek_planner_turn",
+      "ok": true,
+      "query": "查一下上海天气",
+      "path": "slow",
+      "status": "success",
+      "error": null,
+      "tools": [
+        "weather_lookup"
+      ],
+      "latency_ms": 30970.764,
+      "outbound_requests": 1,
+      "model_attempts": 1,
+      "models": [
+        "deepseek-flash"
+      ],
+      "usage": {
+        "prompt_tokens": 546,
+        "completion_tokens": 39,
+        "total_tokens": 585
+      },
+      "messages_evidence": true,
+      "reply": "上海天气：雾，20°C。"
+    },
+    {
+      "step": "amap_weather",
+      "tool": "weather_lookup",
+      "status": "succeeded",
+      "code": null,
+      "source": "real",
+      "degraded": false,
+      "detail": null,
+      "latency_ms": 16400.146,
+      "text": "雾，20°C"
+    },
+    {
+      "step": "amap_dining_poi",
+      "tool": "dining_search",
+      "status": "succeeded",
+      "code": null,
+      "source": "real",
+      "degraded": false,
+      "detail": null,
+      "latency_ms": 18179.16,
+      "text": "为你找到3家餐厅（高德地图实时数据）：呷哺呷哺·小火锅(黄浦迪美店)（人均约60元，评分4.1）、耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)（人均约85元，评分4.6）、肯德基(和平店)（人均约30元，评分4.4）。未由高德返回的字段按未知处理。",
+      "item_count": 3,
+      "item_kinds": [
+        "dining"
+      ],
+      "attribute_keys": [
+        "domain",
+        "price_cny",
+        "rating",
+        "typecode"
+      ]
+    },
+    {
+      "step": "amap_fuel_poi",
+      "tool": "energy_fuel_search",
+      "status": "succeeded",
+      "code": null,
+      "source": "real",
+      "degraded": false,
+      "detail": null,
+      "latency_ms": 19605.42,
+      "text": "找到 3 个加油站（高德地图实时数据）：中国石化第七加油站、中国石化晋元加油站、中国石化成都路加油站。高德未返回实时油价与枪位状态，均按未知处理。",
+      "item_count": 3,
+      "item_kinds": [
+        "poi"
+      ],
+      "attribute_keys": [
+        "category",
+        "domain",
+        "rating",
+        "typecode"
+      ]
+    },
+    {
+      "step": "amap_driving_route",
+      "tool": "navigation_route",
+      "status": "succeeded",
+      "code": null,
+      "source": "mock",
+      "degraded": true,
+      "detail": "amap_timeout",
+      "latency_ms": 33301.466,
+      "text": "模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，全程1米，预计1分钟。",
+      "item_count": 1,
+      "item_kinds": [
+        "route"
+      ],
+      "attribute_keys": [
+        "destination",
+        "destination_simulated",
+        "domain",
+        "origin_simulated"
+      ],
+      "route": {
+        "distance_m": 1,
+        "duration_s": 1,
+        "points": 2
+      }
+    },
+    {
+      "step": "bailian_speech",
+      "tts": {
+        "ok": true,
+        "text": "你好，请帮我打开空调。",
+        "audio_bytes": 81324,
+        "media_type": "audio/wav",
+        "usage": {
+          "model": "cosyvoice-v3-flash",
+          "task_id": "b3b9a608-f793-4d39-bf5b-965c84d99a1e",
+          "voice": "longxiaochun_v3",
+          "characters": 20,
+          "audio_bytes": 81324,
+          "container_normalized": true
+        },
+        "wav": {
+          "valid": true,
+          "rate": 16000,
+          "pcm_bytes": 81280
+        },
+        "latency_ms": 9682.423,
+        "estimated_cny": 0.002
+      },
+      "asr": {
+        "ok": true,
+        "transcript": "你好，请帮我打开空调。",
+        "usage": {
+          "model": "paraformer-realtime-v2",
+          "task_id": "7d0109c4-0d9b-401b-aeb0-c3e4303743ad",
+          "audio_seconds_sent": 2.54,
+          "billable_duration_s": null
+        },
+        "latency_ms": 6746.678,
+        "estimated_cny": 0.0
+      },
+      "ok": true
+    }
+  ],
+  "billing": {
+    "model": "pay-as-you-go list prices from official pages, verified 2026-12-05",
+    "deepseek_pricing_source": "https://api-docs.deepseek.com/quick_start/pricing",
+    "dashscope_pricing_source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+    "amap_free_quota_note": "AMap Web service calls stay inside the free daily quota assumption; verify on console",
+    "actual_bill_requires_provider_console": true
+  },
+  "totals": {
+    "llm_calls": 1,
+    "deepseek_cny": 0.001558,
+    "cosyvoice_cny": 0.002,
+    "paraformer_cny": 0.0,
+    "amap_cny": 0.0,
+    "estimated_cost_cny": 0.003558,
+    "authorised_probe_budget_cny": 1.0,
+    "within_budget": true,
+    "note": "estimated from provider usage fields and official list prices; the provider console is the bill of record"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "note": "official scoring thresholds are not published; this probe does not score"
+  }
+}
