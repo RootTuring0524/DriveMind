@@ -32,3 +32,4 @@ scripts/evaluate.py
 handover
 reports/evaluation/s5
 reports/evaluation/s4-backend
+reports/evaluation/final-correction/offline
