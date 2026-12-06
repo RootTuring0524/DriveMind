@@ -1,0 +1,11 @@
+LONG speech(131): 模拟餐厅，模拟结果，为你找到4家模拟餐厅：弄堂小馆（上海·本帮菜，人均78元，评分4.6）；巷尾面铺（上海·面食，人均3
+LONG speech(150): 加油站，模拟结果，找到 3 个模拟加油站：云杉路综合能源站（850米，92号约7.68元/升，92号汽油、95号汽油、0
+LONG speech(196): 模拟影片，模拟结果，共7部模拟影片：《夏日回声》（剧情，105分钟，评分8.9）；《山城夜话》（悬疑，122分钟，评分8
+LONG speech(133): 模拟音乐库，模拟结果，为你找到4首模拟歌曲：《清晨的第一班车》- 晨雾电台（民谣，3分38秒）；《山谷里的回声》- 林间
+contest turns=41 llm_calls_total=28 input_tokens=62741 output_tokens=879
+path: ui=11 fast=2 slow/other=28
+speech markdown/JSON violations: none
+outbound attempts=28 thinking all disabled: true
+
+contest turns: 41
+scanned: 2026-12-06, source: local ledger .drivemind/ledger.jsonl (not committed), fields: speech only

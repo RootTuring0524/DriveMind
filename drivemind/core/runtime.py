@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 from drivemind.config import Settings
 from drivemind.contracts import Domain, Fault, Mode, Outcome, Plan, ResultView, Step, TurnRequest, TurnResult, ViewEntry
-from drivemind.services.fixtures import DEFAULT_CITY
+from drivemind.services.fixtures import mock_current_city
 from drivemind.services.model import (
     Attempt, DeepSeekPlanner, MockPlanner, ModelFailure, Planner, model_messages, run_planner, usage,
 )
@@ -146,9 +146,9 @@ class Runtime:
         if context is not None and context.steps and context.message:
             reply = context.message + reply
             speech = speech_text(context.message + speech)
-        elif (self.settings.mode == Mode.CONTEST and DEFAULT_CITY not in query and CURRENT_PLACE.search(query)
-              and any(item.invoked and item.arguments.get("city") == DEFAULT_CITY for item in outcomes)):
-            note = f"模拟当前位置为{DEFAULT_CITY}。"
+        elif (self.settings.mode == Mode.CONTEST and mock_current_city() not in query and CURRENT_PLACE.search(query)
+              and any(item.invoked and item.arguments.get("city") == mock_current_city() for item in outcomes)):
+            note = f"模拟当前位置为{mock_current_city()}。"
             reply, speech = note + reply, speech_text(note + speech)
         if path == "ui" and target is not None:
             reply = f"已定位到{target.label}。"
@@ -195,8 +195,8 @@ class Runtime:
                 return Plan(message="当前工具目录未启用餐饮查询。")
             if self.settings.mode == Mode.CONTEST:
                 return Plan(steps=(Step(id="s1", tool="dining_search",
-                                        arguments={"city": DEFAULT_CITY, "sort_by": "distance"}),),
-                            message=f"按模拟当前位置（{DEFAULT_CITY}）查找。")
+                                        arguments={"city": mock_current_city(), "sort_by": "distance"}),),
+                            message=f"按模拟当前位置（{mock_current_city()}）查找。")
             return Plan(message="你在哪个城市或地标附近？我可以帮你找餐饮。")
         if noise := NOISE.fullmatch(text):
             if needs_write_confirmation(query, "volume_adjust"):
@@ -233,7 +233,7 @@ class Runtime:
             "vehicle": session.vehicle.model_dump(mode="json"), "ui": ui,
         }
         if self.settings.mode == Mode.CONTEST and (domains is None or domains & LOCATION_DOMAINS):
-            payload["current_location"] = {"city": DEFAULT_CITY, "source": "mock", "label": "模拟当前位置"}
+            payload["current_location"] = {"city": mock_current_city(), "source": "mock", "label": "模拟当前位置"}
         if self.settings.mode == Mode.DEV and target is None and WEATHER_FOLLOWUP.fullmatch(clean(query)):
             fact = previous_weather(session.recent, speaker)
             payload["weather_history_city"] = fact["city"] if fact is not None else None

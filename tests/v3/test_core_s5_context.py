@@ -7,7 +7,8 @@ from drivemind.assembly import create_runtime
 from drivemind.config import Settings
 from drivemind.contracts import Mode, Outcome, Plan, ToolResult, TurnRequest
 from drivemind.core.runtime import describe
-from drivemind.services.fixtures import DEFAULT_CITY
+from drivemind.services import fixtures
+from drivemind.services.fixtures import mock_current_city
 from drivemind.services.model import MockPlanner
 
 
@@ -62,8 +63,8 @@ def test_thirst_uses_only_contest_mock_city(tmp_path, query):
     async def scenario():
         contest = await make_runtime(tmp_path).turn(TurnRequest(query=query))
         assert [call.tool for call in contest.actual_calls] == ["dining_search"]
-        assert contest.actual_calls[0].arguments == {"city": DEFAULT_CITY, "sort_by": "distance"}
-        assert f"模拟当前位置（{DEFAULT_CITY}）" in contest.reply
+        assert contest.actual_calls[0].arguments == {"city": mock_current_city(), "sort_by": "distance"}
+        assert f"模拟当前位置（{mock_current_city()}）" in contest.reply
         assert contest.actual_calls[0].result.source == "mock"
         live = await make_runtime(tmp_path, Mode.LIVE).turn(TurnRequest(query=query))
         assert live.status == "clarify" and not live.actual_calls and "城市" in live.reply
@@ -71,12 +72,13 @@ def test_thirst_uses_only_contest_mock_city(tmp_path, query):
     asyncio.run(scenario())
 
 
-def test_mock_current_city_in_planning_context_never_reaches_live(tmp_path):
+def test_mock_current_city_in_planning_context_never_reaches_live(tmp_path, monkeypatch):
+    monkeypatch.setattr(fixtures, "CURRENT_CITY", "北京")
     async def scenario():
         for mode in (Mode.CONTEST, Mode.LIVE):
             planner = RecordingPlanner()
             await make_runtime(tmp_path, mode, planner).turn(TurnRequest(query="外面现在的天气如何"))
-            expected = {"city": DEFAULT_CITY, "source": "mock", "label": "模拟当前位置"}
+            expected = {"city": mock_current_city(), "source": "mock", "label": "模拟当前位置"}
             assert planner.payloads[0].get("current_location") == (expected if mode == Mode.CONTEST else None)
 
     asyncio.run(scenario())

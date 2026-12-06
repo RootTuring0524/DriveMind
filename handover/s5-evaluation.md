@@ -227,7 +227,7 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
   证明会返回结构化模拟加油站、显式 `模拟地标` 标注且来源 mock。**未重新调用真实 API**；
   baseline 中 a2-13 的真实失败证据保持不变，待最终集成 SHA 后按 §4.1 复测。
 
-### 9.2 D-014：contest 模拟当前位置与业务数据覆盖
+### 9.2 D-013：contest 模拟当前位置与业务数据覆盖
 
 - Mock 当前位置单一来源：`fixtures.CURRENT_CITY` / `mock_current_city()` /
   `resolve_query_city()`；本轮接口约定供 Codex 在需要时复用，**DSH 未改核心**
@@ -242,7 +242,7 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
   或记录模拟位置，请 import 该函数而不是另建常量；Core 真实定位路径不得使用。该约定写入
   本交接与 PR 说明，供集成评审确认。
 
-### 9.3 D-015：电影工具描述单一文件归属
+### 9.3 电影工具描述单一文件归属（独立专项）
 
 - 只改 `drivemind/services/cinema.py` 中 `cinema_movies` / `cinema_showtimes` 的描述：
   movies 用于“有哪些影片/影片资料”，showtimes 用于“影院场次/排片/时间”。
@@ -261,3 +261,5 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
   A4 两个 token 口径（有调用样本 1063.67 vs 配对含零调用 638.2）。
 - baseline 原始 `cases-*/ledger-*/budget-*` 与失败证据未改写；仅派生 summary/report 与分析
   文档更新；baseline 目录继续只读。
+
+总控集成补注：D-014 实为噪声语境下适度降音量，D-015 实为历史地点指代，均归核心；上述编号按负责人授权纠正。核心统一调用 mock_current_city()，电影工具业务描述与模型规划提示归属独立，保留两方改动。原始冻结证据未改。
