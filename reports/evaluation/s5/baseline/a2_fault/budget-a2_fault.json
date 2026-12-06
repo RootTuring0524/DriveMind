@@ -1,0 +1,116 @@
+{
+  "preflight_estimate": {
+    "cases": 10,
+    "attempts_per_case_upper": 2,
+    "calls_upper": 20,
+    "input_tokens_per_call_upper": 12000,
+    "output_tokens_per_call_upper": 750,
+    "cost_per_call_upper_cny": 0.0333,
+    "cost_upper_cny": 0.666,
+    "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+    "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+    "budget_snapshot_before": {
+      "cap_cny": 5.0,
+      "spent_cny": 0.24657762,
+      "reserved_cny": 0.0,
+      "remaining_cny": 4.75342238,
+      "requests": 76,
+      "max_requests": 400,
+      "calls": 76,
+      "unknown_usage_calls": 0,
+      "input_tokens": 99419,
+      "output_tokens": 2913,
+      "cache_hit_tokens": 19712,
+      "cache_miss_tokens": 79707,
+      "created_at": "2026-12-06T02:25:31.086169+00:00",
+      "updated_at": "2026-12-06T02:32:40.307236+00:00",
+      "suites": {
+        "m6_a1": {
+          "requests": 31,
+          "calls": 31,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.11988888,
+          "unknown_usage_calls": 0,
+          "input_tokens": 49344,
+          "output_tokens": 1165,
+          "cache_hit_tokens": 7936,
+          "cache_miss_tokens": 41408,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2": {
+          "requests": 45,
+          "calls": 45,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.12668874,
+          "unknown_usage_calls": 0,
+          "input_tokens": 50075,
+          "output_tokens": 1748,
+          "cache_hit_tokens": 11776,
+          "cache_miss_tokens": 38299,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    }
+  },
+  "snapshot_after": {
+    "cap_cny": 5.0,
+    "spent_cny": 0.26402016,
+    "reserved_cny": 0.0,
+    "remaining_cny": 4.73597984,
+    "requests": 82,
+    "max_requests": 400,
+    "calls": 82,
+    "unknown_usage_calls": 0,
+    "input_tokens": 106136,
+    "output_tokens": 3198,
+    "cache_hit_tokens": 21248,
+    "cache_miss_tokens": 84888,
+    "created_at": "2026-12-06T02:25:31.086169+00:00",
+    "updated_at": "2026-12-06T02:33:06.355473+00:00",
+    "suites": {
+      "m6_a1": {
+        "requests": 31,
+        "calls": 31,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.11988888,
+        "unknown_usage_calls": 0,
+        "input_tokens": 49344,
+        "output_tokens": 1165,
+        "cache_hit_tokens": 7936,
+        "cache_miss_tokens": 41408,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2": {
+        "requests": 45,
+        "calls": 45,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.12668874,
+        "unknown_usage_calls": 0,
+        "input_tokens": 50075,
+        "output_tokens": 1748,
+        "cache_hit_tokens": 11776,
+        "cache_miss_tokens": 38299,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2_fault": {
+        "requests": 6,
+        "calls": 6,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.01744254,
+        "unknown_usage_calls": 0,
+        "input_tokens": 6717,
+        "output_tokens": 285,
+        "cache_hit_tokens": 1536,
+        "cache_miss_tokens": 5181,
+        "budget_tripped": false,
+        "trip_reason": null
+      }
+    }
+  },
+  "trips": [],
+  "ledger": "reports\\evaluation\\s5\\budget-ledger-baseline.json"
+}

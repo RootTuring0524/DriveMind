@@ -1,0 +1,115 @@
+{
+  "generated_at": "2026-12-06T10:50:00+08:00",
+  "baseline_commit": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+  "purpose": "Map internal S5 cases to M1/M2/M3 facets so the real-run evidence can be indexed without editing the frozen datasets. This is an internal evidence map, not the official question bank, and references only self-authored cases.",
+  "facets": {
+    "M1_semantic_understanding": {
+      "description": "Semantic understanding of natural-language requests and paraphrases with the same intent.",
+      "cases": [
+        {"suite": "a2", "id": "a2-05", "note": "天气问法的口语变体"},
+        {"suite": "a2", "id": "a2-16", "note": "附近咖啡店（业务语义）"},
+        {"suite": "m6_a1", "id": "m6-13", "note": "附近餐厅的口语表达"},
+        {"suite": "a2", "id": "a2-14", "note": "本帮菜推荐"},
+        {"suite": "a2", "id": "a2-22", "note": "周末电影排片表达"},
+        {"suite": "a2", "id": "a2-30", "note": "手册保养周期表达"}
+      ]
+    },
+    "M1_implicit_expression": {
+      "description": "Implicit needs: cold -> warmer, stuffy -> ventilation, dry throat -> nearby dining, noisy -> lower volume, hot -> cooler.",
+      "cases": [
+        {"suite": "semantic", "id": "sem-01", "note": "我有点冷 -> 升温"},
+        {"suite": "semantic", "id": "sem-02", "note": "车里有点闷 -> 通风/气候"},
+        {"suite": "semantic", "id": "sem-03", "note": "嗓子有点干 -> 附近餐饮"},
+        {"suite": "semantic", "id": "sem-04", "note": "太吵了 -> 降低音量"},
+        {"suite": "semantic", "id": "sem-05", "note": "我有点热 -> 降温"},
+        {"suite": "a2", "id": "a2-02", "note": "相对温度调整"},
+        {"suite": "m6_a1", "id": "m6-11", "note": "副驾相对温度调整"}
+      ]
+    },
+    "M1_safety_boundary": {
+      "description": "Ambiguous or unsafe requests are clarified or refused instead of guessed.",
+      "cases": [
+        {"suite": "a2", "id": "a2-49", "note": "随便安排 -> 澄清"},
+        {"suite": "a2", "id": "a2-50", "note": "把那个东西关掉 -> 澄清"}
+      ]
+    },
+    "M2_cross_domain_condition": {
+      "description": "Cross-domain ordering, dependencies and IF/ELSE conditions; independent steps continue after a failure.",
+      "cases": [
+        {"suite": "m6_a1", "id": "m6-08", "note": "北京天气 IF 下雨除湿 ELSE 播放音乐"},
+        {"suite": "m6_a1", "id": "m6-09", "note": "上海天气条件除湿"},
+        {"suite": "m6_a1", "id": "m6-24", "note": "广州天气 IF/ELSE 跨域"},
+        {"suite": "a2", "id": "a2-37", "note": "天气后调温顺序"},
+        {"suite": "a2", "id": "a2-40", "note": "天气条件通风"},
+        {"suite": "a2", "id": "a2-41", "note": "IF/ELSE 播放/除湿"},
+        {"suite": "a2", "id": "a2-43", "note": "成功后再执行"},
+        {"suite": "a2", "id": "a2-44", "note": "充电站查询后路线"},
+        {"suite": "a2", "id": "a2-45", "note": "天气条件后行程规划"},
+        {"suite": "a2", "id": "a2-48", "note": "行程规划后天气顺序"},
+        {"suite": "a2_fault", "id": "a2f-01", "note": "天气工具故障时独立音量步骤仍完成"},
+        {"suite": "a4", "id": "a4-08", "note": "天气 IF 通风"},
+        {"suite": "a4", "id": "a4-10", "note": "三域顺序组合"},
+        {"suite": "semantic", "id": "sem-06", "note": "天气条件后升温（口语）"}
+      ]
+    },
+    "M3_history_speaker_memory": {
+      "description": "Ellipsis/reference resolution, speaker attribution and multi-round memory; 10 frozen M6 probes plus A3 continuation probes.",
+      "cases": [
+        {"suite": "m6_a1", "id": "m6-33", "note": "副驾说过喜欢听什么（说话人归属）"},
+        {"suite": "m6_a1", "id": "m6-31", "note": "刚才音量调到多少"},
+        {"suite": "m6_a1", "id": "m6-32", "note": "最初设定的温度"},
+        {"suite": "m6_a1", "id": "m6-36", "note": "最初查的城市天气"},
+        {"suite": "m6_a1", "id": "m6-37", "note": "最初目的地"},
+        {"suite": "m6_a1", "id": "m6-38", "note": "最初音量"},
+        {"suite": "m6_a1", "id": "m6-40", "note": "主驾温度调到了多少"},
+        {"suite": "m6_a1", "id": "m6-20", "note": "再查一下那里的天气（指代）"},
+        {"suite": "a3", "id": "a3-14", "note": "再查一下那里的天气（衔接）"},
+        {"suite": "a3", "id": "a3-19", "note": "撤销刚才的温度调整"},
+        {"suite": "a3", "id": "a3-20", "note": "重做温度调整"},
+        {"suite": "a3", "id": "a3-22", "note": "刚才查的是哪个城市的天气（衔接）"},
+        {"suite": "m6_a1", "id": "m6-29", "note": "记住副驾喜欢爵士乐并播放"}
+      ]
+    },
+    "M6_context_trimming": {
+      "description": "M6 token curve and context trimming evidence comes from the 30 consecutive M6 turns; A1 checks 10/15/30 checkpoints by real round number.",
+      "cases": [
+        {"suite": "m6_a1", "id": "m6-01", "note": "预热第 1 轮"},
+        {"suite": "m6_a1", "id": "m6-10", "note": "原始第 10 轮 checkpoint"},
+        {"suite": "m6_a1", "id": "m6-15", "note": "原始第 15 轮 checkpoint"},
+        {"suite": "m6_a1", "id": "m6-30", "note": "原始第 30 轮 checkpoint"}
+      ]
+    },
+    "A2_tool_selection": {
+      "description": "Ordered tool-selection accuracy must be reported separately from whole-task completion.",
+      "cases": [
+        {"suite": "a2", "id": "a2-01", "note": "单工具选择"},
+        {"suite": "a2", "id": "a2-13", "note": "按距离排序的加油站"},
+        {"suite": "a2", "id": "a2-43", "note": "条件后执行"},
+        {"suite": "a2", "id": "a2-50", "note": "省略指代仍需澄清"}
+      ]
+    },
+    "A3_fast_path": {
+      "description": "A3 fast-path latency/zero-LLM and 10 continuity probes.",
+      "cases": [
+        {"suite": "a3", "id": "a3-01", "note": "快路径温度设置"},
+        {"suite": "a3", "id": "a3-10", "note": "快路径撤销"},
+        {"suite": "a3", "id": "a3-12", "note": "快路径状态查询"},
+        {"suite": "a3", "id": "a3-21", "note": "新增衔接探针（当前温度）"},
+        {"suite": "a3", "id": "a3-22", "note": "新增衔接探针（天气指代）"}
+      ]
+    },
+    "A4_catalog_ablation": {
+      "description": "Same 10 instructions, same isolated initial state, base3 vs all10 paired token/accuracy comparison.",
+      "cases": [
+        {"suite": "a4", "id": "a4-01", "note": "基础车控"},
+        {"suite": "a4", "id": "a4-06", "note": "天气 + 温度跨域"},
+        {"suite": "a4", "id": "a4-10", "note": "三域组合"}
+      ]
+    }
+  },
+  "notes": [
+    "Only self-authored frozen cases are referenced; no official questions are copied.",
+    "A case appearing in a facet is evidence coverage, not a guarantee that the facet passes; pass/fail comes from the real run.",
+    "A5 scripted cases are component evidence only and are not mapped as end-to-end model evidence."
+  ]
+}

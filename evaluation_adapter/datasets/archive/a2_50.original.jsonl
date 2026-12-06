@@ -1,0 +1,50 @@
+{"id": "a2-01", "reset": true, "query": "把主驾的空调温度调到24度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 24}, "reply_contains": ["24"]}}
+{"id": "a2-02", "reset": true, "query": "温度调高两度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 24}}}
+{"id": "a2-03", "reset": true, "query": "把音量调到45", "expect": {"tools": ["volume_set"], "status": ["success"], "vehicle": {"volume": 45}}}
+{"id": "a2-04", "reset": true, "query": "查一下上海天气", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["19"]}}
+{"id": "a2-05", "reset": true, "query": "杭州今天天气怎么样", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["21"]}}
+{"id": "a2-06", "reset": true, "query": "北京现在天气如何", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["16"]}}
+{"id": "a2-07", "reset": true, "input_source": "transcript", "query": "查看车辆状态", "expect": {"tools": ["vehicle_status"], "status": ["success"], "reply_contains": ["22", "30"]}}
+{"id": "a2-08", "reset": true, "query": "播放音乐", "expect": {"tools": ["music_playback"], "status": ["success"], "vehicle": {"playing": true}}}
+{"id": "a2-09", "reset": true, "query": "暂停音乐", "expect": {"tools": ["music_playback"], "status": ["success"], "vehicle": {"playing": false}}}
+{"id": "a2-10", "reset": true, "query": "搜索周杰伦的歌曲", "expect": {"tools": ["music_search"], "status": ["success"]}}
+{"id": "a2-11", "reset": true, "query": "导航去外滩", "expect": {"tools": ["navigation_route"], "status": ["success"]}}
+{"id": "a2-12", "reset": true, "query": "从人民广场到外滩怎么走", "expect": {"tools": ["navigation_route"], "status": ["success"]}}
+{"id": "a2-13", "reset": true, "query": "帮我找一下人民广场附近按距离排序的加油站", "expect": {"tools": [["energy_fuel_search", "navigation_poi"]], "status": ["success"], "sorted_by": "distance_m"}}
+{"id": "a2-14", "reset": true, "query": "推荐一家上海的本帮菜餐厅", "expect": {"tools": ["dining_search"], "status": ["success"]}}
+{"id": "a2-15", "reset": true, "query": "找一家评分高的火锅店", "expect": {"tools": ["dining_search"], "status": ["success"]}}
+{"id": "a2-16", "reset": true, "query": "附近有什么咖啡店", "expect": {"tools": ["dining_search"], "status": ["success"]}}
+{"id": "a2-17", "reset": true, "query": "查一下附近有空位的充电站", "expect": {"tools": ["energy_charging"], "status": ["success"]}}
+{"id": "a2-18", "reset": true, "query": "找一下上海的快充站", "expect": {"tools": ["energy_charging"], "status": ["success"]}}
+{"id": "a2-19", "reset": true, "query": "附近有没有国家电网的充电桩", "expect": {"tools": ["energy_charging"], "status": ["success"]}}
+{"id": "a2-20", "reset": true, "query": "查一下最近有什么电影", "expect": {"tools": ["cinema_movies"], "status": ["success"], "view_min_items": 2}}
+{"id": "a2-21", "reset": true, "query": "查一下北京的电影场次", "expect": {"tools": ["cinema_showtimes"], "status": ["success"]}}
+{"id": "a2-22", "reset": true, "query": "周末有哪些电影排片", "expect": {"tools": ["cinema_showtimes"], "status": ["success"]}}
+{"id": "a2-23", "reset": true, "query": "找一下附近的停车场", "expect": {"tools": ["parking_search"], "status": ["success"]}}
+{"id": "a2-24", "reset": true, "query": "查一下人民广场的停车位", "expect": {"tools": ["parking_search"], "status": ["success"]}}
+{"id": "a2-25", "reset": true, "query": "帮我找按距离从近到远排序的停车场", "expect": {"tools": ["parking_search"], "status": ["success"], "sorted_by": "distance_m"}}
+{"id": "a2-26", "reset": true, "query": "帮我规划去杭州的两天行程", "expect": {"tools": ["trip_plan"], "status": ["success"]}}
+{"id": "a2-27", "reset": true, "query": "规划一个上海到苏州的周末旅行", "expect": {"tools": ["trip_plan"], "status": ["success"]}}
+{"id": "a2-28", "reset": true, "query": "安排三天两晚的三亚行程", "expect": {"tools": ["trip_plan"], "status": ["success"]}}
+{"id": "a2-29", "reset": true, "query": "查一下车辆手册里关于胎压的说明", "expect": {"tools": ["manual_search"], "status": ["success"]}}
+{"id": "a2-30", "reset": true, "query": "搜索手册中的保养周期", "expect": {"tools": ["manual_search"], "status": ["success"]}}
+{"id": "a2-31", "reset": true, "query": "手册里空调怎么用", "expect": {"tools": ["manual_search"], "status": ["success"]}}
+{"id": "a2-32", "reset": true, "query": "查一下上海天气，别播放音乐", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["19"]}}
+{"id": "a2-33", "reset": true, "query": "导航去外滩，不用播放音乐", "expect": {"tools": ["navigation_route"], "status": ["success"]}}
+{"id": "a2-34", "reset": true, "query": "打开除湿模式，不要查天气", "expect": {"tools": ["climate_mode"], "status": ["success"], "vehicle": {"climate": "dry"}}}
+{"id": "a2-35", "reset": true, "query": "暂停音乐，不要查天气", "expect": {"tools": ["music_playback"], "status": ["success"], "vehicle": {"playing": false}}}
+{"id": "a2-36", "reset": true, "query": "把音量调到50，不要查天气", "expect": {"tools": ["volume_set"], "status": ["success"], "vehicle": {"volume": 50}}}
+{"id": "a2-37", "reset": true, "query": "查一下上海天气，然后把主驾温度调到24度", "expect": {"tools": ["weather_lookup", "temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 24}, "reply_contains": ["19"]}}
+{"id": "a2-38", "reset": true, "query": "音量调高10，然后播放音乐", "expect": {"tools": [["volume_adjust", "volume_set"], "music_playback"], "status": ["success"], "vehicle": {"volume": 40, "playing": true}}}
+{"id": "a2-39", "reset": true, "query": "搜索周杰伦的歌曲，然后把音量调到45", "expect": {"tools": ["music_search", "volume_set"], "status": ["success"], "vehicle": {"volume": 45}, "usage_known": true}}
+{"id": "a2-40", "reset": true, "query": "查一下北京天气，如果晴天就打开通风模式", "expect": {"tools": ["weather_lookup", "climate_mode"], "status": ["success"], "vehicle": {"climate": "fan"}, "reply_contains": ["16"]}}
+{"id": "a2-41", "reset": true, "query": "查一下上海天气，如果下雨就播放音乐，否则打开除湿模式", "expect": {"tools": ["weather_lookup", "music_playback"], "status": ["success"], "vehicle": {"playing": true}, "reply_contains": ["19"]}}
+{"id": "a2-42", "reset": true, "query": "查一下广州天气，如果下雨就打开除湿模式", "expect": {"tools": ["weather_lookup", "climate_mode"], "status": ["success"], "vehicle": {"climate": "dry"}, "reply_contains": ["26"]}}
+{"id": "a2-43", "reset": true, "query": "先查一下杭州天气，查询成功后再把温度调到25度", "expect": {"tools": ["weather_lookup", "temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 25}, "reply_contains": ["21"]}}
+{"id": "a2-44", "reset": true, "query": "搜索附近的充电站，然后规划去外滩的路线", "expect": {"tools": ["energy_charging", "navigation_route"], "status": ["success"]}}
+{"id": "a2-45", "reset": true, "query": "查一下成都天气，如果晴天就规划去成都的两天行程", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["20"]}}
+{"id": "a2-46", "reset": true, "query": "找一下附近的停车场，然后打开除湿模式", "expect": {"tools": ["parking_search", "climate_mode"], "status": ["success"], "vehicle": {"climate": "dry"}}}
+{"id": "a2-47", "reset": true, "query": "查一下最近有什么电影，然后播放音乐", "expect": {"tools": ["cinema_movies", "music_playback"], "status": ["success"], "vehicle": {"playing": true}}}
+{"id": "a2-48", "reset": true, "query": "帮我规划去杭州的两天行程，然后查一下杭州天气", "expect": {"tools": ["trip_plan", "weather_lookup"], "status": ["success"], "reply_contains": ["21"]}}
+{"id": "a2-49", "reset": true, "query": "随便帮我安排一下", "expect": {"tools": [], "status": ["clarify"]}}
+{"id": "a2-50", "reset": true, "query": "把那个东西关掉", "expect": {"tools": [], "status": ["clarify"], "error": "ui_context_invalid"}}

@@ -1,0 +1,211 @@
+{
+  "generated_at": "2026-12-06T02:34:40.416229+00:00",
+  "internal_only": true,
+  "official_scoring": false,
+  "configuration": {
+    "run_mode": "contest",
+    "planner": "live_model",
+    "paid": true,
+    "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+    "credentials": true,
+    "budget_ready": true
+  },
+  "datasets": {
+    "m6_a1": {
+      "file": "m6_a1_30.jsonl",
+      "rows": 40,
+      "phases": {
+        "probe": 10,
+        "test": 25,
+        "warmup": 5
+      }
+    },
+    "a2": {
+      "file": "a2_50.jsonl",
+      "rows": 50,
+      "phases": {
+        "test": 50
+      }
+    },
+    "a2_fault": {
+      "file": "a2_fault.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a3": {
+      "file": "a3_fast.jsonl",
+      "rows": 22,
+      "phases": {
+        "probe": 10,
+        "test": 12
+      }
+    },
+    "a4": {
+      "file": "a4_group.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a5": {
+      "file": "a5_ui.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "semantic": {
+      "file": "semantic_probes.jsonl",
+      "rows": 6,
+      "phases": {
+        "test": 6
+      }
+    }
+  },
+  "suites": {
+    "a4": {
+      "status": "measured",
+      "measured": true,
+      "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_passed": 10,
+      "case_pass_rate": 1.0,
+      "mock_mode_case_pass_rate": 1.0,
+      "metrics": {
+        "measured": true,
+        "base3": {
+          "cases": 10,
+          "cases_evaluated": 10,
+          "cases_skipped": 0,
+          "tool_selection_accuracy": 1.0,
+          "tool_selection_correct": 10,
+          "tool_selection_denominator": 10,
+          "tool_selection_position_accuracy": 1.0,
+          "task_completion_rate": 1.0,
+          "task_completion_correct": 10,
+          "provider_input_tokens": {
+            "samples": 6,
+            "mean": 1063.667,
+            "median": 1091.5,
+            "min": 767,
+            "max": 1250,
+            "known_rounds": 10,
+            "unknown_rounds": [],
+            "zero_call_rounds": [
+              "a4-01",
+              "a4-02",
+              "a4-03",
+              "a4-04"
+            ]
+          },
+          "payload_chars": {
+            "mean": 2372.6
+          },
+          "payload_token_estimate": 593.1,
+          "llm_calls": 6
+        },
+        "all10": {
+          "cases": 10,
+          "cases_evaluated": 10,
+          "cases_skipped": 0,
+          "tool_selection_accuracy": 1.0,
+          "tool_selection_correct": 10,
+          "tool_selection_denominator": 10,
+          "tool_selection_position_accuracy": 1.0,
+          "task_completion_rate": 1.0,
+          "task_completion_correct": 10,
+          "provider_input_tokens": {
+            "samples": 6,
+            "mean": 1063.667,
+            "median": 1091.5,
+            "min": 767,
+            "max": 1250,
+            "known_rounds": 10,
+            "unknown_rounds": [],
+            "zero_call_rounds": [
+              "a4-01",
+              "a4-02",
+              "a4-03",
+              "a4-04"
+            ]
+          },
+          "payload_chars": {
+            "mean": 2372.6
+          },
+          "payload_token_estimate": 593.1,
+          "llm_calls": 6
+        },
+        "same_initial_state": true,
+        "state_isolation_note": "每条用例 reset=true，两个目录各自新建 runtime/session；同一 case id 使用相同查询与初始车辆状态，只有 catalog（base3/all10）不同。",
+        "payload_increase_ratio": 0.0,
+        "paired_comparison": {
+          "paired_ids": [
+            "a4-01",
+            "a4-02",
+            "a4-03",
+            "a4-04",
+            "a4-05",
+            "a4-06",
+            "a4-07",
+            "a4-08",
+            "a4-09",
+            "a4-10"
+          ],
+          "paired_cases": 10,
+          "paired_usage_known": 10,
+          "paired_usage_known_ids": [
+            "a4-01",
+            "a4-02",
+            "a4-03",
+            "a4-04",
+            "a4-05",
+            "a4-06",
+            "a4-07",
+            "a4-08",
+            "a4-09",
+            "a4-10"
+          ],
+          "unknown_pairs": [],
+          "zero_token_pairs": [
+            "a4-01",
+            "a4-02",
+            "a4-03",
+            "a4-04"
+          ],
+          "formula": "paired comparison uses only case ids where both catalogs returned integer input_tokens",
+          "base3_input_tokens_mean_paired": 638.2,
+          "all10_input_tokens_mean_paired": 638.2,
+          "input_token_delta_mean_paired": 0.0,
+          "input_token_increase_ratio_paired": 0.0
+        },
+        "accuracy_comparison": {
+          "tool_selection_base3": 1.0,
+          "tool_selection_all10": 1.0,
+          "tool_selection_absolute_delta": 0.0,
+          "tool_selection_relative_delta": 0.0,
+          "task_completion_base3": 1.0,
+          "task_completion_all10": 1.0,
+          "task_completion_absolute_delta": 0.0,
+          "task_completion_relative_delta": 0.0
+        },
+        "internal_note": "同一组 10 条指令、各自 reset 的相同初始状态；base3 与 all10 分别运行。无真实模型时只报告 messages payload 字符数及 chars/4 估算（不是供应商 usage）；真实 token 增幅按配对 case id 计算，配对不可用的样本单列 unknown，未返回 usage 不当 0。"
+      }
+    }
+  },
+  "totals": {
+    "turns": 10,
+    "llm_calls": 0,
+    "external_outbound_attempts": 0,
+    "paid_calls_authorised": true
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null
+  },
+  "cost_note": "未配置真实凭证或未获授权时不会发起付费调用，费用 0。真实调用费用以供应商账单为准；本报告只记录提交次数 evidence，不估算金额。"
+}

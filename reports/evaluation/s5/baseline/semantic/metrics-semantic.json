@@ -1,0 +1,190 @@
+{
+  "cases": 6,
+  "cases_evaluated": 6,
+  "cases_skipped": 0,
+  "skipped_ids": [],
+  "tool_selection_accuracy": 0.6667,
+  "tool_selection_correct": 4,
+  "tool_selection_denominator": 6,
+  "tool_selection_position_accuracy": 0.6667,
+  "tool_selection_position_matches": 4,
+  "tool_selection_positions": 6,
+  "task_completion_rate": 0.5,
+  "task_completion_correct": 3,
+  "task_completion_denominator": 6,
+  "cases_correct": 3,
+  "llm_calls_total": 6,
+  "per_case": [
+    {
+      "id": "sem-01",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "temperature_set"
+        ]
+      ],
+      "actual_tools": [
+        "temperature_set"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "temperature_set"
+          ],
+          "actual": "temperature_set",
+          "match": true
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 3811.635
+    },
+    {
+      "id": "sem-02",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "climate_mode"
+        ]
+      ],
+      "actual_tools": [
+        "climate_mode"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "climate_mode"
+          ],
+          "actual": "climate_mode",
+          "match": true
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 4460.052
+    },
+    {
+      "id": "sem-03",
+      "status": "clarify",
+      "ok": false,
+      "failures": [
+        "tools expected [['dining_search']] got []",
+        "status clarify not in ['success']"
+      ],
+      "expected_tools": [
+        [
+          "dining_search"
+        ]
+      ],
+      "actual_tools": [],
+      "tool_selection_match": false,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "dining_search"
+          ],
+          "actual": null,
+          "match": false
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 3988.921
+    },
+    {
+      "id": "sem-04",
+      "status": "clarify",
+      "ok": false,
+      "failures": [
+        "tools expected [['volume_set']] got []",
+        "status clarify not in ['success']"
+      ],
+      "expected_tools": [
+        [
+          "volume_set"
+        ]
+      ],
+      "actual_tools": [],
+      "tool_selection_match": false,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "volume_set"
+          ],
+          "actual": null,
+          "match": false
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 3879.276
+    },
+    {
+      "id": "sem-05",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "temperature_set"
+        ]
+      ],
+      "actual_tools": [
+        "temperature_set"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "temperature_set"
+          ],
+          "actual": "temperature_set",
+          "match": true
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 3690.913
+    },
+    {
+      "id": "sem-06",
+      "status": "failed",
+      "ok": false,
+      "failures": [
+        "status failed not in ['success']"
+      ],
+      "expected_tools": [
+        [
+          "weather_lookup",
+          "temperature_set"
+        ]
+      ],
+      "actual_tools": [
+        "weather_lookup"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "weather_lookup",
+            "temperature_set"
+          ],
+          "actual": "weather_lookup",
+          "match": true
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 4383.933
+    }
+  ],
+  "measured": true,
+  "internal_note": "内部自测口径：tool_selection_accuracy 只按有序工具选择逐位判定；task_completion_rate 由该用例全部 expect（工具/状态/车辆状态/回复约束）共同判定。跳过用例不计入两者分母，但单列 skipped_ids。组委会统计窗口未公布。",
+  "evidence_role": "supplementary_m1_m2_probes"
+}

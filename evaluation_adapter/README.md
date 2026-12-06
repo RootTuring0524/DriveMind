@@ -139,15 +139,81 @@ S4 真实服务专项使用独立的最小探测脚本 `evaluation_adapter.live_
 ## 4. 与核心团队的接口对齐
 
 - 评测与产品共享 `POST /api/v3/turn` 对应的 `Runtime.turn`；CLI/Python 函数不做特殊分支。
-- 语音 HTTP 入口（`/api/v3/speech/*`）与地图配置/代理由核心团队维护；DSH 只提供
-  `drivemind/services/speech.py::create_speech(settings)` 适配器工厂（协议替身已验证，真实
-  百炼调用待负责人配置凭证后在受控环境验证）。
+- `Settings.from_env(mode)` 的 mode 由 CLI `--mode` 显式覆盖（contest 独立超时，默认 8s；
+  live 默认 60s、dev 8s 由核心 MODE_TIMEOUTS/环境变量控制）；thinking 由 `DEEPSEEK_THINKING`
+  控制，S5 正式自测默认 disabled。
+- 语音 HTTP 入口与地图配置/代理由核心维护；DSH 只提供 `speech.py::create_speech(settings)`
+  工厂与 S4 真实最小探测证据。
 - 扩展域工具通过 `drivemind/services/extension_domains.py::register_tools` 注册；评测在
   `catalog=all10` 下使用十域，`base3` 用于 A4 对照。
 
-## 5. 已知限制
+## 5. S5 真实量化评测（2026-12-06 baseline）
 
-- 官方未公布 T0/T/T2、统计窗口与故障计分细则；本层不猜测，只给内部观察值。
-- 当前分支未配置真实 DeepSeek/高德/百炼凭证，真实联网与真实 token 标注为未验证。
-- 本地自测机器为开发环境；时延与 token 数值不代表赛事评审环境。
-- `a5` 为组件级测量（脚本化 seed 视图），端到端模型指代需真实模型单独测量。
+S5 在 contest + 真实 `deepseek-flash`（thinking disabled）+ Mock 业务下完成 baseline：
+`reports/evaluation/s5/baseline/`（每套件独立目录，运行目录不可覆盖）；聚合报告与图表数据在
+`reports/evaluation/s5/baseline-summary/`；详细结果、失败与优化线索见
+`handover/s5-evaluation.md` 与 `reports/evaluation/s5/baseline-summary/analysis.md`。
+
+### 5.1 评测侧预算保护（任一真实调用前强制）
+
+- `--allow-paid-calls` 之外**必须**显式传 `--budget-cny` 与 `--budget-ledger`；付费调用拒绝
+  `--suite all`，要求逐 suite 执行；`--dry-run` 只做离线最坏情况估算、不发请求。
+- `evaluation_adapter/budget.py` 在每个 HTTP 请求前按“1.2 tokens/字符 + 750 输出 tokens”
+  预留金额，usage 返回后按真实 token 结算；缺失 usage 保留预留并计 `unknown_usage`，绝不按 0；
+  账本 JSON 跨进程持久化，硬上限与请求数上限同时生效，超限在发请求前抛 `BudgetExceeded`，
+  runner 以 `budget_stopped` 停止且保留已执行证据。cache hit/miss tokens 单独记录，估算始终按
+  峰时 list price（不会比账单更便宜）。
+- `--check-balance` 为只读余额核对（不产生模型 token）；预算计划需同时核对真实余额，内部授权
+  切片不等于可用现金。
+
+### 5.2 统计口径修复
+
+- **M6/A1**：按冻结数据集的原始轮号记录第 10/15/30 轮 token；不再把“第一个有 usage 的轮”
+  当作第 6 轮。真实快路径零调用记为已知 0，无 usage 的慢路径记 null/unknown，两者分开统计；
+  另外输出 14–16/28–30 窗口公式、分母与 unknown 列表，官方 T0/T 保持 null。
+- **A2**：`tool_selection_accuracy` 只按有序工具逐位判定；`task_completion_rate` 由全部
+  expect（工具/状态/车辆/回复）共同判定；两者分母、跳过数与逐条明细分开报告。
+- **A2 故障**：分别报告故障实际注入确认、如实告知失败、独立步骤完成（分母只算有独立步骤的
+  用例/步骤）、以及数据集预期通过；不把如实告知等同于完整任务成功。
+- **A3**：12 条快路径（零 LLM 率、mean/p50/p95/max 时延，失败不排除）+ 冻结的 10 条衔接探针
+  （`a3_fast.jsonl` 原有 8 条 + 新增 `a3-21/a3-22`，原行未改；原始文件与散列见 FROZEN.json）。
+- **A4**：同一 10 条指令、各自 reset 的相同初始状态，base3/all10 分开运行；按 case id 配对
+  比较真实 input tokens 与正确率，unknown 配对单列、真实零调用保留；不把 payload 估算当 usage。
+- **A5**：scripted 只作组件辅助证据，真实浏览器端到端由 ZCode 负责。
+
+### 5.3 数据集冻结与补充用例
+
+- `datasets/FROZEN.json`：baseline commit、每个文件的 original/frozen SHA256、行数、阶段；
+  原始字节副本在 `datasets/archive/`，评测只使用冻结版本。
+- `a3_fast.jsonl` 追加 2 条通用衔接探针至 10 条（其余行不变）；新增
+  `semantic_probes.jsonl`（6 条内部 M1/M2 隐式/同义补充用例，不是官方题库）。
+- `datasets/evidence_index.json`：把冻结用例映射到 M1 语义/隐式/安全、M2 跨域条件、
+  M3 历史说话人记忆等 facet；索引只是覆盖率与证据位置，通过/失败以真实运行为准。
+- 复测约定：baseline 目录只读；后续复测写入 `reports/evaluation/s5/retest-<date>/`，
+  同一冻结数据集并记录产品 SHA 差异，禁止覆盖 baseline 失败证据。
+
+### 5.4 `s5_report` 聚合
+
+```powershell
+.venv\Scripts\python.exe -m evaluation_adapter.s5_report --runs-root reports/evaluation/s5/baseline `
+  --out reports/evaluation/s5/baseline-summary --label baseline `
+  --budget-ledger reports/evaluation/s5/budget-ledger-baseline.json `
+  --preflight-ledger reports/evaluation/s5/budget-ledger.json `
+  --balance reports/evaluation/s5/balance-observations.json
+```
+
+只读 raw cases/metrics/run/budget 证据，输出内部指标、M1–M3 索引、失败清单、费用与
+`chart-data.json`；不联网、不改写原始证据，不把内部自测称为官方评分。
+`--preflight-ledger` 用于把预检与 baseline 的请求/Token 合计分开且完整呈现（预检与 baseline
+使用独立 cap，累计 cap 不可相加为单一上限）。
+
+## 6. 已知限制
+
+- 官方未公布 T0/T/T2、统计窗口与故障计分细则；本层不猜测，只给内部观察值与透明公式。
+- 真实联网 token 已由 S5 baseline 采集；时延与 token 数值仍受本机网络/共享余额切片影响，
+  不代表赛事评审环境；真实账单以供应商控制台为准。
+- 本机对外端点经 TLS 拦截代理，真实 DeepSeek 需要 `SSL_CERT_FILE` 可信 CA；TLS 验证不关闭。
+- `a5` 为组件级测量（脚本化 seed 视图），端到端模型指代/浏览器渲染由 ZCode 单独测量。
+- A2 电影工具语义、隐式表达、M6 第 29 轮全目录 schema 峰值等真实失败已作为核心候选证据
+  交由负责人/Codex；DSH S5 分支未修改核心产品代码。
+

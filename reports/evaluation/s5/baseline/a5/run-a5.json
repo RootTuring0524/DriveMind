@@ -1,0 +1,58 @@
+{
+  "suite": "a5",
+  "title": "A5 界面顺序/属性指代",
+  "detail": "组件级：脚本化 seed 结果视图后，纯本地 UI 解析的命中率（含重排与属性选择）。",
+  "status": "component",
+  "measured": true,
+  "planner": "scripted",
+  "run_mode": "dev",
+  "requested_mode": "dev",
+  "catalogs": [
+    "all10"
+  ],
+  "reason": "scripted component mode",
+  "paid_calls_authorised": false,
+  "cases": 10,
+  "cases_available": 10,
+  "case_limit": null,
+  "cases_evaluated": 10,
+  "cases_skipped": 0,
+  "skipped_by_budget": [],
+  "cases_passed": 10,
+  "case_pass_rate": 1.0,
+  "mock_mode_case_pass_rate": 1.0,
+  "metrics": {
+    "cases": 10,
+    "ui_resolution_accuracy": 1.0,
+    "zero_llm_cases": 9,
+    "component_mode": true,
+    "evidence_role": "auxiliary_component_only",
+    "internal_note": "组件级测量：脚本化 seed 结果视图后，仅测本地 UI 指代解析；不代表端到端模型指代，真实浏览器端到端由 ZCode 负责。"
+  },
+  "ledgers": {
+    "all10": "reports\\evaluation\\s5\\baseline\\a5\\ledger-a5-all10.jsonl"
+  },
+  "settings": {
+    "run_mode": "dev",
+    "catalog": "all10",
+    "timeout_s": 8.0,
+    "deepseek_model": "deepseek-flash",
+    "deepseek_thinking": false,
+    "timeout_source": "DRIVEMIND_DEV_TIMEOUT_S / MODE_TIMEOUTS"
+  },
+  "budget": {
+    "preflight_estimate": null,
+    "snapshot_after": null,
+    "trips": [],
+    "ledger": null
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null,
+    "official_scoring": false
+  },
+  "internal_only": true,
+  "generated_at": "2026-12-06T02:35:24.671003+00:00"
+}

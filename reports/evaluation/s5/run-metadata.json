@@ -1,0 +1,129 @@
+{
+  "label": "baseline",
+  "generated_at": "2026-12-06T10:26:00+08:00",
+  "branch": "test/v3-s5-evaluation",
+  "baseline_commit": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+  "product_sha_at_run": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+  "mode": "contest",
+  "catalog": "all10",
+  "model": "deepseek-flash",
+  "thinking": "disabled (verified in run settings)",
+  "business_data": "mock/self-authored fixtures (contest rule); no real map/voice paid calls in this quantified run",
+  "contest_timeout_s": 8.0,
+  "timeout_source": "core MODE_TIMEOUTS / DRIVEMIND_CONTEST_TIMEOUT_S, independent from live/dev",
+  "pricing_evidence": {
+    "source": "https://api-docs.deepseek.com/quick_start/pricing",
+    "fetched_at": "2026-12-06T10:20:00+08:00",
+    "model": "deepseek-flash",
+    "peak_input_cache_miss_usd_per_million": 0.3,
+    "peak_output_usd_per_million": 1.2,
+    "off_peak_input_usd_per_million": 0.15,
+    "off_peak_output_usd_per_million": 0.6,
+    "cache_hit_input_usd_per_million": 0.006,
+    "conservative_usd_cny": 7.4,
+    "guard_price_used": {
+      "input_cny_per_million": 2.22,
+      "output_cny_per_million": 8.88,
+      "note": "peak list prices converted conservatively; cache-hit discounts are never used to lower the guard"
+    }
+  },
+  "balance_evidence": {
+    "endpoint": "https://api.deepseek.com/user/balance (read-only, no model tokens)",
+    "observations": [
+      {"checked_at": "2026-12-06T10:15:37+08:00", "currency": "CNY", "total_balance": "11.79"},
+      {"checked_at": "2026-12-06T10:24:37+08:00", "currency": "CNY", "total_balance": "9.65",
+       "note": "before our first paid preflight request"},
+      {"checked_at": "2026-12-06T10:35:47+08:00", "currency": "CNY", "total_balance": "9.31",
+       "note": "after full DSH baseline; observed decrease 0.32 CNY vs DSH estimated 0.3366 CNY; other slices may also use the shared account"},
+      {"checked_at": "2026-12-06T10:52:06+08:00", "currency": "CNY", "total_balance": "8.75",
+       "note": "after DSH paid calls stopped; further shared-account decrease is other authorised slice activity, not DSH"}
+    ],
+    "note": "Real balance (9.63 CNY at baseline start) is below the internal 20 CNY/16 CNY slices; DSH therefore uses a balance-aware hard cap and never treats the internal slice as available cash."
+  },
+  "budget_plan": {
+    "authorised_internal_slices_cny": {"DSH": 16, "ZCode": 4, "Codex": 0, "pool": 20},
+    "dsh_preflight_ledger": "reports/evaluation/s5/budget-ledger.json (cap 7.0 CNY; 2 calls, 0.00272172 CNY estimated)",
+    "dsh_baseline_ledger": "reports/evaluation/s5/budget-ledger-baseline.json (cap 5.0 CNY)",
+    "dsh_baseline_cap_rationale": "leave at least ~4.6 CNY of the observed 9.63 CNY balance for ZCode's authorised 4 CNY browser slice and balance buffer; expected DSH baseline spend is well under 1 CNY",
+    "request_cap": 400,
+    "guard_semantics": "reserve before every HTTP request using 1.2 tokens per serialised character plus 750 output tokens; settle with real usage; missing usage keeps the reservation and is counted unknown (never zero); persistent JSON ledger shared across suite processes",
+    "real_balance_alert": "if the provider balance approaches the cap, stop paid calls and report to the owner; no top-up, no model change"
+  },
+  "preflight": {
+    "suite": "a2",
+    "mode": "contest",
+    "max_cases": 5,
+    "result": "5/5 expectations passed; 3 fast-path zero-LLM turns; 2 slow turns; 521 input / 23 output tokens each; latency 5.1-5.6 s; messages evidence present; bounded output 23 tokens",
+    "evidence": "reports/evaluation/s5/preflight/a2/"
+  },
+  "datasets": {
+    "manifest": "evaluation_adapter/datasets/FROZEN.json",
+    "notice": "Original byte copies under evaluation_adapter/datasets/archive/; A3 appended two generic probes to reach 10; semantic_probes.jsonl added as supplementary M1/M2 evidence; all other datasets unchanged."
+  },
+  "execution_order": ["m6_a1", "a2", "a2_fault", "a3", "a4", "semantic (supplementary)", "a5 (scripted, zero cost)"],
+  "results_summary": {
+    "m6_a1": {"status": "measured", "cases": 40, "case_pass_rate": 0.95, "checkpoint_round_10_15_30_input_tokens": [1543, 1675, 0], "memory_probe_accuracy": 0.9, "model_calls": 31},
+    "a2": {"status": "measured", "cases": 50, "tool_selection_accuracy": 0.94, "task_completion_rate": 0.92, "model_calls": 45},
+    "a2_fault": {"status": "measured", "cases": 10, "injection_confirmed": 9, "independent_case_completion_rate": 1.0, "honest_failure_rate": 0.9, "expectation_pass_rate": 0.9, "model_calls": 6},
+    "a3": {"status": "measured", "fast_cases": 12, "fast_zero_llm_rate": 1.0, "fast_latency_ms_mean_p95_max": [0.62, 1.6968, 2.04], "continuity_probes": 10, "continuity_accuracy": 0.9, "model_calls": 4},
+    "a4": {"status": "measured", "cases_per_catalog": 10, "paired_usage_known": 10, "paired_input_token_increase_ratio": 0.0, "tool_selection_base3_all10": [1.0, 1.0], "task_completion_base3_all10": [1.0, 1.0], "model_calls": 12},
+    "semantic": {"status": "measured", "cases": 6, "tool_selection_accuracy": 0.6667, "task_completion_rate": 0.5, "model_calls": 6, "role": "supplementary M1/M2 evidence, not official question bank"},
+    "a5": {"status": "component", "cases": 10, "ui_resolution_accuracy": 1.0, "model_calls": 0, "role": "auxiliary component evidence only; real browser E2E owned by ZCode"}
+  },
+  "budget_actual": {
+    "preflight_ledger": {"cap_cny": 7.0, "spent_cny": 0.00272172, "calls": 2},
+    "baseline_ledger": {"cap_cny": 5.0, "spent_cny": 0.33659418, "calls": 104, "unknown_usage_calls": 0, "input_tokens": 134863, "output_tokens": 4189, "cache_hit_tokens": 32000, "cache_miss_tokens": 102863},
+    "dsh_total_estimated_cny": 0.3393159,
+    "observed_balance_change_cny": 0.32,
+    "note": "DSH estimated spend is below the observed balance decrease; invoices remain provider-console authority. No top-up, no model change."
+  },
+  "derived_metrics_note": "a2_fault metrics were recomputed offline from immutable raw cases after fixing the independent-operation denominator; the pre-fix metrics file is preserved as metrics-a2_fault-pre-fix.json. No provider request was made. Raw cases/ledgers/budget files are unchanged.",
+  "reports": {
+    "baseline_summary": "reports/evaluation/s5/baseline-summary/report.md",
+    "analysis": "reports/evaluation/s5/baseline-summary/analysis.md",
+    "core_issue_candidates": "reports/evaluation/s5/baseline-summary/core-issue-candidates.md",
+    "chart_data": "reports/evaluation/s5/baseline-summary/chart-data.json"
+  },
+  "supplement_d013_d015": {
+    "scope": "minimal mock-business fixes authorised by the owner; no real model calls in this supplement",
+    "d013_landmark_resolution": {
+      "files": ["drivemind/services/fixtures.py", "drivemind/services/data/landmarks.json",
+                "drivemind/services/energy.py", "drivemind/services/dining.py"],
+      "summary": "single generic resolve_query_city() maps known landmarks / nearby hints to fixture cities for mock business data; unknown landmark does not invent a city and an explicit unknown city is not silently redirected; no evaluation-sentence hardcoding"
+    },
+    "d014_mock_location_coverage": {
+      "files": ["drivemind/services/fixtures.py", "drivemind/services/weather.py",
+                "drivemind/services/data/dining.json", "drivemind/services/data/fuel.json",
+                "drivemind/services/data/weather.json", "drivemind/services/data/landmarks.json"],
+      "summary": "single mock current-position source (fixtures.CURRENT_CITY/mock_current_city); used only in mock/contest branches with explicit 模拟当前位置/模拟地标 labels; live weather path keeps provider arguments unchanged; self-authored data covers all 14 fixture cities for dining/fuel/weather",
+      "codex_coordination": "if core needs a mock current position, import fixtures.mock_current_city()/resolve_query_city(); DSH did not modify core files"
+    },
+    "d015_cinema_ownership": {
+      "single_file": "drivemind/services/cinema.py",
+      "owner_proposal": "DSH (S3 author) owns the mock cinema tools and their descriptions; Codex owns drivemind/services/model.py system prompt",
+      "change": "movie vs showtime tool descriptions clarified generically in cinema.py; no core prompt edit",
+      "status": "pending Codex confirmation in integration review; easily revertible without touching core"
+    },
+    "offline_tests": "tests/v3/test_backend_s5_mock_business.py (16 cases); full offline pytest passed",
+    "baseline_immutable": true
+  },
+  "statistical_corrections": {
+    "report": "reports/evaluation/s5/baseline-summary/statistical-audit.md (41/41 checks)",
+    "requests_and_tokens": "baseline 104 calls / preflight 2 calls = 106; baseline tokens 134863/4189, preflight 1042/46, combined 135905/4235; earlier wording mixed combined request count with baseline-only token sums",
+    "balance_comparison": "baseline balance observation changed 9.63 -> 9.31 (0.32 CNY) while DSH estimated 0.3366 CNY for baseline; balance is shared with other slices and cannot verify invoices; console is authoritative",
+    "a4_token_labels": "1063.67 is the model-call sample mean per catalog; 638.2 is the paired mean including four genuine zero-call cases; both labels are now stated separately"
+  },
+  "retest_policy": {
+    "baseline_directory_immutable": "reports/evaluation/s5/baseline/",
+    "retest_directory_convention": "reports/evaluation/s5/retest-<date>/ (same frozen datasets; record product SHA differences; never overwrite baseline failures)",
+    "dsh_product_changes_this_round": "none; DSH S5 branch only changes evaluation_adapter/tests/datasets/reports"
+  },
+
+  "evidence_policy": {
+    "raw_evidence_immutable": true,
+    "missing_usage": "null/unknown, never 0",
+    "real_zero_call": "0 tokens only when there was genuinely no model request (e.g. fast path)",
+    "official_thresholds": "T0/T/T2 null; internal self-test is not an official score",
+    "failures": "kept in place, no deletion; retests stored separately from the baseline"
+  }
+}

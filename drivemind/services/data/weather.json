@@ -1,0 +1,72 @@
+{
+  "上海": {
+    "condition": "rain",
+    "description": "小雨",
+    "temperature": 19
+  },
+  "北京": {
+    "condition": "clear",
+    "description": "晴",
+    "temperature": 16
+  },
+  "杭州": {
+    "condition": "cloudy",
+    "description": "多云",
+    "temperature": 21
+  },
+  "广州": {
+    "condition": "rain",
+    "description": "雷阵雨",
+    "temperature": 26
+  },
+  "成都": {
+    "condition": "cloudy",
+    "description": "多云",
+    "temperature": 20
+  },
+  "深圳": {
+    "condition": "clear",
+    "description": "晴",
+    "temperature": 27
+  },
+  "南京": {
+    "condition": "cloudy",
+    "description": "阴",
+    "temperature": 18
+  },
+  "苏州": {
+    "condition": "rain",
+    "description": "阵雨",
+    "temperature": 17
+  },
+  "武汉": {
+    "condition": "cloudy",
+    "description": "多云",
+    "temperature": 20
+  },
+  "西安": {
+    "condition": "clear",
+    "description": "晴",
+    "temperature": 12
+  },
+  "重庆": {
+    "condition": "rain",
+    "description": "小雨",
+    "temperature": 19
+  },
+  "天津": {
+    "condition": "clear",
+    "description": "晴",
+    "temperature": 10
+  },
+  "青岛": {
+    "condition": "cloudy",
+    "description": "多云",
+    "temperature": 14
+  },
+  "厦门": {
+    "condition": "clear",
+    "description": "晴",
+    "temperature": 24
+  }
+}

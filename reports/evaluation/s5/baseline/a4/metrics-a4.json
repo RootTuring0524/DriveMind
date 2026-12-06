@@ -1,0 +1,119 @@
+{
+  "measured": true,
+  "base3": {
+    "cases": 10,
+    "cases_evaluated": 10,
+    "cases_skipped": 0,
+    "tool_selection_accuracy": 1.0,
+    "tool_selection_correct": 10,
+    "tool_selection_denominator": 10,
+    "tool_selection_position_accuracy": 1.0,
+    "task_completion_rate": 1.0,
+    "task_completion_correct": 10,
+    "provider_input_tokens": {
+      "samples": 6,
+      "mean": 1063.667,
+      "median": 1091.5,
+      "min": 767,
+      "max": 1250,
+      "known_rounds": 10,
+      "unknown_rounds": [],
+      "zero_call_rounds": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04"
+      ]
+    },
+    "payload_chars": {
+      "mean": 2372.6
+    },
+    "payload_token_estimate": 593.1,
+    "llm_calls": 6
+  },
+  "all10": {
+    "cases": 10,
+    "cases_evaluated": 10,
+    "cases_skipped": 0,
+    "tool_selection_accuracy": 1.0,
+    "tool_selection_correct": 10,
+    "tool_selection_denominator": 10,
+    "tool_selection_position_accuracy": 1.0,
+    "task_completion_rate": 1.0,
+    "task_completion_correct": 10,
+    "provider_input_tokens": {
+      "samples": 6,
+      "mean": 1063.667,
+      "median": 1091.5,
+      "min": 767,
+      "max": 1250,
+      "known_rounds": 10,
+      "unknown_rounds": [],
+      "zero_call_rounds": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04"
+      ]
+    },
+    "payload_chars": {
+      "mean": 2372.6
+    },
+    "payload_token_estimate": 593.1,
+    "llm_calls": 6
+  },
+  "same_initial_state": true,
+  "state_isolation_note": "每条用例 reset=true，两个目录各自新建 runtime/session；同一 case id 使用相同查询与初始车辆状态，只有 catalog（base3/all10）不同。",
+  "payload_increase_ratio": 0.0,
+  "paired_comparison": {
+    "paired_ids": [
+      "a4-01",
+      "a4-02",
+      "a4-03",
+      "a4-04",
+      "a4-05",
+      "a4-06",
+      "a4-07",
+      "a4-08",
+      "a4-09",
+      "a4-10"
+    ],
+    "paired_cases": 10,
+    "paired_usage_known": 10,
+    "paired_usage_known_ids": [
+      "a4-01",
+      "a4-02",
+      "a4-03",
+      "a4-04",
+      "a4-05",
+      "a4-06",
+      "a4-07",
+      "a4-08",
+      "a4-09",
+      "a4-10"
+    ],
+    "unknown_pairs": [],
+    "zero_token_pairs": [
+      "a4-01",
+      "a4-02",
+      "a4-03",
+      "a4-04"
+    ],
+    "formula": "paired comparison uses only case ids where both catalogs returned integer input_tokens",
+    "base3_input_tokens_mean_paired": 638.2,
+    "all10_input_tokens_mean_paired": 638.2,
+    "input_token_delta_mean_paired": 0.0,
+    "input_token_increase_ratio_paired": 0.0
+  },
+  "accuracy_comparison": {
+    "tool_selection_base3": 1.0,
+    "tool_selection_all10": 1.0,
+    "tool_selection_absolute_delta": 0.0,
+    "tool_selection_relative_delta": 0.0,
+    "task_completion_base3": 1.0,
+    "task_completion_all10": 1.0,
+    "task_completion_absolute_delta": 0.0,
+    "task_completion_relative_delta": 0.0
+  },
+  "internal_note": "同一组 10 条指令、各自 reset 的相同初始状态；base3 与 all10 分别运行。无真实模型时只报告 messages payload 字符数及 chars/4 估算（不是供应商 usage）；真实 token 增幅按配对 case id 计算，配对不可用的样本单列 unknown，未返回 usage 不当 0。"
+}
