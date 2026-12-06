@@ -64,39 +64,42 @@ def build():
     # ------------------------------------------------------------- page 1
     p1 = f"""
     <div class="cover">
-      <div class="kicker">2026-12-06 · 最终技术报告</div>
+      <div class="kicker">2026-12-06 · 最终交付技术报告</div>
       <h1>DriveMind V3.0</h1>
       <div class="subtitle">智能座舱助手 · 技术报告</div>
-      <div class="tagline">一句话，车就懂你：快慢双路径、同一权威状态的座舱智能体</div>
+      <div class="tagline">双模式座舱、快慢双路径、可核验证据的座舱智能体</div>
       {table(["项目", "信息"], [
-        ("产品冻结 SHA", d["product_sha"]),
-        ("交付证据冻结 SHA", d["evidence_sha"]),
-        ("最终集成 CI / 归档 CI", f"{d['final_ci_run']}（{d['pytest_count']} 项 pytest + {d['e2e_count']} 项 E2E）；"
-                                    f"{d['s5_evidence_archive_ci']}（S5 交付证据归档）"),
+        ("版本角色", f"S5 真实量化产品：{d['s5_eval_product_sha']}；HD 视频录制候选：{d['hd_video_candidate_sha']}；"
+                     f"最终集成交付：{d['final_delivery_sha']}"),
+        ("交付证据 / 量化证据", f"{d['evidence_sha']}（S5 量化冻结证据）"),
+        ("最终 CI / S5 归档 CI", f"{d['final_ci_run']}（{d['pytest_count']} pytest + {d['e2e_count']} E2E）；"
+                                    f"{d['s5_evidence_archive_ci']}（S5 归档，历史 {d['s5_evidence_archive_pytest']}/{d['s5_evidence_archive_e2e']}）"),
         ("评测口径", "contest + 真实 DeepSeek Flash（thinking disabled）+ 自造 Mock 业务；内部自测"),
         ("队名 / 联系人", "________________（负责人确认后填写） / ________________"),
       ], ["24mm", "152mm"])}
       <h2>摘要</h2>
-      <p>DriveMind V3.0 面向智能座舱：用户用自然语言表达意图，系统在同一个 Runtime 中完成“确定性快路径 + 真实大模型规划”的选择、
-      工具执行、权威状态提交与可核验证据记录。高频车控由本地语法判据统计执行、不调用模型；自然语言、隐式需求、跨域条件与多步任务
-      由 DeepSeek 输出结构化 JSON 计划，统一执行器校验工具、参数、顺序和依赖。前端、快慢路径与评测共享同一会话锁与权威模拟车辆状态，
-      所有真实模型请求、工具顺序、usage 和失败均进入 JSONL 账本。</p>
-      <p>本报告使用最终冻结产品 <code>9521a69</code> 与交付证据 <code>02e644</code> 的内部实测数据：真实 30 轮会话、10 条记忆探针、
-      50 条 A2、10 条故障注入、12 条 A3 快路径与 10 条衔接、A4 同组配对、语义补充和 A5 组件回归。优化前后对比为：M6/A1 38/40→40/40，
+      <p>DriveMind V3.0 面向智能座舱：座舱主界面提供 Mock 模式与真实模式入口，两个模式运行在隔离的本地回环实例中；
+      用户用自然语言表达意图，系统在单个实例的 Runtime 内完成“确定性快路径 + 真实大模型规划”的选择、工具执行、
+      权威状态提交与可核验证据记录。高频车控由本地语法判据统计执行、不调用模型；自然语言、隐式需求、跨域条件与多步任务
+      由 DeepSeek 输出结构化 JSON 计划，统一执行器校验工具、参数、顺序和依赖。所有真实模型请求、工具顺序、usage 和失败
+      均进入各自实例的 JSONL 账本。</p>
+      <p>本报告保留 S5 真实量化评测结果：量化产品为 <code>9521a69</code>、证据 <code>02e644</code>。之后的 HD 视频录制候选
+      <code>5fa224b</code> 与最终集成交付 <code>5ba0d6e</code> 只做双模式、界面、测试与交付整合；
+      <b>没有重新运行付费量化评测，也没有把 S5 成绩冒充为新版本重测结果</b>。S5 优化前后对比为：M6/A1 38/40→40/40，
       记忆探针 90%→100%；A2 工具选择 94%→100%，整任务 92%→98%；A3 快路径 12/12 零真实 LLM、内部平均 0.301ms、衔接 10/10。
       官方 T0/T/T2 与正式题库未知，所有内部指标均不等于官方评分。</p>
       <h2>核心结果速览</h2>
-      {table(["指标", "内部实测结果（基线 → 最终复测）"], [
+      {table(["指标", "S5 量化实测（产品 9521a69；非新版本重测）"], [
         ("M6/A1 30 轮 + 10 探针", "38/40 → 40/40；记忆探针 90% → 100%"),
         ("第 29 轮 / 后 25 轮最大输入", "4521 → 1289 tokens（-71.49%）；4521 → 2219"),
         ("A2 工具选择 / 整任务完成", "94% → 100%；92% → 98%"),
         ("A2 故障注入", "实际注入 10/10；如实告知 10/10；独立操作 5/5"),
         ("A3 快路径 / 记忆衔接", "12/12 零真实 LLM；内部平均 0.301ms；衔接 10/10"),
         ("A4 同组 base3→all10", "平均输入 Token 增幅 0.00%；正确率 100% / 100%"),
-        ("真实复测预算", "100 次模型调用；130,657 输入 / 4,088 输出 tokens；估算 0.32636 元"),
+        ("S5 真实复测预算", "100 次模型调用；130,657 输入 / 4,088 输出 tokens；估算 0.32636 元"),
       ], ["34mm", "142mm"])}
-      <div class="note">数据与限制：内部自测；未把内部指标写成官方评分。A3 内部耗时不是浏览器端到端响应耗时；A4 仅代表本组 10 条指令；
-      图 4 的 contest 截图是 S5 优化前历史实测，不是最终产品 9521a69；A5 scripted 10/10 仅组件证据，旧版本浏览器证据单独说明。
+      <div class="note">数据与限制：内部自测，不是官方评分；S5 量化只在产品 9521a69 执行，5fa224b/5ba0d6e 未重跑付费评测；
+      A3 内部耗时不是浏览器端到端；A4 仅代表本组 10 条指令；图 4/5 为 HD 候选 5fa224b 实机截图；A5 scripted 仅组件证据；
       a2-13、sem-04、sem-06 的已知限制在正文保留。</div>
     </div>
     """
@@ -104,27 +107,27 @@ def build():
 
     # ------------------------------------------------------------- page 2
     p2 = f"""
-    <h2>1. 总体系统架构与 Agent 运行流程</h2>
-    {figure("charts/fig1_architecture.png", "图 1  DriveMind V3 总体架构示意（架构图，不是运行截图）",
-            "来源：ARCHITECTURE.md、本仓库 Runtime/Registry/Ledger 实现；产品 SHA 9521a69。")}
+    <h2>1. 最终交付架构与 Agent 运行流程</h2>
+    {figure("charts/fig1_architecture.png", "图 1  DriveMind V3 最终交付架构示意（双实例隔离；架构图，不是运行截图）",
+            "来源：ARCHITECTURE.md、dual_mode/health 实现、双模式交接；最终交付源码 5ba0d6e；S5 量化产品 9521a69。")}
     {bullets([
-      "<b>单一执行入口：</b>同一 Runtime.turn、同一会话锁与唯一权威模拟车辆状态；前端、快路径、模型规划和评测不各自维护状态。",
+      "<b>双实例 + 单实例执行入口：</b>启动器分别拉起 live:8773 与 contest:8774；每个实例内部仍是同一 Runtime.turn、同一会话锁与唯一权威车辆状态。两个实例的会话/历史、车辆状态、结果引用和 JSONL 账本彼此独立，不共享可变状态。",
       "<b>快慢双路径：</b>本地语法判据处理高频车控、相对调整、撤销/恢复等确定性动作，零模型调用；自然语言、隐式需求、跨域条件与多步任务进入真实模型规划。",
       "<b>执行器校验：</b>模型只输出计划提案，执行器校验工具、参数、步骤顺序、requires 依赖和天气条件；工具先暂存车辆变更，成功后才提交新版本。",
       "<b>统一工具目录：</b>base3 开放 9 个基础工具，all10 按需提供 10 域 26 工具；动态目录只把当前任务需要的 schema 送入模型，降低无用 token。",
-      "<b>可核验账本：</b>每轮写 JSONL 账本：完整脱敏 messages、模型尝试、真实/缺失 usage、工具顺序、时延与失败；未知 usage 不记为 0。",
+      "<b>可核验账本：</b>每轮写 JSONL：完整脱敏 messages、模型尝试、真实/缺失 usage、工具顺序、时延与失败；双实例分别写 dual-<启动ID>/{live,contest}.jsonl，未知 usage 不记为 0。",
     ])}
     <h3>三 Harness 分工与证据边界</h3>
     {table(["责任方", "核心职责", "实际交付证据"], [
-      ("Codex", "core / contracts / assembly / config、语言判据、会话与执行、DeepSeek 规划、公共契约、S5 核心回归",
-       "583 项 pytest、契约生成检查、最终集成 CI 47604218691"),
+      ("Codex", "core / contracts / 双模式启动与健康探测、语言判据、会话与执行、DeepSeek 规划、公共契约",
+       f"{d['pytest_count']} 项 pytest；契约/构建；最终集成 CI {d['final_ci_run']}（含双模式隔离）"),
       ("DSH", "业务服务（基础与扩展域）、高德/百炼适配、自造 Mock 数据、评测数据集/预算守卫/报告",
-       "冻结评测数据集与原始证据、真实复测 100 次调用、A2/A2f/A3/A4 与 semantic 报告"),
-      ("ZCode", "Vue 座舱、卡片、地图、录音/播报、浏览器 E2E、Windows 实机、交付材料",
-       "22 项 Chromium E2E、S4 Windows 实机、S5 浏览器验收与证据截图"),
+       "冻结数据集与原始证据、S5 真实复测 100 次调用、A2/A2f/A3/A4 与 semantic 报告"),
+      ("ZCode", "Vue 座舱、Mock/真实模式入口、卡片、地图、录音/播报、E2E、Windows 实机、HD 录制与材料",
+       f"{d['e2e_count']} 项 Chromium E2E、双模式 UI、HD 视频候选 5fa224b 实机截图、S4 Windows 实机"),
     ], ["18mm", "86mm", "77mm"])}
-    <div class="note">三 Harness 在同一冻结源码上协作，产品冻结 SHA 9521a69；共同基线 219edee 仅用于本报告任务分支。
-    内部评测使用冻结数据集，不等同于组委会正式题库或官方评分。</div>
+    <div class="note">三 Harness 在最终交付源码 5ba0d6e 上协作；S5 量化产品冻结为 9521a69，HD 候选为 5fa224b。
+    内部评测使用冻结数据集，不等同于组委会正式题库或官方评分；旧量化成绩未在新版本重跑。</div>
     """
     pages.append(page(p2, 2))
 
@@ -150,9 +153,9 @@ def build():
       "<b>执行器兜底：</b>模型工具提案必须通过工具参数模型、顺序与依赖校验；未知工具、非法参数和未满足的 requires 被拒绝。",
       "<b>安全边界：</b>无真实车控与真实交易；音乐、车辆、票务、座位均为模拟。",
     ])}
-    <div class="note">口径说明：上述网页验收为 S5 前端旧版本真实浏览器证据；DSH 最终复测使用冻结数据集（真实模型、Mock 业务），
+    <div class="note">口径说明：上述网页验收为 S5 前端旧版本真实浏览器证据；DSH S5 量化复测使用冻结数据集（真实模型、Mock 业务），
     两者分别标注，不混成一次实验。官方 T0/T/T2 未公布，本报告不判断阈值达标。</div>
-    <h3>M1/M2 证据索引（最终复测，内部映射）</h3>
+    <h3>M1/M2 证据索引（S5 量化复测，内部映射）</h3>
     {table(["facet", "通过 / 失败", "说明"], [
       ("M1 语义理解", "6 / 0", "天气/餐厅/电影/手册等语义变体；真实模型 + 冻结用例"),
       ("M1 隐式表达", "6 / 1", "冷/闷/嗓子干/热等；sem-04 为新安全策略差异（保留失败）"),
@@ -168,17 +171,17 @@ def build():
     <h2>3. 历史记忆、上下文裁剪与真实 30 轮 Token 曲线</h2>
     <p>M3/A1 的记忆不依赖向量库：每会话保存近期最多 3 条原话与最多 3 条按需召回记录，并区分 driver/passenger；
     相对操作读取同一权威状态，撤销/恢复只对已提交操作生效。真实浏览器验收曾覆盖 13 轮后的
-    “之前调到的音量是多少”与说话人归属；最终复测的 10 条记忆探针 10/10 通过，第 30 轮为真实快路径
+    “之前调到的音量是多少”与说话人归属；S5 量化复测的 10 条记忆探针 10/10 通过，第 30 轮为真实快路径
     零调用而不是缺失用量。</p>
-    {figure("charts/fig2_token_curve.png", "图 2  M6/A1 真实 30 轮逐轮输入 Token 曲线（完整连续会话，未孤立重放第 29 轮）",
-            "来源：frozen baseline/retest 的 m6_a1 metrics；真实 deepseek-flash，思考关闭；快路径零调用=已知 0，未知 usage=null，本图无 null 点。")}
-    {table(["指标（原始轮号口径）", "基线 ef8c904（优化前）", "最终复测 9521a69"], [
+    {figure("charts/fig2_token_curve.png", "图 2  M6/A1 真实 30 轮逐轮输入 Token 曲线（S5 量化，完整连续会话）",
+            "来源：frozen baseline/retest 的 m6_a1 metrics；真实 deepseek-flash，思考关闭；quantitative product=9521a69，非最终交付重测；零调用=0，未知 usage=null。")}
+    {table(["指标（原始轮号口径）", "基线 ef8c904（优化前）", "S5 复测 9521a69"], [
       ("第 10 / 15 / 29 / 30 轮 input", "1543 / 1675 / 4521 / 0", "1647 / 1962 / 1289 / 0"),
       ("后 25 轮最大 input", "4521（第 29 轮全目录 26 tools）", "2219"),
       ("14–16 vs 28–30 窗口均值", "1586.33 → 1991.67（+25.55%）", "1803.00 → 946.67（-47.49%）"),
       ("记忆探针", "9/10（m6-34 失败保留）", "10/10"),
     ], ["53mm", "65mm", "66mm"])}
-    <p>第 29 轮是真实会话中的请求体差异：基线该轮携带 26 个工具、schema 15,070 字符、input 4,521 tokens；最终版本该轮
+    <p>第 29 轮是真实会话中的请求体差异：基线该轮携带 26 个工具、schema 15,070 字符、input 4,521 tokens；S5 复测版本该轮
     只携带 2 个工具、schema 1,021 字符、input 1,289 tokens，且工具顺序正确。窗口统计包含真实零调用轮，因此只作内部透明观察；
     官方窗口与 T0/T 阈值未知。</p>
     """
@@ -194,7 +197,7 @@ def build():
       ("真实零调用 vs 未知", "零调用=已知 0；缺失 usage=null", "两者分开；缓存命中不扣减真实 input"),
     ], ["50mm", "57mm", "77mm"])}
     <h3>A1：可核验的成本与用量证据</h3>
-    {table(["复测套件 / 预检", "模型调用", "说明"], [
+    {table(["S5 复测套件 / 预检", "模型调用", "说明"], [
       ("m6_a1", "29", "30 轮 + 10 探针；真实 30 轮完整会话"),
       ("a2", "45", "50 条完整用例；a2 账本含 2 次预检共 47"),
       ("a2_fault", "6", "10 条故障注入；模型故障不产生 outbound"),
@@ -205,7 +208,7 @@ def build():
     ], ["35mm", "25mm", "124mm"])}
     {bullets([
       "每轮账本保留完整脱敏 messages、outbound/injected 状态、供应商 usage、工具顺序和时延；本报告所有 token 均来自原始账本，未从截图或估算反推。",
-      "最终复测 100 次真实模型调用（含 2 次预检）：cache hit/miss 30,976 / 99,681；unknown usage 0；预算 cap 2 元内实际估算 0.32636 元。",
+      "S5 复测 100 次真实模型调用（含 2 次预检）：cache hit/miss 30,976 / 99,681；unknown usage 0；预算 cap 2 元内实际估算 0.32636 元。",
       "成本不是官方实验：价格按官方公开单价与保守汇率估算，余额为共享账户只读观察；真实账单以供应商控制台为准。",
     ])}
     <h3>权威状态与安全机制</h3>
@@ -226,7 +229,7 @@ def build():
     未知独立动作保留全量兜底且最多一次扩展重规划。业务在 contest 明确返回 Mock 结果，live 才走真实高德/百炼。</p>
     {figure("charts/fig4_ablation_latency.png", "图 3  A4 同组配对平均输入 Token 与 A3 快路径内部时延",
             "来源：baseline/retest 的 a4、a3 metrics；A3 时延为 Runtime 内部口径；A4 仅代表本组 10 条指令。")}
-    {table(["A2 / A2 故障 / A4（最终复测）", "结果"], [
+    {table(["A2 / A2 故障 / A4（S5 定量复测）", "结果"], [
       ("A2 有序工具选择 / 整任务完成", "50/50 = 100% / 49/50 = 98%；跳过 0"),
       ("故障实际注入确认 / 如实告知", "10/10 / 10/10；独立操作完成 5/5"),
       ("A4 同组配对", "10/10 配对；base3/all10 平均 697.2/697.2；同组增幅 0.00%；准确率 100%/100%"),
@@ -234,8 +237,8 @@ def build():
     ], ["60mm", "124mm"])}
     <p>故障注入的“预期全通过”不等于完整任务成功：报告分别列实际注入、如实告知、独立操作完成和冻结预期通过率；
     A4 只代表同一组 10 条指令，不能外推到所有查询；A2 的失败用例与所有原始证据保留，未删除、未特判。</p>
-    <h3>A2 重点用例变化（同一冻结数据集）</h3>
-    {table(["case", "基线", "最终复测"], [
+    <h3>A2 重点用例变化（同一冻结数据集，S5 复测）</h3>
+    {table(["case", "基线", "S5 复测"], [
       ("a2-11 导航去外滩", "额外 navigation_poi", "仅 navigation_route，通过"),
       ("a2-21/22 电影", "选 cinema_movies", "选 cinema_showtimes，通过"),
       ("a2f-04 排片故障", "故障未注入", "实际注入并如实告知，通过"),
@@ -246,39 +249,52 @@ def build():
 
     # ------------------------------------------------------------- page 7
     p7 = f"""
-    <h2>6. 智能座舱界面、可见条目指代与语音交互</h2>
+    <h2>6. 双模式座舱、可见条目指代与语音交互</h2>
     <div class="shots">
-      <div class="shot"><img src="screenshots/contest-m5-a5-session.png" alt="S5 pre-optimization contest session"/>
-        <div class="caption">图 4  S5 优化前历史 contest 浏览器会话（非最终产品 9521a69）：真实模型生成模拟音乐列表、结构化卡片与 0 次模型指代</div></div>
-      <div class="shot"><img src="screenshots/s4-windows-live-cockpit.png" alt="S4 Windows live cockpit"/>
-        <div class="caption">图 5  S4 Windows live 实机（历史证据）：真实高德路线/POI 与云语音，不是 contest Mock</div></div>
+      <div class="shot"><img src="screenshots/s6-hd-live-route.png" alt="ZCode HD live route and dual-mode cockpit"/>
+        <div class="caption">图 4  ZCode 高清录制候选 5fa224b 实机 · 真实模式 live：顶部 Mock/真实模式入口、真实高德路线绘入地图</div></div>
+      <div class="shot"><img src="screenshots/s6-hd-live-poi.png" alt="ZCode HD live dining fuel charging POI"/>
+        <div class="caption">图 5  同一实机 · 真实模式 live：真实高德加油站/餐厅/充电站 POI；车辆、音乐、票务仍为模拟</div></div>
     </div>
-    <p>左图是 <b>S5 优化前</b>的历史 contest 浏览器实测（当时产品为优化前基线，不是最终产品 9521a69）：真实 DeepSeek 生成业务列表，
-    卡片展示结构化来源与字段；用户说“第二个”时系统按实际 DOM 顺序解析到目标条目，指代轮模型调用 0 次。该截图仅用于界面/指代机制
-    的历史证据，不能当作最终版本 9521a69 的同场景实测；最终版本的量化指标以本报告第 7 页的冻结复测数据为准。右图为 S4 Windows live
-    实机历史证据：真实高德地图/路线/POI 与真实云语音，与 contest 的 Mock 业务分别标注，不混作同一轮或同一环境。</p>
+    <p>两张截图来自 ZCode 高清视频录制候选 <b>5fa224b</b> 的 1920×1080 实机（live 实例），不是 S5 量化产品
+    <b>9521a69</b> 的截图，也不是最终交付 <b>5ba0d6e</b> 的重新量化评测。最终交付版本合并同一双模式 UI/启动代码并通过回归，
+    未重新运行付费真实服务联调。图中真实部分为真实 DeepSeek 规划、真实高德地图/路线/POI（界面标注“高德地图·真实渲染”）与
+    真实百炼云端语音；<b>车辆状态、音乐、票务/座位为模拟</b>，不冒充真实服务。</p>
+    <h3>主界面 Mock / 真实模式切换</h3>
     {bullets([
-      "<b>可见条目指代：</b>前端上报实际显示顺序的 visible_ids 与选中项 selected_id；运行时校验会话、视图修订、可见性与选择后再按序号/选中/属性解析。",
-      "<b>属性与失效：</b>属性支持当前价格 price_cny、距离 distance_m、评分 rating；并列、缺失或无法定位时请求澄清；过期 revision/会话不执行。",
-      "<b>同页体验：</b>卡片由工具返回值结构化渲染，不直接回填原始 JSON；来源标签区分实时与模拟。",
-      "<b>M5 播报：</b>展示文本与播报文本分离；contest 浏览器 TTS 实测可听可停；ZCode 的播报扫描未发现 Markdown/JSON/代码符号（报告子集，范围未核实）；live 云 CosyVoice 为 S4 独立实测证据。",
+      "<b>入口与校验：</b>座舱顶部提供 Mock 模式/真实模式按钮；启动器默认在 127.0.0.1:8773 启动 live、在 8774 启动 contest，页面对目标实例的 /api/v3/health 核对实际 mode、同一次启动 ID 与互为对端的端口后才允许切换，只允许本机 IPv4 回环对端。",
+      "<b>切换行为：</b>切换是顶层导航到另一个独立进程，不是前端假切换；切换前进行中的指令/识别先完成，切换成功结束录音、停止播报、不重发旧指令；对端不可用时保留当前页面并提示。",
+      "<b>Mock 模式 · contest：</b>真实 DeepSeek + 自造 Mock 业务，禁用真实业务地图、定位和云语音；可用文字或浏览器播报，供比赛场景。",
+      "<b>真实模式 · live：</b>真实 DeepSeek、高德天气/导航/餐饮补能查询和百炼 ASR/TTS；车辆、音乐、票务继续标为模拟；缺配置/降级时明确提示；两种模式都可能产生 DeepSeek 费用。",
     ])}
-    <div class="note">A5 证据边界：图 4 为 S5 优化前历史截图，不是最终产品 9521a69 的同场景实测；ZCode 旧版本真实浏览器 10/10
-    （含按前置条件重跑）作为摘要，不是最终完整端到端；同视图重排与旧 revision 仅组件级验证；本报告 A5 scripted 组件 10/10 仅辅助，
-    不冒充浏览器端到端成绩。</div>
+    <h3>双实例隔离架构</h3>
+    {bullets([
+      "<b>独立运行时：</b>live 与 contest 是两个独立进程，各自持有 Runtime、会话/历史、车辆状态、结果引用、语音与地图能力；不共享可变状态，不跨实例复用 UI 引用/地图/语音闭包。",
+      "<b>独立账本：</b>每个实例分别写 .drivemind/dual-&lt;启动ID&gt;/live.jsonl 与 contest.jsonl；模型/工具/车辆/失败证据互不混写；切换后目标模式开始新会话。",
+      "<b>启动与清理：</b>启动器共享一次依赖安装和前端构建，校验两端 health 后打开 Mock 页面；端口冲突安全停止，Ctrl+C 只清理本轮启动的进程；单实例 dev 入口仍保留无密钥降级。",
+    ])}
+    <h3>可见条目指代与播报</h3>
+    {bullets([
+      "<b>可见条目指代：</b>前端上报实际显示顺序的 visible_ids 与 selected_id；运行时校验会话、视图修订、可见性与选择后再按序号/选中/属性解析；过期/跨模式引用被拒绝，不臆测执行。",
+      "<b>属性与同页体验：</b>属性支持 price_cny、distance_m、rating；并列/缺失时澄清；卡片由工具返回值结构化渲染，来源标签区分实时/模拟。",
+      "<b>M5 播报：</b>展示文本与播报文本分离；contest 浏览器 TTS 可听可停；live 云 CosyVoice 为 S4 历史实测证据；ZCode 播报扫描未发现 Markdown/JSON/代码符号（报告子集，范围未核实）。",
+    ])}
+    <div class="note">A5 证据边界：ZCode 旧版本真实浏览器 10/10（含按前置条件重跑）为摘要，不是最终完整端到端；同视图重排/旧 revision
+    仅组件级验证；A5 scripted 10/10 仅辅助，不冒充浏览器端到端成绩。图 4/5 为 HD 候选 5fa224b 实机截图，不是量化产品 9521a69 的重测证据。</div>
     """
     pages.append(page(p7, 7))
 
     # ------------------------------------------------------------- page 8
     p8 = f"""
-    <h2>7. 实验方法：优化前后真实量化对比</h2>
-    <p>冻结产品 SHA 9521a69（最终集成 CI 47604218691；S5 交付证据归档 CI 47606570291）与 baseline 优化前产品 ef8c904
-    （基线评测证据提交 56f16e0）使用同一冻结数据集。复测在 contest 模式、真实 deepseek-flash（thinking disabled）、8 秒超时、
-    Mock 业务下逐套件执行；预算 cap = min(2 元, 剩余内部切片, 实际余额−2 元) = 2 元，真实调用 100 次（含 2 次预检），
-    input 130,657 / output 4,088 tokens，估算 0.32636 元，unknown usage 0。</p>
-    {figure("charts/fig3_metrics_comparison.png", "图 6  优化前后内部指标对比（百分比，分母按各套件冻结用例）",
-            "来源：baseline-summary/report.json、retest-20261206/summary/report.json；A3 为 Runtime 内部口径，semantic 含保留的策略/冻结编码差异。")}
-    {table(["指标（同一冻结口径）", "基线产品 ef8c904（评测证据 56f16e0）", "最终复测 9521a69"], [
+    <h2>7. 量化实验：S5 冻结数据与最终交付版本</h2>
+    <p>S5 真实量化在 <b>9521a69</b>（交付证据 <b>02e644</b>；S5 归档 CI {d['s5_evidence_archive_ci']}，当时为
+    {d['s5_evidence_archive_pytest']} pytest / {d['s5_evidence_archive_e2e']} E2E）上完成，基线产品为 ef8c904
+    （基线评测证据提交 56f16e0）。之后的 <b>5fa224b</b>（高清视频录制候选）和 <b>5ba0d6e</b>（最终集成交付源码）只做双模式、
+    界面、测试与交付整合；<b>本报告没有在新版本重跑付费量化评测</b>，所有量化指标仍属于 S5 9521a69，不冒充 5fa224b/5ba0d6e 的重测结果。
+    最终交付 CI <b>{d['final_ci_run']}</b>（{d['pytest_count']} pytest / {d['e2e_count']} E2E）只证明构建、全量回归与双模式隔离通过。</p>
+    {figure("charts/fig3_metrics_comparison.png", "图 6  S5 优化前后内部指标对比（百分比，分母按各套件冻结用例）",
+            "来源：baseline-summary/report.json、retest-20261206/summary/report.json；A3 为 Runtime 内部口径，semantic 含保留的策略/冻结编码差异；量化产品 9521a69，非新版本重测。")}
+    {table(["指标（同一冻结口径）", "基线产品 ef8c904（评测证据 56f16e0）", "S5 量化产品 9521a69（未在新版本重测）"], [
       ("M6/A1 通过 / 第 29 轮 input / 记忆", "38/40 / 4521 / 90%", "40/40 / 1289 / 100%"),
       ("A2 工具选择 / 整任务", "94.00% / 92.00%", "100% / 98.00%"),
       ("A2 故障 注入 / 告知 / 独立", "9/10 / 9/10 / 5/5", "10/10 / 10/10 / 5/5"),
@@ -286,14 +302,15 @@ def build():
       ("A4 同组输入增幅 / 正确率", "0.00% / 100%", "0.00% / 100%"),
       ("semantic 补充通过", "3/6", "4/6（保留 sem-04/06 差异）"),
     ], ["55mm", "65mm", "64mm"])}
-    <div class="note">真实/模拟边界：真实模型规划与真实 usage；contest 业务为自造 Mock（餐厅/加油站/充电/停车/电影/行程/手册等）；
-    音乐、车辆、票务座位为模拟；真实高德与云语音只在 S4 live 历史实测中出现。官方 T0/T/T2 未知，内部数值不是官方评分，也不承诺赛事得分。</div>
+    <div class="note">版本边界：S5 量化产品 9521a69；HD 视频候选 5fa224b；最终交付源码 5ba0d6e。S5 量化数据、失败记录、分母和官方未知项均保留，
+    未在新版本重新付费评测。真实/模拟边界：真实模型规划与真实 usage；contest 业务为自造 Mock；音乐、车辆、票务座位为模拟；
+    真实高德与云语音只在 live 实机/历史证据中出现。官方 T0/T/T2 未知，内部数值不是官方评分，也不承诺赛事得分。</div>
     <h3>实验可信性与可复现性</h3>
     {bullets([
       "<b>同一冻结数据：</b>baseline 与 retest 均使用 evaluation_adapter/datasets/FROZEN.json 及其 SHA256；评测预期未修改，失败未删除。",
-      "<b>不拿 dev 冒充真实：</b>模型相关指标均来自 contest 真实 DeepSeek Flash 请求；dev/scripted 结果只在 A5 组件证据中出现并明确标注。",
+      "<b>不拿 dev 冒充真实：</b>量化指标均来自 contest 真实 DeepSeek Flash 请求；dev/scripted 结果只在 A5 组件证据中出现并明确标注。",
       "<b>用量语义：</b>真实零调用记已知 0，供应商未返回 usage 记 unknown（不等于 0）；缓存命中不从真实 input 扣减。",
-      "<b>预算可审计：</b>独立复测账本、逐套件执行、请求前预留/usage 后结算；cap 2 元，实际估算 0.32636 元；未充值、未换模型。",
+      "<b>预算与版本：</b>S5 复测 cap 2 元、实际估算 0.32636 元；最终交付 5ba0d6e 的 590/27 回归未产生供应商调用，不改变量化结论。",
     ])}
     """
     pages.append(page(p8, 8))
@@ -306,6 +323,7 @@ def build():
       "<b>工程一致性：</b>快慢双路径与同一权威状态：高频车控零模型确定性执行，复杂语言交给真实模型提案，执行器统一校验和提交。",
       "<b>按需上下文：</b>按需工具目录 + 单次扩展重规划：既减少 schema token，又保留未知动作的全目录兜底；M6 第 29 轮由 26 工具/4521 tokens 降至 2 工具/1289 tokens。",
       "<b>界面语义：</b>可见条目指代：前端按实际 DOM 顺序上报 visible_ids/selected_id，服务端校验后本地解析，不让模型猜界面。",
+      "<b>双模式交付：</b>主界面 Mock/真实模式入口由受控启动器拉起两个隔离回环实例；切换前校验 health/启动 ID/对端端口，切换后独立会话与账本，真实/模拟服务显式标注。",
       "<b>可审计评测：</b>完整脱敏 messages、真实/缺失 usage、工具顺序、失败与时延进入独立账本；预算守卫在请求前预留、usage 返回后结算。",
     ])}
     <h3>开源融合与来源声明</h3>
@@ -315,7 +333,7 @@ def build():
     旧 DriveMind Step 2 的 state_store、scheduling、context 与前端 Vue 结果卡结构，按 V3 契约重写；其余 Runtime、工具注册、业务适配、
     评测与前端为三 Harness 实现。</p>
     {table(["角色", "实际贡献（有证据的部分）"], [
-      ("AI 辅助开发", "Codex / DSH / ZCode 三个 AI Harness 分别实现核心、业务与评测、前端与验收；AI 完成代码、测试、CI、证据整理和报告草稿。"),
+      ("AI 辅助开发", "Codex / DSH / ZCode 三个 AI Harness 分别实现核心与双模式启动、业务与评测、前端与验收；AI 完成代码、测试、CI、证据整理和报告草稿。"),
       ("负责人决策", "批准 S3–S5 各阶段、S5-C01、D-009–D-015、最终集成顺序与复测授权；决定预算切片和暂停付费并发；验收 S4 Windows 实机。"),
       ("真实人工操作", "S4 Windows：负责人亲自配置 .env、本人浏览器录音触发 Paraformer、亲耳试听 CosyVoice 播报并确认停止；S5 浏览器：负责人试听播报、确认暂停并发付费。"),
       ("审核边界", "代码与证据有人工决策和实机操作记录，但未声称逐文件人工审核；AI 自测/CI 属于工程验证，不冒充人工评审。"),
@@ -330,34 +348,36 @@ def build():
     <h2>9. 部署方式、已知限制与总结</h2>
     <h3>部署与运行</h3>
     {bullets([
-      "<b>环境：</b>Windows：scripts/setup.ps1 安装 Python 3.12 venv + 锁定依赖 + npm ci；scripts/start-v3.ps1 -Port 8773 启动（首次依赖安装需要网络）。",
-      "<b>跨平台：</b>Linux：单端口可复现；前端构建与后端共用 API，V3 入口为 drivemind.api:create_app 与 frontend/src/v3/main.ts。",
-      "<b>模式与安全：</b>默认 live、显式 contest、无凭据可 dev 离线演示；.env.example 只列变量名、不填密钥；TLS 全程校验，可信 CA 用 SSL_CERT_FILE；账本区分真实/未知 usage。",
+      "<b>双模式启动（推荐）：</b>Windows PowerShell 执行 <code>.\\scripts\\start-v3-dual.ps1</code>；Linux 执行 <code>sh scripts/start-v3-dual.sh</code>。默认 live:8773 / contest:8774；启动器校验两端 health 后打开 Mock 页面，Ctrl+C 清理本轮两个进程。",
+      "<b>单实例/离线：</b>Windows <code>scripts\\start-v3.ps1</code>、Linux <code>sh scripts/start-v3.sh</code>，可设 dev/all10 做无密钥演示；双实例是比赛/演示入口，服务只监听本机回环。",
+      "<b>模式与安全：</b>Mock(contest)=真实 DeepSeek+自造 Mock 业务，禁用真实地图/云语音；真实(live)=真实高德/百炼，车辆/音乐/票务仍模拟；.env.example 只列变量名，TLS 全程校验，两个实例账本分开。",
       "<b>评测入口：</b>python -m evaluation_adapter --suite list / 逐套件执行；付费需显式 --allow-paid-calls + 预算账本，禁止无保护 --suite all。",
     ])}
     <h3>已知限制（未隐藏，均保留原始失败）</h3>
     {bullets([
       "<b>业务限制：</b>a2-13：显式城市 + 地标 near 的 Mock 组合仍无结构化加油站；工具选择正确，属已接受的 Mock 数据限制，不是模型/契约阻塞。",
-      "<b>语义口径：</b>sem-04：旧冻结期望要求执行音量，最终产品按 D-014 新安全策略正确澄清（保留失败并单列策略差异）；sem-06：实际工具顺序正确但冻结期望编码差异导致形状失败（未修改预期）。",
+      "<b>语义口径：</b>sem-04：旧冻结期望要求执行音量，产品按 D-014 新安全策略正确澄清（保留失败并单列策略差异）；sem-06：实际工具顺序正确但冻结期望编码差异导致形状失败（未修改预期）。",
       "<b>界面证据：</b>A5 scripted 10/10 仅组件证据；ZCode 旧版本浏览器 10/10 为摘要、不是最终完整端到端；同视图重排/旧 revision 仅组件级。",
-      "<b>指标边界：</b>A3 内部耗时不是浏览器响应；官方 T0/T/T2、题库、统计窗口未知；内部自测不是官方评分；真实高德/云语音只在 S4 live 历史证据中出现。",
-      "<b>交付边界：</b>最终包仍需按 ZCode 的 Windows 最终运行验收、MP4 与源码 ZIP 清单完成交付；本报告不代替赛事官方提交。",
+      "<b>版本与指标边界：</b>S5 量化只在 9521a69 执行，5fa224b/5ba0d6e 未重新付费评测；A3 内部耗时不是浏览器响应；官方 T0/T/T2、题库、统计窗口未知；内部自测不是官方评分；真实高德/云语音只在 live 实机证据中出现。",
+      "<b>交付边界：</b>最终源码/包为 5ba0d6e；Windows 干净解压、MP4/ZIP 正式命名与赛事提交由负责人最终验收；本报告不代替官方提交。",
     ])}
     <h3>总结</h3>
-    <p>DriveMind V3.0 用“确定性快路径 + 真实模型规划 + 统一执行器 + 可核验证据”把座舱自然语言交互做成可运行、可量化、可复现的系统。
-    最终复测在冻结产品与同一数据集上，M6/A1、A2、A2 故障、A3 均有实质提升，A4 同组无 Token 增幅且正确率保持 100%，真实复测估算费用 0.32636 元。
-    已知的 a2-13、sem-04/06 与 A5 证据边界均如实保留；官方阈值仍未知，本报告只提供内部证据，最终评判以组委会规则为准。</p>
+    <p>DriveMind V3.0 以“双模式座舱 + 确定性快路径 + 真实模型规划 + 统一执行器 + 可核验证据”完成最终交付：主界面可切换
+    Mock(contest) 与真实(live) 两个隔离实例，每个实例独立会话、车辆状态与账本；真实高德/百炼与模拟车辆/音乐/票务明确分列。
+    S5 真实量化结果（产品 9521a69）保留不变，HD 候选 5fa224b 与最终交付 5ba0d6e 未重新付费评测；最终集成 CI 47628753655
+    以 590 pytest / 27 E2E 通过。已知的 a2-13、sem-04/06 与 A5 证据边界均如实保留；官方阈值仍未知，最终评判以组委会规则为准。</p>
     <div class="note">报告源与证据：release_materials/report/（HTML/CSS 可编辑源、构建脚本、图表、截图、data/report-data.json）；
-    原始 baseline/retest 证据在 reports/evaluation/s5/；交接 handover/s6-report.md。最终集成 CI 47604218691；
-    S5 交付证据归档 CI 47606570291；产品 SHA 9521a69；交付证据 SHA 02e644。队名/联系人待负责人确认后填写。</div>
+    原始 S5 量化证据在 reports/evaluation/s5/；双模式/最终交付见 handover/s6-dual-mode.md、s6-delivery-audit.md、handover/s6-report.md。
+    S5 量化产品 9521a69、证据 02e644；HD 候选 5fa224b；最终交付 5ba0d6e；最终 CI 47628753655；S5 归档 CI 47606570291。
+    队名/联系人待负责人确认后填写。</div>
     <h3>关键证据索引</h3>
     {table(["类别", "位置/标识"], [
-      ("产品 / 证据冻结", "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7 / 02e644f2591c3bb2d199efe055fa2877a3fd3c6e"),
-      ("最终集成 CI", "47604218691（583 pytest、22 Chromium E2E、契约与构建通过）"),
-      ("S5 交付证据归档 CI", "47606570291（PR #34 合并，交付证据冻结 02e644）"),
-      ("baseline 原始证据", "reports/evaluation/s5/baseline/（M6/A1、A2、A2f、A3、A4、semantic、A5）"),
-      ("最终复测证据", "reports/evaluation/s5/retest-20261206/（raw cases/ledger + summary）"),
-      ("评测方法/交接", "S5_TASKS.md、handover/s5-evaluation.md、handover/s5-final-retest.md、handover/s6-report.md"),
+      ("版本角色", "S5 量化产品 9521a69 / HD 视频录制候选 5fa224b / 最终集成交付 5ba0d6e"),
+      ("最终 CI / S5 归档 CI", "47628753655（590 pytest、27 E2E）；47606570291（S5 归档，历史 583/22）"),
+      ("S5 量化产品/证据", "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7 / 02e644f2591c3bb2d199efe055fa2877a3fd3c6e"),
+      ("baseline 原始证据", "reports/evaluation/s5/baseline/；基线产品 ef8c904，证据提交 56f16e0"),
+      ("S5 复测证据", "reports/evaluation/s5/retest-20261206/（raw cases/ledger + summary）"),
+      ("双模式/交付交接", "handover/s6-dual-mode.md、handover/s6-delivery-audit.md、handover/s6-report.md"),
       ("报告源/图表", "release_materials/report/（HTML/CSS 源、构建脚本、charts、screenshots、data）"),
     ], ["35mm", "149mm"])}
     """
@@ -378,7 +398,7 @@ def build():
     .footer { position: absolute; bottom: 6mm; left: 13mm; right: 13mm; text-align: center;
               font-size: 7.2pt; color: #6b7280; }
     h1 { font-size: 33pt; margin: 0; color: #1d2b53; letter-spacing: 0.5pt; }
-    .cover { padding-top: 14mm; }
+    .cover { padding-top: 8mm; }
     .kicker { font-size: 9pt; color: #2e7d74; font-weight: bold; letter-spacing: 1pt; margin-bottom: 4mm; }
     .subtitle { font-size: 19pt; color: #2e7d74; font-weight: bold; margin-top: 2mm; }
     .tagline { font-size: 10.5pt; color: #6b7280; margin: 4mm 0 6mm 0; }

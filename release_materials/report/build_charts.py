@@ -91,19 +91,21 @@ def box(draw, rect, title, lines, title_color=NAVY, fill=WHITE, outline=GRID,
 
 
 def fig_architecture():
-    img = Image.new("RGB", (1800, 1040), LIGHT)
+    img = Image.new("RGB", (1800, 1060), LIGHT)
     d = ImageDraw.Draw(img)
-    text(d, (70, 40), "DriveMind V3 总体架构示意（非截图）", 46, NAVY, True)
-    text(d, (70, 104), "同一 Runtime.turn / 同一权威模拟状态 / 快慢双路径 / 统一工具注册表 / JSONL 证据账本",
-         24, GRAY)
+    text(d, (70, 40), "DriveMind V3 最终交付架构示意（非截图）", 46, NAVY, True)
+    text(d, (70, 104), "双实例隔离：live:8773 / contest:8774；各自 Runtime、会话、车辆状态、JSONL 账本；前端只做已校验的同源切换",
+         22, GRAY)
 
-    box(d, (70, 165, 620, 370), "① 座舱前端（ZCode）",
-        ["Vue 3 · 对话 / 结构化卡片 / 地图 / 录音 / 播报", "按实际显示顺序上报 visible_ids、selected_id"],
+    box(d, (70, 165, 620, 370), "① 座舱前端（ZCode 双模式）",
+        ["Vue 3 · 对话 / 结构化卡片 / 地图 / 录音 / 播报",
+         "Mock / 真实模式：顶层导航到独立实例",
+         "按实际显示顺序上报 visible_ids、selected_id"],
         title_color=TEAL)
-    box(d, (680, 165, 1230, 370), "② API + Runtime.turn（Codex）",
-        ["会话锁与每会话唯一权威车辆状态",
-         "快路径：本地语法判据 → 零模型调用",
-         "慢路径：DeepSeek 结构化 JSON 规划"],
+    box(d, (680, 165, 1230, 370), "② API + Runtime.turn（单实例）",
+        ["每个实例：会话锁与唯一权威车辆状态",
+         "双实例隔离：会话 / 车辆 / 结果引用不共享",
+         "快路径 0 模型；慢路径 DeepSeek 结构化规划"],
         title_color=NAVY)
     box(d, (1290, 165, 1730, 370), "③ 顺序执行器（Codex）",
         ["参数校验 · requires 依赖 · IF/ELSE 条件",
@@ -124,14 +126,14 @@ def fig_architecture():
         title_color=ORANGE)
     box(d, (1290, 450, 1730, 660), "⑥ 证据账本（Codex / DSH）",
         ["JSONL：完整脱敏 messages、usage、工具顺序、时延",
-         "真实零调用记 0，缺失 usage 记 unknown（≠ 0）",
-         "缓存命中不从真实 input 扣减"],
+         "每实例独立：dual-<启动ID>/{live,contest}.jsonl",
+         "真实零调用记 0，缺失 usage 记 unknown（≠ 0）"],
         title_color=ORANGE)
 
     box(d, (70, 740, 620, 950), "⑦ 语音链路（按模式区分）",
         ["live：Paraformer realtime ASR / CosyVoice TTS",
          "contest：浏览器合成播报（Windows TTS）",
-         "S4 真实云语音证据与 contest 播报分别标注"],
+         "真实云语音与 Mock 播报分别标注，不混写"],
         title_color=TEAL)
     box(d, (680, 740, 1230, 950), "⑧ 评测与证据（DSH）",
         ["冻结数据集 + 预算守卫 + 独立 baseline/retest 账本",
@@ -152,8 +154,10 @@ def fig_architecture():
     arrow(d, (960, 660), (960, 740), fill=NAVY)
     arrow(d, (620, 845), (680, 845), fill=GRAY)
     arrow(d, (1230, 845), (1290, 845), fill=TEAL)
-    text(d, (70, 995), "说明：contest 业务全部 Mock，live 才使用真实高德/百炼服务；本图为架构示意，不是运行截图。"
-                       "  最终集成 CI：583 项 Python + 22 项 Chromium E2E（47604218691）。", 20, GRAY)
+    text(d, (70, 975), "双实例隔离：live/contest 各自 Runtime、会话、车辆状态与账本；S5 量化产品为 9521a69，本图不代表新版本重新评测。",
+         18, GRAY)
+    text(d, (70, 1008), "最终交付源码 5ba0d6e；最终集成 CI 47628753655（590 pytest / 27 E2E）；本图为架构示意，不是运行截图。",
+         18, GRAY)
     save(img, "fig1_architecture.png")
 
 
@@ -170,7 +174,7 @@ def fig_token_curve():
     img = Image.new("RGB", (1680, 920), WHITE)
     d = ImageDraw.Draw(img)
     text(d, (70, 40), "M6/A1 真实 30 轮逐轮输入 Token 曲线（完整连续会话）", 40, NAVY, True)
-    text(d, (70, 95), "contest + 真实 deepseek-flash + Mock 业务；横轴为原始轮号 1–30，纵轴为供应商返回的 input tokens",
+    text(d, (70, 95), "S5 冻结量化（产品 9521a69；非最终交付 5ba0d6e 重测）；横轴原始轮号 1–30，纵轴 input tokens",
          23, GRAY)
 
     left, top, right, bottom = 130, 170, 1570, 760
@@ -226,7 +230,7 @@ def fig_token_curve():
     text(d, (lx + 70, ly - 15), "基线（优化前产品 ef8c904）", 21, NAVY)
     d.line([lx, ly + 42, lx + 55, ly + 42], fill=TEAL, width=4)
     d.ellipse([lx + 22, ly + 36, lx + 34, ly + 48], fill=WHITE, outline=TEAL, width=3)
-    text(d, (lx + 70, ly + 27), "最终复测（产品 9521a69）", 21, NAVY)
+    text(d, (lx + 70, ly + 27), "S5 复测（产品 9521a69）", 21, NAVY)
 
     text(d, (70, 870), "数据源：baseline/m6_a1/metrics-m6_a1.json、retest-20261206/m6_a1/metrics-m6_a1.json；"
                        "快路径零调用为已知 0，未知 usage 为 null，本图无 null 点。官方 T0/T 阈值未知。", 19, GRAY)
@@ -248,7 +252,7 @@ def fig_metrics_comparison():
     img = Image.new("RGB", (1680, 920), WHITE)
     d = ImageDraw.Draw(img)
     text(d, (70, 40), "优化前后内部指标对比（百分比；分母按各套件冻结用例）", 40, NAVY, True)
-    text(d, (70, 95), "基线产品 ef8c904（基线评测证据 56f16e0）vs 最终复测 9521a69；内部自测口径，不是官方评分",
+    text(d, (70, 95), "S5 量化：基线产品 ef8c904 vs 9521a69（非最终交付 5ba0d6e 重测）；内部自测，不是官方评分",
          23, GRAY)
     left, right = 520, 1520
     top = 170
@@ -273,7 +277,7 @@ def fig_metrics_comparison():
     d.rectangle([lx, ly, lx + 30, ly + 20], fill=(150, 162, 180))
     text(d, (lx + 42, ly - 3), "基线（优化前）", 21, GRAY)
     d.rectangle([lx + 260, ly, lx + 290, ly + 20], fill=TEAL)
-    text(d, (lx + 302, ly - 3), "最终复测（优化后）", 21, GRAY)
+    text(d, (lx + 302, ly - 3), "S5 复测（9521a69）", 21, GRAY)
     text(d, (70, 880), "数据源：baseline-summary/report.json、retest-20261206/summary/report.json；"
                        "A3 为内部 TurnResult 时延口径，A4 见表 8。官方 T0/T/T2 未知，保持 null。", 19, GRAY)
     save(img, "fig3_metrics_comparison.png")
@@ -289,7 +293,7 @@ def fig_ablation_latency():
     img = Image.new("RGB", (1680, 900), WHITE)
     d = ImageDraw.Draw(img)
     text(d, (70, 40), "A4 同组配对 Token 对照 与 A3 快路径内部时延", 40, NAVY, True)
-    text(d, (70, 95), "左：同一 10 条同组指令、同初始状态，base3/all10 配对；右：12 条快路径内部 TurnResult.latency_ms",
+    text(d, (70, 95), "S5 冻结量化（产品 9521a69，非最终交付 5ba0d6e 重测）：A4 同组配对；A3 快路径内部 TurnResult 时延",
          23, GRAY)
 
     # left panel
@@ -324,7 +328,7 @@ def fig_ablation_latency():
     d.rectangle([left2 + 30, top + 106, left2 + 54, top + 122], fill=(150, 162, 180))
     text(d, (left2 + 64, top + 100), "基线", 19, GRAY)
     d.rectangle([left2 + 150, top + 106, left2 + 174, top + 122], fill=TEAL)
-    text(d, (left2 + 184, top + 100), "复测", 19, GRAY)
+    text(d, (left2 + 184, top + 100), "S5 复测", 19, GRAY)
     metrics = [
         ("mean", base_a3["latency_ms"]["mean"], ret_a3["latency_ms"]["mean"]),
         ("p95", base_a3["latency_ms"]["p95"], ret_a3["latency_ms"]["p95"]),
@@ -345,7 +349,7 @@ def fig_ablation_latency():
 
     text(d, (70, 800), "数据源：baseline/retest 的 a4/metrics-a4.json 与 a3/metrics-a3.json；A4 含 4 条真实零调用配对，"
                        "A3 失败不排除；官方阈值未知。", 19, GRAY)
-    text(d, (70, 840), "说明：复测 A4 的平均值为 697.2 tokens（两目录相同）；基线为 638.2；两版本内 base3→all10 的配对增幅均为 0.00%。",
+    text(d, (70, 840), "说明：S5 量化产品 9521a69；最终交付 5ba0d6e 未重新付费评测；复测 A4 均值 697.2、基线 638.2，base3→all10 增幅均 0.00%。",
          19, GRAY)
     save(img, "fig4_ablation_latency.png")
 
