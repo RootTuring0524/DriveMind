@@ -1,0 +1,282 @@
+{
+  "generated_at": "2026-12-06T12:35:08.442637+00:00",
+  "internal_only": true,
+  "official_scoring": false,
+  "configuration": {
+    "run_mode": "contest",
+    "planner": "live_model",
+    "paid": true,
+    "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+    "credentials": true,
+    "budget_ready": true
+  },
+  "datasets": {
+    "m6_a1": {
+      "file": "m6_a1_30.jsonl",
+      "rows": 40,
+      "phases": {
+        "probe": 10,
+        "test": 25,
+        "warmup": 5
+      }
+    },
+    "a2": {
+      "file": "a2_50.jsonl",
+      "rows": 50,
+      "phases": {
+        "test": 50
+      }
+    },
+    "a2_fault": {
+      "file": "a2_fault.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a3": {
+      "file": "a3_fast.jsonl",
+      "rows": 22,
+      "phases": {
+        "probe": 10,
+        "test": 12
+      }
+    },
+    "a4": {
+      "file": "a4_group.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a5": {
+      "file": "a5_ui.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "semantic": {
+      "file": "semantic_probes.jsonl",
+      "rows": 6,
+      "phases": {
+        "test": 6
+      }
+    }
+  },
+  "suites": {
+    "semantic": {
+      "status": "measured",
+      "measured": true,
+      "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+      "cases": 6,
+      "cases_evaluated": 6,
+      "cases_passed": 4,
+      "case_pass_rate": 0.6667,
+      "mock_mode_case_pass_rate": 0.6667,
+      "metrics": {
+        "cases": 6,
+        "cases_evaluated": 6,
+        "cases_skipped": 0,
+        "skipped_ids": [],
+        "tool_selection_accuracy": 0.6667,
+        "tool_selection_correct": 4,
+        "tool_selection_denominator": 6,
+        "tool_selection_position_accuracy": 0.8333,
+        "tool_selection_position_matches": 5,
+        "tool_selection_positions": 6,
+        "task_completion_rate": 0.6667,
+        "task_completion_correct": 4,
+        "task_completion_denominator": 6,
+        "cases_correct": 4,
+        "llm_calls_total": 1,
+        "per_case": [
+          {
+            "id": "sem-01",
+            "status": "success",
+            "ok": true,
+            "failures": [],
+            "expected_tools": [
+              [
+                "temperature_set"
+              ]
+            ],
+            "actual_tools": [
+              "temperature_set"
+            ],
+            "tool_selection_match": true,
+            "tool_selection_detail": [
+              {
+                "position": 1,
+                "expected": [
+                  "temperature_set"
+                ],
+                "actual": "temperature_set",
+                "match": true
+              }
+            ],
+            "llm_calls": 0,
+            "latency_ms": 0.792
+          },
+          {
+            "id": "sem-02",
+            "status": "success",
+            "ok": true,
+            "failures": [],
+            "expected_tools": [
+              [
+                "climate_mode"
+              ]
+            ],
+            "actual_tools": [
+              "climate_mode"
+            ],
+            "tool_selection_match": true,
+            "tool_selection_detail": [
+              {
+                "position": 1,
+                "expected": [
+                  "climate_mode"
+                ],
+                "actual": "climate_mode",
+                "match": true
+              }
+            ],
+            "llm_calls": 0,
+            "latency_ms": 0.267
+          },
+          {
+            "id": "sem-03",
+            "status": "success",
+            "ok": true,
+            "failures": [],
+            "expected_tools": [
+              [
+                "dining_search"
+              ]
+            ],
+            "actual_tools": [
+              "dining_search"
+            ],
+            "tool_selection_match": true,
+            "tool_selection_detail": [
+              {
+                "position": 1,
+                "expected": [
+                  "dining_search"
+                ],
+                "actual": "dining_search",
+                "match": true
+              }
+            ],
+            "llm_calls": 0,
+            "latency_ms": 0.934
+          },
+          {
+            "id": "sem-04",
+            "status": "clarify",
+            "ok": false,
+            "failures": [
+              "tools expected [['volume_set']] got []",
+              "status clarify not in ['success']"
+            ],
+            "expected_tools": [
+              [
+                "volume_set"
+              ]
+            ],
+            "actual_tools": [],
+            "tool_selection_match": false,
+            "tool_selection_detail": [
+              {
+                "position": 1,
+                "expected": [
+                  "volume_set"
+                ],
+                "actual": null,
+                "match": false
+              }
+            ],
+            "llm_calls": 0,
+            "latency_ms": 0.061
+          },
+          {
+            "id": "sem-05",
+            "status": "success",
+            "ok": true,
+            "failures": [],
+            "expected_tools": [
+              [
+                "temperature_set"
+              ]
+            ],
+            "actual_tools": [
+              "temperature_set"
+            ],
+            "tool_selection_match": true,
+            "tool_selection_detail": [
+              {
+                "position": 1,
+                "expected": [
+                  "temperature_set"
+                ],
+                "actual": "temperature_set",
+                "match": true
+              }
+            ],
+            "llm_calls": 0,
+            "latency_ms": 0.211
+          },
+          {
+            "id": "sem-06",
+            "status": "success",
+            "ok": false,
+            "failures": [
+              "tools expected [['weather_lookup', 'temperature_set']] got ['weather_lookup', 'temperature_set']"
+            ],
+            "expected_tools": [
+              [
+                "weather_lookup",
+                "temperature_set"
+              ]
+            ],
+            "actual_tools": [
+              "weather_lookup",
+              "temperature_set"
+            ],
+            "tool_selection_match": false,
+            "tool_selection_detail": [
+              {
+                "position": 1,
+                "expected": [
+                  "weather_lookup",
+                  "temperature_set"
+                ],
+                "actual": "weather_lookup",
+                "match": true
+              }
+            ],
+            "llm_calls": 1,
+            "latency_ms": 1773.861
+          }
+        ],
+        "measured": true,
+        "internal_note": "内部自测口径：tool_selection_accuracy 只按有序工具选择逐位判定；task_completion_rate 由该用例全部 expect（工具/状态/车辆状态/回复约束）共同判定。跳过用例不计入两者分母，但单列 skipped_ids。组委会统计窗口未公布。",
+        "evidence_role": "supplementary_m1_m2_probes"
+      }
+    }
+  },
+  "totals": {
+    "turns": 6,
+    "llm_calls": 1,
+    "external_outbound_attempts": 0,
+    "paid_calls_authorised": true
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null
+  },
+  "cost_note": "未配置真实凭证或未获授权时不会发起付费调用，费用 0。真实调用费用以供应商账单为准；本报告只记录提交次数 evidence，不估算金额。"
+}

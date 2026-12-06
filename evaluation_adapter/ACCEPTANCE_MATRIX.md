@@ -1,90 +1,99 @@
 # DriveMind V3 最终交付验收矩阵（M1–M6 / A1–A5，100 分结构）
 
-> 本矩阵是**内部证据映射**，不是组委会官方评分。官方 T0/T/T2、正式题库、统计窗口和故障计分
-> 细则未公布，相关阈值保持 `null`；不把内部自测写成官方得分，也不声称满分。
+> **内部真实验收证据，不是组委会官方评分。** 官方 T0/T/T2、正式题库、统计窗口和故障计分
+> 细则未公布，相关阈值保持 `null`；不把内部自测写成官方得分，不声称满分。
 >
-> 数据版本：S5 真实量化产品 `9521a69`（证据 `02e644`）的旧量化结果保留；HD 候选 `5fa224b`
-> 与最终集成交付 `5ba0d6e` 未重新付费量化。B 组本轮只做离线修复/测试与评测适配审计，
-> 真实复测必须等总控集成通过后按预算另行执行（见 `FINAL_CORRECTION_TASKS.md`）。
+> 本轮版本：最终候选 `b2235cd77df5396e3c71c4e41e2244eda6ee1ebb`（CI 47648688529 成功）。
+> 真实复测：contest + `deepseek-flash` + thinking disabled + 自造 Mock 业务；付费证据在
+> `reports/evaluation/final-correction/retest-20261206/`，旧 S5 证据只读保留。
 >
-> 状态：`PASS-旧证据`=旧冻结证据支持；`FIXED-离线`=本轮离线修复已通过；`PARTIAL`=部分证据；
-> `UNTESTED-待集成`=需最终版本真实模型/浏览器复测；`UNKNOWN-官方`=官方阈值未知，不能判定达标。
+> 状态：`PASS-实测`=本轮真实执行通过；`PARTIAL`=有真实失败/部分证据；`FAIL-保留`=保留失败；
+> `UNTESTED-待验收`=等 ZCode/官方；`UNKNOWN-阈值`=官方阈值未知，不能判定达标。
 
 ## 0. 证据根目录
 
-- S5 baseline：`reports/evaluation/s5/baseline/`、`reports/evaluation/s5/baseline-summary/`
-- S5 retest：`reports/evaluation/s5/retest-20261206/`
-- S4 真实语音探测：`reports/evaluation/s4-backend/`、`handover/s4-backend.md`
-- 浏览器/M1–M5 旧证据：`handover/s5-acceptance.md`、`handover/s5-a5-evidence.md`、
-  `handover/evidence/s5-speech-scan.txt`
-- 本轮离线测试：`reports/evaluation/final-correction/offline/pytest-full.txt`、
-  `reports/evaluation/final-correction/offline/adapter-run.txt`、`adapter-answers.jsonl`、
-  `adapter-summary.json`、`adapter-audit.json`、`adapter-audit.txt`
-- 冻结用例/散列：`evaluation_adapter/datasets/FROZEN.json`（未改冻结预期）
-- 本轮新增代码测试：`tests/v3/test_backend_final_correction.py`
+- 本轮真实复测：`reports/evaluation/final-correction/retest-20261206/`
+  - 汇总：`summary/final-report.md`、`summary/report.md`、`summary/chart-data.json`、
+    `summary/token-curve.png`、`summary/a3-latency.png`、`summary/a4-tokens.png`
+  - 各套件原始：`m6_a1/`、`a2/`、`a2_fault/`、`a3-rerun/`、`a4/`、`semantic-rerun/`
+  - 预算/余额：`budget-ledger.json`、`balance-*.json`、`balance-before.txt`、`balance-after.txt`
+- 失败/停止尝试保留：`a3/`、`semantic/`（操作侧累计请求上限设置错误，0 次模型调用，未删）；
+- 旧历史证据：`reports/evaluation/s5/`、`handover/s5-acceptance.md`、`handover/s5-a5-evidence.md`；
+- Codex 最终浏览器证据：`handover/final-core.md`、`frontend/tests/v3/final-delivery.spec.ts`；
+- 冻结数据：`evaluation_adapter/datasets/FROZEN.json`（未改预期）。
 
-## 1. M1–M6（60 分）
+## 1. M1–M6（60 分结构）
 
-| 评分项/子项 | 分值 | 测试输入 | 预期 | 实际结果与证据 | 状态 |
+| 评分项/子项 | 分值 | 测试输入 | 预期 | 实际结果（本轮最终证据） | 状态 |
 | --- | ---: | --- | --- | --- | --- |
-| M1 自然语言理解：同义/变体 | 4 | 「请把车内的空调温度调整到24度」 | 识别温度与 24，走真实工具而非固定句 | 旧浏览器证据：24°C；S5 semantic 通过；`handover/s5-acceptance.md`、`reports/evaluation/s5/retest-20261206/summary/report.md` | PASS-旧证据；最终版本待集成 |
-| M1 三域：车控/天气/音乐 | 4 | 空调 24°C、查上海天气、播放音乐 | 三域工具真实执行并返回来源 | 旧浏览器验收覆盖三域；语义补充 4/6，sem-04/06 失败保留；`handover/s5-acceptance.md`、`.../summary/analysis.md` | PARTIAL（旧证据，失败保留） |
-| M1 隐式：冷/闷/嗓子干 | 4 | 「我有点冷」「车里有点闷」「嗓子干想喝东西」 | 冷→升温 24；闷→通风；口渴→餐饮 Mock/澄清 | 旧浏览器均通过（口渴先澄清城市并如实空结果）；隐式 facet 6/1（sem-04 新策略差异）；`handover/s5-acceptance.md`、`.../summary/analysis.md` | PASS-旧证据（已知策略差异） |
-| M2 多步工具 ≥2 | 5 | 空调→音量→音乐三步 | 按序真实调用并综合回复 | 旧浏览器三步通过；S5 A2 整任务 49/50（工具 50/50）；`handover/s5-acceptance.md`、`.../a2/metrics-a2.json` | PASS-旧证据；最终版本待集成 |
-| M2 跨域顺序/条件 | 7 | 「查上海天气，如果下雨就播放音乐」等 | 条件分支正确、独立步骤失败隔离 | 旧浏览器条件/三步通过；A2 故障 10/10 实际注入、10/10 诚实告知、独立 5/5；`handover/s5-acceptance.md`、`.../a2_fault/metrics-a2_fault.json` | PASS-旧证据；最终版本待集成 |
-| M3 省略/指代 | 5 | 「再高两度」「音量再高一点」「第二个/这个」 | 基于权威值/可见项解析，不猜固定值 | 旧浏览器 25→27、50→60、A5 指代摘要 10/10；`handover/s5-acceptance.md`、`handover/s5-a5-evidence.md` | PASS-旧证据；最终版本浏览器待测 |
-| M3 十轮有效记忆 | 5 | 13 轮后问「之前调到的音量/温度」 | 轮次级精确、说话人归属 | 旧浏览器答「第9轮50→60」「第8轮25→27」；`handover/s5-acceptance.md` | PASS-旧证据；最终版本待集成 |
-| M4 同页三元素 | 2 | 对话流、卡片、车辆状态同页 | 同页可见、状态联动 | 旧浏览器验收通过；`handover/s5-acceptance.md` | PASS-旧证据 |
-| M4 实际执行联动 | 3 | 车控后读状态/撤销 | 状态版本递增、真实工具结果驱动 | 旧浏览器与核心单测通过；`handover/s5-acceptance.md`、`tests/v3/test_backend_s3_*` | PASS-旧证据；最终版本待集成 |
-| M4 格式化卡片 | 3 | 任意业务结果 | 卡片由结构化字段生成，不直接显示原始 JSON | 旧浏览器卡片/来源标签通过；`handover/s5-acceptance.md` | PASS-旧证据 |
-| M5 TTS 播报 | 3 | 真实可听播报/停止 | 可听、可停；真实云语音与模拟业务分离 | S4 负责人亲耳试听云 CosyVoice；S5 浏览器 TTS 试听；`handover/s4-windows.md`、`handover/s5-acceptance.md` | PASS-人工旧证据；本轮不重复收费 |
-| M5 简短口语/无标记 | 3 | 播报全量扫描 | 简短口语，无 Markdown/JSON/代码符号 | 扫描未发现 Markdown/JSON/代码符号；扫描范围/数量在报告中存在差异，未把 32 当作完整总数；`handover/evidence/s5-speech-scan.txt` | PARTIAL（扫描范围差异，不称全量） |
-| M6 完整 messages/真实 token | 4 | 30 轮连续会话 | 每轮完整脱敏 messages、真实 usage 可查 | 30 轮证据：`provider_usage_rounds=20`、真实零调用 10、unknown=0；第10/15/29/30=1647/1962/1289/0；`.../m6_a1/metrics-m6_a1.json` | PASS-旧证据（旧产品） |
-| M6 十轮记忆前提 / 第10轮 input≤T0 | 5 | 30 轮 + 10 记忆探针 | 第10轮≤T0（官方未知）；10 探针≥80% | 第10轮 input=1647；T0 未公布，不能判定；记忆探针 10/10；`.../m6_a1/metrics-m6_a1.json` | UNKNOWN-官方阈值 + 记忆内部通过 |
-| M6 versions 来源/贡献 | 3 | 检查源码/文档 | 记录真实 AI/人工来源、改动原因、放弃方案 | `versions.md` 已记录 S2–S6 三 Harness 来源、双模式来源和人工边界；未声称逐文件人工审核；`versions.md` | PASS-DOC（人工逐文件审核未声称） |
+| M1 自然语言理解：同义/变体 | 4 | 「请把车内的空调温度调整到24度」等变体 | 识别意图/参数，非固定句特判 | Codex final-core 浏览器回归覆盖；旧 S5 浏览器 24°C；语义补充 sem-01/02/05 通过；`handover/final-core.md`、`.../semantic-rerun/` | PASS-本地浏览器证据；最终 ZCode 待核验 |
+| M1 三域：车控/天气/音乐 | 4 | 空调 24°C、查上海天气、播放音乐 | 三域真实工具执行、来源正确 | A2 50/50 工具与任务；Codex 浏览器/后端回归覆盖；`.../a2/metrics-a2.json`、`handover/final-core.md` | PASS-实测（工具/任务）；最终 ZCode 待核验 |
+| M1 隐式：冷/闷/嗓子干 | 4 | 「我有点冷」「车里有点闷」「嗓子干想喝东西」 | 冷→升温、闷→通风、口渴→餐饮 Mock/澄清 | 旧浏览器隐式三例通过；本轮 semantic 4/6，sem-04（澄清策略差异）、sem-06（冻结形状差异）失败保留；`.../semantic-rerun/metrics-semantic.json` | PARTIAL（真实语义 4/6，失败保留） |
+| M2 多步工具 ≥2 | 5 | 空调→音量→音乐三步 | 至少 2 个工具按序执行并综合回复 | A2 有序工具 50/50、整任务 50/50；A2 故障中独立步骤完成 5/5；`.../a2/metrics-a2.json`、`.../a2_fault/metrics-a2_fault.json` | PASS-实测 |
+| M2 跨域顺序/条件 | 7 | 「查上海天气，如果下雨就播放音乐」等 | 条件分支、顺序、独立失败隔离 | A2 50/50；A2 故障实际注入 10/10、如实告知 10/10；`.../a2*/` | PASS-实测 |
+| M3 省略/指代 | 5 | 「再高两度」「音量再高一点」「第二个/这个」 | 基于权威值/可见项解析 | 旧浏览器 25→27、50→60、A5 摘要 10/10；Codex A5 本地浏览器 10/10；`handover/s5-acceptance.md`、`handover/final-core.md` | PASS-旧/本地证据；最终 ZCode 待核验 |
+| M3 十轮有效记忆 | 5 | 13 轮后问之前音量/温度 | 轮次级精确、说话人归属 | M6 30 轮+10 探针记忆 10/10；旧浏览器轮次级回答保留；`.../m6_a1/metrics-m6_a1.json` | PASS-实测（探针）；最终 ZCode 待核验 |
+| M4 同页三元素 | 2 | 对话流、卡片、车辆状态同页 | 同页可见、状态联动 | Codex final-core Chromium 回归通过；旧 S5 浏览器验收保留；`handover/final-core.md` | PASS-本地浏览器；最终 ZCode 待核验 |
+| M4 实际执行联动 | 3 | 车控后读状态/撤销 | 状态版本递增、工具结果驱动 | Codex Chromium 回归 + M6 状态/撤销数据；`handover/final-core.md`、`.../m6_a1/` | PASS-本地/离线；最终 ZCode 待核验 |
+| M4 格式化卡片 | 3 | 任意业务结果 | 结构化卡片，不直接显示原始 JSON | Codex final-core 浏览器回归；旧 S5 卡片/来源标签证据；`handover/final-core.md` | PASS-本地/旧证据；最终 ZCode 待核验 |
+| M5 TTS 播报 | 3 | 真实可听播报/停止 | 可听、可停、来源分离 | Codex `voice.spec.ts` 本地浏览器验证模拟音源/停止/降级；S4 真实云 CosyVoice 人工试听证据；本轮未新增付费云语音 | PASS-本地/历史人工证据；真实云复测未在本轮 |
+| M5 简短口语/无标记 | 3 | 播报扫描 | 简短口语，无 Markdown/JSON/代码 | Codex voice/长列表口语摘要测试通过；旧 S5 扫描未发现标记（范围差异保留）；`frontend/tests/v3/voice.spec.ts`、`handover/evidence/s5-speech-scan.txt` | PARTIAL（扫描范围历史差异）；本地浏览器通过 |
+| M6 完整 messages/真实 token | 4 | 30 轮连续会话 | 每轮完整脱敏 messages、真实 usage 可查 | 30 轮真实执行：provider usage 20 轮、真实零调用 10 轮、unknown 0；`messages_evidence_rounds=20`；`.../m6_a1/metrics-m6_a1.json` | PASS-实测（旧产品边界数据见注） |
+| M6 十轮记忆/第10轮 input≤T0 | 5 | 30 轮+10 记忆探针 | 第10轮≤T0（官方未知）；探针≥80% | 第10轮 **1647**；T0 未公布不能判定；记忆 **10/10**；`.../m6_a1/metrics-m6_a1.json` | UNKNOWN-阈值 + 记忆 PASS |
+| M6 versions 来源/贡献 | 3 | 检查源码/文档 | 真实 AI/人工来源、改动原因、放弃方案 | `versions.md` 记录 S2–S6、双模式、三 Harness 贡献和人工边界；未声称逐文件人工审核；`versions.md` | PASS-DOC（人工逐文件审核未声称） |
 
-## 2. A1–A5（40 分）
+## 2. A1–A5（40 分结构）
 
-| 评分项/子项 | 分值 | 测试输入 | 预期 | 实际结果与证据 | 状态 |
+| 评分项/子项 | 分值 | 测试输入 | 预期 | 实际结果（本轮最终证据） | 状态 |
 | --- | ---: | --- | --- | --- | --- |
-| A1 前5预热、第6轮 input≤T | 3 | 30 轮连续会话 | 第6轮起任一轮≤T（官方未知） | 第6轮 input=857，第10/15/29/30=1647/1962/1289/0；T 未公布，不能判定；`.../m6_a1/metrics-m6_a1.json` | UNKNOWN-官方阈值 |
-| A1 第15/30轮平均差≤15% | 3 | 15/30 窗口 | 官方统计口径未知；只报内部绝对差 | 内部 14–16 vs 28–30：1803.00→946.67，绝对差 **-856.33**，比例 -47.49%；15/30 点值 1962→0（真实零调用）；不称必达 15%；`.../m6_a1/metrics-m6_a1.json` | UNKNOWN-官方；内部数据保留 |
-| A1 30轮后10记忆≥80% | 2 | 10 条记忆探针 | ≥8/10 | **10/10（100%）**；旧产品 9521a69；`.../m6_a1/metrics-m6_a1.json` | PASS-旧证据；最终版本待集成 |
-| A2 50条工具选择≥90% | 4 | 50 条十域/跨域/干扰 | 有序工具正确率≥90% | **50/50=100%**；整任务 49/50=98%；跳过 0；`.../a2/metrics-a2.json` | PASS-旧证据；最终版本待集成 |
-| A2 页面/列表/座位数值由代码计算 | 2 | 列表/价格/距离/座位 | 模型只给意图/参数，数值代码计算 | 旧 S3/S4 业务测试与 runtime 结构化结果；`tests/v3/test_backend_s3_nav_energy_parking.py`、`.../s4_domains.py` | PASS-旧证据/离线 |
-| A2 故障任务完成≥60% | 2 | 10 条故障 | 完成/重试/诚实告知；崩溃不得分 | 实际注入 **10/10**、如实告知 **10/10**、独立步骤 **5/5**；`.../a2_fault/metrics-a2_fault.json` | PASS-旧证据；最终版本待集成 |
-| A3 平均响应≤1秒 | 3 | 12 条快路径 | 内部 TurnResult 均值≤1s | **mean=0.301ms**、p95=0.691ms、max=0.783ms；`.../a3/metrics-a3.json` | PASS-内部口径；端到端待浏览器测 |
-| A3 真实 LLM 调用=0 | 3 | 12 条快路径 | 0 次外部模型调用、账本可查 | **12/12 零真实 LLM**；账本 `.../a3/`；`.../metrics-a3.json` | PASS-旧证据 |
-| A3 后续记忆衔接≥8/10 | 2 | 10 条衔接探针 | ≥8/10 | **10/10**；`.../a3/metrics-a3.json` | PASS-旧证据；最终版本待集成 |
-| A4 3→10 域平均输入增幅≤50% 或≤T2 | 4 | 同组 10 条 base3/all10 | ≤50% 或绝对值≤T2（官方未知） | 同一组配对均值 **697.2 vs 697.2**，增幅 **0.00%**；`.../a4/metrics-a4.json` | PASS-旧证据；仅本组 10 条 |
-| A4 工具正确率不降 | 4 | 同上 | 10 域正确率不低于 base3 | **100% vs 100%**；`.../a4/metrics-a4.json` | PASS-旧证据；仅本组 |
-| A5 页面可见顺序/属性/选中/重排 ≥8/10 | 8 | 10 条真实浏览器指代 | 按实际 DOM 顺序/属性/选中解析；重排/失效引用安全 | 旧 ZCode 浏览器 **10/10**（含按前置条件重跑，摘要）；同视图重排/旧 revision 仅组件级；scripted 组件 10/10 仅辅助；`handover/s5-a5-evidence.md`、`.../a5/metrics-a5.json` | PARTIAL-旧浏览器摘要；最终完整 E2E 待 ZCode |
-| **A1–A5 合计** | **40** | — | — | 不自行给官方分数；真实复测待总控集成后另起目录 | — |
-| **M1–M6 合计** | **60** | — | — | 不自行给官方分数；量化仍是旧产品证据 | — |
-| **总结构** | **100** | — | — | 本矩阵只做证据映射，**不声称满分/官方通过** | — |
+| A1 前5预热、第6轮 input≤T | 3 | 30 轮连续会话 | 第6轮起任一轮≤T（官方未知） | 第6轮 input=857；第10/15/29/30=**1647/1962/1289/0**；T 未公布，不能判定；`.../m6_a1/metrics-m6_a1.json` | UNKNOWN-阈值 |
+| A1 第15/30轮差≤15% | 3 | 15/30 窗口 | 官方统计口径未知；只报内部绝对差 | 内部 14–16 / 28–30 = **1803.00 / 946.67**，绝对差 **-856.33**，比例 **-47.49%**；15→30 点差 **-1962**（第30轮真实零调用）；**不称必达 15%** | UNKNOWN-阈值；内部数据保留 |
+| A1 30轮后10记忆≥80% | 2 | 10 条记忆探针 | ≥8/10 | **10/10（100%）**；`.../m6_a1/metrics-m6_a1.json` | PASS-实测 |
+| A2 50条工具选择≥90% | 4 | 50 条十域/跨域/干扰 | 有序工具正确率≥90% | **50/50=100%**；整任务 **50/50=100%**；跳过 0；**a2-13 已通过**（3 条距离 850/1600/3200m 升序）；`.../a2/metrics-a2.json`、`cases-a2.jsonl` | PASS-实测 |
+| A2 页面/列表/座位数值由代码计算 | 2 | 列表/价格/距离/座位 | 模型只给意图/参数，数值代码计算 | A2 50/50 与业务测试/结构化结果；`.../a2/`、`tests/v3/test_backend_s3_*` | PASS-实测/离线 |
+| A2 故障任务完成≥60% | 2 | 10 条故障 | 完成/重试/诚实告知；崩溃不得分 | 实际注入 **10/10**；如实告知 **10/10**；有独立步骤用例完成 **5/5**；数据集预期 **10/10**；`.../a2_fault/metrics-a2_fault.json` | PASS-实测（分列口径） |
+| A3 平均响应≤1秒 | 3 | 12 条快路径 | 内部 TurnResult 均值≤1s | mean **0.373ms**、p50 **0.280ms**、p95 **0.861ms**、max **1.250ms**；不是浏览器端到端；`.../a3-rerun/metrics-a3.json` | PASS-内部实测；端到端待 ZCode |
+| A3 真实 LLM 调用=0 | 3 | 12 条快路径 | 0 次外部模型调用、账本可查 | **12/12 零真实 LLM**；`.../a3-rerun/metrics-a3.json`、`ledger-a3-all10.jsonl` | PASS-实测 |
+| A3 衔接≥8/10 | 2 | 10 条探针 | ≥8/10 | **10/10（100%）**；`.../a3-rerun/metrics-a3.json` | PASS-实测 |
+| A4 3→10 域平均输入增幅≤50% 或≤T2 | 4 | 同组 10 条 base3/all10 | ≤50% 或绝对值≤T2（官方未知） | 配对 **10/10**；均值 **697.2 / 697.2**；增幅 **0.00%**；真实零调用 4 对；`.../a4/metrics-a4.json` | PASS-实测（仅本组） |
+| A4 工具正确率不降 | 4 | 同上 | 10 域正确率不低于 base3 | **100% / 100%**；任务完成 **100% / 100%**；`.../a4/metrics-a4.json` | PASS-实测（仅本组） |
+| A5 页面可见顺序/属性/选中/重排 ≥8/10 | 8 | 10 条真实浏览器指代 | 按实际 DOM 顺序/属性/选中；重排/失效安全 | Codex final-core：**10/10** 本地浏览器用例（8 定位+2 安全拒绝），组件套件 10/10 单列；`handover/final-core.md`、`frontend/tests/v3/final-delivery.spec.ts` | PARTIAL-本地/旧证据；最终 ZCode 全量待核验 |
+| **M1–M6 合计** | **60** | — | — | 不自行给官方分数；有真实失败 m6-29、sem-04/06 | — |
+| **A1–A5 合计** | **40** | — | — | 不自行给官方分数；A1 官方阈值未知、A5 待 ZCode | — |
+| **总结构** | **100** | — | — | 只做内部证据映射，**不声称满分/官方通过** | — |
 
-## 3. B 组本轮修复/审计的离线证据（不计分，供集成后复测）
+## 3. 本轮真实执行明细（与自动报告一致）
 
-| 项目 | 输入/验证 | 实际结果 | 证据路径 | 状态 |
-| --- | --- | --- | --- | --- |
-| a2-13 修复：显式城市+地标 | `energy_fuel_search(city=上海,near=人民广场,sort_by=distance)` | 返回 `fuel-sh-01/02/03`，距离 850/1600/3200 递增，result.source=mock，含“模拟地标”；不再 `no structured items` | `tests/v3/test_backend_final_correction.py::test_a2_13_fuel_query_returns_sorted_shanghai_items_offline` | FIXED-离线；待集成后真实 A2 复测 |
-| 城市/地标冲突 | `city=北京,near=人民广场` | 返回空 items，明确“冲突，请确认城市或地标”，不返回北京不相关地点 | 同上 `test_city_landmark_conflict_returns_no_irrelevant_fuel_rows`；`test_explicit_city_plus_conflicting_landmark_is_clarified_not_widened` | FIXED-离线 |
-| 充电/餐饮同源解析 | 充电 city=上海 near=人民广场；餐饮 city=上海 keywords=人民广场 | 均返回对应 Mock 结构条目，不泄漏网络 | `...::test_charging_and_dining_use_same_general_city_landmark_resolution` | FIXED-离线 |
-| 真实行程规划 | live 输入上海站→（南京路）→外滩 | 使用真实 AMap POI/真实驾车路线；到达/停留为代码估算；缺失停留点显式列出；无起点/无终点/服务不可用均明确失败 | `tests/v3/test_backend_final_correction.py::test_live_trip_*` | FIXED-离线（MockTransport）；真实 live 未调用 |
-| 真实位置边界 | live 导航无 origin | 不再用城市中心冒充当前位置；返回 `origin_required`/明确要求提供出发地 | `test_live_route_without_origin_asks_for_origin_without_fake_position`、`test_live_trip_requires_explicit_origin_and_does_not_invent_position` | FIXED-离线 |
-| 车辆手册模拟标识 | `manual_read` | 文本注明“自造模拟车辆手册资料，非厂商官方手册” | `drivemind/services/manual.py`、现有手册测试 | FIXED-离线 |
-| 真实高德天气/POI/路线失败 | live 失败/无 key | 已有实现返回 labelled mock/degraded 或诚实空结果；条件执行器把 degraded 视为 `condition_unknown`，不以 Mock 天气触发条件 | `drivemind/services/amap.py::with_amap`、`drivemind/core/executor.py:40`、`tests/v3/test_backend_s3_nav_energy_parking.py`、`.../s4_domains.py` | AUDITED-离线；真实服务待集成后少量探针 |
-| 百炼 ASR/TTS | 协议/降级/错误/权限测试 | 现有 32 项语音测试通过；S4 有真实云语音人工试听证据；本轮**未新增真实调用** | `tests/v3/test_backend_s4_speech.py`、`handover/s4-backend.md`、`reports/evaluation/s4-backend/` | AUDITED；真实复测待集成/授权 |
-| 评测适配层 query→reply/有序调用/Token/LLM/三类故障 | `drivemind.evaluate` dev JSONL 7 行（3 个故障） | 6 轮实际执行：`success=3, failed=3, fast=2, slow=4`；`llm_calls=0`（dev 本地规划）；`input_tokens=null`（无供应商 usage）；`injected_fault_rows=3, injected_turns=3`；answers 含 reply/actual_calls/usage/outcomes | `reports/evaluation/final-correction/offline/adapter-answers.jsonl`、`adapter-summary.json`、`adapter-audit.json`、`adapter-run.txt`；`tests/v3/test_backend_s3_evaluate.py` | PASS-离线 |
-| 内部套件 CLI 离线状态语义 | `evaluation_adapter --suite a2_fault --mode dev` | `[blocked]`：cases=10、passed=6、rate=None、planner=mock；如实标 blocked，不把替身当真实量化 | `reports/evaluation/final-correction/offline/a2-fault-dev.txt`、`a2-fault-dev/report.md` | BLOCKED-符合预期 |
-| 评测 README 最短命令/预算 | 文档复核 | 已补 JSONL query→reply、Python、套件命令；付费命令必须 `--allow-paid-calls + --budget-cny + --budget-ledger`，删除无预算示例；真实调用逐套件 | `evaluation_adapter/README.md` | DONE |
-| 冻结用例/失败记录 | 只读审计 | `FROZEN.json` 未改；sem-04/06、a2-13 旧失败记录保留；本轮只新增非冻结离线测试 | `evaluation_adapter/datasets/FROZEN.json`、`reports/evaluation/s5/` | PASS-只读 |
+| 套件 | cases | passed | 实际关键值 | 证据 |
+| --- | ---: | ---: | --- | --- |
+| m6_a1 | 40 | **39** | 30轮；第10/15/29/30=1647/1962/1289/0；后25轮最大2219；provider usage20；memory 10/10；失败 m6-29 | `.../m6_a1/` |
+| a2 | 50 | **50** | 工具50/50；任务50/50；a2-13 ok，3条850/1600/3200m | `.../a2/` |
+| a2_fault | 10 | **10** | 注入10/10；告知10/10；独立5/5；预期10/10 | `.../a2_fault/` |
+| a3 | 22 | **22** | 12/12零LLM；mean/p95/max=0.373/0.861/1.250ms；衔接10/10 | `.../a3-rerun/` |
+| a4 | 10 | **10** | 配对10/10；697.2/697.2；0.00%；100%/100% | `.../a4/` |
+| semantic | 6 | **4** | sem-04/06 失败保留 | `.../semantic-rerun/` |
+| a5 | 10 | 未在本轮付费复测 | Codex 本地浏览器10/10；最终ZCode待核验 | `handover/final-core.md` |
 
-## 4. 未测项与限制（如实列出）
+## 4. 失败、未测与操作记录（不删除）
 
-1. **真实量化复测未执行**：本轮按任务书先离线修复、提交 PR；等待总控集成 CI 通过后才可按预算做完整/部分真实复测。现有 A1–A4 数值来自 S5 产品 `9521a69`，不是最终版本重测。
-2. **真实高德/百炼本轮未新增调用**：真实服务成功/失败边界由现有 S4 证据和离线 MockTransport 验证；集成后只按负责人预算做必要真实探针。
-3. **A5 最终浏览器端到端未测**：旧 ZCode 浏览器 10/10 仅摘要；scripted 组件不冒充浏览器 E2E；最终版本须 ZCode 在真实页面重测。
-4. **官方 T0/T/T2、题库、统计窗口未知**：矩阵中所有阈值判定为 `UNKNOWN-官方`，不推断达标或满分。
-5. **M1–M5 的旧浏览器证据来自优化前产品/历史版本**：最终双模式/一实例产品仍需 ZCode/负责人实机复核。
-6. **B 组真实行程**：只在离线 MockTransport 验证真实 AMap 协议和失败边界；未执行付费真实行程；代码已把到达/停留标注为估算，不伪造实时交通。
+- **m6-29 真实失败**：查询含“记住我喜欢摇滚，然后播放音乐”，预期 `music_playback`，实际
+  `music_search → music_playback`；`ok=false` 保留；未修改数据集/预期。
+- **sem-04**：旧冻结期望要求 `volume_set`，最终产品按 D-014 安全策略澄清（`clarify`），失败保留并
+  单列策略差异；**未改冻结预期**。
+- **sem-06**：实际工具顺序 `weather_lookup → temperature_set` 正确，冻结期望“同一位置可选工具”
+  编码导致形状失败，保留；未修改。
+- **A3/semantic 首次 budget_stopped**：操作侧把 `--max-requests` 设为 60/80，低于累计账本请求数，
+  触发 `request_limit_reached`，**0 次模型调用**；原目录 `a3/`、`semantic/` 保留；正式结果使用
+  `a3-rerun/`、`semantic-rerun/`。不是产品失败，不删除。
+- **未测**：官方 T0/T/T2/题库/统计窗口；A1 官方 15/30 阈值；A3 浏览器端到端；A5 最终 ZCode
+  全量实机；真实高德/百炼本轮未调用；Windows 最终实机/视频/ZIP 由 ZCode/负责人完成。
+
+## 5. 预算
+
+- 硬上限 **0.34 CNY**；最终估算 **0.31224078 CNY**；93 请求/93 调用；unknown usage **0**；
+  input **124,525** / output **4,031** tokens；cache hit/miss **98,301 / 26,224**。
+- 复测前余额 **21.72 CNY**，复测后 **21.38 CNY**（两位小数）；仍高于保留 2 CNY；未充值。
+- 全部付费调用显式 `--allow-paid-calls --budget-cny 0.34 --budget-ledger ... --max-requests ...`，
+  逐套件串行、同一账本、新目录；实际账单以供应商控制台为准。
+- 共享本轮新增 0.4 CNY 上限下，DSH 估算 0.31224078，剩余约 0.08776；ZCode 必要真实服务验收
+  需在总控确认后另行安排。

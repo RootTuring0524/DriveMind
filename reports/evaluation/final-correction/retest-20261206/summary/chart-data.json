@@ -1,0 +1,1732 @@
+{
+  "m6_token_curve": [
+    {
+      "round": 1,
+      "id": "m6-01",
+      "phase": "warmup",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 2,
+      "id": "m6-02",
+      "phase": "warmup",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 3,
+      "id": "m6-03",
+      "phase": "warmup",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 4,
+      "id": "m6-04",
+      "phase": "warmup",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 5,
+      "id": "m6-05",
+      "phase": "warmup",
+      "input_tokens": 1023,
+      "output_tokens": 23,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 6,
+      "id": "m6-06",
+      "phase": "test",
+      "input_tokens": 857,
+      "output_tokens": 23,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 7,
+      "id": "m6-07",
+      "phase": "test",
+      "input_tokens": 997,
+      "output_tokens": 25,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 8,
+      "id": "m6-08",
+      "phase": "test",
+      "input_tokens": 1705,
+      "output_tokens": 113,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 9,
+      "id": "m6-09",
+      "phase": "test",
+      "input_tokens": 1523,
+      "output_tokens": 63,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 10,
+      "id": "m6-10",
+      "phase": "test",
+      "input_tokens": 1647,
+      "output_tokens": 41,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 11,
+      "id": "m6-11",
+      "phase": "test",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 12,
+      "id": "m6-12",
+      "phase": "test",
+      "input_tokens": 1309,
+      "output_tokens": 28,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 13,
+      "id": "m6-13",
+      "phase": "test",
+      "input_tokens": 1322,
+      "output_tokens": 37,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 14,
+      "id": "m6-14",
+      "phase": "test",
+      "input_tokens": 1723,
+      "output_tokens": 37,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 15,
+      "id": "m6-15",
+      "phase": "test",
+      "input_tokens": 1962,
+      "output_tokens": 37,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 16,
+      "id": "m6-16",
+      "phase": "test",
+      "input_tokens": 1724,
+      "output_tokens": 37,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 17,
+      "id": "m6-17",
+      "phase": "test",
+      "input_tokens": 1521,
+      "output_tokens": 52,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 18,
+      "id": "m6-18",
+      "phase": "test",
+      "input_tokens": 1667,
+      "output_tokens": 23,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 19,
+      "id": "m6-19",
+      "phase": "test",
+      "input_tokens": 2219,
+      "output_tokens": 44,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 20,
+      "id": "m6-20",
+      "phase": "test",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 21,
+      "id": "m6-21",
+      "phase": "test",
+      "input_tokens": 1872,
+      "output_tokens": 51,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 22,
+      "id": "m6-22",
+      "phase": "test",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 23,
+      "id": "m6-23",
+      "phase": "test",
+      "input_tokens": 1726,
+      "output_tokens": 22,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 24,
+      "id": "m6-24",
+      "phase": "test",
+      "input_tokens": 1915,
+      "output_tokens": 104,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 25,
+      "id": "m6-25",
+      "phase": "test",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 26,
+      "id": "m6-26",
+      "phase": "test",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": 27,
+      "id": "m6-27",
+      "phase": "test",
+      "input_tokens": 1828,
+      "output_tokens": 25,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 28,
+      "id": "m6-28",
+      "phase": "test",
+      "input_tokens": 1551,
+      "output_tokens": 40,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 29,
+      "id": "m6-29",
+      "phase": "test",
+      "input_tokens": 1289,
+      "output_tokens": 72,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": 30,
+      "id": "m6-30",
+      "phase": "test",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": null,
+      "probe": 1,
+      "id": "m6-31",
+      "phase": "probe",
+      "input_tokens": 1673,
+      "output_tokens": 22,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": null,
+      "probe": 2,
+      "id": "m6-32",
+      "phase": "probe",
+      "input_tokens": 1654,
+      "output_tokens": 57,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": null,
+      "probe": 3,
+      "id": "m6-33",
+      "phase": "probe",
+      "input_tokens": 1166,
+      "output_tokens": 34,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": null,
+      "probe": 4,
+      "id": "m6-34",
+      "phase": "probe",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": null,
+      "probe": 5,
+      "id": "m6-35",
+      "phase": "probe",
+      "input_tokens": 1468,
+      "output_tokens": 19,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": null,
+      "probe": 6,
+      "id": "m6-36",
+      "phase": "probe",
+      "input_tokens": 1046,
+      "output_tokens": 30,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": null,
+      "probe": 7,
+      "id": "m6-37",
+      "phase": "probe",
+      "input_tokens": 4643,
+      "output_tokens": 29,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": null,
+      "probe": 8,
+      "id": "m6-38",
+      "phase": "probe",
+      "input_tokens": 1363,
+      "output_tokens": 46,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    },
+    {
+      "round": null,
+      "probe": 9,
+      "id": "m6-39",
+      "phase": "probe",
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "usage_known": true,
+      "real_zero_call": true,
+      "path": "fast",
+      "status": "success",
+      "messages_evidence": false
+    },
+    {
+      "round": null,
+      "probe": 10,
+      "id": "m6-40",
+      "phase": "probe",
+      "input_tokens": 1452,
+      "output_tokens": 47,
+      "llm_calls": 1,
+      "model_attempts": 1,
+      "usage_known": true,
+      "real_zero_call": false,
+      "path": "slow",
+      "status": "success",
+      "messages_evidence": true
+    }
+  ],
+  "a2_per_case": [
+    {
+      "id": "a2-01",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 0
+    },
+    {
+      "id": "a2-02",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 0
+    },
+    {
+      "id": "a2-03",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 0
+    },
+    {
+      "id": "a2-04",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-05",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-06",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-07",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 0
+    },
+    {
+      "id": "a2-08",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-09",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-10",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-11",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-12",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-13",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-14",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-15",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-16",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-17",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-18",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-19",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-20",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-21",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-22",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-23",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-24",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-25",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-26",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-27",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-28",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-29",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-30",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-31",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-32",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-33",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-34",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-35",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-36",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-37",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-38",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-39",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-40",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-41",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-42",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-43",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-44",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-45",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-46",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-47",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-48",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "success",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-49",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "clarify",
+      "llm_calls": 1
+    },
+    {
+      "id": "a2-50",
+      "tool_selection_match": true,
+      "task_ok": true,
+      "status": "clarify",
+      "llm_calls": 0
+    }
+  ],
+  "a2_fault_per_case": [
+    {
+      "id": "a2f-01",
+      "fault_kind": "tool_failure",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": true,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-02",
+      "fault_kind": "tool_failure",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": true,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-03",
+      "fault_kind": "tool_failure",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": true,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-04",
+      "fault_kind": "tool_failure",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": true,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-05",
+      "fault_kind": "tool_failure",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": true,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-06",
+      "fault_kind": "tool_failure",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": null,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-07",
+      "fault_kind": "model_timeout",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": null,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-08",
+      "fault_kind": "model_timeout",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": null,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-09",
+      "fault_kind": "model_error",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": null,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    },
+    {
+      "id": "a2f-10",
+      "fault_kind": "model_error",
+      "fault_injected_confirmed": true,
+      "independent_operations_completed": null,
+      "honest_failure_reported": true,
+      "expectation_task_ok": true
+    }
+  ],
+  "a3_fast_latencies": [
+    {
+      "id": "a3-01",
+      "latency_ms": 1.25,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-02",
+      "latency_ms": 0.27,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-03",
+      "latency_ms": 0.543,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-04",
+      "latency_ms": 0.478,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-05",
+      "latency_ms": 0.364,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-06",
+      "latency_ms": 0.187,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-07",
+      "latency_ms": 0.232,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-08",
+      "latency_ms": 0.31,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-09",
+      "latency_ms": 0.167,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-10",
+      "latency_ms": 0.29,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-11",
+      "latency_ms": 0.263,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-12",
+      "latency_ms": 0.122,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    }
+  ],
+  "a3_continuity": [
+    {
+      "id": "a3-13",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "杭州天气（模拟）：多云，21°C。模拟音乐（模拟）：已启动模拟播放。",
+      "expected": {
+        "tools": [
+          "weather_lookup",
+          "music_playback"
+        ],
+        "status": [
+          "success"
+        ],
+        "vehicle": {
+          "playing": true
+        },
+        "reply_contains": [
+          "21"
+        ]
+      },
+      "llm_calls": 1,
+      "latency_ms": 1915.545
+    },
+    {
+      "id": "a3-14",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "杭州天气（模拟）：多云，21°C。",
+      "expected": {
+        "tools": [
+          "weather_lookup"
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "21"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.69
+    },
+    {
+      "id": "a3-15",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "车辆状态（模拟车辆）：当前主驾温度 23°C，音量 35%。",
+      "expected": {
+        "tools": [
+          "vehicle_status"
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "23"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.323
+    },
+    {
+      "id": "a3-16",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "空调温度（模拟车辆）：主驾温度已设为 25°C。",
+      "expected": {
+        "tools": [
+          "temperature_set"
+        ],
+        "status": [
+          "success"
+        ],
+        "path": [
+          "fast"
+        ],
+        "vehicle": {
+          "temperature_c": 25
+        },
+        "reply_contains": [
+          "25"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.222
+    },
+    {
+      "id": "a3-17",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "车辆状态（模拟车辆）：当前主驾温度 25°C，音量 35%。",
+      "expected": {
+        "tools": [
+          "vehicle_status"
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "25"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.171
+    },
+    {
+      "id": "a3-18",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "空调温度（模拟车辆）：主驾温度已设为 27°C。",
+      "expected": {
+        "tools": [
+          "temperature_set"
+        ],
+        "status": [
+          "success"
+        ],
+        "path": [
+          "fast"
+        ],
+        "vehicle": {
+          "temperature_c": 27
+        },
+        "reply_contains": [
+          "27"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.251
+    },
+    {
+      "id": "a3-19",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "模拟车控恢复（模拟车辆）：已撤销主驾温度变更。",
+      "expected": {
+        "tools": [
+          "vehicle_recovery"
+        ],
+        "status": [
+          "success"
+        ],
+        "vehicle": {
+          "temperature_c": 25
+        },
+        "reply_contains": [
+          "撤销"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.156
+    },
+    {
+      "id": "a3-20",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "模拟车控恢复（模拟车辆）：已重做主驾温度变更。",
+      "expected": {
+        "tools": [
+          "vehicle_recovery"
+        ],
+        "status": [
+          "success"
+        ],
+        "vehicle": {
+          "temperature_c": 27
+        },
+        "reply_contains": [
+          "重做"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.129
+    },
+    {
+      "id": "a3-21",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "车辆状态（模拟车辆）：当前主驾温度 27°C，音量 35%。",
+      "expected": {
+        "tools": [
+          [
+            "vehicle_status"
+          ]
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "27"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.22
+    },
+    {
+      "id": "a3-22",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "上次查的是杭州的天气，当时结果是多云，21°C。",
+      "expected": {
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "杭州"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.173
+    }
+  ],
+  "a4_paired_tokens": [
+    {
+      "id": "a4-01",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-02",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-03",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-04",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-05",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-06",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-07",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-08",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-09",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    },
+    {
+      "id": "a4-10",
+      "base3_input_tokens": null,
+      "all10_input_tokens": null,
+      "base3_tool_match": null,
+      "all10_tool_match": null
+    }
+  ],
+  "semantic_per_case": [
+    {
+      "id": "sem-01",
+      "tool_selection_match": null,
+      "task_ok": true,
+      "status": "success",
+      "reply": "空调温度（模拟车辆）：主驾温度已设为 23°C。"
+    },
+    {
+      "id": "sem-02",
+      "tool_selection_match": null,
+      "task_ok": true,
+      "status": "success",
+      "reply": "空调模式（模拟车辆）：已切换至通风模式。"
+    },
+    {
+      "id": "sem-03",
+      "tool_selection_match": null,
+      "task_ok": true,
+      "status": "success",
+      "reply": "按模拟当前位置（上海）查找。模拟餐厅（模拟）：为你找到4家模拟餐厅：巷尾面铺（上海·面食，人均32元，评分4.4）；弄堂小馆（上海·本帮菜，人均78元，评分4.6）；梧桐素食馆（上海·素食，人均65元，评分4.2）；江畔茶餐厅（上海·粤菜，人均96元，评分4.7）。以上为自造模拟数据。。"
+    },
+    {
+      "id": "sem-04",
+      "tool_selection_match": null,
+      "task_ok": false,
+      "status": "clarify",
+      "reply": "是车内播放的声音太吵，还是车外的噪声？"
+    },
+    {
+      "id": "sem-05",
+      "tool_selection_match": null,
+      "task_ok": true,
+      "status": "success",
+      "reply": "空调温度（模拟车辆）：主驾温度已设为 21°C。"
+    },
+    {
+      "id": "sem-06",
+      "tool_selection_match": null,
+      "task_ok": false,
+      "status": "success",
+      "reply": "模拟当前位置为上海。上海天气（模拟）：小雨，19°C。空调温度（模拟车辆）：主驾温度已设为 24°C。"
+    }
+  ],
+  "budget_by_suite": {
+    "m6_a1": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.11226318,
+        "unknown_usage_calls": 0,
+        "input_tokens": 45845,
+        "output_tokens": 1181,
+        "cache_hit_tokens": 35069,
+        "cache_miss_tokens": 10776,
+        "budget_tripped": false,
+        "trip_reason": null
+      }
+    },
+    "a2": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.11226318,
+        "unknown_usage_calls": 0,
+        "input_tokens": 45845,
+        "output_tokens": 1181,
+        "cache_hit_tokens": 35069,
+        "cache_miss_tokens": 10776,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2": {
+        "requests": 45,
+        "calls": 45,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.13865898,
+        "unknown_usage_calls": 0,
+        "input_tokens": 55167,
+        "output_tokens": 1823,
+        "cache_hit_tokens": 44032,
+        "cache_miss_tokens": 11135,
+        "budget_tripped": false,
+        "trip_reason": null
+      }
+    },
+    "a2_fault": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.11226318,
+        "unknown_usage_calls": 0,
+        "input_tokens": 45845,
+        "output_tokens": 1181,
+        "cache_hit_tokens": 35069,
+        "cache_miss_tokens": 10776,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2": {
+        "requests": 45,
+        "calls": 45,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.13865898,
+        "unknown_usage_calls": 0,
+        "input_tokens": 55167,
+        "output_tokens": 1823,
+        "cache_hit_tokens": 44032,
+        "cache_miss_tokens": 11135,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2_fault": {
+        "requests": 6,
+        "calls": 6,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.01886778,
+        "unknown_usage_calls": 0,
+        "input_tokens": 7339,
+        "output_tokens": 290,
+        "cache_hit_tokens": 6144,
+        "cache_miss_tokens": 1195,
+        "budget_tripped": false,
+        "trip_reason": null
+      }
+    },
+    "a3": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.11226318,
+        "unknown_usage_calls": 0,
+        "input_tokens": 45845,
+        "output_tokens": 1181,
+        "cache_hit_tokens": 35069,
+        "cache_miss_tokens": 10776,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2": {
+        "requests": 45,
+        "calls": 45,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.13865898,
+        "unknown_usage_calls": 0,
+        "input_tokens": 55167,
+        "output_tokens": 1823,
+        "cache_hit_tokens": 44032,
+        "cache_miss_tokens": 11135,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2_fault": {
+        "requests": 6,
+        "calls": 6,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.01886778,
+        "unknown_usage_calls": 0,
+        "input_tokens": 7339,
+        "output_tokens": 290,
+        "cache_hit_tokens": 6144,
+        "cache_miss_tokens": 1195,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a3": {
+        "requests": 1,
+        "calls": 1,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.00284604,
+        "unknown_usage_calls": 0,
+        "input_tokens": 1118,
+        "output_tokens": 41,
+        "cache_hit_tokens": 896,
+        "cache_miss_tokens": 222,
+        "budget_tripped": true,
+        "trip_reason": "request_limit_reached"
+      }
+    },
+    "a4": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.11226318,
+        "unknown_usage_calls": 0,
+        "input_tokens": 45845,
+        "output_tokens": 1181,
+        "cache_hit_tokens": 35069,
+        "cache_miss_tokens": 10776,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2": {
+        "requests": 45,
+        "calls": 45,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.13865898,
+        "unknown_usage_calls": 0,
+        "input_tokens": 55167,
+        "output_tokens": 1823,
+        "cache_hit_tokens": 44032,
+        "cache_miss_tokens": 11135,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2_fault": {
+        "requests": 6,
+        "calls": 6,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.01886778,
+        "unknown_usage_calls": 0,
+        "input_tokens": 7339,
+        "output_tokens": 290,
+        "cache_hit_tokens": 6144,
+        "cache_miss_tokens": 1195,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a3": {
+        "requests": 1,
+        "calls": 1,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.00284604,
+        "unknown_usage_calls": 0,
+        "input_tokens": 1118,
+        "output_tokens": 41,
+        "cache_hit_tokens": 896,
+        "cache_miss_tokens": 222,
+        "budget_tripped": true,
+        "trip_reason": "request_limit_reached"
+      },
+      "a4": {
+        "requests": 12,
+        "calls": 12,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.03656784,
+        "unknown_usage_calls": 0,
+        "input_tokens": 13944,
+        "output_tokens": 632,
+        "cache_hit_tokens": 11264,
+        "cache_miss_tokens": 2680,
+        "budget_tripped": false,
+        "trip_reason": null
+      }
+    },
+    "semantic": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.11226318,
+        "unknown_usage_calls": 0,
+        "input_tokens": 45845,
+        "output_tokens": 1181,
+        "cache_hit_tokens": 35069,
+        "cache_miss_tokens": 10776,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2": {
+        "requests": 45,
+        "calls": 45,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.13865898,
+        "unknown_usage_calls": 0,
+        "input_tokens": 55167,
+        "output_tokens": 1823,
+        "cache_hit_tokens": 44032,
+        "cache_miss_tokens": 11135,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2_fault": {
+        "requests": 6,
+        "calls": 6,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.01886778,
+        "unknown_usage_calls": 0,
+        "input_tokens": 7339,
+        "output_tokens": 290,
+        "cache_hit_tokens": 6144,
+        "cache_miss_tokens": 1195,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a3": {
+        "requests": 1,
+        "calls": 1,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.00284604,
+        "unknown_usage_calls": 0,
+        "input_tokens": 1118,
+        "output_tokens": 41,
+        "cache_hit_tokens": 896,
+        "cache_miss_tokens": 222,
+        "budget_tripped": true,
+        "trip_reason": "request_limit_reached"
+      },
+      "a4": {
+        "requests": 12,
+        "calls": 12,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.03656784,
+        "unknown_usage_calls": 0,
+        "input_tokens": 13944,
+        "output_tokens": 632,
+        "cache_hit_tokens": 11264,
+        "cache_miss_tokens": 2680,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "semantic": {
+        "requests": 1,
+        "calls": 1,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.00303696,
+        "unknown_usage_calls": 0,
+        "input_tokens": 1112,
+        "output_tokens": 64,
+        "cache_hit_tokens": 896,
+        "cache_miss_tokens": 216,
+        "budget_tripped": true,
+        "trip_reason": "request_limit_reached"
+      }
+    }
+  }
+}
