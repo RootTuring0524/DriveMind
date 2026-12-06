@@ -1,0 +1,8 @@
+command: .venv\Scripts\python.exe -m drivemind.evaluate --mode dev --catalog all10 --input reports/evaluation/final-correction/offline/adapter-turns.jsonl --output reports/evaluation/final-correction/offline/adapter-answers.jsonl --summary reports/evaluation/final-correction/offline/adapter-summary.json --ledger reports/evaluation/final-correction/offline/adapter-ledger.jsonl
+exit: 1 (expected: three deliberately injected fault rows failed: tool_failure, model_timeout, model_error)
+turns: 6 (3 success, 3 failed)
+paths: fast=2, slow=4
+llm_calls: 0 (dev/local planner; no external provider request)
+input_tokens/output_tokens: null (no provider usage returned; not 0)
+injected_fault_rows: 3; injected_turns: 3
+outputs: adapter-answers.jsonl, adapter-summary.json, adapter-audit.json, adapter-audit.txt

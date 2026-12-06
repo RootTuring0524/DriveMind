@@ -17,8 +17,8 @@
 - S4 真实语音探测：`reports/evaluation/s4-backend/`、`handover/s4-backend.md`
 - 浏览器/M1–M5 旧证据：`handover/s5-acceptance.md`、`handover/s5-a5-evidence.md`、
   `handover/evidence/s5-speech-scan.txt`
-- 本轮离线测试：`reports/evaluation/final-correction/offline/pytest-full.log`、
-  `reports/evaluation/final-correction/offline/adapter-run.log`、`adapter-answers.jsonl`、
+- 本轮离线测试：`reports/evaluation/final-correction/offline/pytest-full.txt`、
+  `reports/evaluation/final-correction/offline/adapter-run.txt`、`adapter-answers.jsonl`、
   `adapter-summary.json`、`adapter-audit.json`、`adapter-audit.txt`
 - 冻结用例/散列：`evaluation_adapter/datasets/FROZEN.json`（未改冻结预期）
 - 本轮新增代码测试：`tests/v3/test_backend_final_correction.py`
@@ -75,8 +75,8 @@
 | 车辆手册模拟标识 | `manual_read` | 文本注明“自造模拟车辆手册资料，非厂商官方手册” | `drivemind/services/manual.py`、现有手册测试 | FIXED-离线 |
 | 真实高德天气/POI/路线失败 | live 失败/无 key | 已有实现返回 labelled mock/degraded 或诚实空结果；条件执行器把 degraded 视为 `condition_unknown`，不以 Mock 天气触发条件 | `drivemind/services/amap.py::with_amap`、`drivemind/core/executor.py:40`、`tests/v3/test_backend_s3_nav_energy_parking.py`、`.../s4_domains.py` | AUDITED-离线；真实服务待集成后少量探针 |
 | 百炼 ASR/TTS | 协议/降级/错误/权限测试 | 现有 32 项语音测试通过；S4 有真实云语音人工试听证据；本轮**未新增真实调用** | `tests/v3/test_backend_s4_speech.py`、`handover/s4-backend.md`、`reports/evaluation/s4-backend/` | AUDITED；真实复测待集成/授权 |
-| 评测适配层 query→reply/有序调用/Token/LLM/三类故障 | `drivemind.evaluate` dev JSONL 7 行（3 个故障） | 6 轮实际执行：`success=3, failed=3, fast=2, slow=4`；`llm_calls=0`（dev 本地规划）；`input_tokens=null`（无供应商 usage）；`injected_fault_rows=3, injected_turns=3`；answers 含 reply/actual_calls/usage/outcomes | `reports/evaluation/final-correction/offline/adapter-answers.jsonl`、`adapter-summary.json`、`adapter-audit.json`、`adapter-run.log`；`tests/v3/test_backend_s3_evaluate.py` | PASS-离线 |
-| 内部套件 CLI 离线状态语义 | `evaluation_adapter --suite a2_fault --mode dev` | `[blocked]`：cases=10、passed=6、rate=None、planner=mock；如实标 blocked，不把替身当真实量化 | `reports/evaluation/final-correction/offline/a2-fault-dev.log`、`a2-fault-dev/report.md` | BLOCKED-符合预期 |
+| 评测适配层 query→reply/有序调用/Token/LLM/三类故障 | `drivemind.evaluate` dev JSONL 7 行（3 个故障） | 6 轮实际执行：`success=3, failed=3, fast=2, slow=4`；`llm_calls=0`（dev 本地规划）；`input_tokens=null`（无供应商 usage）；`injected_fault_rows=3, injected_turns=3`；answers 含 reply/actual_calls/usage/outcomes | `reports/evaluation/final-correction/offline/adapter-answers.jsonl`、`adapter-summary.json`、`adapter-audit.json`、`adapter-run.txt`；`tests/v3/test_backend_s3_evaluate.py` | PASS-离线 |
+| 内部套件 CLI 离线状态语义 | `evaluation_adapter --suite a2_fault --mode dev` | `[blocked]`：cases=10、passed=6、rate=None、planner=mock；如实标 blocked，不把替身当真实量化 | `reports/evaluation/final-correction/offline/a2-fault-dev.txt`、`a2-fault-dev/report.md` | BLOCKED-符合预期 |
 | 评测 README 最短命令/预算 | 文档复核 | 已补 JSONL query→reply、Python、套件命令；付费命令必须 `--allow-paid-calls + --budget-cny + --budget-ledger`，删除无预算示例；真实调用逐套件 | `evaluation_adapter/README.md` | DONE |
 | 冻结用例/失败记录 | 只读审计 | `FROZEN.json` 未改；sem-04/06、a2-13 旧失败记录保留；本轮只新增非冻结离线测试 | `evaluation_adapter/datasets/FROZEN.json`、`reports/evaluation/s5/` | PASS-只读 |
 

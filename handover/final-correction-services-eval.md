@@ -38,7 +38,7 @@ $env:DRIVEMIND_MODE='dev'; $env:DRIVEMIND_CATALOG='all10'
 ```
 
 - **603 passed, 1 既有 warning**（原 590 + 本轮新增/调整 13 项）；日志：
-  `reports/evaluation/final-correction/offline/pytest-full.log`。
+  `reports/evaluation/final-correction/offline/pytest-full.txt`。
 - 新增 `test_backend_final_correction.py` 12 项全过；相关服务测试 118 项全过。
 - 未使用任何真实模型/高德/百炼付费调用；测试均为离线/MockTransport。
 
@@ -82,14 +82,14 @@ $env:DRIVEMIND_MODE='dev'; $env:DRIVEMIND_CATALOG='all10'
 - 三条故障：`tool_failure`、`model_timeout`、`model_error` 均失败并可按注入/错误区分；
 - 有序 `actual_calls`、`reply`、`usage`、`outcomes.injected` 均可见。
 - 证据：`reports/evaluation/final-correction/offline/adapter-answers.jsonl`、
-  `adapter-summary.json`、`adapter-audit.json`、`adapter-run.log`；既有测试
+  `adapter-summary.json`、`adapter-audit.json`、`adapter-run.txt`；既有测试
   `tests/v3/test_backend_s3_evaluate.py` 覆盖 query→reply、有序调用、Token/LLM、三类故障、
   同会话与 reset。
 - 评测 README 已改为最短可复现命令；付费命令必须显式预算账本，禁止无预算
   `--suite all --allow-paid-calls`。
 - 内部套件 CLI 离线自检：`--suite a2_fault --mode dev` 实际返回 `[blocked]`
   （cases=10, passed=6, rate=None, planner=mock），如实标 blocked，不把替身当真实量化；
-  证据 `reports/evaluation/final-correction/offline/a2-fault-dev.log` 与 `a2-fault-dev/report.md`。
+  证据 `reports/evaluation/final-correction/offline/a2-fault-dev.txt` 与 `a2-fault-dev/report.md`。
 
 ## 3. 评分矩阵
 
