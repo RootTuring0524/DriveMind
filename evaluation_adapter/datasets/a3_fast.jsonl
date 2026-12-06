@@ -18,3 +18,5 @@
 {"id": "a3-18", "phase": "probe", "query": "再高两度", "expect": {"tools": ["temperature_set"], "status": ["success"], "path": ["fast"], "vehicle": {"temperature_c": 27}, "reply_contains": ["27"]}}
 {"id": "a3-19", "phase": "probe", "query": "撤销刚才的温度调整", "expect": {"tools": ["vehicle_recovery"], "status": ["success"], "vehicle": {"temperature_c": 25}, "reply_contains": ["撤销"]}}
 {"id": "a3-20", "phase": "probe", "query": "重做温度调整", "expect": {"tools": ["vehicle_recovery"], "status": ["success"], "vehicle": {"temperature_c": 27}, "reply_contains": ["重做"]}}
+{"id": "a3-21", "query": "现在主驾温度是多少", "phase": "probe", "expect": {"tools": [["vehicle_status"]], "status": ["success"], "reply_contains": ["27"]}}
+{"id": "a3-22", "query": "我刚才查的是哪个城市的天气", "phase": "probe", "expect": {"status": ["success"], "reply_contains": ["杭州"]}}

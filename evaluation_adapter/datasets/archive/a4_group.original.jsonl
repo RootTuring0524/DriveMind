@@ -1,0 +1,10 @@
+{"id": "a4-01", "reset": true, "query": "把主驾的空调温度调到24度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 24}}}
+{"id": "a4-02", "reset": true, "query": "温度调高两度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 24}}}
+{"id": "a4-03", "reset": true, "query": "把音量调到40", "expect": {"tools": ["volume_set"], "status": ["success"], "vehicle": {"volume": 40}}}
+{"id": "a4-04", "reset": true, "query": "打开除湿模式", "expect": {"tools": ["climate_mode"], "status": ["success"], "vehicle": {"climate": "dry"}}}
+{"id": "a4-05", "reset": true, "query": "打开通风模式，然后播放音乐", "expect": {"tools": ["climate_mode", "music_playback"], "status": ["success"], "vehicle": {"climate": "fan", "playing": true}}}
+{"id": "a4-06", "reset": true, "query": "查一下上海天气，然后把主驾温度调到24度", "expect": {"tools": ["weather_lookup", "temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 24}, "reply_contains": ["19"]}}
+{"id": "a4-07", "reset": true, "query": "播放音乐，然后把音量调到40", "expect": {"tools": ["music_playback", "volume_set"], "status": ["success"], "vehicle": {"playing": true, "volume": 40}}}
+{"id": "a4-08", "reset": true, "query": "查一下北京天气，如果晴天就打开通风模式", "expect": {"tools": ["weather_lookup", "climate_mode"], "status": ["success"], "vehicle": {"climate": "fan"}, "reply_contains": ["16"]}}
+{"id": "a4-09", "reset": true, "query": "查一下广州天气，如果下雨就播放音乐", "expect": {"tools": ["weather_lookup", "music_playback"], "status": ["success"], "vehicle": {"playing": true}, "reply_contains": ["26"]}}
+{"id": "a4-10", "reset": true, "query": "查一下杭州天气，然后把温度调到25度，再播放音乐", "expect": {"tools": ["weather_lookup", "temperature_set", "music_playback"], "status": ["success"], "vehicle": {"temperature_c": 25, "playing": true}, "reply_contains": ["21"]}}

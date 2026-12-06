@@ -1,0 +1,100 @@
+{
+  "generated_at": "2026-12-06T02:35:24.679733+00:00",
+  "internal_only": true,
+  "official_scoring": false,
+  "configuration": {
+    "run_mode": "dev",
+    "planner": "mock",
+    "paid": false,
+    "reason": "mode is not live/contest; --allow-paid-calls not given; evaluation budget guard not configured (--budget-cny/--budget-ledger)",
+    "credentials": true,
+    "budget_ready": false
+  },
+  "datasets": {
+    "m6_a1": {
+      "file": "m6_a1_30.jsonl",
+      "rows": 40,
+      "phases": {
+        "probe": 10,
+        "test": 25,
+        "warmup": 5
+      }
+    },
+    "a2": {
+      "file": "a2_50.jsonl",
+      "rows": 50,
+      "phases": {
+        "test": 50
+      }
+    },
+    "a2_fault": {
+      "file": "a2_fault.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a3": {
+      "file": "a3_fast.jsonl",
+      "rows": 22,
+      "phases": {
+        "probe": 10,
+        "test": 12
+      }
+    },
+    "a4": {
+      "file": "a4_group.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a5": {
+      "file": "a5_ui.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "semantic": {
+      "file": "semantic_probes.jsonl",
+      "rows": 6,
+      "phases": {
+        "test": 6
+      }
+    }
+  },
+  "suites": {
+    "a5": {
+      "status": "component",
+      "measured": true,
+      "reason": "scripted component mode",
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_passed": 10,
+      "case_pass_rate": 1.0,
+      "mock_mode_case_pass_rate": 1.0,
+      "metrics": {
+        "cases": 10,
+        "ui_resolution_accuracy": 1.0,
+        "zero_llm_cases": 9,
+        "component_mode": true,
+        "evidence_role": "auxiliary_component_only",
+        "internal_note": "组件级测量：脚本化 seed 结果视图后，仅测本地 UI 指代解析；不代表端到端模型指代，真实浏览器端到端由 ZCode 负责。"
+      }
+    }
+  },
+  "totals": {
+    "turns": 10,
+    "llm_calls": 0,
+    "external_outbound_attempts": 0,
+    "paid_calls_authorised": false
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null
+  },
+  "cost_note": "未配置真实凭证或未获授权时不会发起付费调用，费用 0。真实调用费用以供应商账单为准；本报告只记录提交次数 evidence，不估算金额。"
+}

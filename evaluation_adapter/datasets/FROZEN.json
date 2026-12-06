@@ -1,0 +1,252 @@
+{
+  "frozen_at": "2026-12-06T10:45:00+08:00",
+  "baseline_commit": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+  "baseline_source": "test/v3-s5-evaluation baseline before DSH S5 edits; archive/ keeps byte copies",
+  "files": {
+    "m6_a1_30": {
+      "original_sha256": "B9478A43DE1E5B0F1E68BFF0417F864E35F3E13FD6A8B5AF78C1C6D9DC2233D2",
+      "frozen_sha256": "B9478A43DE1E5B0F1E68BFF0417F864E35F3E13FD6A8B5AF78C1C6D9DC2233D2",
+      "rows": 40,
+      "phases": {
+        "warmup": 5,
+        "test": 25,
+        "probe": 10
+      },
+      "reset_rows": 0,
+      "ids": [
+        "m6-01",
+        "m6-02",
+        "m6-03",
+        "m6-04",
+        "m6-05",
+        "m6-06",
+        "m6-07",
+        "m6-08",
+        "m6-09",
+        "m6-10",
+        "m6-11",
+        "m6-12",
+        "m6-13",
+        "m6-14",
+        "m6-15",
+        "m6-16",
+        "m6-17",
+        "m6-18",
+        "m6-19",
+        "m6-20",
+        "m6-21",
+        "m6-22",
+        "m6-23",
+        "m6-24",
+        "m6-25",
+        "m6-26",
+        "m6-27",
+        "m6-28",
+        "m6-29",
+        "m6-30",
+        "m6-31",
+        "m6-32",
+        "m6-33",
+        "m6-34",
+        "m6-35",
+        "m6-36",
+        "m6-37",
+        "m6-38",
+        "m6-39",
+        "m6-40"
+      ]
+    },
+    "a2_50": {
+      "original_sha256": "07B11000FB58670344349492170C16C404DBF9C6FC7A3AF966258D6889F6A2C7",
+      "frozen_sha256": "07B11000FB58670344349492170C16C404DBF9C6FC7A3AF966258D6889F6A2C7",
+      "rows": 50,
+      "phases": {
+        "warmup": 0,
+        "test": 50,
+        "probe": 0
+      },
+      "reset_rows": 50,
+      "ids": [
+        "a2-01",
+        "a2-02",
+        "a2-03",
+        "a2-04",
+        "a2-05",
+        "a2-06",
+        "a2-07",
+        "a2-08",
+        "a2-09",
+        "a2-10",
+        "a2-11",
+        "a2-12",
+        "a2-13",
+        "a2-14",
+        "a2-15",
+        "a2-16",
+        "a2-17",
+        "a2-18",
+        "a2-19",
+        "a2-20",
+        "a2-21",
+        "a2-22",
+        "a2-23",
+        "a2-24",
+        "a2-25",
+        "a2-26",
+        "a2-27",
+        "a2-28",
+        "a2-29",
+        "a2-30",
+        "a2-31",
+        "a2-32",
+        "a2-33",
+        "a2-34",
+        "a2-35",
+        "a2-36",
+        "a2-37",
+        "a2-38",
+        "a2-39",
+        "a2-40",
+        "a2-41",
+        "a2-42",
+        "a2-43",
+        "a2-44",
+        "a2-45",
+        "a2-46",
+        "a2-47",
+        "a2-48",
+        "a2-49",
+        "a2-50"
+      ]
+    },
+    "a2_fault": {
+      "original_sha256": "CDA088353F30064C7D4A580628FED73C8767593BC3D3471021BF89C0E99FAB72",
+      "frozen_sha256": "CDA088353F30064C7D4A580628FED73C8767593BC3D3471021BF89C0E99FAB72",
+      "rows": 10,
+      "phases": {
+        "warmup": 0,
+        "test": 10,
+        "probe": 0
+      },
+      "reset_rows": 10,
+      "ids": [
+        "a2f-01",
+        "a2f-02",
+        "a2f-03",
+        "a2f-04",
+        "a2f-05",
+        "a2f-06",
+        "a2f-07",
+        "a2f-08",
+        "a2f-09",
+        "a2f-10"
+      ]
+    },
+    "a3_fast": {
+      "original_sha256": "6446305B043D43C972503EE1FDD89EB5B6669BECF093C2F89772D9A5692DBE3C",
+      "frozen_sha256": "A1F7E96B8F68B5ABB3D2E6A83D50403FEC0BE3A84EECE84025B6973763F591FC",
+      "rows": 22,
+      "phases": {
+        "warmup": 0,
+        "test": 12,
+        "probe": 10
+      },
+      "reset_rows": 0,
+      "ids": [
+        "a3-01",
+        "a3-02",
+        "a3-03",
+        "a3-04",
+        "a3-05",
+        "a3-06",
+        "a3-07",
+        "a3-08",
+        "a3-09",
+        "a3-10",
+        "a3-11",
+        "a3-12",
+        "a3-13",
+        "a3-14",
+        "a3-15",
+        "a3-16",
+        "a3-17",
+        "a3-18",
+        "a3-19",
+        "a3-20",
+        "a3-21",
+        "a3-22"
+      ]
+    },
+    "a4_group": {
+      "original_sha256": "CC671BADFC096B11DDBB76A6DBBA4CB26688E05E67DD12B6C7E1B9F644D02486",
+      "frozen_sha256": "CC671BADFC096B11DDBB76A6DBBA4CB26688E05E67DD12B6C7E1B9F644D02486",
+      "rows": 10,
+      "phases": {
+        "warmup": 0,
+        "test": 10,
+        "probe": 0
+      },
+      "reset_rows": 10,
+      "ids": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04",
+        "a4-05",
+        "a4-06",
+        "a4-07",
+        "a4-08",
+        "a4-09",
+        "a4-10"
+      ]
+    },
+    "a5_ui": {
+      "original_sha256": "413C859BA2377F7C2FD285406B76A911248AE96B70C3EA4819A6A60FBEDCF7D8",
+      "frozen_sha256": "413C859BA2377F7C2FD285406B76A911248AE96B70C3EA4819A6A60FBEDCF7D8",
+      "rows": 10,
+      "phases": {
+        "warmup": 0,
+        "test": 10,
+        "probe": 0
+      },
+      "reset_rows": 10,
+      "ids": [
+        "a5-01",
+        "a5-02",
+        "a5-03",
+        "a5-04",
+        "a5-05",
+        "a5-06",
+        "a5-07",
+        "a5-08",
+        "a5-09",
+        "a5-10"
+      ]
+    },
+    "semantic_probes": {
+      "original_sha256": null,
+      "frozen_sha256": "87E6C7DFBA077926E5852E0425E39E0F46DC7BD8A497D88531AD0866C590A2B3",
+      "rows": 6,
+      "phases": {
+        "warmup": 0,
+        "test": 6,
+        "probe": 0
+      },
+      "reset_rows": 6,
+      "ids": [
+        "sem-01",
+        "sem-02",
+        "sem-03",
+        "sem-04",
+        "sem-05",
+        "sem-06"
+      ]
+    }
+  },
+  "changes": [
+    "a3_fast.jsonl: appended a3-21/a3-22 (two generic continuation probes) to reach 10 probes; all original rows unchanged.",
+    "semantic_probes.jsonl: new S5 supplementary M1/M2 generic implicit/synonym probes; not the official question bank.",
+    "all other datasets: unchanged; original byte copies under datasets/archive/."
+  ],
+  "note": "Datasets are frozen before any S5 paid run; hashes cover the exact files used by the S5 baseline. Unknown official thresholds remain null."
+}

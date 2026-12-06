@@ -239,10 +239,15 @@ def test_runner_configuration_never_authorises_paid_calls_implicitly(tmp_path):
     dev = configuration(RunOptions(mode=Mode.DEV, allow_paid_calls=True, settings=base))
     assert dev["paid"] is False
     configured = replace(base, deepseek_key=SecretStr("fake-key"), deepseek_model="fake-model")
-    paid = configuration(RunOptions(mode=Mode.CONTEST, allow_paid_calls=True, settings=configured))
+    # S5: paid calls also require an explicit budget guard.
+    no_budget = configuration(RunOptions(mode=Mode.CONTEST, allow_paid_calls=True, settings=configured))
+    assert no_budget["paid"] is False
+    assert "budget guard" in no_budget["reason"]
+    guard = {"budget_cny": 1.0, "budget_ledger": tmp_path / "budget.json"}
+    paid = configuration(RunOptions(mode=Mode.CONTEST, allow_paid_calls=True, settings=configured, **guard))
     assert paid["paid"] is True and paid["run_mode"] == Mode.CONTEST
     scripted = configuration(RunOptions(mode=Mode.CONTEST, planner="scripted",
-                                        allow_paid_calls=True, settings=configured))
+                                        allow_paid_calls=True, settings=configured, **guard))
     assert scripted["paid"] is False and scripted["planner"] == "scripted"
 
 

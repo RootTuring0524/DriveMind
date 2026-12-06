@@ -11,8 +11,14 @@
 | `m6_a1_30.jsonl` | 40 | 5 warmup + 25 test + 10 probe，单会话连续 | M6/A1 长对话：输入 token 曲线、30 轮上下文稳态、10 条记忆探针 |
 | `a2_50.jsonl` | 50 | 50 条独立会话（每条 `reset: true`） | A2 通用十域工具选择、跨域、条件/依赖、干扰项、拒答澄清 |
 | `a2_fault.jsonl` | 10 | 10 条独立会话（每条 `reset: true`） | A2 故障注入：6 工具故障 + 2 模型超时 + 2 模型错误 |
-| `a3_fast.jsonl` | 20 | 12 条快路径 + 8 条衔接探针，单会话连续 | A3 快路径时延/零 LLM 调用/请求账本、操作后记忆衔接与撤销重做 |
+| `a3_fast.jsonl` | 22 | 12 条快路径 + **10 条衔接探针**，单会话连续 | A3 快路径时延/零 LLM 调用/请求账本、操作后记忆衔接与撤销重做；S5 在原 8 条探针后追加 `a3-21`/`a3-22`，原 20 行未改 |
 | `a4_group.jsonl` | 10 | 10 条独立会话（每条 `reset: true`），在 base3 与 all10 两个 catalog 各跑一遍 | A4 同组指令 3→10 域对照（token 增幅与选择正确率） |
+| `a5_ui.jsonl` | 10 | 10 条独立会话（每条 `reset: true`，脚本化 seed 视图） | A5 组件级 UI 顺序/属性指代；只作辅助证据，真实浏览器端到端由 ZCode 负责 |
+| `semantic_probes.jsonl` | 6 | 6 条独立会话（每条 `reset: true`） | **S5 增补**的通用 M1/M2 隐式表达与同义表达探针（冷/闷/嗓子干/吵/热/天气条件）；内部补充用例，不是官方题库 |
+
+S5 冻结文件：`FROZEN.json`（baseline commit、每个文件的 original/frozen SHA256、行数与阶段）、
+`archive/*.original.jsonl`（改动前原始字节副本）、`evidence_index.json`（M1/M2/M3 证据 facet
+到冻结 case id 的映射；只用于覆盖索引，不冒充评分）。
 
 A5（界面顺序/属性指代）由代码侧套件负责（`a5_ui.jsonl` + `runner.py` 的 scripted 组件模式），不在本数据集交付范围内。所有文件由 `evaluation_adapter.runner.load_cases` 严格校验加载。
 
@@ -24,9 +30,20 @@ A5（界面顺序/属性指代）由代码侧套件负责（`a5_ui.jsonl` + `run
 | `a2_50.jsonl` | 50 | test 50 | 10/10 域（vehicle 13、weather 11、music 8、navigation 4、cinema 4、energy 5、parking 4、trip 4、manual 3、dining 3），每域 ≥3 | 11 | 5 | 22 | 0 / 1 |
 | `a2_fault.jsonl` | 10 | test 10 | 故障目标 6 个工具域 + 独立成功步骤覆盖 vehicle/weather/music | 0（按故障任务设计） | 1 | 5 | 0 / 1 |
 | `a3_fast.jsonl` | 20 | test 12 / probe 8 | 前 12 条快路径全部为车控/状态/恢复（vehicle 18）；探针 1 条天气+音乐多域（慢路径） | 1 | 0 | 20 | 0 / 0 |
+| `a3_fast.jsonl` | 22 | test 12 / probe 10 | 前 12 条快路径全部为车控/状态/恢复（vehicle 18）；探针 1 条天气+音乐多域（慢路径），新增 2 条通用衔接探针 | 1 | 0 | 22 | 0 / 0 |
 | `a4_group.jsonl` | 10 | test 10 | 3/3 base3 域（vehicle 9、music 4、weather 4） | 6（含 1 条三工具） | 2 | 10 | 0 / 0 |
 
 结构校验通过：每行可 `json.loads`、`load_cases` 全部通过、id 文件内唯一、query 1–1000 字符、expect 只含允许键；所有期望工具与 `fault.tool` 均在 catalog 内（base3 9 个 + 扩展 17 个工具名；S4 新增 live 餐饮与加油站不影响 base3 对照集）。
+
+### 1.2 S5 数据集冻结记录（2026-12-06）
+
+- baseline commit：`ef8c904886d14da7c9b4e3e60cff84986a8bd84e`（三个 S5 分支唯一共同起点）。
+- 原始数据在 `archive/` 有逐字节副本；`FROZEN.json` 同时记录 original 与 frozen SHA256，
+  任何 S5 真实运行的证据都可回溯到确定的数据版本。
+- 唯一对既有数据的修改是 `a3_fast.jsonl` **追加** `a3-21`/`a3-22` 两条通用衔接探针至 10 条，
+  原 20 行未改动；`semantic_probes.jsonl` 是新增文件，不改动其他冻结数据。
+- 评测运行前后不得修改数据集；若确需修正，应新建冻结版本并重跑，不得改写已产生证据。
+
 
 ## 2. 统一 JSONL schema
 
