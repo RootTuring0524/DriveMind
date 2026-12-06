@@ -27,7 +27,19 @@
 
 ## 第二部分 A5 十条冻结用例(真实页面+产品运行时,无 scripted seed)
 
-冻结文件:`handover/s5-a5-frozen-cases.md`(执行前定稿)。断言以执行当时实际 DOM 顺序为准,账本核验请求 `ui.visible_ids` 与响应 `ui_target.id`。
+冻结文件:`handover/s5-a5-frozen-cases.md`(执行前定稿)。断言以执行当时实际 DOM 顺序为准,账本核验请求 `ui.visible_ids` 与响应 `ui_target.id`。**逐例脱敏证据(含 DOM 顺序、visible_ids、目标 ID、模型调用、回复、首次失败与重跑)见 [s5-a5-evidence.md](s5-a5-evidence.md)。**
+
+### 场景区分声明(负责人指派,如实标注)
+
+- **列表替换**:A5-07 实机执行 ✓(视图更换后指代跟随新列表首项,不命中旧列表)。
+- **同一列表实际重排**:产品流中不存在原地重排路径(每卡片轮新 view_id);该断言未在端到端执行、**不写为通过**;组件级补充证据:`frontend/tests/v3/ui-reference.spec.ts` + DSH a5 组件用例(性质:离线/组件级)。
+- **无选中项指代**:A5-08 重跑实机执行 ✓(澄清 ui_reference_ambiguous)。
+- **旧 revision 引用**:产品前端只发送当前视图(设计使然);实机意外覆盖 **A5-补1**:空结果视图上指代 → `ui_context_invalid`「页面结果已失效」澄清,不臆测执行;另引后端 runtime 单测(组件级)。
+- 首次失败与重跑(前置未成立/空结果)均如实记录,断言未改、失败未删。
+
+### 播报合规归档
+
+32 条 contest speech 全量扫描(零 Markdown/JSON/代码符号)归档于 `handover/evidence/s5-speech-scan.txt`;contest 会话截图 `handover/evidence/s5-contest-session.png`。负责人试听记录:S4 CosyVoice(可听,音色机械)+ S5 浏览器合成(可听)分别标注。
 
 | # | 前置/列表 | 指代 | 实际目标 | 判定 |
 | --- | --- | --- | --- | --- |
@@ -58,9 +70,9 @@
 
 ## 第三部分 初赛交付准备(Desktop/drivemind/Materials,与测试证据分离)
 
-- `tech-report/技术报告大纲.md`:≤10页结构+7 个图表占位;DSH 未交付指标全部标【待测】,无编造数据。
-- `demo-video/演示视频脚本.md`:≤3分钟分镜脚本(每段对应评分项),录制注意事项(量化数字须与 DSH 已发布报告一致)。
-- `package/打包方案.md`:`git archive` 首选方案、排除清单(.env/账本/依赖/构建产物)、无密钥扫描步骤、交付核查清单;README 评测入口已核对(`python -m drivemind.evaluate`、UI 快照协议)。
+- `tech-report/技术报告大纲.md`:≤10页结构;**DSH PR #33 冻结基线已填充**(M6/A1 30轮曲线与探针 9/10、A2 94%/92%、A3 12/12 零LLM+0.62ms、A4 增幅 0.00%、A5 本方 10/10),全部标注「S5 冻结基线(优化前版本)·内部口径·非官方评分」,版本声明置于文档头部。
+- `demo-video/演示视频脚本.md` **v2**:按负责人指定权重重排——跨域规划→隐式语义→30轮记忆→零LLM快路径→十域扩展→界面指代;字幕数字仅引用冻结基线并带「内部基线(优化前)」角标。
+- `package/打包方案.md`:核查清单补依赖锁完整性、versions.md 人工记录复核项;`git archive` 首选方案与无密钥扫描不变。
 - `screenshots/`:S4 live 地图覆盖物 ×2 + S5 contest 会话 ×1(脱敏,无密钥)。
 - 负责人参与事项:预算协调决策(暂停并发付费)、M5 试听确认、contest「模拟」标注问询说明;最终打包/视频录制/提交由负责人批准执行。
 
