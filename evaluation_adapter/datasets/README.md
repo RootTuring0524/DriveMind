@@ -40,6 +40,8 @@ A5（界面顺序/属性指代）由代码侧套件负责（`a5_ui.jsonl` + `run
 - baseline commit：`ef8c904886d14da7c9b4e3e60cff84986a8bd84e`（三个 S5 分支唯一共同起点）。
 - 原始数据在 `archive/` 有逐字节副本；`FROZEN.json` 同时记录 original 与 frozen SHA256，
   任何 S5 真实运行的证据都可回溯到确定的数据版本。
+- **哈希口径**：SHA256 基于 LF 规范化字节（CRLF→LF）计算，保证 Windows/Linux checkout 一致；
+  仓库中的 `archive/` 文件是保留的字节副本。校验脚本与 `FROZEN.json` 使用同一口径。
 - 唯一对既有数据的修改是 `a3_fast.jsonl` **追加** `a3-21`/`a3-22` 两条通用衔接探针至 10 条，
   原 20 行未改动；`semantic_probes.jsonl` 是新增文件，不改动其他冻结数据。
 - 评测运行前后不得修改数据集；若确需修正，应新建冻结版本并重跑，不得改写已产生证据。

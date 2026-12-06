@@ -317,7 +317,9 @@ def test_a4_paired_comparison_excludes_unknown_usage():
 # ----------------------------------------------------------- datasets frozen
 
 def sha256(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+    # Dataset hashing is LF-normalised so Windows CRLF and Linux LF checkouts agree.
+    data = path.read_bytes().replace(b"\r\n", b"\n")
+    return hashlib.sha256(data).hexdigest().upper()
 
 
 def test_frozen_dataset_manifest_matches_files_and_archive():

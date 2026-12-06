@@ -57,8 +57,8 @@
       ]
     },
     "a2_50": {
-      "original_sha256": "07B11000FB58670344349492170C16C404DBF9C6FC7A3AF966258D6889F6A2C7",
-      "frozen_sha256": "07B11000FB58670344349492170C16C404DBF9C6FC7A3AF966258D6889F6A2C7",
+      "original_sha256": "169E256E71E25634A382BC41BD571BBF9F447BA9B5342A9F73E6DE52CE1DBAF1",
+      "frozen_sha256": "169E256E71E25634A382BC41BD571BBF9F447BA9B5342A9F73E6DE52CE1DBAF1",
       "rows": 50,
       "phases": {
         "warmup": 0,
@@ -225,7 +225,7 @@
     },
     "semantic_probes": {
       "original_sha256": null,
-      "frozen_sha256": "87E6C7DFBA077926E5852E0425E39E0F46DC7BD8A497D88531AD0866C590A2B3",
+      "frozen_sha256": "5FD1170AEECBB6EBA583948947D07CFBCD33374D67E217098712A8E374BB6BFB",
       "rows": 6,
       "phases": {
         "warmup": 0,
@@ -248,5 +248,6 @@
     "semantic_probes.jsonl: new S5 supplementary M1/M2 generic implicit/synonym probes; not the official question bank.",
     "all other datasets: unchanged; original byte copies under datasets/archive/."
   ],
-  "note": "Datasets are frozen before any S5 paid run; hashes cover the exact files used by the S5 baseline. Unknown official thresholds remain null."
+  "note": "Datasets are frozen before any S5 paid run; hashes cover the exact files used by the S5 baseline. Unknown official thresholds remain null.",
+  "hash_policy": "SHA256 is computed over LF-normalised bytes (CRLF replaced by LF) so the hash is stable across Windows/Linux checkouts; the archive/ files remain the byte copies preserved in the repository."
 }

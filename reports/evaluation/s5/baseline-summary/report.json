@@ -2,8 +2,8 @@
   "label": "baseline",
   "internal_only": true,
   "official_score": false,
-  "generated_at": "2026-12-06T02:37:05.481227+00:00",
-  "product_sha": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+  "generated_at": "2026-12-06T02:48:27.432635+00:00",
+  "product_sha": "aea0371cd1c4570f7f5606fed4e03bbdc04cb1a9",
   "baseline_commit": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
   "runs_root": "reports\\evaluation\\s5\\baseline",
   "datasets": {
@@ -21,8 +21,8 @@
         }
       },
       "a2_50": {
-        "frozen_sha256": "07B11000FB58670344349492170C16C404DBF9C6FC7A3AF966258D6889F6A2C7",
-        "original_sha256": "07B11000FB58670344349492170C16C404DBF9C6FC7A3AF966258D6889F6A2C7",
+        "frozen_sha256": "169E256E71E25634A382BC41BD571BBF9F447BA9B5342A9F73E6DE52CE1DBAF1",
+        "original_sha256": "169E256E71E25634A382BC41BD571BBF9F447BA9B5342A9F73E6DE52CE1DBAF1",
         "rows": 50,
         "phases": {
           "warmup": 0,
@@ -71,7 +71,7 @@
         }
       },
       "semantic_probes": {
-        "frozen_sha256": "87E6C7DFBA077926E5852E0425E39E0F46DC7BD8A497D88531AD0866C590A2B3",
+        "frozen_sha256": "5FD1170AEECBB6EBA583948947D07CFBCD33374D67E217098712A8E374BB6BFB",
         "original_sha256": null,
         "rows": 6,
         "phases": {
