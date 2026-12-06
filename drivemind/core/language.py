@@ -23,10 +23,13 @@ RECOVERY = re.compile(r"(?:帮我)?(?:(?P<redo>重做|恢复(?:刚才|上次)?�
 RECOVERY_FIELDS = {"温度": "temperature_c", "空调温度": "temperature_c", "音量": "volume",
                    "空调模式": "climate", "通风": "climate", "音乐": "playing", "播放": "playing"}
 WEATHER_FOLLOWUP = re.compile(r"(?:再查(?:一下)?|看看|查询)?(?:那里|那边|上次那个城市|刚才那个城市)(?:的)?天气(?:如何|怎么样)?")
+WEATHER_HISTORY = re.compile(r"(?=.*(?:刚才|之前|上次|先前))(?=.*(?:查|看|问))(?=.*天气).*?(?:哪个城市|哪里|哪儿)(?:的?天气)?")
+THIRST = re.compile(r"(?:我)?(?:(?:嗓子|喉咙|嘴巴)(?:有点儿?|很|太|挺)?干|口干(?:舌燥)?|(?:有点儿?|很|太|挺)?渴)(?:了|啊)?")
+NOISE = re.compile(r"(?:还是|仍然|依然)?(?:车(?:里|内)(?:的)?\s*)?(?:(?P<explicit>音乐|音量|喇叭)\s*)?(?:有点儿?|太|好|很|挺)(?:吵|响|大声)(?:了|啊)?")
 RECALL_ACTION = re.compile(r"(?:调到|设置|改成|重新|再次|再查|播放|暂停|开启|关闭|重做|撤销)")
 WEATHER_WORDS = {"下雨": "rain", "下雪": "snow", "晴天": "clear", "多云": "cloudy"}
 REQUEST_PREFIX = re.compile(r"^(?:(?:请|帮我|给我|麻烦你|能不能帮我|可以帮我)\s*)+")
-VEHICLE_WRITES = {"temperature_set", "volume_set", "climate_mode", "vehicle_recovery"}
+VEHICLE_WRITES = {"temperature_set", "volume_set", "volume_adjust", "climate_mode", "vehicle_recovery"}
 CONFIRM_WRITE = "你是想执行这项车控操作吗？请明确告诉我。"
 
 
@@ -204,10 +207,10 @@ def local_dialogue(query: str, speaker: str, history: list[dict]) -> Plan | None
                         label = "主驾温度" if field == "temperature_c" else "音量"
                         unit = "度" if field == "temperature_c" else "%"
                         phase = "操作前" if before else "那次操作后"
-                        return Plan(message=f"{speaker_label}{phase}，{label}是{value}{unit}。")
+                        return Plan(message=f"{speaker_label}{phase}，{label}是{value}{unit}。", message_kind="answer")
                 continue
             if not topics or topics & topic_set(turn["query"]):
-                return Plan(message=f"{speaker_label}之前说过：“{turn['query']}”")
+                return Plan(message=f"{speaker_label}之前说过：“{turn['query']}”", message_kind="answer")
         return Plan(message="我没找到相关的历史记录，可以再告诉我一次吗？")
     if re.fullmatch(r"你好|嗨|早上好|晚上好|谢谢(?:你)?|多谢", text):
         return Plan(message="你好，有什么可以帮你？" if "谢" not in text else "不客气。")

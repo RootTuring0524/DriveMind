@@ -34,3 +34,22 @@ DRIVEMIND_MODE=dev DRIVEMIND_CATALOG=all10 PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/b
 专项回归位于 `tests/v3/test_core_s5_regressions.py`。GitHub 检查见本次 PR。若 DSH 的真实基线发现受上述修复影响的失败，应保留冻结基线结果和对应场景，再由负责人安排同组复测。最终打包与提交以负责人验收为准。
 
 本地最终回归结果为 **535 项 pytest 通过**（新增 11 项专项用例，1 条既有 Starlette TestClient 弃用警告）、**22 项 Chromium E2E 通过**，契约检查与前端构建通过。此轮未执行 Windows 实机或真实模型基线。
+
+## 最后一轮核心专项（D-013 至 D-015）
+
+PR #33 候选 `56f16e02966dcb0c6db378dacac72e409f508945` 的分析、候选问题及原始 cases/ledger 已核对。证据来自各套件的 `baseline/{m6_a1,a2,a2_fault,a3,semantic}/`。核心分支以离线替身和冻结原始账本复现，保持原始评测材料。
+
+| 证据 | 最小改动与边界 |
+| --- | --- |
+| `m6-29` | 泛化音乐偏好识别，记忆声明和已识别动作组合同域时避免全目录。未知独立动作仍保留全量及一次扩展重规划。用原始账本保留同一历史重组消息，工具从 26 到 2，完整 message content 的 UTF-8 从 17528 到 5057 字节。4521 是 DSH 冻结基线真实 input token，当前结果只有离线字节对照。 |
+| `a2-21`、`a2-22`、`a2f-04`、`a2-11` | 核心的规划元数据区分影片资料与排片，允许通过现有可选 `movie_id` 直接查所有对应场次。明确目的地交 `navigation_route` 解析，候选搜索或歧义仍可使用 POI。真实工具选择须在合成版本复测。 |
+| `sem-03`、`sem-06` | contest 使用 DSH 现有 `drivemind.services.fixtures.DEFAULT_CITY` 作为模拟当前城市，用户可见回复注明模拟；隐式口渴调用 `dining_search(city, sort_by="distance")`。其他需要当前位置的规划可读明确标记的模拟城市，live 没有该字段，隐式口渴缺位置时询问。 |
+| `sem-04` | 无车内播放且无音量语境时澄清。播放中、同说话人的近期成功音量调整，或明确提及音量来源时最多降低 5 个百分点且最低为零。带问号的裸写入仍按 S5-C01 澄清。冻结基线没有车内语境，因此仍按已批准产品语义澄清。 |
+| `m6-34`、`a3-22` | 天气地点指代优先同说话人最近一次成功、未降级的查询；无本人的记录且其他人有多个城市时澄清。已知历史城市的纯回答及模型显式 `message_kind=answer` 使用 success，问题或真正的澄清仍使用 clarify。 |
+| 长列表播报 | 长列表播报说明项数与前两条，保留来源、完整回复、结果卡片及数据。 |
+
+**DSH 接口边界**　核心只读 `DEFAULT_CITY` 并通过现有餐饮 city/sort_by 调用。DSH 维护 fixture、地标解析及业务领域定义。影片目录/排片的具体参数、数据、过滤和结果继续由 DSH 定义，核心只补充模型侧 schema 描述。未修改 DSH 的业务、评测、fixture 文件或 ZCode 页面。计划的可选消息类型为内部规划字段，公共 OpenAPI 与 TypeScript 无差异。
+
+本轮新增 10 项专项测试。`test_core_s5_context.py` 覆盖上述路由、可信上下文、确认、回复状态及播报，真实付费调用 0 次。DSH 获授权复测时应使用合成 SHA、独立输出目录。M6/A1 与 A3 需保留原始顺序重放完整会话。官方阈值仍未知。
+
+最后一轮实际运行完整 pytest，545 项通过、1 条既有弃用警告。22 项 Chromium E2E、前端构建及契约检查通过。GitHub 结果记录在 PR #31 的 Checks。

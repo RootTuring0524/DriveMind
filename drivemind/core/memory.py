@@ -117,3 +117,15 @@ def recall(history: Iterable[MemoryTurn], query: str, speaker: str) -> tuple[lis
                        or (RECALL.search(query) and not topics))]
     older = sorted(candidates, key=score, reverse=True)[:RECALL_LIMIT]
     return [turn.payload() | {"reply": turn.reply} for turn in recent], [turn.payload() for turn in older]
+
+
+def previous_weather(history: Iterable[MemoryTurn], speaker: str) -> dict | None:
+    other_cities = {}
+    for turn in reversed(list(history)):
+        for fact in reversed(turn.evidence):
+            if fact["tool"] != "weather_lookup" or not fact.get("city") or fact.get("degraded"):
+                continue
+            if turn.speaker == speaker:
+                return fact
+            other_cities.setdefault(fact["city"], fact)
+    return next(iter(other_cities.values())) if len(other_cities) == 1 else None
