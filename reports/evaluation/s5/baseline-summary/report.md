@@ -5,8 +5,8 @@
 ## 元信息
 
 - 标签：baseline
-- 生成时间：2026-12-06T02:52:21.345901+00:00
-- 产品 SHA：`862dd7a5e9d5218d32809cbdb7942bf1f6cca490`
+- 生成时间：2026-12-06T03:12:05.880344+00:00
+- 产品 SHA：`56f16e02966dcb0c6db378dacac72e409f508945`
 - 冻结基线：`ef8c904886d14da7c9b4e3e60cff84986a8bd84e`
 - 运行目录：`reports\evaluation\s5\baseline`
 - 模式/模型：`contest` / `deepseek-flash` / thinking=False / timeout=8.0s
@@ -59,8 +59,9 @@
 
 - status: `measured` / planner: `live_model` / mode: `contest`
 - 同初始状态：True；配对样本：10/10（unknown []）
-- input tokens mean base3/all10：1063.6670 / 1063.6670
-- 配对 token 增幅：0.0000
+- input tokens 均值（有模型调用的样本，各 6 条）：1063.6670 / 1063.6670
+- 配对（含真实零调用）input 均值：638.2000 / 638.2000
+- 配对 token 增幅（仅两边 usage 均已知的 case id）：0.0000
 - 工具选择正确率 base3/all10：1.0000 / 1.0000
 - 整任务完成率 base3/all10：1.0000 / 1.0000
 
@@ -95,9 +96,13 @@
 
 ## 预算与费用
 
-- 硬上限：5.0 CNY；已结算估算：0.33659418；预留：0.0；剩余：4.66340582
-- 请求数/上限：104/400；unknown usage 请求：0
-- 供应商 usage：input 134863 tokens，output 4189 tokens；cache hit/miss 32000/102863
+- baseline 硬上限：5.0 CNY；已结算估算：0.33659418；剩余：4.66340582
+- baseline 请求数/上限：104/400；unknown usage 请求：0
+- baseline 供应商 usage：input 134863 tokens，output 4189 tokens；cache hit/miss 32000/102863
+- 各 suite 实际模型调用数（baseline）：{'m6_a1': 31, 'a2': 45, 'a2_fault': 6, 'a3': 4, 'a4': 12, 'semantic': 6}
+- 预检账本：cap 7.0 CNY；已结算估算 0.00272172；请求 2 次；input 1042 / output 46 tokens
+- **累计（预检 + baseline）**：请求 106 次 / 模型调用 106 次；input 135905 tokens，output 4235 tokens；cache hit/miss 32512/103393；unknown usage 0
+- Token 合计口径：`requests` 为预算守卫预留请求数（含结算），`calls` 为实际返回 usage 的模型调用数；preflight 与 baseline 使用独立 cap，累计 cap 不可相加为单一上限。
 - 余额核对（只读，最近一次）：CNY 8.75 checked_at=2026-12-06T10:52:06+08:00
 - 余额观察：DSH S5 budget is balance-aware: internal authorisation is 16 CNY but the observed shared account balance is much lower, so the DSH baseline run used a 5 CNY hard cap and left >4 CNY for ZCode's authorised 4 CNY slice and buffer. Total DSH estimated spend = 0.0027 (preflight) + 0.3366 (baseline) = 0.3393 CNY, far below both the 16 CNY slice and the observed balance. Real invoices remain provider-console authority.
 - 说明：费用为评测侧按官方峰时 list price 的保守估算（每请求前预留、usage 返回后结算）；未返回 usage 的请求保留保守预留并标记 unknown，绝不当 0。真实账单以供应商控制台为准。

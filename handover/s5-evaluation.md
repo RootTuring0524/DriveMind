@@ -1,7 +1,7 @@
 # DriveMind V3 · S5 DSH 真实量化评测交接
 
 - 分支：`test/v3-s5-evaluation`（共同基线 `ef8c904886d14da7c9b4e3e60cff84986a8bd84e`）
-- 角色：评测口径修复 + 预算保护 + 真实量化 baseline + 报告；最终 SHA/PR 见文末（提交后补齐）
+- 角色：评测口径修复 + 预算保护 + 真实量化 baseline + 报告 + 最小 Mock 业务补充修复；最终 SHA/PR 见文末
 - 边界：未修改产品核心/前端/公共配置；未合并、未改 `main`、未进入 S6、未充值/换模型。
 - **内部自测，不是赛事官方评分；官方 T0/T/T2、题库与统计窗口未知，全部保持 null。**
 
@@ -77,9 +77,14 @@ DSH **未跨归属修改核心**。
   内部切片**，本轮采用余额感知方案：预检账本 cap 7 CNY（2 次请求，估算 0.00272），baseline 账本
   cap 5 CNY（104 次请求，估算 **0.33659**，unknown usage 0），合计估算 **0.3393 元**，并给 ZCode
   的 4 元切片与缓冲留出余额。未充值、未换模型、未追加预算。
-- 请求量：104 次真实成功请求 + 2 次预检；input 134,863 / output 4,189 tokens；cache hit/miss
-  32,000 / 102,863（供应商返回，未从输入中扣减）。实际账单以供应商控制台为准；估算低于实际
-  余额降幅（0.32 vs 0.3393 估算）说明保守策略有效。
+- 请求量 / Token 合计（**已按 `baseline-summary/statistical-audit.md` 核查修正**）：
+  baseline 104 次调用（input 134,863 / output 4,189，cache hit/miss 32,000 / 102,863），
+  预检 2 次（input 1,042 / output 46，cache hit/miss 512 / 530），**合计 106 次调用，
+  input 135,905 / output 4,235 tokens**；unknown usage 0。不能把“合计 106 次请求”与
+  “仅 baseline 的 token 合计”混写。实际账单以供应商控制台为准。
+- **余额比较说明（修正）**：baseline 前后余额观察为 9.63 → 9.31，差 0.32 元；DSH baseline 估算
+  0.3366 元（合计 0.3393 元），估算略高于观察差，且余额受共享账户其他切片与计费时点影响，
+  **不能作为账单核验**，只说明预算守卫处于保守量级。
 - 若余额接近上限：停止付费调用并报告负责人；不自动充值。跨切片借用需总控协调。
 - 并发风险：观察到共享账户在 DSH 未调用期间减少，本轮已采用 5 CNY 余额感知上限；若其他切片
   继续消耗，请负责人协调后再决定是否继续任何后续付费复测。
@@ -110,13 +115,48 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
   --balance reports/evaluation/s5/balance-observations.json
 ```
 
+### 4.1 最终集成后量化复测方案（现在**不执行**，等待总控三方集成）
+
+总控完成集成、负责人给定**最终合成 SHA** 后启动；当前 `ef8c904` 是 baseline 产品 SHA，不能拿旧分支
+冒充最终集成复测。
+
+- **检出与冻结**：基于最终合成 SHA 检出独立测试工作区/分支；使用同一
+  `evaluation_adapter/datasets/FROZEN.json` 与哈希，不修改冻结数据集；若被迫新增用例，另立
+  `frozen-v2` 并同时保留本版结果，不得改旧 expectation。
+- **目录与预算**：输出到 `reports/evaluation/s5/retest-<UTC-date>/<suite>/`，使用**独立**
+  `reports/evaluation/s5/budget-ledger-retest.json`；先只读余额检查 + `--dry-run` + 2 次内
+  预检；cap 取 min(剩余内部授权、余额感知上限、负责人本轮批准)，不得复用 baseline 账本，
+  不得覆盖 baseline 目录与失败证据。若余额不足/连续异常，停止并报告；不充值、不换模型。
+- **执行顺序与要求**：
+  1. `m6_a1`：完整 40 行（**30 轮 + 10 记忆探针**），禁止孤立重放第 29 轮；报告完整
+     token curve、第 10/15/30 轮、窗口、零调用/unknown、探针失败；对比第 29 轮 schema 峰值
+     是否因路由修复下降。
+  2. `a2`：先 `--case-ids a2-13,a2-21,a2-22` 做受影响最小验证，再跑**完整 50 条**得到可比
+     指标；重点确认 a2-13 返回结构化 Mock 加油站、cinema 描述修复是否影响
+     movies/showtimes 选择；继续分开报告有序工具选择与整任务完成。
+  3. `a2_fault`：完整 10 条；重点 a2f-04 注入是否被实际确认（依赖 cinema 选择），
+     分开报告注入确认/如实告知/独立步骤完成。
+  4. `a3`：完整 12 条快路径 + 10 条衔接探针；验证零真实 LLM、时延分布与记忆衔接未回退，
+     失败不排除。
+  5. `a4`：完整 10 条在 base3/all10 各跑一次（同初始状态、配对 case id）；路由/schema 改动
+     可能改变 token，报告配对增幅、未知样本与正确率。
+  6. `semantic`：完整 6 条；**保留** baseline 的 sem-03/04/06 旧失败结果；若新安全策略使
+     行为改变，记录策略差异，不删除旧证据、不改冻结期望；新增用例另立文件并标注。
+  7. `a5`：scripted 组件可零成本复跑，仅辅助，不作为端到端成绩。
+- **对比交付**：baseline vs retest 同表对比（指标、失败 case、token/费用、产品 SHA 差异）；
+  真实失败仍保留；报告注明“内部自测，不是官方评分”，T0/T/T2 仍 null。
+
 ## 5. 测试与 CI
 
 - 本分支新增 `tests/v3/test_backend_s5_metrics.py`：M6 原始轮号、A2 拆分、A2 故障独立完成、
   A3 10 探针/失败不排除、A4 配对与 unknown、预算预留/结算/超限阻断、缺失 usage 不当 0、
   数据集冻结/archive 哈希、evidence_index 引用、A3 10 探针、entrypoint 付费拒绝、s5_report 聚合等。
-- 本地 `pytest -q tests/v3` 全通过（提交后以 CI 结果为准；最终全量/CI 数字见文末补充）。
-- 未真实调用：所有单元/回归测试只使用本地 Mock/替身或冻结证据；CI 以 dev 模式运行，不会付费。
+- S5 补充修复新增 `tests/v3/test_backend_s5_mock_business.py`（16 项）：通用地标/城市解析、
+  地标与当前定位 Mock 结果、扩展数据覆盖、显式 Mock 标注、live 天气参数不变、反硬编码、
+  cinema 描述区分、a2-13 运行时端到端离线重放。
+- 本地 `pytest -q` 全量 **562 通过**（1 warning，均为既有非付费测试）；CI 以 dev 模式运行，
+  不会产生付费调用。补充修复后的最终 CI 结果见文末 §8。
+- 未真实调用：所有单元/回归测试只使用本地 Mock/替身或冻结证据。
 
 ## 6. 未完成 / 待决 / 风险
 
@@ -127,8 +167,8 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
 3. **A2 电影工具语义 / 隐式表达 / M6 第 29 轮全目录 schema / M3 指代澄清 / reply 状态分类**
    属核心 prompt/路由/工具描述候选，DSH 未改核心；是否修复及修复后是否用同一冻结数据集复测，
    由负责人/Codex 决定，复测必须写入独立 `retest-<date>/` 目录。
-4. **a2-13 自造 Mock 加油站 fixture** 覆盖不足（人民广场地标未解析到上海站点）；属 S4 DSH
-   自造业务数据，S5 DSH 任务书只授权 evaluation_adapter/datasets/报告，故未改，需先确认归属。
+4. **a2-13 自造 Mock 加油站 fixture**：已在 D-013 离线修复（通用地标→城市解析 + 数据覆盖），
+   见 §9；baseline 失败证据保留，待最终集成 SHA 后按 §4.1 复测确认。
 5. **官方阈值/题库/统计窗口仍未知**：T0/T/T2 全部 null；M6/A1 的窗口差异仅内部观察，不判断达标；
    A4 增幅 0% 是本组指令的实测（动态路由到相同域），不代表所有指令均无增幅（m6-29 反例）。
 6. 未进行 ZCode 负责的浏览器端到端、未跑批量付费正式评测、未进入 S6 正式交付、未提交比赛、
@@ -163,5 +203,57 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
   [47600426177](https://github.com/RootTuring0524/DriveMind/actions/runs/47600426177)
   / [47600423367](https://github.com/RootTuring0524/DriveMind/actions/runs/47600423367)。
   首次 CI run 47599905130 曾因 Windows CRLF 哈希不匹配失败，已修复并保留记录。
-- 本地 `pytest -q` 546 通过（1 warning，均为既有非付费测试）。
-- 本轮 DSH 未修改产品代码；未改 `main`、未合并、未进入 S6、未提交比赛；S4 可运行版本为兜底。
+- 本地 `pytest -q` **561 通过**（1 warning，均为既有非付费测试）。
+- 边界：本补充轮按 D-013~D-015 只修改 DSH 授权的 Mock 业务文件（`drivemind/services/` 的
+  fixtures/weather/dining/energy/cinema 与自造 data），未改核心规划/公共配置/前端；未改 `main`、
+  未合并、未进入 S6、未提交比赛；S4 可运行版本仍是今日交付兜底。
+
+## 9. S5 后端专项补充修复（D-013 ~ D-015，离线，未发起真实付费复测）
+
+### 9.1 D-013：通用地标与城市解析（修复 a2-13 类问题）
+
+- 新增 `drivemind/services/fixtures.py::resolve_query_city()` 与
+  `drivemind/services/data/landmarks.json`（58 个通用地标、覆盖 14 城）；规则：显式城市优先，
+  其次查询中的城市名/通用地标，再次 `附近/当前/本地/current` 等通用表达使用模拟当前位置，
+  未知地标不猜城市，显式未知城市不静默兜底。
+- 燃油、餐饮 Mock 分支在地标 `near`/`keywords` 缺少城市时解析城市并返回结构化结果；
+  充电 Mock 同用解析器；实现是通用规则，未针对评测句硬编码（有反硬编码测试）。
+- 离线验证：`tests/v3/test_backend_s5_mock_business.py` 16 项通过；包含用 baseline 实际
+  plan（`energy_fuel_search(near=人民广场, sort_by=distance)`）离线重放到 runtime 的用例，
+  证明会返回结构化模拟加油站、显式 `模拟地标` 标注且来源 mock。**未重新调用真实 API**；
+  baseline 中 a2-13 的真实失败证据保持不变，待最终集成 SHA 后按 §4.1 复测。
+
+### 9.2 D-014：contest 模拟当前位置与业务数据覆盖
+
+- Mock 当前位置单一来源：`fixtures.CURRENT_CITY` / `mock_current_city()` /
+  `resolve_query_city()`；本轮接口约定供 Codex 在需要时复用，**DSH 未改核心**
+  （`drivemind/core/`、`config.py`、`services/model.py` 均未动）。
+- 仅 Mock/contest 业务分支使用：燃油/餐饮/充电/天气在无城市且包含 `附近/当前/本地/current`
+  等通用表达时解析为模拟当前位置，并在结果文本显式标注“模拟当前位置/模拟地标”；**live 真实
+  路径不调用解析器**（天气 live 回归测试确认 provider 参数原样保留、无 Mock 位置混入）。
+- 自造数据覆盖扩到 `cities.json` 的 14 城：`dining.json` 33 行、`fuel.json` 28 行、新增
+  `weather.json`（14 城，原 6 城数值保持）、`landmarks.json` 58 条；明确“自造 Mock、非官方
+  数据、非真实服务”。
+- 与 Codex 的协调：模拟位置策略以 `fixtures.mock_current_city()` 为单一来源；若核心需要展示
+  或记录模拟位置，请 import 该函数而不是另建常量；Core 真实定位路径不得使用。该约定写入
+  本交接与 PR 说明，供集成评审确认。
+
+### 9.3 D-015：电影工具描述单一文件归属
+
+- 只改 `drivemind/services/cinema.py` 中 `cinema_movies` / `cinema_showtimes` 的描述：
+  movies 用于“有哪些影片/影片资料”，showtimes 用于“影院场次/排片/时间”。
+- 归属约定：`drivemind/services/cinema.py`（DSH S3 作者）为 Mock 电影业务与工具描述的单一
+  文件；`drivemind/services/model.py` 的系统 prompt 仍归 Codex。**两者不重叠**；本轮未改
+  `model.py`。请 Codex 在集成评审确认；若 Codex 更倾向在 prompt 层解决，可回退 cinema.py
+  描述改动，避免双改冲突。
+- 真实效果需复测确认（本轮无真实调用）；baseline a2-21/22/a2f-04 的失败证据保留。
+
+### 9.4 统计核查与 baseline 保留
+
+- 新增 `reports/evaluation/s5/baseline-summary/statistical-audit.md`：离线核对 case ID、
+  调用量、逐层 token 合计、失败集合、A2 分子分母、M6 checkpoints/探针、余额观察，**41/41 通过**。
+- 已修正的可确认文字差异：请求/Token 合计口径（baseline 104 + 预检 2 = 106；合计 input
+  135,905 / output 4,235）、余额比较描述（估算 0.3393 元 vs 观察差 0.32 元，不能当账单）、
+  A4 两个 token 口径（有调用样本 1063.67 vs 配对含零调用 638.2）。
+- baseline 原始 `cases-*/ledger-*/budget-*` 与失败证据未改写；仅派生 summary/report 与分析
+  文档更新；baseline 目录继续只读。

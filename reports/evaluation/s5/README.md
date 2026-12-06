@@ -13,10 +13,23 @@
 | `preflight/` | 2 次真实预检（a2 前 5 条）+ 余额证据文件 |
 | `baseline/` | **冻结真实基线**：m6_a1 / a2 / a2_fault / a3 / a4 / semantic / a5 各一目录 |
 | `baseline/m6_a1/` 等 | 每目录含 `cases-*.jsonl`（逐条证据）、`ledger-*.jsonl`（完整脱敏 messages/usage/attempts）、`metrics-*.json`、`run-*.json`、`budget-*.json`、runner 的 report |
-| `baseline-summary/` | 聚合报告 `report.md/json`、图表原始数据 `chart-data.json`、分析 `analysis.md`、核心缺陷候选 `core-issue-candidates.md` |
+| `baseline-summary/` | 聚合报告 `report.md/json`、图表原始数据 `chart-data.json`、分析 `analysis.md`、核心缺陷候选 `core-issue-candidates.md`、统计核查 `statistical-audit.md` |
 | `budget-ledger.json` | 预检预算账本（cap 7 CNY，2 次请求） |
 | `budget-ledger-baseline.json` | baseline 共享预算账本（cap 5 CNY，104 次请求；每请求前预留、usage 返回后结算） |
 | `regression/` | 若运行离线测试/评测回归，另建目录；不得覆盖基线 |
+
+## S5 后端专项补充修复（D-013 ~ D-015，离线，无真实调用）
+
+- D-013：`drivemind/services/fixtures.py::resolve_query_city()` + `data/landmarks.json` 修复
+  通用地标/城市解析；燃油、餐饮、充电 Mock 业务在地标附近查询下返回结构化结果。
+- D-014：`fixtures.CURRENT_CITY/mock_current_city()` 作为 contest 模拟位置单一来源；仅 Mock
+  分支使用并显式标注“模拟当前位置/模拟地标”；live 真实路径不变。自造 dining/fuel/weather
+  数据覆盖全部 14 个 fixture 城市。
+- D-015：只改 `drivemind/services/cinema.py` 的 movie/showtime 工具描述（同一文件归属 DSH），
+  核心 prompt `drivemind/services/model.py` 仍归 Codex，无重叠修改。
+- 离线测试：`tests/v3/test_backend_s5_mock_business.py`（16 项）；全量离线 pytest 通过。
+- baseline 原始证据未被改写；a2-13 等失败在最终集成 SHA 后按复测方案验证，详见
+  `handover/s5-evaluation.md` §4.1/§9。
 
 ## 关键约束
 

@@ -84,6 +84,35 @@
     "core_issue_candidates": "reports/evaluation/s5/baseline-summary/core-issue-candidates.md",
     "chart_data": "reports/evaluation/s5/baseline-summary/chart-data.json"
   },
+  "supplement_d013_d015": {
+    "scope": "minimal mock-business fixes authorised by the owner; no real model calls in this supplement",
+    "d013_landmark_resolution": {
+      "files": ["drivemind/services/fixtures.py", "drivemind/services/data/landmarks.json",
+                "drivemind/services/energy.py", "drivemind/services/dining.py"],
+      "summary": "single generic resolve_query_city() maps known landmarks / nearby hints to fixture cities for mock business data; unknown landmark does not invent a city and an explicit unknown city is not silently redirected; no evaluation-sentence hardcoding"
+    },
+    "d014_mock_location_coverage": {
+      "files": ["drivemind/services/fixtures.py", "drivemind/services/weather.py",
+                "drivemind/services/data/dining.json", "drivemind/services/data/fuel.json",
+                "drivemind/services/data/weather.json", "drivemind/services/data/landmarks.json"],
+      "summary": "single mock current-position source (fixtures.CURRENT_CITY/mock_current_city); used only in mock/contest branches with explicit 模拟当前位置/模拟地标 labels; live weather path keeps provider arguments unchanged; self-authored data covers all 14 fixture cities for dining/fuel/weather",
+      "codex_coordination": "if core needs a mock current position, import fixtures.mock_current_city()/resolve_query_city(); DSH did not modify core files"
+    },
+    "d015_cinema_ownership": {
+      "single_file": "drivemind/services/cinema.py",
+      "owner_proposal": "DSH (S3 author) owns the mock cinema tools and their descriptions; Codex owns drivemind/services/model.py system prompt",
+      "change": "movie vs showtime tool descriptions clarified generically in cinema.py; no core prompt edit",
+      "status": "pending Codex confirmation in integration review; easily revertible without touching core"
+    },
+    "offline_tests": "tests/v3/test_backend_s5_mock_business.py (16 cases); full offline pytest passed",
+    "baseline_immutable": true
+  },
+  "statistical_corrections": {
+    "report": "reports/evaluation/s5/baseline-summary/statistical-audit.md (41/41 checks)",
+    "requests_and_tokens": "baseline 104 calls / preflight 2 calls = 106; baseline tokens 134863/4189, preflight 1042/46, combined 135905/4235; earlier wording mixed combined request count with baseline-only token sums",
+    "balance_comparison": "baseline balance observation changed 9.63 -> 9.31 (0.32 CNY) while DSH estimated 0.3366 CNY for baseline; balance is shared with other slices and cannot verify invoices; console is authoritative",
+    "a4_token_labels": "1063.67 is the model-call sample mean per catalog; 638.2 is the paired mean including four genuine zero-call cases; both labels are now stated separately"
+  },
   "retest_policy": {
     "baseline_directory_immutable": "reports/evaluation/s5/baseline/",
     "retest_directory_convention": "reports/evaluation/s5/retest-<date>/ (same frozen datasets; record product SHA differences; never overwrite baseline failures)",

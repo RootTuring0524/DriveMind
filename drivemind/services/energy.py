@@ -32,7 +32,7 @@ from .common import (
     sorted_items,
     stable_id,
 )
-from .fixtures import fixture_items, normalize_city
+from .fixtures import fixture_items, normalize_city, resolve_query_city
 
 PROVIDER = "fixture-energy"
 FUEL_PROVIDER = "fixture-fuel"
@@ -158,34 +158,45 @@ def _search_result(items, *, source: str, degraded: bool = False, detail: str | 
 
 
 def _mock_charging(args: EnergyQuery, reason: str | None) -> ToolResult:
-    city = normalize_city(args.city) if args.city else None
+    # Mock/contest only: resolve general landmarks / nearby hints to a fixture
+    # city explicitly; live AMap search below never uses this resolver.
+    resolution = resolve_query_city(args.city, args.near)
+    city = resolution.city
     near = args.near.strip() if args.near else None
-    selected: list[PlaceItem] = []
-    for row in fixture_items("energy"):
-        if city is not None and normalize_city(str(row.get("city", ""))) != city:
-            continue
-        if near is not None and not _matches(row, near):
-            continue
-        if args.connector == "fast" and int(row.get("fast_chargers") or 0) < 1:
-            continue
-        if args.connector == "slow" and int(row.get("slow_chargers") or 0) < 1:
-            continue
-        if args.min_available is not None and int(row.get("available_chargers") or 0) < args.min_available:
-            continue
-        selected.append(place_item(
-            item_id=stable_id(row["id"]),
-            label=str(row["label"]),
-            source="mock",
-            provider=PROVIDER,
-            domain=DOMAIN,
-            longitude=float(row["longitude"]),
-            latitude=float(row["latitude"]),
-            address=str(row.get("address") or "") or None,
-            attributes=_fixture_attributes(row),
-        ))
+
+    def collect(use_near: bool) -> list[PlaceItem]:
+        rows: list[PlaceItem] = []
+        for row in fixture_items("energy"):
+            if city is not None and normalize_city(str(row.get("city", ""))) != normalize_city(city):
+                continue
+            if use_near and near is not None and not _matches(row, near):
+                continue
+            if args.connector == "fast" and int(row.get("fast_chargers") or 0) < 1:
+                continue
+            if args.connector == "slow" and int(row.get("slow_chargers") or 0) < 1:
+                continue
+            if args.min_available is not None and int(row.get("available_chargers") or 0) < args.min_available:
+                continue
+            rows.append(place_item(
+                item_id=stable_id(row["id"]),
+                label=str(row["label"]),
+                source="mock",
+                provider=PROVIDER,
+                domain=DOMAIN,
+                longitude=float(row["longitude"]),
+                latitude=float(row["latitude"]),
+                address=str(row.get("address") or "") or None,
+                attributes=_fixture_attributes(row),
+            ))
+        return rows
+
+    selected = collect(use_near=resolution.origin != "landmark")
+    if not selected and near is not None and resolution.origin in {"landmark", "current_location"}:
+        selected = collect(use_near=False)
     ordered = sorted_items(selected, args.sort_by)
     shown = limited(ordered, args.limit)
-    return _search_result(shown, source="mock", degraded=reason is not None, detail=reason)
+    return _search_result(shown, source="mock", degraded=reason is not None, detail=reason,
+                          suffix=resolution.note or "")
 
 
 async def _energy_charging(settings: Settings, amap: Amap, args: EnergyQuery) -> ToolResult:
@@ -386,18 +397,30 @@ def _fuel_summary(items: list[PlaceItem], *, source: str, degraded: bool = False
 
 
 def _mock_fuel(args: FuelQuery, reason: str | None) -> ToolResult:
-    city = normalize_city(args.city) if args.city else None
+    # Mock/contest only: a general landmark or nearby hint resolves to its
+    # fixture city; the near text is then a location hint, not a required label
+    # substring (the fixture data is self-authored and has no real POI labels).
+    resolution = resolve_query_city(args.city, args.near)
+    city = resolution.city
     near = args.near.strip() if args.near else None
-    selected: list[PlaceItem] = []
-    for row in _fuel_rows():
-        if city is not None and normalize_city(str(row.get("city", ""))) != city:
-            continue
-        if near is not None and not _matches(row, near):
-            continue
-        selected.append(_fuel_item(row))
+
+    def collect(use_near: bool) -> list[PlaceItem]:
+        rows: list[PlaceItem] = []
+        for row in _fuel_rows():
+            if city is not None and normalize_city(str(row.get("city", ""))) != normalize_city(city):
+                continue
+            if use_near and near is not None and not _matches(row, near):
+                continue
+            rows.append(_fuel_item(row))
+        return rows
+
+    selected = collect(use_near=resolution.origin not in {"landmark", "current_location"})
+    if not selected and near is not None and resolution.origin in {"landmark", "current_location"}:
+        selected = collect(use_near=False)
     ordered = sorted_items(selected, args.sort_by)
     shown = limited(ordered, args.limit)
-    return _fuel_summary(shown, source="mock", degraded=reason is not None, detail=reason)
+    return _fuel_summary(shown, source="mock", degraded=reason is not None, detail=reason,
+                         notes=resolution.note or "")
 
 
 async def _energy_fuel_search(settings: Settings, amap: Amap, args: FuelQuery) -> ToolResult:

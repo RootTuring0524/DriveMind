@@ -2,8 +2,8 @@
   "label": "baseline",
   "internal_only": true,
   "official_score": false,
-  "generated_at": "2026-12-06T02:52:21.345901+00:00",
-  "product_sha": "862dd7a5e9d5218d32809cbdb7942bf1f6cca490",
+  "generated_at": "2026-12-06T03:12:05.880344+00:00",
+  "product_sha": "56f16e02966dcb0c6db378dacac72e409f508945",
   "baseline_commit": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
   "runs_root": "reports\\evaluation\\s5\\baseline",
   "datasets": {
@@ -5786,6 +5786,74 @@
         "peak_output_cny_per_m": 8.88,
         "cache_hit_input_cny_per_m": 0.0444,
         "note": "deepseek-flash peak list prices; off-peak/cache-hit are cheaper, never higher; cost uses full list price, cache hits never reduce the guard"
+      }
+    },
+    "preflight_ledger": {
+      "cap_cny": 7.0,
+      "spent_cny": 0.00272172,
+      "reserved_cny": 0.0,
+      "remaining_cny": 6.99727828,
+      "requests": 2,
+      "max_requests": 400,
+      "calls": 2,
+      "unknown_usage_calls": 0,
+      "input_tokens": 1042,
+      "output_tokens": 46,
+      "cache_hit_tokens": 512,
+      "cache_miss_tokens": 530,
+      "created_at": "2026-12-06T02:24:42.114008+00:00",
+      "updated_at": "2026-12-06T02:24:52.881989+00:00",
+      "suites": {
+        "a2": {
+          "requests": 2,
+          "calls": 2,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.00272172,
+          "unknown_usage_calls": 0,
+          "input_tokens": 1042,
+          "output_tokens": 46,
+          "cache_hit_tokens": 512,
+          "cache_miss_tokens": 530,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      },
+      "pricing": {
+        "source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+        "usd_cny": 7.4,
+        "peak_input_cny_per_m": 2.22,
+        "peak_output_cny_per_m": 8.88,
+        "cache_hit_input_cny_per_m": 0.0444,
+        "note": "deepseek-flash peak list prices; off-peak/cache-hit are cheaper, never higher; cost uses full list price, cache hits never reduce the guard"
+      }
+    },
+    "ledger_totals": {
+      "baseline": {
+        "requests": 104,
+        "calls": 104,
+        "unknown_usage_calls": 0,
+        "input_tokens": 134863,
+        "output_tokens": 4189,
+        "cache_hit_tokens": 32000,
+        "cache_miss_tokens": 102863
+      },
+      "preflight": {
+        "requests": 2,
+        "calls": 2,
+        "unknown_usage_calls": 0,
+        "input_tokens": 1042,
+        "output_tokens": 46,
+        "cache_hit_tokens": 512,
+        "cache_miss_tokens": 530
+      },
+      "combined": {
+        "requests": 106,
+        "calls": 106,
+        "unknown_usage_calls": 0,
+        "input_tokens": 135905,
+        "output_tokens": 4235,
+        "cache_hit_tokens": 32512,
+        "cache_miss_tokens": 103393
       }
     },
     "balance_check": {

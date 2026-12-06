@@ -315,10 +315,12 @@ def register(registry: Registry, settings: Settings, amap: Amap) -> None:
     del settings, amap
     for tool in (
         Tool("cinema_movies", Domain.CINEMA,
-             "List self-authored mock movies, optionally filtered by city or genre.",
+             "List the self-authored mock movie catalogue (titles, genres, ratings, duration). "
+             "Use for which movies exist; not for cinema showtimes.",
              CinemaMovies, cinema_movies),
         Tool("cinema_showtimes", Domain.CINEMA,
-             "List deterministic mock showtimes for a movie and city; can prefer a start time.",
+             "List deterministic mock cinema showtimes/排片 (what time a movie plays at a cinema) "
+             "by movie and city; can prefer a start time.",
              CinemaShowtimes, cinema_showtimes),
         Tool("cinema_seats", Domain.CINEMA,
              "Show the deterministic simulated seat map of one mock showtime.",

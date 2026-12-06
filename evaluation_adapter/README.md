@@ -198,11 +198,14 @@ S5 在 contest + 真实 `deepseek-flash`（thinking disabled）+ Mock 业务下�
 .venv\Scripts\python.exe -m evaluation_adapter.s5_report --runs-root reports/evaluation/s5/baseline `
   --out reports/evaluation/s5/baseline-summary --label baseline `
   --budget-ledger reports/evaluation/s5/budget-ledger-baseline.json `
+  --preflight-ledger reports/evaluation/s5/budget-ledger.json `
   --balance reports/evaluation/s5/balance-observations.json
 ```
 
 只读 raw cases/metrics/run/budget 证据，输出内部指标、M1–M3 索引、失败清单、费用与
 `chart-data.json`；不联网、不改写原始证据，不把内部自测称为官方评分。
+`--preflight-ledger` 用于把预检与 baseline 的请求/Token 合计分开且完整呈现（预检与 baseline
+使用独立 cap，累计 cap 不可相加为单一上限）。
 
 ## 6. 已知限制
 

@@ -70,7 +70,8 @@ def _failure_row(case: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_report(runs_root: Path, *, label: str, product_sha: str | None = None,
-                 budget_ledger: Path | None = None, balance_path: Path | None = None) -> dict[str, Any]:
+                 budget_ledger: Path | None = None, balance_path: Path | None = None,
+                 preflight_ledger: Path | None = None) -> dict[str, Any]:
     runs_root = Path(runs_root)
     frozen = load_json(DATASETS / "FROZEN.json") or {}
     evidence_index = load_json(DATASETS / "evidence_index.json") or {}
@@ -198,7 +199,32 @@ def build_report(runs_root: Path, *, label: str, product_sha: str | None = None,
         }
 
     ledger = load_json(Path(budget_ledger), None) if budget_ledger else None
+    preflight = load_json(Path(preflight_ledger), None) if preflight_ledger else None
     balance = load_json(Path(balance_path), None) if balance_path else None
+
+    def ledger_totals(data: dict[str, Any] | None) -> dict[str, Any] | None:
+        if not isinstance(data, dict):
+            return None
+        return {
+            "requests": data.get("requests"),
+            "calls": data.get("calls"),
+            "unknown_usage_calls": data.get("unknown_usage_calls"),
+            "input_tokens": data.get("input_tokens"),
+            "output_tokens": data.get("output_tokens"),
+            "cache_hit_tokens": data.get("cache_hit_tokens"),
+            "cache_miss_tokens": data.get("cache_miss_tokens"),
+        }
+
+    baseline_totals = ledger_totals(ledger)
+    preflight_totals = ledger_totals(preflight)
+    combined_totals: dict[str, Any] | None = None
+    if baseline_totals and preflight_totals:
+        combined_totals = {}
+        for name in ("requests", "calls", "unknown_usage_calls", "input_tokens", "output_tokens",
+                     "cache_hit_tokens", "cache_miss_tokens"):
+            left, right = baseline_totals.get(name), preflight_totals.get(name)
+            combined_totals[name] = ((left or 0) + (right or 0)
+                                     if isinstance(left, int) and isinstance(right, int) else None)
     report = {
         "label": label,
         "internal_only": True,
@@ -222,6 +248,12 @@ def build_report(runs_root: Path, *, label: str, product_sha: str | None = None,
         "facets": facets,
         "budget": {
             "ledger": ledger,
+            "preflight_ledger": preflight,
+            "ledger_totals": {
+                "baseline": baseline_totals,
+                "preflight": preflight_totals,
+                "combined": combined_totals,
+            },
             "balance_check": balance,
             "note": (
                 "费用为评测侧按官方峰时 list price 的保守估算（每请求前预留、usage 返回后结算）；"
@@ -345,8 +377,12 @@ def render_markdown(report: dict[str, Any]) -> str:
                          f"（unknown {paired.get('unknown_pairs')}）")
             base = (metrics.get("base3") or {}).get("provider_input_tokens") or {}
             full = (metrics.get("all10") or {}).get("provider_input_tokens") or {}
-            lines.append(f"- input tokens mean base3/all10：{_fmt(base.get('mean'))} / {_fmt(full.get('mean'))}")
-            lines.append(f"- 配对 token 增幅：{_fmt(paired.get('input_token_increase_ratio_paired'))}")
+            lines.append(f"- input tokens 均值（有模型调用的样本，各 {base.get('samples')} 条）："
+                         f"{_fmt(base.get('mean'))} / {_fmt(full.get('mean'))}")
+            lines.append(f"- 配对（含真实零调用）input 均值："
+                         f"{_fmt(paired.get('base3_input_tokens_mean_paired'))} / "
+                         f"{_fmt(paired.get('all10_input_tokens_mean_paired'))}")
+            lines.append(f"- 配对 token 增幅（仅两边 usage 均已知的 case id）：{_fmt(paired.get('input_token_increase_ratio_paired'))}")
             lines.append(f"- 工具选择正确率 base3/all10：{_fmt(accuracy.get('tool_selection_base3'))} / "
                          f"{_fmt(accuracy.get('tool_selection_all10'))}")
             lines.append(f"- 整任务完成率 base3/all10：{_fmt(accuracy.get('task_completion_base3'))} / "
@@ -367,16 +403,36 @@ def render_markdown(report: dict[str, Any]) -> str:
     lines.append("")
     budget = report["budget"]
     ledger = budget.get("ledger") or {}
+    preflight = budget.get("preflight_ledger") or {}
+    totals = budget.get("ledger_totals") or {}
     if ledger:
-        lines.append(f"- 硬上限：{ledger.get('cap_cny')} CNY；已结算估算：{ledger.get('spent_cny')}；"
-                     f"预留：{ledger.get('reserved_cny')}；剩余：{ledger.get('remaining_cny')}")
-        lines.append(f"- 请求数/上限：{ledger.get('requests')}/{ledger.get('max_requests')}；"
+        lines.append(f"- baseline 硬上限：{ledger.get('cap_cny')} CNY；已结算估算：{ledger.get('spent_cny')}；"
+                     f"剩余：{ledger.get('remaining_cny')}")
+        lines.append(f"- baseline 请求数/上限：{ledger.get('requests')}/{ledger.get('max_requests')}；"
                      f"unknown usage 请求：{ledger.get('unknown_usage_calls')}")
-        lines.append(f"- 供应商 usage：input {ledger.get('input_tokens')} tokens，"
+        lines.append(f"- baseline 供应商 usage：input {ledger.get('input_tokens')} tokens，"
                      f"output {ledger.get('output_tokens')} tokens；"
                      f"cache hit/miss {ledger.get('cache_hit_tokens')}/{ledger.get('cache_miss_tokens')}")
+        suite_calls = {
+            name: item.get("calls") for name, item in (ledger.get("suites") or {}).items()
+            if isinstance(item, dict)
+        }
+        lines.append(f"- 各 suite 实际模型调用数（baseline）：{suite_calls}")
     else:
-        lines.append("- 未提供预算账本文件。")
+        lines.append("- 未提供 baseline 预算账本文件。")
+    if preflight:
+        lines.append(f"- 预检账本：cap {preflight.get('cap_cny')} CNY；已结算估算 "
+                     f"{preflight.get('spent_cny')}；请求 {preflight.get('requests')} 次；"
+                     f"input {preflight.get('input_tokens')} / output {preflight.get('output_tokens')} tokens")
+    combined = totals.get("combined")
+    if combined:
+        lines.append(f"- **累计（预检 + baseline）**：请求 {combined.get('requests')} 次 / 模型调用 "
+                     f"{combined.get('calls')} 次；input {combined.get('input_tokens')} tokens，"
+                     f"output {combined.get('output_tokens')} tokens；cache hit/miss "
+                     f"{combined.get('cache_hit_tokens')}/{combined.get('cache_miss_tokens')}；"
+                     f"unknown usage {combined.get('unknown_usage_calls')}")
+        lines.append("- Token 合计口径：`requests` 为预算守卫预留请求数（含结算），`calls` 为实际返回 usage "
+                     "的模型调用数；preflight 与 baseline 使用独立 cap，累计 cap 不可相加为单一上限。")
     balance = budget.get("balance_check") or {}
     if balance:
         if balance.get("balances"):
@@ -445,10 +501,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--label", default="baseline")
     parser.add_argument("--product-sha", default=None)
     parser.add_argument("--budget-ledger", type=Path, default=None)
+    parser.add_argument("--preflight-ledger", type=Path, default=None)
     parser.add_argument("--balance", type=Path, default=None)
     args = parser.parse_args(argv)
     built = build_report(args.runs_root, label=args.label, product_sha=args.product_sha,
-                         budget_ledger=args.budget_ledger, balance_path=args.balance)
+                         budget_ledger=args.budget_ledger, balance_path=args.balance,
+                         preflight_ledger=args.preflight_ledger)
     paths = write_report(args.out, built["report"], built["chart"])
     print(json.dumps(paths, ensure_ascii=False, indent=2))
     return 0
