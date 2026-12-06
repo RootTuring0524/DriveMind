@@ -73,16 +73,17 @@
 
 ## 6. 归档 PR / CI
 
-- 报告证据提交：`741eb5c977ede7d42a5ec8fde35dac5e37d81f4f`
+- 报告基础证据提交：`741eb5c977ede7d42a5ec8fde35dac5e37d81f4f`
+- 本轮修正提交：`12d001f4df0163bcda72d11879ebb003f75dd829`
 - GitHub PR：[#36](https://github.com/RootTuring0524/DriveMind/pull/36)，目标 `rebuild/v3`；**未合并**
-- CI：成功 run
-  [47608863729](https://github.com/RootTuring0524/DriveMind/actions/runs/47608863729) /
-  [47608840985](https://github.com/RootTuring0524/DriveMind/actions/runs/47608840985)
+- 修正提交 CI：成功 run
+  [47619742005](https://github.com/RootTuring0524/DriveMind/actions/runs/47619742005) /
+  [47619738723](https://github.com/RootTuring0524/DriveMind/actions/runs/47619738723)
 - 本地 PDF：`C:\Users\Root Turing\Desktop\drivemind\Materials\tech-report\DriveMind-V3-技术报告.pdf`
   （10 页，1,536,825 bytes，SHA256 `2B2B8A3BCFE0AAEBCEAA9FAB5B34C85F701EBAFBF8DE506B51B66BB6F9FF2FAB`）
 - 本地可编辑源：`C:\Users\Root Turing\Desktop\drivemind\Materials\tech-report\source\`
   （HTML/CSS、构建脚本、data、charts、screenshots；与仓库 `release_materials/report/` 一致）
-- 本文件为报告归档的一部分；最终文档提交后的 CI 以分支头为准。
+- 本文件提交后的最终分支头与 CI 以 PR #36 当前 head 为准；未合并。
 
 ## 7. 复现命令
 
