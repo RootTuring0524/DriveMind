@@ -1,0 +1,17 @@
+{
+ "source": "browser wall-clock, fast-path turns, testdrive unzipped package, port 8777, sha b2235cd7",
+ "latencies_ms": [
+  115,
+  127,
+  132,
+  133,
+  140,
+  157
+ ],
+ "formula": "mean=sum/6; p50=sorted[floor(n/2)]; max=sorted[n-1]; measured in browser, SEPARATE from backend latency_ms",
+ "computed": {
+  "mean": 134,
+  "p50": 133,
+  "max": 157
+ }
+}

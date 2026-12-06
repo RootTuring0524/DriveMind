@@ -5,17 +5,18 @@ outside the retest summary directory.
 """
 
 import json
+import argparse
+import os
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-ROOT = Path(__file__).resolve().parents[1]
-RETEST = ROOT / "reports" / "evaluation" / "final-correction" / "retest-20261206"
+RETEST = Path(__file__).resolve().parents[1]
+ROOT = RETEST.parents[3]
 CHART = json.loads((RETEST / "summary" / "chart-data.json").read_text(encoding="utf-8"))
-OUT = RETEST / "summary"
-
-FONT = "C:/Windows/Fonts/msyh.ttc"
-BOLD = "C:/Windows/Fonts/msyhbd.ttc"
+OUT = None
+FONT = os.environ.get("DRIVEMIND_CHART_FONT", "C:/Windows/Fonts/msyh.ttc")
+BOLD = os.environ.get("DRIVEMIND_CHART_FONT_BOLD", FONT if os.environ.get("DRIVEMIND_CHART_FONT") else "C:/Windows/Fonts/msyhbd.ttc")
 NAVY = (29, 43, 83)
 TEAL = (46, 125, 116)
 ORANGE = (217, 130, 43)
@@ -41,13 +42,15 @@ def token_curve():
     rows = [r for r in CHART["m6_token_curve"] if r.get("round")]
     rows.sort(key=lambda r: r["round"])
     rounds = [r["round"] for r in rows]
-    values = [r.get("input_tokens") or 0 for r in rows]
+    values = [r["input_tokens"] for r in rows]
+    if len(rows) != 30 or any(v is None for v in values):
+        raise ValueError("Incomplete 30-round token evidence; do not impute missing usage as zero")
     zero = [r["round"] for r in rows if r.get("real_zero_call")]
     old = None
     old_path = ROOT / "reports" / "evaluation" / "s5" / "retest-20261206" / "m6_a1" / "metrics-m6_a1.json"
     if old_path.exists():
         old = json.loads(old_path.read_text(encoding="utf-8"))
-    old_map = {r["round"]: r.get("input_tokens") or 0 for r in (old or {}).get("rounds_detail", [])}
+    old_map = {r["round"]: r.get("input_tokens") for r in (old or {}).get("rounds_detail", [])}
 
     image = Image.new("RGB", (1680, 960), WHITE)
     d = ImageDraw.Draw(image)
@@ -73,8 +76,8 @@ def token_curve():
         return (left + (r - 0.5) / 30 * (right - left), bottom - v / max_y * (bottom - top))
 
     # Old S5 retest as a light reference only; products are different versions.
-    if old_map:
-        pts = [xy(r, old_map.get(r, 0)) for r in rounds]
+    if all(old_map.get(r) is not None for r in rounds):
+        pts = [xy(r, old_map[r]) for r in rounds]
         for a, b in zip(pts, pts[1:]):
             d.line([a, b], fill=(190, 196, 205), width=3)
     pts = [xy(r, v) for r, v in zip(rounds, values)]
@@ -94,8 +97,9 @@ def token_curve():
     d.rounded_rectangle([lx - 18, ly - 18, lx + 610, ly + 80], radius=10, fill=WHITE, outline=GRID, width=2)
     d.line([lx, ly, lx + 52, ly], fill=TEAL, width=4)
     text(d, (lx + 65, ly - 14), "最终整改 b2235cd（实线）", 19, NAVY)
-    d.line([lx, ly + 42, lx + 52, ly + 42], fill=(190, 196, 205), width=4)
-    text(d, (lx + 65, ly + 28), "S5 旧复测 9521a69（灰线，历史对照）", 19, GRAY)
+    if all(old_map.get(r) is not None for r in rounds):
+        d.line([lx, ly + 42, lx + 52, ly + 42], fill=(190, 196, 205), width=4)
+        text(d, (lx + 65, ly + 28), "S5 旧复测 9521a69（灰线，历史对照）", 19, GRAY)
 
     text(d, (70, 885), "数据源：retest-20261206/summary/chart-data.json；第 29 轮 input=1289、后 25 轮最大=2219；"
                        "零调用=0；官方 T0/T/T2 未知。", 18, GRAY)
@@ -153,6 +157,13 @@ def a4_chart():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Regenerate charts from archived evidence without overwriting originals")
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    OUT = args.output.resolve()
+    OUT.mkdir(parents=True, exist_ok=True)
+    if any((OUT / n).exists() for n in ("token-curve.png", "a3-latency.png", "a4-tokens.png")):
+        parser.error("Refusing to overwrite existing chart evidence")
     token_curve()
     latency_chart()
     a4_chart()

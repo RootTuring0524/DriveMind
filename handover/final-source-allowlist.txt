@@ -33,3 +33,9 @@ handover
 reports/evaluation/s5
 reports/evaluation/s4-backend
 reports/evaluation/final-correction/offline
+reports/evaluation/final-correction/retest-20261206
+release_materials/package/build-candidate-final.py
+release_materials/package/judge-ui-check.mjs
+release_materials/package/s6-final-ten-cases.mjs
+release_materials/package/s6-final-a3a5.mjs
+release_materials/package/allowlist-final-correction.txt
