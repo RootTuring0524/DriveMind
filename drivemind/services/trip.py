@@ -1,26 +1,40 @@
-"""Trip domain tools (DSH S3). Self-authored mock itinerary planning.
+"""Trip domain tools (DSH S3/S6 final correction).
 
-The planner is code-computed: start time, travel minutes, arrival clock and
-per-stop distances are derived deterministically from the fixture or from a
-stable SHA-256 estimate for custom stopping points. No network call is made.
+In contest/development mode this is a self-authored mock itinerary planner. In
+live mode it resolves real AMap POIs and real driving routes, then computes
+arrival clocks and stay estimates in code. No provider value is invented: an
+unresolved destination/origin produces an explicit failure result, and an
+unresolved optional stop is named in the partial result rather than faked.
 """
 
 import hashlib
+import math
 
 from pydantic import Field
 
 from drivemind.config import Settings
-from drivemind.contracts import Domain, ToolResult, Wire
+from drivemind.contracts import Domain, Mode, PlaceItem, Source, ToolResult, Wire
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
 
-from .amap import Amap
-from .common import ATTRIBUTE_DOMAIN, fmt_distance, list_item, result, stable_id
+from .amap import Amap, Poi
+from .common import (
+    ATTRIBUTE_DOMAIN,
+    fmt_distance,
+    fmt_duration,
+    gcj_location,
+    list_item,
+    place_item,
+    result,
+    route_item,
+    stable_id,
+)
 from .fixtures import fixture_items, normalize_city
 
 DOMAIN = Domain.TRIP.value
 SOURCE = "mock"
 PROVIDER = "fixture-trip"
+REAL_PROVIDER = "amap"
 START_MINUTE = 9 * 60
 TRAVEL_METERS_PER_MINUTE = 400
 DESTINATION_DOMAINS = {"navigation", "dining", "energy", "parking"}
@@ -30,6 +44,7 @@ DESTINATION_KINDS = {"poi", "dining"}
 class TripPlan(Wire):
     destination: str | None = Field(default=None, min_length=1, max_length=40)
     city: str | None = Field(default=None, min_length=1, max_length=30)
+    origin: str | None = Field(default=None, min_length=1, max_length=60)
     stops: tuple[str, ...] | None = Field(default=None, max_length=5)
     days: int = Field(default=1, ge=1, le=3, strict=True)
 
@@ -201,8 +216,183 @@ def _summary_text(destination: str, records: list[dict], total_distance: int, to
     )
 
 
-async def trip_plan(context: ToolContext, args: TripPlan) -> ToolResult:
-    """Build an ordered mock itinerary with code-computed clocks and distances."""
+def _stay_minutes(poi: Poi | None) -> int:
+    """Deterministic stay estimate; it is an estimate, never provider data."""
+    code = (poi.typecode if poi is not None else "") or ""
+    if code.startswith("050"):
+        return 60
+    if code.startswith("110"):
+        return 90
+    if code.startswith("150"):
+        return 20
+    return 45
+
+
+def _arrive_minutes(duration_s: int) -> int:
+    return max(1, math.ceil(duration_s / 60))
+
+
+def _real_place(poi: Poi, *, index: int, source: Source = "real", stay: int | None = None,
+                arrive: str | None = None) -> PlaceItem:
+    return place_item(
+        item_id=stable_id("amap-trip", index, poi.id),
+        label=poi.name,
+        source=source,
+        provider=REAL_PROVIDER,
+        domain=DOMAIN,
+        longitude=poi.location.longitude,
+        latitude=poi.location.latitude,
+        crs=poi.location.crs,
+        address=poi.address,
+        attributes={
+            "city": None,
+            "distance_m": poi.distance_m,
+            "rating": poi.rating,
+            "typecode": poi.typecode or None,
+            "stay_min_estimate": stay,
+            "arrive_time_estimate": arrive,
+        },
+    )
+
+
+async def _resolve_poi(amap: Amap, name: str, city: str | None) -> Poi | None:
+    try:
+        pois = await amap.text_search(name, city=city, limit=1)
+    except ToolFailure as exc:
+        if str(exc) == "amap_no_results":
+            return None
+        raise
+    return pois[0] if pois else None
+
+
+async def _real_trip_plan(context: ToolContext, args: TripPlan, settings: Settings,
+                          amap: Amap) -> ToolResult:
+    # A live itinerary must not invent the current position. Require an explicit
+    # origin; the planner can ask the user when it is missing.
+    origin_text = (args.origin or "").strip()
+    if not origin_text:
+        raise ToolFailure("trip_origin_required")
+    if not amap.configured:
+        return result(source="real", title="实时行程", degraded=True,
+                      detail="amap_not_configured",
+                      text="高德地图未配置，无法生成真实地点与路线行程；请配置真实服务或改用 contest。")
+
+    try:
+        origin_poi = await _resolve_poi(amap, origin_text, args.city)
+        if origin_poi is None:
+            point = await amap.geocode_city(origin_text)
+            origin = point.location
+        else:
+            origin = origin_poi.location
+    except ToolFailure as exc:
+        return result(source="real", title="实时行程", degraded=True,
+                      detail=str(exc),
+                      text=f"高德地图未能解析出发地“{origin_text}”（{exc}），未生成行程；请提供明确的出发地/地址。")
+
+    target = context.ui_target
+    target_poi: Poi | None = None
+    destination_name = (args.destination or "").strip()
+    if target is not None and target.item is not None:
+        item = target.item
+        domain = str(item.attributes.get(ATTRIBUTE_DOMAIN) or "")
+        if item.kind not in DESTINATION_KINDS or domain not in DESTINATION_DOMAINS:
+            raise ToolFailure("ui_target_invalid")
+        destination_name = item.label
+    if not destination_name:
+        raise ToolFailure("trip_destination_required")
+    try:
+        target_poi = await _resolve_poi(amap, destination_name, args.city)
+    except ToolFailure as exc:
+        return result(source="real", title="实时行程", degraded=True, detail=str(exc),
+                      text=f"高德地图目的地解析失败（{exc}），未生成行程。")
+    if target_poi is None:
+        return result(source="real", title="实时行程", degraded=True,
+                      detail="amap_destination_not_found",
+                      text=f"高德地图未找到目的地“{destination_name}”，未生成行程；请提供明确的地点或城市。")
+
+    stops: list[Poi] = []
+    missing: list[str] = []
+    for name in args.stops or ():
+        wanted = (name or "").strip()
+        if not wanted:
+            continue
+        try:
+            poi = await _resolve_poi(amap, wanted, args.city)
+        except ToolFailure as exc:
+            return result(source="real", title="实时行程", degraded=True, detail=str(exc),
+                          text=f"高德地图解析停留点“{wanted}”失败（{exc}），未生成行程。")
+        if poi is None:
+            missing.append(wanted)
+        else:
+            stops.append(poi)
+    stops.append(target_poi)
+
+    itinerary: list[tuple[Poi, int, int, int, int]] = []
+    legs = []
+    current = origin
+    current_label = origin_poi.name if origin_poi is not None else origin_text
+    clock = START_MINUTE
+    total_distance = 0
+    total_duration = 0
+    for poi in stops:
+        try:
+            drive = await amap.driving(current, poi.location)
+        except ToolFailure:
+            return result(source="real", title="实时行程", degraded=True,
+                          detail="amap_route_unavailable",
+                          text=f"高德地图未能返回从{current_label}到{poi.name}的真实路线，未生成行程。")
+        travel = _arrive_minutes(drive.duration_s)
+        arrive = clock + travel
+        stay = _stay_minutes(poi)
+        itinerary.append((poi, arrive, stay, drive.distance_m, drive.duration_s))
+        legs.append((current_label, poi.name, current, poi, drive))
+        clock = arrive + stay
+        total_distance += drive.distance_m
+        total_duration += travel
+        current = poi.location
+        current_label = poi.name
+
+    items = []
+    for index, (poi, arrive, stay, distance_m, duration_s) in enumerate(itinerary, start=1):
+        items.append(_real_place(poi, index=index, stay=stay, arrive=_clock(arrive)))
+        if index - 1 < len(legs):
+            origin_label, destination_label, start_location, end_poi, drive = legs[index - 1]
+            items.append(route_item(
+                item_id=stable_id("amap-trip-route", index, destination_label),
+                label=f"{origin_label}→{destination_label}",
+                source="real",
+                provider=REAL_PROVIDER,
+                domain=DOMAIN,
+                points=drive.points,
+                distance_m=drive.distance_m,
+                duration_s=drive.duration_s,
+                attributes={
+                    "leg": index,
+                    "origin": origin_label,
+                    "destination": destination_label,
+                    "distance_m": drive.distance_m,
+                    "duration_s": drive.duration_s,
+                },
+            ))
+
+    lines = []
+    for index, (poi, arrive, stay, _, _) in enumerate(itinerary, start=1):
+        lines.append(f"{index}. {_clock(arrive)} {poi.name}（停留约{stay}分钟）")
+    partial = f"未找到这些停留点：{'、'.join(missing)}；未纳入行程。" if missing else ""
+    text = (
+        f"基于高德地图真实地点与真实驾车路线的行程：从{origin_poi.name if origin_poi is not None else origin_text}出发，"
+        f"共{len(itinerary)}站，总驾车约{fmt_distance(total_distance)}、{fmt_duration(total_duration * 60)}。"
+        f"到站时刻与停留时长为代码估算，非实时交通承诺；行程：" + "；".join(lines) + "。" + partial
+    )
+    return result(source="real", title="实时行程", text=text, items=items, degraded=bool(missing),
+                  detail="partial_stop_not_found" if missing else None)
+
+
+async def trip_plan(context: ToolContext, args: TripPlan, settings: Settings,
+                    amap: Amap) -> ToolResult:
+    """Build an itinerary: real AMap in live mode, deterministic mock otherwise."""
+    if settings.mode == Mode.LIVE:
+        return await _real_trip_plan(context, args, settings, amap)
     destination, known = _resolve(context, args)
     if args.stops:
         stops = _apply_stops(args.stops, destination, known)
@@ -216,10 +406,14 @@ async def trip_plan(context: ToolContext, args: TripPlan) -> ToolResult:
 
 
 def register(registry: Registry, settings: Settings, amap: Amap) -> None:
-    """Register trip tools. Mock-only: ``amap`` is accepted but never used."""
-    del settings, amap
+    """Register trip planning; live uses real AMap POIs/routes, else mock."""
+
+    async def plan(context: ToolContext, args: TripPlan) -> ToolResult:
+        return await trip_plan(context, args, settings, amap)
+
     registry.register(Tool(
         "trip_plan", Domain.TRIP,
-        "Plan an ordered mock itinerary with simulated arrival times and distances.",
-        TripPlan, trip_plan,
+        "Plan an ordered itinerary. Live mode resolves real AMap places and driving routes and "
+        "computes estimated arrival/stay times; contest/dev use labelled mock data.",
+        TripPlan, plan,
     ))

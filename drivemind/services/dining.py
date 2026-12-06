@@ -132,11 +132,16 @@ def _mock_search(args: DiningQuery, reason: str | None) -> ToolResult:
     # Mock/contest only: resolve a general landmark or nearby/current hint to a
     # fixture city. Live search below keeps provider arguments untouched.
     resolution = resolve_query_city(args.city, args.keywords, args.cuisine)
+    if resolution.conflict:
+        return empty_result(source=SOURCE, title="模拟餐厅", degraded=reason is not None,
+                            detail=resolution.note or "city_landmark_conflict",
+                            text=f"{resolution.note} 未返回可能不相关的地点。")
     target = args
     if resolution.city is not None:
         target = args.model_copy(update={
             "city": resolution.city,
-            "keywords": None if resolution.origin in {"landmark", "current_location"} else args.keywords,
+            "keywords": None if resolution.skip_near_filter or resolution.origin in {"landmark", "current_location"}
+            else args.keywords,
         })
     rows = [row for row in _rows() if _matches(row, target)]
     if not rows and resolution.origin == "landmark" and args.keywords:

@@ -1,0 +1,117 @@
+[
+  {
+    "turn": 1,
+    "status": "success",
+    "path": "fast",
+    "reply": "空调温度（模拟车辆）：主驾温度已设为 24°C。",
+    "actual_calls": [
+      {
+        "step": "s1",
+        "tool": "temperature_set",
+        "invoked": true,
+        "injected": false,
+        "status": "succeeded"
+      }
+    ],
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0
+    },
+    "error": null
+  },
+  {
+    "turn": 2,
+    "status": "success",
+    "path": "fast",
+    "reply": "空调温度（模拟车辆）：主驾温度已设为 26°C。",
+    "actual_calls": [
+      {
+        "step": "s1",
+        "tool": "temperature_set",
+        "invoked": true,
+        "injected": false,
+        "status": "succeeded"
+      }
+    ],
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0
+    },
+    "error": null
+  },
+  {
+    "turn": 3,
+    "status": "success",
+    "path": "slow",
+    "reply": "上海天气（模拟）：小雨，19°C。空调模式（模拟车辆）：已切换至除湿模式。条件未满足。",
+    "actual_calls": [
+      {
+        "step": "s1",
+        "tool": "weather_lookup",
+        "invoked": true,
+        "injected": false,
+        "status": "succeeded"
+      },
+      {
+        "step": "s2",
+        "tool": "climate_mode",
+        "invoked": true,
+        "injected": false,
+        "status": "succeeded"
+      }
+    ],
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1
+    },
+    "error": null
+  },
+  {
+    "turn": 4,
+    "status": "failed",
+    "path": "slow",
+    "reply": "工具故障。",
+    "actual_calls": [],
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1
+    },
+    "error": null
+  },
+  {
+    "turn": 5,
+    "status": "failed",
+    "path": "slow",
+    "reply": "模型响应超时。",
+    "actual_calls": [],
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1
+    },
+    "error": "model_timeout"
+  },
+  {
+    "turn": 6,
+    "status": "failed",
+    "path": "slow",
+    "reply": "模型请求失败。",
+    "actual_calls": [],
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1
+    },
+    "error": "model_error"
+  }
+]

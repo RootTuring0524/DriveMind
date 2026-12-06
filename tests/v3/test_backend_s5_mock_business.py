@@ -46,9 +46,12 @@ def test_landmark_resolver_is_general_not_question_specific():
         assert "模拟" in resolution.note
 
 
-def test_explicit_city_wins_over_generic_landmark():
+def test_explicit_city_conflicting_with_landmark_is_clarified_not_silently_widened():
     resolution = resolve_query_city("北京", "人民广场附近")
-    assert resolution == CityResolution("北京", "argument")
+    assert resolution.city == "北京"
+    assert resolution.origin == "conflict"
+    assert resolution.conflict is True
+    assert "冲突" in (resolution.note or "")
 
 
 def test_city_name_in_hint_is_used_without_landmark():

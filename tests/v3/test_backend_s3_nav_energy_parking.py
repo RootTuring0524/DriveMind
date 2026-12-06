@@ -410,7 +410,7 @@ def test_limit_caps_results_without_reordering(settings):
 
 @pytest.mark.parametrize("tool, arguments", (
     ("navigation_poi", {"keywords": "公园"}),
-    ("navigation_route", {"destination": "云杉公园"}),
+    ("navigation_route", {"destination": "云杉公园", "origin": "上海站"}),
     ("energy_charging", {"city": "上海"}),
     ("parking_search", {"city": "北京"}),
 ))
@@ -428,7 +428,7 @@ def test_live_without_key_degrades_to_labelled_mock(settings, tool, arguments):
 
 @pytest.mark.parametrize("tool, arguments", (
     ("navigation_poi", {"keywords": "公园"}),
-    ("navigation_route", {"destination": "云杉公园"}),
+    ("navigation_route", {"destination": "云杉公园", "origin": "上海站"}),
     ("energy_charging", {"city": "上海"}),
     ("parking_search", {"city": "北京"}),
 ))
@@ -506,7 +506,17 @@ def test_live_route_uses_real_amap_geometry(settings, monkeypatch):
     def handler(request):
         calls.append(request.url.path)
         if request.url.path == "/v3/place/text":
-            assert request.url.params["keywords"] == "云杉公园"
+            keyword = request.url.params["keywords"]
+            if keyword == "上海站":
+                return httpx.Response(200, json={"status": "1", "pois": [{
+                    "id": "B0FFFAKE001",
+                    "name": "上海站",
+                    "address": "秣陵路303号",
+                    "location": "121.4550,31.2490",
+                    "typecode": "150200",
+                    "distance": "0",
+                }]})
+            assert keyword == "云杉公园"
             return httpx.Response(200, json={"status": "1", "pois": [{
                 "id": "B0FFFAKE002",
                 "name": "云杉公园",
@@ -516,20 +526,21 @@ def test_live_route_uses_real_amap_geometry(settings, monkeypatch):
                 "distance": "900",
             }]})
         assert request.url.path == "/v3/direction/driving"
-        assert request.url.params["origin"] == "121.473701,31.230416"
+        assert request.url.params["origin"] == "121.455000,31.249000"
         assert request.url.params["destination"] == "121.480500,31.235000"
         assert request.url.params["extensions"] == "base"
         return httpx.Response(200, json={"status": "1", "route": {"paths": [{
             "distance": "3200",
             "duration": "600",
-            "steps": [{"polyline": "121.473701,31.230416;121.480000,31.235000;121.480500,31.235000"}],
+            "steps": [{"polyline": "121.455000,31.249000;121.480000,31.235000;121.480500,31.235000"}],
         }]}})
 
     install_amap_transport(monkeypatch, handler)
     runtime = create_runtime(live_keyed(settings))
-    outcome, _ = run_one(runtime, "navigation_route", {"destination": "云杉公园", "city": "上海"})
+    outcome, _ = run_one(runtime, "navigation_route",
+                         {"destination": "云杉公园", "origin": "上海站", "city": "上海"})
     assert outcome.status == "succeeded", outcome.code
-    assert calls == ["/v3/place/text", "/v3/direction/driving"]
+    assert calls == ["/v3/place/text", "/v3/place/text", "/v3/direction/driving"]
     result = outcome.result
     assert result.source == "real"
     assert result.degraded is False
@@ -541,17 +552,31 @@ def test_live_route_uses_real_amap_geometry(settings, monkeypatch):
     assert route.duration_s == 600
     assert route.geometry.crs == "gcj02"
     assert len(route.geometry.points) == 3
-    assert route.geometry.points[0].longitude == 121.473701
-    assert route.geometry.points[0].latitude == 31.230416
+    assert route.geometry.points[0].longitude == 121.455
+    assert route.geometry.points[0].latitude == 31.249
     assert route.geometry.points[-1].longitude == 121.4805
     assert route.geometry.points[-1].latitude == 31.235
     assert route.attributes["destination"] == "云杉公园"
-    assert route.attributes["origin_simulated"] is True
+    assert route.attributes["origin_simulated"] is False
     assert route.attributes["destination_simulated"] is False
     assert "3.2公里" in result.text
     assert "10分钟" in result.text
     assert "模拟路线" not in result.text
     assert_plain_text(result.text)
+
+
+def test_live_route_without_origin_asks_for_origin_without_fake_position(settings):
+    runtime = create_runtime(live_keyed(settings))
+    outcome, _ = run_one(runtime, "navigation_route", {"destination": "云杉公园", "city": "上海"})
+    assert outcome.status == "succeeded", outcome.code
+    result = outcome.result
+    assert result.source == "real"
+    assert result.degraded is True
+    assert result.detail == "origin_required"
+    assert "出发地" in result.text
+    assert "模拟起点" not in result.text
+    assert result.data is None or not result.data.items
+
 
 
 @pytest.mark.parametrize("tool, arguments", (
@@ -970,11 +995,16 @@ def test_mock_route_resolves_fixture_origin(settings):
 def test_live_route_unresolved_destination_degrades_with_no_results(settings, monkeypatch):
     def handler(request):
         assert request.url.path == "/v3/place/text"
+        if request.url.params["keywords"] == "上海站":
+            return httpx.Response(200, json={"status": "1", "pois": [{
+                "id": "B0FFFAKE001", "name": "上海站", "address": "秣陵路303号",
+                "location": "121.4550,31.2490", "typecode": "150200", "distance": "0",
+            }]})
         return httpx.Response(200, json={"status": "1", "pois": []})
 
     install_amap_transport(monkeypatch, handler)
     outcome, _ = run_one(create_runtime(live_keyed(settings)), "navigation_route",
-                         {"destination": "qqqq", "city": "上海"})
+                         {"destination": "qqqq", "origin": "上海站", "city": "上海"})
     assert outcome.status == "succeeded", outcome.code
     result = outcome.result
     assert result.source == "mock"

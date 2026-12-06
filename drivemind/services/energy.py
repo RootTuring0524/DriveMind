@@ -161,6 +161,10 @@ def _mock_charging(args: EnergyQuery, reason: str | None) -> ToolResult:
     # Mock/contest only: resolve general landmarks / nearby hints to a fixture
     # city explicitly; live AMap search below never uses this resolver.
     resolution = resolve_query_city(args.city, args.near)
+    if resolution.conflict:
+        return empty_result(source="mock", title="充电站", degraded=reason is not None,
+                            detail=resolution.note or "city_landmark_conflict",
+                            text=f"{resolution.note} 未返回可能不相关的地点。")
     city = resolution.city
     near = args.near.strip() if args.near else None
 
@@ -190,7 +194,7 @@ def _mock_charging(args: EnergyQuery, reason: str | None) -> ToolResult:
             ))
         return rows
 
-    selected = collect(use_near=resolution.origin != "landmark")
+    selected = collect(use_near=not resolution.skip_near_filter)
     if not selected and near is not None and resolution.origin in {"landmark", "current_location"}:
         selected = collect(use_near=False)
     ordered = sorted_items(selected, args.sort_by)
@@ -397,10 +401,14 @@ def _fuel_summary(items: list[PlaceItem], *, source: str, degraded: bool = False
 
 
 def _mock_fuel(args: FuelQuery, reason: str | None) -> ToolResult:
-    # Mock/contest only: a general landmark or nearby hint resolves to its
-    # fixture city; the near text is then a location hint, not a required label
-    # substring (the fixture data is self-authored and has no real POI labels).
+    # Mock/contest only: resolve a general landmark/nearby hint to its fixture
+    # city and use city-level rows; the self-authored data has no real POI/street
+    # labels, so the near hint is not a required substring for known landmarks.
     resolution = resolve_query_city(args.city, args.near)
+    if resolution.conflict:
+        return empty_result(source="mock", title="加油站", degraded=reason is not None,
+                            detail=resolution.note or "city_landmark_conflict",
+                            text=f"{resolution.note} 未返回可能不相关的地点。")
     city = resolution.city
     near = args.near.strip() if args.near else None
 
@@ -414,7 +422,7 @@ def _mock_fuel(args: FuelQuery, reason: str | None) -> ToolResult:
             rows.append(_fuel_item(row))
         return rows
 
-    selected = collect(use_near=resolution.origin not in {"landmark", "current_location"})
+    selected = collect(use_near=not resolution.skip_near_filter)
     if not selected and near is not None and resolution.origin in {"landmark", "current_location"}:
         selected = collect(use_near=False)
     ordered = sorted_items(selected, args.sort_by)

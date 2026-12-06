@@ -14,7 +14,7 @@ from typing import Literal
 from pydantic import Field
 
 from drivemind.config import Settings
-from drivemind.contracts import Domain, Location, PlaceItem, ToolResult, Wire
+from drivemind.contracts import Domain, Location, Mode, PlaceItem, ToolResult, Wire
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
 
@@ -297,6 +297,12 @@ def _route_result(*, destination_label: str, origin_label: str, origin_simulated
 async def _navigation_route(context: ToolContext, settings: Settings, amap: Amap,
                             args: NavigationRoute) -> ToolResult:
     target = _route_target(context, args)
+    if settings.mode == Mode.LIVE and not (args.origin or "").strip():
+        # There is no authorised live position source in this correction round.
+        # Do not pretend the city centre is the user's current location: ask for
+        # an explicit origin instead.
+        return result(source="real", title="导航路线", degraded=True, detail="origin_required",
+                      text="真实模式需要明确出发地（或用户提供的位置）；当前没有可靠实时定位，未生成导航路线。")
 
     async def real() -> ToolResult:
         origin, origin_label, origin_simulated = await _real_origin(amap, args)
