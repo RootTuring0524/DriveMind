@@ -86,9 +86,13 @@
 ## 7. 归档 PR / CI
 
 - 分支：`release/v3-s6-report-final`（基于 `5ba0d6e`）
-- 报告归档 PR：待创建后补充（目标 `rebuild/v3`；未合并）
-- 报告归档提交/CI：待创建后补充
+- 报告归档 PR：[#39](https://github.com/RootTuring0524/DriveMind/pull/39)，目标 `rebuild/v3`；**未合并**
+- 报告归档证据提交：`977b1d6d57a41ae9589242e790aa0f2fc49b6106`
+- 报告归档提交 CI：成功 run
+  [47630255615](https://github.com/RootTuring0524/DriveMind/actions/runs/47630255615) /
+  [47630233414](https://github.com/RootTuring0524/DriveMind/actions/runs/47630233414)
 - 最终交付 CI：47628753655（590 pytest、27 E2E，已通过）
+- 本交接提交后的最终分支头与 CI 以 PR #39 当前 head 为准；PR **未合并**
 
 ## 8. 复现命令
 
