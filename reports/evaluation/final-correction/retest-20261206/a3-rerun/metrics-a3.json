@@ -1,0 +1,347 @@
+{
+  "fast_cases": 12,
+  "fast_case_details": [
+    {
+      "id": "a3-01",
+      "latency_ms": 1.25,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-02",
+      "latency_ms": 0.27,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-03",
+      "latency_ms": 0.543,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-04",
+      "latency_ms": 0.478,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-05",
+      "latency_ms": 0.364,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-06",
+      "latency_ms": 0.187,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-07",
+      "latency_ms": 0.232,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-08",
+      "latency_ms": 0.31,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-09",
+      "latency_ms": 0.167,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-10",
+      "latency_ms": 0.29,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-11",
+      "latency_ms": 0.263,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    },
+    {
+      "id": "a3-12",
+      "latency_ms": 0.122,
+      "ok": true,
+      "path": "fast",
+      "llm_calls": 0,
+      "failures": []
+    }
+  ],
+  "fast_expectation_pass_rate": 1.0,
+  "fast_cases_failed": [],
+  "fast_zero_llm_cases": 12,
+  "fast_zero_llm_rate": 1.0,
+  "fast_latency_samples": 12,
+  "latency_ms": {
+    "samples": 12,
+    "mean": 0.373,
+    "p50": 0.28,
+    "p95": 0.8611499999999995,
+    "max": 1.25,
+    "note": "失败用例不排除；数值取自同一运行时 TurnResult.latency_ms。"
+  },
+  "ledger_messages_evidence": 1,
+  "continuity_probes": 10,
+  "probe_count_expected": 10,
+  "continuity_accuracy": 1.0,
+  "continuity_denominator": 10,
+  "probes_failed": [],
+  "probe_details": [
+    {
+      "id": "a3-13",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "杭州天气（模拟）：多云，21°C。模拟音乐（模拟）：已启动模拟播放。",
+      "expected": {
+        "tools": [
+          "weather_lookup",
+          "music_playback"
+        ],
+        "status": [
+          "success"
+        ],
+        "vehicle": {
+          "playing": true
+        },
+        "reply_contains": [
+          "21"
+        ]
+      },
+      "llm_calls": 1,
+      "latency_ms": 1915.545
+    },
+    {
+      "id": "a3-14",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "杭州天气（模拟）：多云，21°C。",
+      "expected": {
+        "tools": [
+          "weather_lookup"
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "21"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.69
+    },
+    {
+      "id": "a3-15",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "车辆状态（模拟车辆）：当前主驾温度 23°C，音量 35%。",
+      "expected": {
+        "tools": [
+          "vehicle_status"
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "23"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.323
+    },
+    {
+      "id": "a3-16",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "空调温度（模拟车辆）：主驾温度已设为 25°C。",
+      "expected": {
+        "tools": [
+          "temperature_set"
+        ],
+        "status": [
+          "success"
+        ],
+        "path": [
+          "fast"
+        ],
+        "vehicle": {
+          "temperature_c": 25
+        },
+        "reply_contains": [
+          "25"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.222
+    },
+    {
+      "id": "a3-17",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "车辆状态（模拟车辆）：当前主驾温度 25°C，音量 35%。",
+      "expected": {
+        "tools": [
+          "vehicle_status"
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "25"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.171
+    },
+    {
+      "id": "a3-18",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "空调温度（模拟车辆）：主驾温度已设为 27°C。",
+      "expected": {
+        "tools": [
+          "temperature_set"
+        ],
+        "status": [
+          "success"
+        ],
+        "path": [
+          "fast"
+        ],
+        "vehicle": {
+          "temperature_c": 27
+        },
+        "reply_contains": [
+          "27"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.251
+    },
+    {
+      "id": "a3-19",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "模拟车控恢复（模拟车辆）：已撤销主驾温度变更。",
+      "expected": {
+        "tools": [
+          "vehicle_recovery"
+        ],
+        "status": [
+          "success"
+        ],
+        "vehicle": {
+          "temperature_c": 25
+        },
+        "reply_contains": [
+          "撤销"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.156
+    },
+    {
+      "id": "a3-20",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "模拟车控恢复（模拟车辆）：已重做主驾温度变更。",
+      "expected": {
+        "tools": [
+          "vehicle_recovery"
+        ],
+        "status": [
+          "success"
+        ],
+        "vehicle": {
+          "temperature_c": 27
+        },
+        "reply_contains": [
+          "重做"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.129
+    },
+    {
+      "id": "a3-21",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "车辆状态（模拟车辆）：当前主驾温度 27°C，音量 35%。",
+      "expected": {
+        "tools": [
+          [
+            "vehicle_status"
+          ]
+        ],
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "27"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.22
+    },
+    {
+      "id": "a3-22",
+      "ok": true,
+      "status": "success",
+      "failures": [],
+      "reply": "上次查的是杭州的天气，当时结果是多云，21°C。",
+      "expected": {
+        "status": [
+          "success"
+        ],
+        "reply_contains": [
+          "杭州"
+        ]
+      },
+      "llm_calls": 0,
+      "latency_ms": 0.173
+    }
+  ],
+  "dataset_freeze_warning": null,
+  "measured": true,
+  "continuity_measured": true,
+  "internal_note": "时延取自同一运行时 TurnResult.latency_ms；official T 阈值未公布；本机数值非官方。"
+}

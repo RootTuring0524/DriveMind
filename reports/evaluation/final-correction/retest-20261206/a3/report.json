@@ -1,0 +1,450 @@
+{
+  "generated_at": "2026-12-06T12:33:44.124429+00:00",
+  "internal_only": true,
+  "official_scoring": false,
+  "configuration": {
+    "run_mode": "contest",
+    "planner": "live_model",
+    "paid": true,
+    "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+    "credentials": true,
+    "budget_ready": true
+  },
+  "datasets": {
+    "m6_a1": {
+      "file": "m6_a1_30.jsonl",
+      "rows": 40,
+      "phases": {
+        "probe": 10,
+        "test": 25,
+        "warmup": 5
+      }
+    },
+    "a2": {
+      "file": "a2_50.jsonl",
+      "rows": 50,
+      "phases": {
+        "test": 50
+      }
+    },
+    "a2_fault": {
+      "file": "a2_fault.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a3": {
+      "file": "a3_fast.jsonl",
+      "rows": 22,
+      "phases": {
+        "probe": 10,
+        "test": 12
+      }
+    },
+    "a4": {
+      "file": "a4_group.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a5": {
+      "file": "a5_ui.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "semantic": {
+      "file": "semantic_probes.jsonl",
+      "rows": 6,
+      "phases": {
+        "test": 6
+      }
+    }
+  },
+  "suites": {
+    "a3": {
+      "status": "budget_stopped",
+      "measured": true,
+      "reason": "explicitly authorised paid calls with configured credentials and budget guard; budget guard stopped the suite before all cases ran",
+      "cases": 22,
+      "cases_evaluated": 12,
+      "cases_passed": 12,
+      "case_pass_rate": null,
+      "mock_mode_case_pass_rate": 1.0,
+      "metrics": {
+        "fast_cases": 12,
+        "fast_case_details": [
+          {
+            "id": "a3-01",
+            "latency_ms": 0.854,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-02",
+            "latency_ms": 0.283,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-03",
+            "latency_ms": 0.209,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-04",
+            "latency_ms": 1.547,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-05",
+            "latency_ms": 0.408,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-06",
+            "latency_ms": 0.182,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-07",
+            "latency_ms": 0.262,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-08",
+            "latency_ms": 0.479,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-09",
+            "latency_ms": 0.251,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-10",
+            "latency_ms": 0.342,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-11",
+            "latency_ms": 0.383,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          },
+          {
+            "id": "a3-12",
+            "latency_ms": 0.446,
+            "ok": true,
+            "path": "fast",
+            "llm_calls": 0,
+            "failures": []
+          }
+        ],
+        "fast_expectation_pass_rate": 1.0,
+        "fast_cases_failed": [],
+        "fast_zero_llm_cases": 12,
+        "fast_zero_llm_rate": 1.0,
+        "fast_latency_samples": 12,
+        "latency_ms": {
+          "samples": 12,
+          "mean": 0.47,
+          "p50": 0.36250000000000004,
+          "p95": 1.1658499999999994,
+          "max": 1.547,
+          "note": "失败用例不排除；数值取自同一运行时 TurnResult.latency_ms。"
+        },
+        "ledger_messages_evidence": 0,
+        "continuity_probes": 10,
+        "probe_count_expected": 10,
+        "continuity_accuracy": null,
+        "continuity_denominator": 10,
+        "probes_failed": [
+          "a3-13",
+          "a3-14",
+          "a3-15",
+          "a3-16",
+          "a3-17",
+          "a3-18",
+          "a3-19",
+          "a3-20",
+          "a3-21",
+          "a3-22"
+        ],
+        "probe_details": [
+          {
+            "id": "a3-13",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "weather_lookup",
+                "music_playback"
+              ],
+              "status": [
+                "success"
+              ],
+              "vehicle": {
+                "playing": true
+              },
+              "reply_contains": [
+                "21"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-14",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "weather_lookup"
+              ],
+              "status": [
+                "success"
+              ],
+              "reply_contains": [
+                "21"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-15",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "vehicle_status"
+              ],
+              "status": [
+                "success"
+              ],
+              "reply_contains": [
+                "23"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-16",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "temperature_set"
+              ],
+              "status": [
+                "success"
+              ],
+              "path": [
+                "fast"
+              ],
+              "vehicle": {
+                "temperature_c": 25
+              },
+              "reply_contains": [
+                "25"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-17",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "vehicle_status"
+              ],
+              "status": [
+                "success"
+              ],
+              "reply_contains": [
+                "25"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-18",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "temperature_set"
+              ],
+              "status": [
+                "success"
+              ],
+              "path": [
+                "fast"
+              ],
+              "vehicle": {
+                "temperature_c": 27
+              },
+              "reply_contains": [
+                "27"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-19",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "vehicle_recovery"
+              ],
+              "status": [
+                "success"
+              ],
+              "vehicle": {
+                "temperature_c": 25
+              },
+              "reply_contains": [
+                "撤销"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-20",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                "vehicle_recovery"
+              ],
+              "status": [
+                "success"
+              ],
+              "vehicle": {
+                "temperature_c": 27
+              },
+              "reply_contains": [
+                "重做"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-21",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "tools": [
+                [
+                  "vehicle_status"
+                ]
+              ],
+              "status": [
+                "success"
+              ],
+              "reply_contains": [
+                "27"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          },
+          {
+            "id": "a3-22",
+            "ok": null,
+            "status": null,
+            "failures": [],
+            "reply": null,
+            "expected": {
+              "status": [
+                "success"
+              ],
+              "reply_contains": [
+                "杭州"
+              ]
+            },
+            "llm_calls": null,
+            "latency_ms": null
+          }
+        ],
+        "dataset_freeze_warning": null,
+        "measured": true,
+        "continuity_measured": true,
+        "internal_note": "时延取自同一运行时 TurnResult.latency_ms；official T 阈值未公布；本机数值非官方。"
+      }
+    }
+  },
+  "totals": {
+    "turns": 22,
+    "llm_calls": 0,
+    "external_outbound_attempts": 0,
+    "paid_calls_authorised": true
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null
+  },
+  "cost_note": "未配置真实凭证或未获授权时不会发起付费调用，费用 0。真实调用费用以供应商账单为准；本报告只记录提交次数 evidence，不估算金额。"
+}

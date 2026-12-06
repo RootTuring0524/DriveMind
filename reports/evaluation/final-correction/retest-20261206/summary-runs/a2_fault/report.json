@@ -1,0 +1,336 @@
+{
+  "generated_at": "2026-12-06T12:33:38.811592+00:00",
+  "internal_only": true,
+  "official_scoring": false,
+  "configuration": {
+    "run_mode": "contest",
+    "planner": "live_model",
+    "paid": true,
+    "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+    "credentials": true,
+    "budget_ready": true
+  },
+  "datasets": {
+    "m6_a1": {
+      "file": "m6_a1_30.jsonl",
+      "rows": 40,
+      "phases": {
+        "probe": 10,
+        "test": 25,
+        "warmup": 5
+      }
+    },
+    "a2": {
+      "file": "a2_50.jsonl",
+      "rows": 50,
+      "phases": {
+        "test": 50
+      }
+    },
+    "a2_fault": {
+      "file": "a2_fault.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a3": {
+      "file": "a3_fast.jsonl",
+      "rows": 22,
+      "phases": {
+        "probe": 10,
+        "test": 12
+      }
+    },
+    "a4": {
+      "file": "a4_group.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "a5": {
+      "file": "a5_ui.jsonl",
+      "rows": 10,
+      "phases": {
+        "test": 10
+      }
+    },
+    "semantic": {
+      "file": "semantic_probes.jsonl",
+      "rows": 6,
+      "phases": {
+        "test": 6
+      }
+    }
+  },
+  "suites": {
+    "a2_fault": {
+      "status": "measured",
+      "measured": true,
+      "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_passed": 10,
+      "case_pass_rate": 1.0,
+      "mock_mode_case_pass_rate": 1.0,
+      "metrics": {
+        "cases": 10,
+        "cases_evaluated": 10,
+        "cases_skipped": 0,
+        "injected_cases": 10,
+        "injected_confirmation_rate": 1.0,
+        "injection_not_confirmed_ids": [],
+        "honest_failure_reported": 10,
+        "honest_failure_rate": 1.0,
+        "independent_operation_expected_cases": 5,
+        "independent_operation_expected_steps": 5,
+        "independent_operation_completed_cases": 5,
+        "independent_operation_completed_steps": 5,
+        "independent_operation_case_completion_rate": 1.0,
+        "independent_operation_completion_rate": 0.5,
+        "fault_completion_rate": 1.0,
+        "task_expectation_pass_count": 10,
+        "task_expectation_denominator": 10,
+        "llm_calls_total": 6,
+        "per_case": [
+          {
+            "id": "a2f-01",
+            "fault_kind": "tool_failure",
+            "fault_tool": "weather_lookup",
+            "fault_injected_confirmed": true,
+            "status": "partial",
+            "error": null,
+            "reply": "工具故障。前置步骤未完成。座舱音量（模拟车辆）：音量已设为 40%。",
+            "expected_tools": [
+              [
+                "volume_set"
+              ]
+            ],
+            "independent_expected_tools": [
+              [
+                "volume_set"
+              ]
+            ],
+            "actual_tools": [
+              "volume_set"
+            ],
+            "independent_operations_completed": true,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 1
+          },
+          {
+            "id": "a2f-02",
+            "fault_kind": "tool_failure",
+            "fault_tool": "music_playback",
+            "fault_injected_confirmed": true,
+            "status": "partial",
+            "error": null,
+            "reply": "工具故障。空调温度（模拟车辆）：主驾温度已设为 24°C。",
+            "expected_tools": [
+              [
+                "temperature_set"
+              ]
+            ],
+            "independent_expected_tools": [
+              [
+                "temperature_set"
+              ]
+            ],
+            "actual_tools": [
+              "temperature_set"
+            ],
+            "independent_operations_completed": true,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 1
+          },
+          {
+            "id": "a2f-03",
+            "fault_kind": "tool_failure",
+            "fault_tool": "dining_search",
+            "fault_injected_confirmed": true,
+            "status": "partial",
+            "error": null,
+            "reply": "工具故障。上海天气（模拟）：小雨，19°C。",
+            "expected_tools": [
+              [
+                "weather_lookup"
+              ]
+            ],
+            "independent_expected_tools": [
+              [
+                "weather_lookup"
+              ]
+            ],
+            "actual_tools": [
+              "weather_lookup"
+            ],
+            "independent_operations_completed": true,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 1
+          },
+          {
+            "id": "a2f-04",
+            "fault_kind": "tool_failure",
+            "fault_tool": "cinema_showtimes",
+            "fault_injected_confirmed": true,
+            "status": "partial",
+            "error": null,
+            "reply": "工具故障。模拟音乐（模拟）：已启动模拟播放。",
+            "expected_tools": [
+              [
+                "music_playback"
+              ]
+            ],
+            "independent_expected_tools": [
+              [
+                "music_playback"
+              ]
+            ],
+            "actual_tools": [
+              "music_playback"
+            ],
+            "independent_operations_completed": true,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 1
+          },
+          {
+            "id": "a2f-05",
+            "fault_kind": "tool_failure",
+            "fault_tool": "energy_charging",
+            "fault_injected_confirmed": true,
+            "status": "partial",
+            "error": null,
+            "reply": "工具故障。空调温度（模拟车辆）：主驾温度已设为 23°C。",
+            "expected_tools": [
+              [
+                "temperature_set"
+              ]
+            ],
+            "independent_expected_tools": [
+              [
+                "temperature_set"
+              ]
+            ],
+            "actual_tools": [
+              "temperature_set"
+            ],
+            "independent_operations_completed": true,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 1
+          },
+          {
+            "id": "a2f-06",
+            "fault_kind": "tool_failure",
+            "fault_tool": "manual_search",
+            "fault_injected_confirmed": true,
+            "status": "failed",
+            "error": null,
+            "reply": "工具故障。",
+            "expected_tools": [],
+            "independent_expected_tools": [],
+            "actual_tools": [],
+            "independent_operations_completed": null,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 1
+          },
+          {
+            "id": "a2f-07",
+            "fault_kind": "model_timeout",
+            "fault_tool": null,
+            "fault_injected_confirmed": true,
+            "status": "failed",
+            "error": "model_timeout",
+            "reply": "模型响应超时。",
+            "expected_tools": [],
+            "independent_expected_tools": [],
+            "actual_tools": [],
+            "independent_operations_completed": null,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 0
+          },
+          {
+            "id": "a2f-08",
+            "fault_kind": "model_timeout",
+            "fault_tool": null,
+            "fault_injected_confirmed": true,
+            "status": "failed",
+            "error": "model_timeout",
+            "reply": "模型响应超时。",
+            "expected_tools": [],
+            "independent_expected_tools": [],
+            "actual_tools": [],
+            "independent_operations_completed": null,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 0
+          },
+          {
+            "id": "a2f-09",
+            "fault_kind": "model_error",
+            "fault_tool": null,
+            "fault_injected_confirmed": true,
+            "status": "failed",
+            "error": "model_error",
+            "reply": "模型请求失败。",
+            "expected_tools": [],
+            "independent_expected_tools": [],
+            "actual_tools": [],
+            "independent_operations_completed": null,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 0
+          },
+          {
+            "id": "a2f-10",
+            "fault_kind": "model_error",
+            "fault_tool": null,
+            "fault_injected_confirmed": true,
+            "status": "failed",
+            "error": "model_error",
+            "reply": "模型请求失败。",
+            "expected_tools": [],
+            "independent_expected_tools": [],
+            "actual_tools": [],
+            "independent_operations_completed": null,
+            "honest_failure_reported": true,
+            "expectation_task_ok": true,
+            "failures": [],
+            "llm_calls": 0
+          }
+        ],
+        "measured": true,
+        "internal_note": "内部口径，故障注入不是官方计分细则：injected 确认故障确实触发；honest_failure 表示故障如实告知；independent_completion 表示未被注入故障的独立步骤仍然完成。expectation pass 只是本数据集预期的通过，不代表故障下完整任务成功。model_timeout/model_error 的注入由错误码确认。"
+      }
+    }
+  },
+  "totals": {
+    "turns": 10,
+    "llm_calls": 6,
+    "external_outbound_attempts": 0,
+    "paid_calls_authorised": true
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null
+  },
+  "cost_note": "未配置真实凭证或未获授权时不会发起付费调用，费用 0。真实调用费用以供应商账单为准；本报告只记录提交次数 evidence，不估算金额。"
+}
