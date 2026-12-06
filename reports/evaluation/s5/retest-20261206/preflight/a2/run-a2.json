@@ -1,0 +1,264 @@
+{
+  "suite": "a2",
+  "title": "A2 通用 50 条工具选择",
+  "detail": "50 条十域/跨域/干扰指令的工具选择正确率；需真实模型，替身模式不产出正式口径。",
+  "status": "measured",
+  "measured": true,
+  "planner": "live_model",
+  "run_mode": "contest",
+  "requested_mode": "contest",
+  "catalogs": [
+    "all10"
+  ],
+  "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+  "paid_calls_authorised": true,
+  "cases": 5,
+  "cases_available": 50,
+  "case_limit": 5,
+  "case_ids_filter": null,
+  "cases_evaluated": 5,
+  "cases_skipped": 0,
+  "skipped_by_budget": [],
+  "cases_passed": 5,
+  "case_pass_rate": 1.0,
+  "mock_mode_case_pass_rate": 1.0,
+  "metrics": {
+    "cases": 5,
+    "cases_evaluated": 5,
+    "cases_skipped": 0,
+    "skipped_ids": [],
+    "tool_selection_accuracy": 1.0,
+    "tool_selection_correct": 5,
+    "tool_selection_denominator": 5,
+    "tool_selection_position_accuracy": 1.0,
+    "tool_selection_position_matches": 5,
+    "tool_selection_positions": 5,
+    "task_completion_rate": 1.0,
+    "task_completion_correct": 5,
+    "task_completion_denominator": 5,
+    "cases_correct": 5,
+    "llm_calls_total": 2,
+    "per_case": [
+      {
+        "id": "a2-01",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "temperature_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "temperature_set"
+            ],
+            "actual": "temperature_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 0,
+        "latency_ms": 0.568
+      },
+      {
+        "id": "a2-02",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "temperature_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "temperature_set"
+            ],
+            "actual": "temperature_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 0,
+        "latency_ms": 0.257
+      },
+      {
+        "id": "a2-03",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "volume_set"
+          ]
+        ],
+        "actual_tools": [
+          "volume_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "volume_set"
+            ],
+            "actual": "volume_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 0,
+        "latency_ms": 0.238
+      },
+      {
+        "id": "a2-04",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3301.774
+      },
+      {
+        "id": "a2-05",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3256.105
+      }
+    ],
+    "measured": true,
+    "internal_note": "内部自测口径：tool_selection_accuracy 只按有序工具选择逐位判定；task_completion_rate 由该用例全部 expect（工具/状态/车辆状态/回复约束）共同判定。跳过用例不计入两者分母，但单列 skipped_ids。组委会统计窗口未公布。"
+  },
+  "ledgers": {
+    "all10": "reports\\evaluation\\s5\\retest-20261206\\preflight\\a2\\ledger-a2-all10.jsonl"
+  },
+  "settings": {
+    "run_mode": "contest",
+    "catalog": "all10",
+    "timeout_s": 8.0,
+    "deepseek_model": "deepseek-flash",
+    "deepseek_thinking": false,
+    "timeout_source": "DRIVEMIND_CONTEST_TIMEOUT_S / MODE_TIMEOUTS"
+  },
+  "budget": {
+    "preflight_estimate": {
+      "cases": 5,
+      "attempts_per_case_upper": 2,
+      "calls_upper": 10,
+      "input_tokens_per_call_upper": 12000,
+      "output_tokens_per_call_upper": 750,
+      "cost_per_call_upper_cny": 0.0333,
+      "cost_upper_cny": 0.333,
+      "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+      "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+      "budget_snapshot_before": {
+        "cap_cny": 2.0,
+        "spent_cny": 0.0,
+        "reserved_cny": 0.0,
+        "remaining_cny": 2.0,
+        "requests": 0,
+        "max_requests": 200,
+        "calls": 0,
+        "unknown_usage_calls": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_hit_tokens": 0,
+        "cache_miss_tokens": 0,
+        "created_at": "2026-12-06T03:47:08.940517+00:00",
+        "updated_at": "2026-12-06T03:47:08.940517+00:00",
+        "suites": {}
+      }
+    },
+    "snapshot_after": {
+      "cap_cny": 2.0,
+      "spent_cny": 0.00319236,
+      "reserved_cny": 0.0,
+      "remaining_cny": 1.99680764,
+      "requests": 2,
+      "max_requests": 200,
+      "calls": 2,
+      "unknown_usage_calls": 0,
+      "input_tokens": 1250,
+      "output_tokens": 47,
+      "cache_hit_tokens": 256,
+      "cache_miss_tokens": 994,
+      "created_at": "2026-12-06T03:47:08.940517+00:00",
+      "updated_at": "2026-12-06T03:47:15.506667+00:00",
+      "suites": {
+        "a2": {
+          "requests": 2,
+          "calls": 2,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.00319236,
+          "unknown_usage_calls": 0,
+          "input_tokens": 1250,
+          "output_tokens": 47,
+          "cache_hit_tokens": 256,
+          "cache_miss_tokens": 994,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    },
+    "trips": [],
+    "ledger": "reports\\evaluation\\s5\\retest-20261206\\budget-ledger.json"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null,
+    "official_scoring": false
+  },
+  "internal_only": true,
+  "generated_at": "2026-12-06T03:47:15.515101+00:00"
+}

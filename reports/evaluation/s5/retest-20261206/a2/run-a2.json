@@ -1,0 +1,1627 @@
+{
+  "suite": "a2",
+  "title": "A2 通用 50 条工具选择",
+  "detail": "50 条十域/跨域/干扰指令的工具选择正确率；需真实模型，替身模式不产出正式口径。",
+  "status": "measured",
+  "measured": true,
+  "planner": "live_model",
+  "run_mode": "contest",
+  "requested_mode": "contest",
+  "catalogs": [
+    "all10"
+  ],
+  "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+  "paid_calls_authorised": true,
+  "cases": 50,
+  "cases_available": 50,
+  "case_limit": null,
+  "case_ids_filter": null,
+  "cases_evaluated": 50,
+  "cases_skipped": 0,
+  "skipped_by_budget": [],
+  "cases_passed": 49,
+  "case_pass_rate": 0.98,
+  "mock_mode_case_pass_rate": 0.98,
+  "metrics": {
+    "cases": 50,
+    "cases_evaluated": 50,
+    "cases_skipped": 0,
+    "skipped_ids": [],
+    "tool_selection_accuracy": 1.0,
+    "tool_selection_correct": 50,
+    "tool_selection_denominator": 50,
+    "tool_selection_position_accuracy": 1.0,
+    "tool_selection_position_matches": 59,
+    "tool_selection_positions": 59,
+    "task_completion_rate": 0.98,
+    "task_completion_correct": 49,
+    "task_completion_denominator": 50,
+    "cases_correct": 49,
+    "llm_calls_total": 45,
+    "per_case": [
+      {
+        "id": "a2-01",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "temperature_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "temperature_set"
+            ],
+            "actual": "temperature_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 0,
+        "latency_ms": 0.736
+      },
+      {
+        "id": "a2-02",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "temperature_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "temperature_set"
+            ],
+            "actual": "temperature_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 0,
+        "latency_ms": 0.261
+      },
+      {
+        "id": "a2-03",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "volume_set"
+          ]
+        ],
+        "actual_tools": [
+          "volume_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "volume_set"
+            ],
+            "actual": "volume_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 0,
+        "latency_ms": 0.202
+      },
+      {
+        "id": "a2-04",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 2973.856
+      },
+      {
+        "id": "a2-05",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 2906.188
+      },
+      {
+        "id": "a2-06",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3184.751
+      },
+      {
+        "id": "a2-07",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "vehicle_status"
+          ]
+        ],
+        "actual_tools": [
+          "vehicle_status"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "vehicle_status"
+            ],
+            "actual": "vehicle_status",
+            "match": true
+          }
+        ],
+        "llm_calls": 0,
+        "latency_ms": 0.288
+      },
+      {
+        "id": "a2-08",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "music_playback"
+          ]
+        ],
+        "actual_tools": [
+          "music_playback"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "music_playback"
+            ],
+            "actual": "music_playback",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3004.89
+      },
+      {
+        "id": "a2-09",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "music_playback"
+          ]
+        ],
+        "actual_tools": [
+          "music_playback"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "music_playback"
+            ],
+            "actual": "music_playback",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3311.961
+      },
+      {
+        "id": "a2-10",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "music_search"
+          ]
+        ],
+        "actual_tools": [
+          "music_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "music_search"
+            ],
+            "actual": "music_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3051.56
+      },
+      {
+        "id": "a2-11",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "navigation_route"
+          ]
+        ],
+        "actual_tools": [
+          "navigation_route"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "navigation_route"
+            ],
+            "actual": "navigation_route",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 2813.41
+      },
+      {
+        "id": "a2-12",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "navigation_route"
+          ]
+        ],
+        "actual_tools": [
+          "navigation_route"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "navigation_route"
+            ],
+            "actual": "navigation_route",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 2979.741
+      },
+      {
+        "id": "a2-13",
+        "status": "success",
+        "ok": false,
+        "failures": [
+          "no structured items"
+        ],
+        "expected_tools": [
+          [
+            "energy_fuel_search",
+            "navigation_poi"
+          ]
+        ],
+        "actual_tools": [
+          "energy_fuel_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "energy_fuel_search",
+              "navigation_poi"
+            ],
+            "actual": "energy_fuel_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 2951.978
+      },
+      {
+        "id": "a2-14",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "dining_search"
+          ]
+        ],
+        "actual_tools": [
+          "dining_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "dining_search"
+            ],
+            "actual": "dining_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3014.363
+      },
+      {
+        "id": "a2-15",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "dining_search"
+          ]
+        ],
+        "actual_tools": [
+          "dining_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "dining_search"
+            ],
+            "actual": "dining_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3045.105
+      },
+      {
+        "id": "a2-16",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "dining_search"
+          ]
+        ],
+        "actual_tools": [
+          "dining_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "dining_search"
+            ],
+            "actual": "dining_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3208.769
+      },
+      {
+        "id": "a2-17",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "energy_charging"
+          ]
+        ],
+        "actual_tools": [
+          "energy_charging"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "energy_charging"
+            ],
+            "actual": "energy_charging",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3097.42
+      },
+      {
+        "id": "a2-18",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "energy_charging"
+          ]
+        ],
+        "actual_tools": [
+          "energy_charging"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "energy_charging"
+            ],
+            "actual": "energy_charging",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3502.898
+      },
+      {
+        "id": "a2-19",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "energy_charging"
+          ]
+        ],
+        "actual_tools": [
+          "energy_charging"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "energy_charging"
+            ],
+            "actual": "energy_charging",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3272.219
+      },
+      {
+        "id": "a2-20",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "cinema_movies"
+          ]
+        ],
+        "actual_tools": [
+          "cinema_movies"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "cinema_movies"
+            ],
+            "actual": "cinema_movies",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3038.806
+      },
+      {
+        "id": "a2-21",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "cinema_showtimes"
+          ]
+        ],
+        "actual_tools": [
+          "cinema_showtimes"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "cinema_showtimes"
+            ],
+            "actual": "cinema_showtimes",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3186.188
+      },
+      {
+        "id": "a2-22",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "cinema_showtimes"
+          ]
+        ],
+        "actual_tools": [
+          "cinema_showtimes"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "cinema_showtimes"
+            ],
+            "actual": "cinema_showtimes",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3187.852
+      },
+      {
+        "id": "a2-23",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "parking_search"
+          ]
+        ],
+        "actual_tools": [
+          "parking_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "parking_search"
+            ],
+            "actual": "parking_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3309.764
+      },
+      {
+        "id": "a2-24",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "parking_search"
+          ]
+        ],
+        "actual_tools": [
+          "parking_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "parking_search"
+            ],
+            "actual": "parking_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3007.287
+      },
+      {
+        "id": "a2-25",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "parking_search"
+          ]
+        ],
+        "actual_tools": [
+          "parking_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "parking_search"
+            ],
+            "actual": "parking_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 2993.08
+      },
+      {
+        "id": "a2-26",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "trip_plan"
+          ]
+        ],
+        "actual_tools": [
+          "trip_plan"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "trip_plan"
+            ],
+            "actual": "trip_plan",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3093.062
+      },
+      {
+        "id": "a2-27",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "trip_plan"
+          ]
+        ],
+        "actual_tools": [
+          "trip_plan"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "trip_plan"
+            ],
+            "actual": "trip_plan",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3222.563
+      },
+      {
+        "id": "a2-28",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "trip_plan"
+          ]
+        ],
+        "actual_tools": [
+          "trip_plan"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "trip_plan"
+            ],
+            "actual": "trip_plan",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 4782.888
+      },
+      {
+        "id": "a2-29",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "manual_search"
+          ]
+        ],
+        "actual_tools": [
+          "manual_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "manual_search"
+            ],
+            "actual": "manual_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 5027.435
+      },
+      {
+        "id": "a2-30",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "manual_search"
+          ]
+        ],
+        "actual_tools": [
+          "manual_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "manual_search"
+            ],
+            "actual": "manual_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 5071.08
+      },
+      {
+        "id": "a2-31",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "manual_search"
+          ]
+        ],
+        "actual_tools": [
+          "manual_search"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "manual_search"
+            ],
+            "actual": "manual_search",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 4651.745
+      },
+      {
+        "id": "a2-32",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 4771.094
+      },
+      {
+        "id": "a2-33",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "navigation_route"
+          ]
+        ],
+        "actual_tools": [
+          "navigation_route"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "navigation_route"
+            ],
+            "actual": "navigation_route",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3744.133
+      },
+      {
+        "id": "a2-34",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "climate_mode"
+          ]
+        ],
+        "actual_tools": [
+          "climate_mode"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "climate_mode"
+            ],
+            "actual": "climate_mode",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3579.0
+      },
+      {
+        "id": "a2-35",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "music_playback"
+          ]
+        ],
+        "actual_tools": [
+          "music_playback"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "music_playback"
+            ],
+            "actual": "music_playback",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 4008.652
+      },
+      {
+        "id": "a2-36",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "volume_set"
+          ]
+        ],
+        "actual_tools": [
+          "volume_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "volume_set"
+            ],
+            "actual": "volume_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3158.76
+      },
+      {
+        "id": "a2-37",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ],
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup",
+          "temperature_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "temperature_set"
+            ],
+            "actual": "temperature_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3283.077
+      },
+      {
+        "id": "a2-38",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "volume_adjust",
+            "volume_set"
+          ],
+          [
+            "music_playback"
+          ]
+        ],
+        "actual_tools": [
+          "volume_adjust",
+          "music_playback"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "volume_adjust",
+              "volume_set"
+            ],
+            "actual": "volume_adjust",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "music_playback"
+            ],
+            "actual": "music_playback",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3244.387
+      },
+      {
+        "id": "a2-39",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "music_search"
+          ],
+          [
+            "volume_set"
+          ]
+        ],
+        "actual_tools": [
+          "music_search",
+          "volume_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "music_search"
+            ],
+            "actual": "music_search",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "volume_set"
+            ],
+            "actual": "volume_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3152.702
+      },
+      {
+        "id": "a2-40",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ],
+          [
+            "climate_mode"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup",
+          "climate_mode"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "climate_mode"
+            ],
+            "actual": "climate_mode",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3485.174
+      },
+      {
+        "id": "a2-41",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ],
+          [
+            "music_playback"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup",
+          "music_playback"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "music_playback"
+            ],
+            "actual": "music_playback",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3202.689
+      },
+      {
+        "id": "a2-42",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ],
+          [
+            "climate_mode"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup",
+          "climate_mode"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "climate_mode"
+            ],
+            "actual": "climate_mode",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3397.009
+      },
+      {
+        "id": "a2-43",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ],
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup",
+          "temperature_set"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "temperature_set"
+            ],
+            "actual": "temperature_set",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3038.092
+      },
+      {
+        "id": "a2-44",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "energy_charging"
+          ],
+          [
+            "navigation_route"
+          ]
+        ],
+        "actual_tools": [
+          "energy_charging",
+          "navigation_route"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "energy_charging"
+            ],
+            "actual": "energy_charging",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "navigation_route"
+            ],
+            "actual": "navigation_route",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3211.984
+      },
+      {
+        "id": "a2-45",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3184.746
+      },
+      {
+        "id": "a2-46",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "parking_search"
+          ],
+          [
+            "climate_mode"
+          ]
+        ],
+        "actual_tools": [
+          "parking_search",
+          "climate_mode"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "parking_search"
+            ],
+            "actual": "parking_search",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "climate_mode"
+            ],
+            "actual": "climate_mode",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3128.107
+      },
+      {
+        "id": "a2-47",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "cinema_movies"
+          ],
+          [
+            "music_playback"
+          ]
+        ],
+        "actual_tools": [
+          "cinema_movies",
+          "music_playback"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "cinema_movies"
+            ],
+            "actual": "cinema_movies",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "music_playback"
+            ],
+            "actual": "music_playback",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 2941.886
+      },
+      {
+        "id": "a2-48",
+        "status": "success",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [
+          [
+            "trip_plan"
+          ],
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "trip_plan",
+          "weather_lookup"
+        ],
+        "tool_selection_match": true,
+        "tool_selection_detail": [
+          {
+            "position": 1,
+            "expected": [
+              "trip_plan"
+            ],
+            "actual": "trip_plan",
+            "match": true
+          },
+          {
+            "position": 2,
+            "expected": [
+              "weather_lookup"
+            ],
+            "actual": "weather_lookup",
+            "match": true
+          }
+        ],
+        "llm_calls": 1,
+        "latency_ms": 3009.098
+      },
+      {
+        "id": "a2-49",
+        "status": "clarify",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [],
+        "actual_tools": [],
+        "tool_selection_match": true,
+        "tool_selection_detail": [],
+        "llm_calls": 1,
+        "latency_ms": 3205.594
+      },
+      {
+        "id": "a2-50",
+        "status": "clarify",
+        "ok": true,
+        "failures": [],
+        "expected_tools": [],
+        "actual_tools": [],
+        "tool_selection_match": true,
+        "tool_selection_detail": [],
+        "llm_calls": 0,
+        "latency_ms": 0.128
+      }
+    ],
+    "measured": true,
+    "internal_note": "内部自测口径：tool_selection_accuracy 只按有序工具选择逐位判定；task_completion_rate 由该用例全部 expect（工具/状态/车辆状态/回复约束）共同判定。跳过用例不计入两者分母，但单列 skipped_ids。组委会统计窗口未公布。"
+  },
+  "ledgers": {
+    "all10": "reports\\evaluation\\s5\\retest-20261206\\a2\\ledger-a2-all10.jsonl"
+  },
+  "settings": {
+    "run_mode": "contest",
+    "catalog": "all10",
+    "timeout_s": 8.0,
+    "deepseek_model": "deepseek-flash",
+    "deepseek_thinking": false,
+    "timeout_source": "DRIVEMIND_CONTEST_TIMEOUT_S / MODE_TIMEOUTS"
+  },
+  "budget": {
+    "preflight_estimate": {
+      "cases": 50,
+      "attempts_per_case_upper": 2,
+      "calls_upper": 100,
+      "input_tokens_per_call_upper": 12000,
+      "output_tokens_per_call_upper": 750,
+      "cost_per_call_upper_cny": 0.0333,
+      "cost_upper_cny": 3.33,
+      "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+      "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+      "budget_snapshot_before": {
+        "cap_cny": 2.0,
+        "spent_cny": 0.1165944,
+        "reserved_cny": 0.0,
+        "remaining_cny": 1.8834056,
+        "requests": 31,
+        "max_requests": 200,
+        "calls": 31,
+        "unknown_usage_calls": 0,
+        "input_tokens": 47884,
+        "output_tokens": 1159,
+        "cache_hit_tokens": 7680,
+        "cache_miss_tokens": 40204,
+        "created_at": "2026-12-06T03:47:08.940517+00:00",
+        "updated_at": "2026-12-06T03:49:06.257600+00:00",
+        "suites": {
+          "a2": {
+            "requests": 2,
+            "calls": 2,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.00319236,
+            "unknown_usage_calls": 0,
+            "input_tokens": 1250,
+            "output_tokens": 47,
+            "cache_hit_tokens": 256,
+            "cache_miss_tokens": 994,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "m6_a1": {
+            "requests": 29,
+            "calls": 29,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.11340204,
+            "unknown_usage_calls": 0,
+            "input_tokens": 46634,
+            "output_tokens": 1112,
+            "cache_hit_tokens": 7424,
+            "cache_miss_tokens": 39210,
+            "budget_tripped": false,
+            "trip_reason": null
+          }
+        }
+      }
+    },
+    "snapshot_after": {
+      "cap_cny": 2.0,
+      "spent_cny": 0.25384146,
+      "reserved_cny": 0.0,
+      "remaining_cny": 1.74615854,
+      "requests": 76,
+      "max_requests": 200,
+      "calls": 76,
+      "unknown_usage_calls": 0,
+      "input_tokens": 102627,
+      "output_tokens": 2929,
+      "cache_hit_tokens": 19456,
+      "cache_miss_tokens": 83171,
+      "created_at": "2026-12-06T03:47:08.940517+00:00",
+      "updated_at": "2026-12-06T03:51:38.066586+00:00",
+      "suites": {
+        "a2": {
+          "requests": 47,
+          "calls": 47,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.14043942,
+          "unknown_usage_calls": 0,
+          "input_tokens": 55993,
+          "output_tokens": 1817,
+          "cache_hit_tokens": 12032,
+          "cache_miss_tokens": 43961,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "m6_a1": {
+          "requests": 29,
+          "calls": 29,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.11340204,
+          "unknown_usage_calls": 0,
+          "input_tokens": 46634,
+          "output_tokens": 1112,
+          "cache_hit_tokens": 7424,
+          "cache_miss_tokens": 39210,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    },
+    "trips": [],
+    "ledger": "reports\\evaluation\\s5\\retest-20261206\\budget-ledger.json"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null,
+    "official_scoring": false
+  },
+  "internal_only": true,
+  "generated_at": "2026-12-06T03:51:38.082779+00:00"
+}

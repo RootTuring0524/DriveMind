@@ -1,0 +1,15 @@
+{
+  "ok": true,
+  "checked_at": "2026-12-06T03:42:58.261857+00:00",
+  "is_available": true,
+  "balances": [
+    {
+      "currency": "CNY",
+      "total_balance": "7.79",
+      "granted_balance": "0.00",
+      "topped_up_balance": "7.79"
+    }
+  ],
+  "source": "https://api.deepseek.com/user/balance",
+  "note": "read-only balance check; no model tokens billed"
+}

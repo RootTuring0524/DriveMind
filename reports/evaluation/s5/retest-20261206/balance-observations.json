@@ -1,0 +1,50 @@
+{
+  "source": "https://api.deepseek.com/user/balance (read-only; no model tokens)",
+  "observations": [
+    {
+      "checked_at": "2026-12-06T11:42:58+08:00",
+      "currency": "CNY",
+      "total_balance": "7.79",
+      "note": "first retest balance check; no DSH paid calls yet"
+    },
+    {
+      "checked_at": "2026-12-06T11:44:10+08:00",
+      "currency": "CNY",
+      "total_balance": "7.78",
+      "note": "60s idle check; owner was asked to confirm no concurrent paid requests"
+    },
+    {
+      "checked_at": "2026-12-06T11:45:58+08:00",
+      "currency": "CNY",
+      "total_balance": "7.68",
+      "note": "further movement observed before DSH paid retest; owner confirmed no concurrent paid requests and authorised cap 2 CNY"
+    },
+    {
+      "checked_at": "2026-12-06T11:47:05+08:00",
+      "currency": "CNY",
+      "total_balance": "7.67",
+      "note": "immediately before DSH 2-request preflight"
+    },
+    {
+      "checked_at": "2026-12-06T11:54:22+08:00",
+      "currency": "CNY",
+      "total_balance": "7.44",
+      "note": "after all DSH retest paid calls; DSH ledger estimated 0.32636 CNY, observed decrease 0.23 CNY"
+    }
+  ],
+  "cap_decision": {
+    "authorised_retest_cap_cny": 2.0,
+    "remaining_dsh_16_slice_cny": 15.6606841,
+    "balance_minus_2_cny_reserve": 5.67,
+    "formula": "min(2, remaining DSH 16 CNY slice, observed balance - 2 CNY reserve)",
+    "note": "actual account balance is a shared resource; the retest ledger hard cap is 2.0 CNY. No top-up, no model change."
+  },
+  "interpretation": "DSH retest used 100 model calls (including 2 preflight calls) and estimated 0.32636 CNY under a 2 CNY hard cap; unknown usage calls 0. The observed balance decrease includes other shared-slice activity/timing and is not a bill; the provider console remains authoritative. Owner confirmed no concurrent paid requests before the retest began.",
+  "evidence_files": [
+    "retest-20261206/preflight/balance-20261206T034258Z.json",
+    "retest-20261206/preflight/balance-20261206T034410Z.json",
+    "retest-20261206/preflight/balance-20261206T034558Z.json",
+    "retest-20261206/preflight/balance-20261206T034705Z.json",
+    "retest-20261206/preflight/balance-20261206T035422Z.json"
+  ]
+}

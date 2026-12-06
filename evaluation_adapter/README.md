@@ -189,8 +189,10 @@ S5 在 contest + 真实 `deepseek-flash`（thinking disabled）+ Mock 业务下�
   `semantic_probes.jsonl`（6 条内部 M1/M2 隐式/同义补充用例，不是官方题库）。
 - `datasets/evidence_index.json`：把冻结用例映射到 M1 语义/隐式/安全、M2 跨域条件、
   M3 历史说话人记忆等 facet；索引只是覆盖率与证据位置，通过/失败以真实运行为准。
-- 复测约定：baseline 目录只读；后续复测写入 `reports/evaluation/s5/retest-<date>/`，
-  同一冻结数据集并记录产品 SHA 差异，禁止覆盖 baseline 失败证据。
+- 复测约定：baseline 目录只读；最终集成后的真实复测使用独立
+  `reports/evaluation/s5/retest-<date>/`、独立预算账本与同一冻结数据集；报告生成可加
+  `--compare-summary reports/evaluation/s5/baseline-summary/report.json` 生成 baseline ↔ retest
+  对比表（产品 SHA、主指标、失败/策略差异分列），禁止覆盖 baseline 失败证据。
 
 ### 5.4 `s5_report` 聚合
 

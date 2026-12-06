@@ -1,0 +1,74 @@
+{
+  "label": "retest",
+  "product_sha": "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7",
+  "baseline_commit": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+  "branch": "test/v3-s5-final-retest",
+  "generated_at": "2026-12-06T11:55:00+08:00",
+  "mode": "contest",
+  "catalog": "all10",
+  "model": "deepseek-flash",
+  "thinking": "disabled (run settings verified)",
+  "business_data": "Mock/self-authored fixtures (contest); no real map/voice paid calls",
+  "contest_timeout_s": 8.0,
+  "preflight": {
+    "real_requests": 2,
+    "suite": "a2 first 5 cases",
+    "result": "5/5 passed; 2 slow model calls, fast cases zero-LLM",
+    "evidence": "retest-20261206/preflight/a2/"
+  },
+  "budget": {
+    "ledger": "retest-20261206/budget-ledger.json",
+    "cap_cny": 2.0,
+    "formula": "min(2 CNY, remaining DSH 16-slice, observed balance - 2 CNY reserve)",
+    "spent_estimated_cny": 0.32635998,
+    "requests": 100,
+    "model_calls": 100,
+    "unknown_usage_calls": 0,
+    "input_tokens": 130657,
+    "output_tokens": 4088,
+    "cache_hit_tokens": 30976,
+    "cache_miss_tokens": 99681,
+    "note": "no top-up, no model change, no concurrent paid requests per owner confirmation"
+  },
+  "execution": {
+    "order": ["m6_a1", "a2", "a2_fault", "a3", "a4", "semantic", "a5 (scripted, zero cost)"],
+    "m6_a1": {"calls": 29, "cases": 40},
+    "a2": {"calls": 45, "cases": 50, "note": "ledger suite count 47 includes 2 preflight calls"},
+    "a2_fault": {"calls": 6, "cases": 10},
+    "a3": {"calls": 2, "cases": 22},
+    "a4": {"calls": 12, "cases": 10, "catalogs": ["base3", "all10"]},
+    "semantic": {"calls": 4, "cases": 6},
+    "a5": {"calls": 0, "cases": 10, "planner": "scripted", "role": "component-only auxiliary"}
+  },
+  "datasets": {
+    "manifest": "evaluation_adapter/datasets/FROZEN.json",
+    "same_as_baseline": true,
+    "note": "frozen datasets and expectations were not modified for this retest"
+  },
+  "semantic_policy_notes": {
+    "sem-04": "frozen expectation requires volume_set; new approved D-014 safety policy correctly clarifies because no in-car playback/volume context exists. Frozen expectation is retained and the case is scored as a failure; this is recorded as a policy difference, not hidden.",
+    "sem-06": "actual tool sequence is weather_lookup -> temperature_set and reply shows mock current location; frozen expected-tools encoding is a single alternative-position entry, so the frozen scorer reports a tool-shape failure. Frozen expectation retained; recorded as a frozen-case encoding discrepancy, not modified."
+  },
+  "reports": {
+    "summary": "retest-20261206/summary/report.md",
+    "summary_json": "retest-20261206/summary/report.json",
+    "chart_data": "retest-20261206/summary/chart-data.json",
+    "baseline_comparison_source": "baseline-summary/report.json"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_question_bank": null,
+    "official_statistical_window": null,
+    "note": "official thresholds/protocol unknown; internal self-test is not an official score"
+  },
+  "boundaries": {
+    "product_code_changed": false,
+    "frozen_cases_changed": false,
+    "baseline_evidence_overwritten": false,
+    "main_changed": false,
+    "merged": false,
+    "s6_started": false
+  }
+}
