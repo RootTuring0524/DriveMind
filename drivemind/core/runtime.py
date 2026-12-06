@@ -102,7 +102,7 @@ class Runtime:
         ui = None
         target = None
         fast = fast_plan(query)
-        if fast and not (fault and fault.kind.startswith("model_")):
+        if fast and (not fast.steps or not (fault and fault.kind.startswith("model_"))):
             plan = fast
         else:
             memory_reference = request.ui is None and WEATHER_FOLLOWUP.fullmatch(clean(query))

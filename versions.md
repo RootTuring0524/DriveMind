@@ -13,3 +13,27 @@ S2 授权基准为 `cfd79aa40b293d2d6d743b5b4b46293315163693`。本轮新增 V3 
 Cockpit Agent 源码按 Apache-2.0 使用，版权为 Copyright 2026 SuperdeMan。完整许可随代码保存在 [third_party/cockpit-agent/LICENSE](third_party/cockpit-agent/LICENSE)。只移植上述 Python 文件。
 
 PR #21 专项修复由 Codex 实现结构化业务条目、扩展装配和服务端 UI 解析，并同步 CLI 与前端契约。未引入新的第三方源码或依赖。接口人工复验待负责人完成。
+
+## S3 与 S4 已集成版本
+
+上表保留 S2 交接时的状态。S3 和 S4 均有合入记录，S4 另有负责人正式验收记录和实际录音、听音证据。核查时 PR #21–#30 没有 GitHub Reviews 条目。因此将负责人明确批准的设计和实机操作列为人工参与，逐文件人工审阅状态按现有证据保留。AI 自测、自审和 CI 属于工程验证。 [阶段验收](HANDOVER.md) · [Windows 实机](handover/s4-windows.md)
+
+| 阶段与模块 | 来源与实际贡献 | 理由与取舍 | 已记录的人工参与 |
+| --- | --- | --- | --- |
+| S3 核心语言、会话、执行与账本 | Codex 在 S2 语言判据和运行时之上实现按说话人召回、已提交操作恢复、动态工具目录和模型请求记录，并编写独立回归。 | 保留单一模拟状态和顺序执行，选用近期记录和按需召回；放弃增加向量检索、平行运行时和按评测句分流。 | 负责人批准公共接口选择，已集成；未见逐文件人工审阅记录。 [PR #22](https://github.com/RootTuring0524/DriveMind/pull/22) · [核心交接](handover/core.md) |
+| S3 业务服务与评测 | DSH 负责七个扩展域、基础工具扩展、原创建模数据、高德适配、语音初版和评测入口/自测数据。继续使用公共 Registry、ToolContext 和 JSONL 账本。 | 使用结构化结果和统一工具协议，放弃另建后端及真实交易；内部替身数据和正式口径独立记录。语音初始协议在 S4 替换。 | 已集成，交接所记 AI 辅助审查与测试不能证明人工逐文件审阅。 [PR #23](https://github.com/RootTuring0524/DriveMind/pull/23) · [后端交接](handover/backend.md) |
+| S3 前端、界面快照与集成回归 | ZCode 用既有 Vue/Vite 和生成契约开发座舱、状态、地图、音频及顺序快照。集成补齐工具集合、隔离夹具并区分真实 dev 降级与模拟旧接口 404。 | 由后端权威状态驱动 UI、由实际 DOM 顺序描述可见项；沿用现有页面和协议，保留重复注册保护及各项断言。 | 负责人授权集成，ZCode 自测有记录，缺少逐文件人工审阅记录。 [PR #24](https://github.com/RootTuring0524/DriveMind/pull/24) · [PR #25](https://github.com/RootTuring0524/DriveMind/pull/25) · [PR #26](https://github.com/RootTuring0524/DriveMind/pull/26) · [前端交接](handover/frontend.md) |
+| S4 公共配置、地图代理与生成契约 | Codex 调整 live/all10 默认值、模式超时、DeepSeek thinking 及账本、可信 CA 配置和 Windows UTF-8/CRLF 兼容，保持现有代理上游和工具协议。 | 统一配置入口与 TLS 证书校验；保留 dev CI、contest、base3 及固定地图白名单。放弃通用转发和关闭校验。 | 负责人确认 D-009–D-012，S4 整机验收通过；未见逐文件人工审阅记录。 [PR #27](https://github.com/RootTuring0524/DriveMind/pull/27) · [S4 核心交接](handover/s4-core.md) |
+| S4 真实语音及业务适配 | DSH 依据高德与百炼官方协议接入 live 餐饮、加油站和 Paraformer/CosyVoice WebSocket，修复 WAV 容器及请求预算；使用已有 websockets 与标准库。 | 替换旧的兼容 HTTP 语音协议；缺失字段保留未知，FFmpeg 可选，固定数据供 contest/dev。 | Windows 报告记录负责人亲自录音、试听及停止播报。历史 DSH 协议替身和探测是工程证据，未核实逐文件人工审阅。 [PR #29](https://github.com/RootTuring0524/DriveMind/pull/29) · [S4 后端交接](handover/s4-backend.md) |
+| S4 浏览器录音、地图与 Windows 验收 | ZCode 实现 16kHz 单声道 PCM16 WAV 和地图覆盖物回归，维护语音降级及 22 项 E2E；验收报告归档脱敏截图和实测结果。 | 优先标准 WAV，FFmpeg 留给可选兼容；放弃改变 SDK 版本或转发非必要遥测。 | 负责人亲自操作浏览器并确认录音、云播报可听可停，报告保留音质观察。实机验收已批准，未见逐文件人工审阅记录。 [PR #28](https://github.com/RootTuring0524/DriveMind/pull/28) · [PR #30](https://github.com/RootTuring0524/DriveMind/pull/30) · [S4 前端交接](handover/s4-frontend.md) |
+
+## S5 核心回归
+
+| 模块 | 来源与实际贡献 | 理由与取舍 | 人工审核 |
+| --- | --- | --- | --- |
+| 本地条件规划与车控 | Codex 在 S4 核心基线上阻断未解析条件从句的无条件执行，并按 S5-C01 让缺少请求措辞的车控问句先澄清。 | 条件作用域无法确定时先澄清，沿用既有类型化天气条件和执行器。保留模型规划。 | 负责人选择 S5-C01；本轮代码和测试由 Codex 完成，待负责人审核。 |
+| 历史召回与界面指代 | Codex 修复历史数值以已提交操作为准、座位描述误判为发言人，以及句中最近条目被误解为选中条目。 | 复用已持久记录的事务结果、稳定 ID 与可见项顺序，无新增状态源或契约。 | 待负责人审核。 |
+| 上下文、账本和目录验证 | Codex 静态审查并执行离线回归，核对目录过滤前后消息、模型尝试、原始 usage 与缺值语义。 | 保留 3 条近期与最多 3 条召回的边界，实际 Token 由真实评测报告；不为未知阈值改动策略。 | 离线 CI 属于机器验证，待负责人复核。 |
+| 真实评测、前端验收与材料 | 分别由 DSH、ZCode 并行负责，S5 核心分支未产生其真实结果或验收结论。 | 各方按真实证据独立交付，负责人保留最终提交选择。 | 待各方交接及负责人核验。 |
+
+S5 核心复现、验证和待决事项见 [S5 核心交接](handover/s5-core.md)。

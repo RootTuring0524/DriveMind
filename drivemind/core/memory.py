@@ -9,7 +9,7 @@ from drivemind.contracts import Operation, Outcome, TurnRequest
 RECENT_LIMIT = 3
 RECALL_LIMIT = 3
 MEMORY_LIMIT = 128
-SPEAKER = re.compile(r"副驾(?:驶)?|乘客|主驾(?:驶)?|司机")
+SPEAKER = re.compile(r"(?:副驾|主驾)(?!(?:驶)?\s*(?:的\s*)?(?:空调|温度|座椅))(?:驶)?|乘客|司机")
 TOPICS = {
     "temperature": ("温度", "几度", "空调", "冷", "暖", "调高", "调低"),
     "volume": ("音量", "声音"),

@@ -17,6 +17,7 @@ DELTA = re.compile(rf"(?:(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度)
 SET_VOLUME = re.compile(rf"(?:将|把)?音量(?:调到|调至|调成|设为|设置为|定在)\s*(?P<n>{NUM})\s*(?:%|％)?")
 WEATHER = re.compile(r"(?:先)?(?:查(?:看|询|一下)?|看看)?\s*(?P<city>[\u4e00-\u9fff]{2,12}?)(?:市)?(?:的)?(?:当前)?天气(?:怎么样|如何)?")
 CONDITION = re.compile(r"(?:如果|若|要是)(?P<neg>不)?(?P<kind>下雨|下雪|晴天|多云)(?:的话)?(?:就|则)?(?P<action>.+)")
+CONDITIONAL_LEAD = re.compile(r"^(?:如果|要是|假如|假设|倘若|只要|除非|一旦|若(?=.*(?:下雨|下雪|晴天|多云)$))")
 WEATHER_QUESTION = re.compile(r"(?P<city>[\u4e00-\u9fff]{2,12}?)(?:市)?(?:现在|今天|当前)?(?:会|在)?(?:不会|有没|有没有)?(?:下雨|下雪|多云|是晴天)(?:吗|么|不)?")
 RECOVERY = re.compile(r"(?:帮我)?(?:(?P<redo>重做|恢复(?:刚才|上次)?撤销的)|(?:撤销|取消刚才的|恢复到?之前的|恢复到?上一次的))(?:刚才(?:的)?|上次(?:的)?|上一步(?:的)?)?(?P<field>温度|空调温度|音量|空调模式|通风|音乐|播放)?(?:调整|变更|操作|设置)?")
 RECOVERY_FIELDS = {"温度": "temperature_c", "空调温度": "temperature_c", "音量": "volume",
@@ -24,11 +25,19 @@ RECOVERY_FIELDS = {"温度": "temperature_c", "空调温度": "temperature_c", "
 WEATHER_FOLLOWUP = re.compile(r"(?:再查(?:一下)?|看看|查询)?(?:那里|那边|上次那个城市|刚才那个城市)(?:的)?天气(?:如何|怎么样)?")
 RECALL_ACTION = re.compile(r"(?:调到|设置|改成|重新|再次|再查|播放|暂停|开启|关闭|重做|撤销)")
 WEATHER_WORDS = {"下雨": "rain", "下雪": "snow", "晴天": "clear", "多云": "cloudy"}
+REQUEST_PREFIX = re.compile(r"^(?:(?:请|帮我|给我|麻烦你|能不能帮我|可以帮我)\s*)+")
+VEHICLE_WRITES = {"temperature_set", "volume_set", "climate_mode", "vehicle_recovery"}
+CONFIRM_WRITE = "你是想执行这项车控操作吗？请明确告诉我。"
 
 
 def clean(text: str) -> str:
     text = text.strip().rstrip("。！!？?").strip()
-    return re.sub(r"^(?:(?:请|帮我|给我|麻烦你|能不能帮我|可以帮我)\s*)+", "", text).strip()
+    return REQUEST_PREFIX.sub("", text).strip()
+
+
+def needs_write_confirmation(query: str, tool: str) -> bool:
+    return (tool in VEHICLE_WRITES and query.rstrip("。！! \t\r\n").endswith(("？", "?"))
+            and not REQUEST_PREFIX.match(query.lstrip()))
 
 
 def blocked(text: str) -> bool:
@@ -91,6 +100,8 @@ def fast_plan(query: str) -> Plan | None:
     except ValueError:
         return None
     tool, arguments = proposal
+    if needs_write_confirmation(query, tool):
+        return Plan(message=CONFIRM_WRITE)
     return Plan(steps=(Step(id="s1", tool=tool, arguments=arguments),))
 
 
@@ -130,6 +141,9 @@ def local_plan(query: str) -> Plan:
                 return Plan()
             condition = last_condition.model_copy(update={"negate": not last_condition.negate})
             text = clean(text.removeprefix("否则"))
+        elif CONDITIONAL_LEAD.match(text):
+            # An unsupported antecedent is not a city or an unconditional action.
+            return Plan(message="请明确天气条件以及满足条件时要执行的操作。")
         elif last_condition is not None:
             if not text.startswith("无论如何"):
                 return Plan()
@@ -146,6 +160,8 @@ def local_plan(query: str) -> Plan:
         if proposal is None:
             return Plan()
         tool, arguments = proposal
+        if needs_write_confirmation(raw, tool):
+            return Plan(message=CONFIRM_WRITE)
         step_id = f"s{len(steps) + 1}"
         if tool == "weather_lookup":
             latest_weather = step_id
@@ -174,14 +190,13 @@ def local_dialogue(query: str, speaker: str, history: list[dict]) -> Plan | None
     if RECALL.search(text) and not RECOVERY.fullmatch(text) and (
         not RECALL_ACTION.search(text) or re.search(r"吗$|么$|是谁|多少|几度|什么", text)
     ):
+        field = "temperature_c" if "temperature" in topics else "volume" if "volume" in topics else None
+        asks_value = field is not None and re.search(r"多少|几度", text)
         for turn in candidates:
             if RECALL.search(turn["query"]) and not turn["verified_results"]:
                 continue
-            if topics and not topics & topic_set(turn["query"]):
-                continue
             speaker_label = "主驾" if turn["speaker"] == "driver" else "副驾"
-            field = "temperature_c" if "temperature" in topics else "volume" if "volume" in topics else None
-            if field and re.search(r"多少|几度|多少度", text):
+            if asks_value:
                 for result in reversed(turn["verified_results"]):
                     if change := result.get("changes", {}).get(field):
                         before = bool(re.search(r"调整前|变更前|升温前|降温前|调[整高低]?之前", text))
@@ -191,7 +206,8 @@ def local_dialogue(query: str, speaker: str, history: list[dict]) -> Plan | None
                         phase = "操作前" if before else "那次操作后"
                         return Plan(message=f"{speaker_label}{phase}，{label}是{value}{unit}。")
                 continue
-            return Plan(message=f"{speaker_label}之前说过：“{turn['query']}”")
+            if not topics or topics & topic_set(turn["query"]):
+                return Plan(message=f"{speaker_label}之前说过：“{turn['query']}”")
         return Plan(message="我没找到相关的历史记录，可以再告诉我一次吗？")
     if re.fullmatch(r"你好|嗨|早上好|晚上好|谢谢(?:你)?|多谢", text):
         return Plan(message="你好，有什么可以帮你？" if "谢" not in text else "不客气。")
