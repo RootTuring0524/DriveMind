@@ -40,7 +40,7 @@
       <div class="kicker">2026-12-06 · 最终交付技术报告</div>
       <h1>DriveMind V3.0</h1>
       <div class="subtitle">智能座舱助手 · 技术报告</div>
-      <div class="tagline">双模式座舱、快慢双路径、可核验证据的座舱智能体</div>
+      <div class="tagline">单实例 live/all10 座舱、快慢双路径、可核验证据的智能体</div>
       <table class=""><colgroup><col style="width:24mm"><col style="width:152mm"></colgroup><thead><tr><th>项目</th><th>信息</th></tr></thead><tbody><tr><td>版本角色</td><td>S5 真实量化产品：9521a69d13a84f2edefe00e50ed43b4b27d6b7b7；HD 视频录制候选：5fa224b142e6539c0f91e9ec6cea9a34f199e850；最终集成交付：5ba0d6e48572ac3b92755ea581af09f814a56647</td></tr><tr><td>交付证据 / 量化证据</td><td>02e644f2591c3bb2d199efe055fa2877a3fd3c6e（S5 量化冻结证据）</td></tr><tr><td>最终 CI / S5 归档 CI</td><td>47628753655（590 pytest + 27 E2E）；47606570291（S5 归档，历史 583/22）</td></tr><tr><td>评测口径</td><td>contest + 真实 DeepSeek Flash（thinking disabled）+ 自造 Mock 业务；内部自测</td></tr><tr><td>队名 / 联系人</td><td>________________（负责人确认后填写） / ________________</td></tr></tbody></table>
       <h2>摘要</h2>
       <p>DriveMind V3.0 面向智能座舱：座舱主界面提供 Mock 模式与真实模式入口，两个模式运行在隔离的本地回环实例中；
@@ -49,7 +49,7 @@
       由 DeepSeek 输出结构化 JSON 计划，统一执行器校验工具、参数、顺序和依赖。所有真实模型请求、工具顺序、usage 和失败
       均进入各自实例的 JSONL 账本。</p>
       <p>本报告保留 S5 真实量化评测结果：量化产品为 <code>9521a69</code>、证据 <code>02e644</code>。之后的 HD 视频录制候选
-      <code>5fa224b</code> 与最终集成交付 <code>5ba0d6e</code> 只做双模式、界面、测试与交付整合；
+      <code>5fa224b</code> 与最终集成交付 <code>5ba0d6e</code> 只做界面、测试与交付整合(双模式入口在最终交付前按负责人决策移除,改为单实例统一运行)；
       <b>没有重新运行付费量化评测，也没有把 S5 成绩冒充为新版本重测结果</b>。S5 优化前后对比为：M6/A1 38/40→40/40，
       记忆探针 90%→100%；A2 工具选择 94%→100%，整任务 92%→98%；A3 快路径 12/12 零真实 LLM、内部平均 0.301ms、衔接 10/10。
       官方 T0/T/T2 与正式题库未知，所有内部指标均不等于官方评分。</p>
@@ -61,10 +61,10 @@
     </div>
     <div class="footer">内部报告 · 不是赛事官方评分 · 第 1 页 / 共 10 页</div></div><div class="page"><div class="header"><span>DriveMind V3.0 智能座舱助手 · 技术报告</span><span>内部自测数据，非官方评分</span></div>
     <h2>1. 最终交付架构与 Agent 运行流程</h2>
-    <figure><img src="charts/fig1_architecture.png" alt="图 1  DriveMind V3 最终交付架构示意（双实例隔离；架构图，不是运行截图）"/><div class="caption">图 1  DriveMind V3 最终交付架构示意（双实例隔离；架构图，不是运行截图）</div><div class="source">来源：ARCHITECTURE.md、dual_mode/health 实现、双模式交接；最终交付源码 5ba0d6e；S5 量化产品 9521a69。</div></figure>
-    <ul><li><b>双实例 + 单实例执行入口：</b>启动器分别拉起 live:8773 与 contest:8774；每个实例内部仍是同一 Runtime.turn、同一会话锁与唯一权威车辆状态。两个实例的会话/历史、车辆状态、结果引用和 JSONL 账本彼此独立，不共享可变状态。</li><li><b>快慢双路径：</b>本地语法判据处理高频车控、相对调整、撤销/恢复等确定性动作，零模型调用；自然语言、隐式需求、跨域条件与多步任务进入真实模型规划。</li><li><b>执行器校验：</b>模型只输出计划提案，执行器校验工具、参数、步骤顺序、requires 依赖和天气条件；工具先暂存车辆变更，成功后才提交新版本。</li><li><b>统一工具目录：</b>base3 开放 9 个基础工具，all10 按需提供 10 域 26 工具；动态目录只把当前任务需要的 schema 送入模型，降低无用 token。</li><li><b>可核验账本：</b>每轮写 JSONL：完整脱敏 messages、模型尝试、真实/缺失 usage、工具顺序、时延与失败；双实例分别写 dual-<启动ID>/{live,contest}.jsonl，未知 usage 不记为 0。</li></ul>
+    <figure><img src="charts/fig1_architecture.png" alt="图 1  DriveMind V3 架构示意（单实例 live/all10 统一运行；架构图，不是运行截图）"/><div class="caption">图 1  DriveMind V3 架构示意（单实例 live/all10 统一运行；架构图，不是运行截图）</div><div class="source">来源：ARCHITECTURE.md、start-v3 单实例实现、最终集成交接；最终交付源码 5ba0d6e；S5 量化产品 9521a69。</div></figure>
+    <ul><li><b>统一单实例执行入口：</b>启动器默认拉起 live:8773 单实例（真实 DeepSeek + 真实高德/百炼；车辆、音乐、票务为模拟）。实例内部仍是同一 Runtime.turn、同一会话锁与唯一权威车辆状态。dev（无密钥离线）与 contest（评测：真实模型+Mock 业务）通过显式参数运行，不作为评委默认。</li><li><b>快慢双路径：</b>本地语法判据处理高频车控、相对调整、撤销/恢复等确定性动作，零模型调用；自然语言、隐式需求、跨域条件与多步任务进入真实模型规划。</li><li><b>执行器校验：</b>模型只输出计划提案，执行器校验工具、参数、步骤顺序、requires 依赖和天气条件；工具先暂存车辆变更，成功后才提交新版本。</li><li><b>统一工具目录：</b>base3 开放 9 个基础工具，all10 按需提供 10 域 26 工具；动态目录只把当前任务需要的 schema 送入模型，降低无用 token。</li><li><b>可核验账本：</b>每轮写 JSONL：完整脱敏 messages、模型尝试、真实/缺失 usage、工具顺序、时延与失败；未知 usage 不记为 0。</li></ul>
     <h3>三 Harness 分工与证据边界</h3>
-    <table class=""><colgroup><col style="width:18mm"><col style="width:86mm"><col style="width:77mm"></colgroup><thead><tr><th>责任方</th><th>核心职责</th><th>实际交付证据</th></tr></thead><tbody><tr><td>Codex</td><td>core / contracts / 双模式启动与健康探测、语言判据、会话与执行、DeepSeek 规划、公共契约</td><td>590 项 pytest；契约/构建；最终集成 CI 47628753655（含双模式隔离）</td></tr><tr><td>DSH</td><td>业务服务（基础与扩展域）、高德/百炼适配、自造 Mock 数据、评测数据集/预算守卫/报告</td><td>冻结数据集与原始证据、S5 真实复测 100 次调用、A2/A2f/A3/A4 与 semantic 报告</td></tr><tr><td>ZCode</td><td>Vue 座舱、Mock/真实模式入口、卡片、地图、录音/播报、E2E、Windows 实机、HD 录制与材料</td><td>27 项 Chromium E2E、双模式 UI、HD 视频候选 5fa224b 实机截图、S4 Windows 实机</td></tr></tbody></table>
+    <table class=""><colgroup><col style="width:18mm"><col style="width:86mm"><col style="width:77mm"></colgroup><thead><tr><th>责任方</th><th>核心职责</th><th>实际交付证据</th></tr></thead><tbody><tr><td>Codex</td><td>core / contracts / 启动与健康探测、语言判据、会话与执行、DeepSeek 规划、公共契约</td><td>590 项 pytest；契约/构建；最终集成 CI 47628753655（含双模式隔离）</td></tr><tr><td>DSH</td><td>业务服务（基础与扩展域）、高德/百炼适配、自造 Mock 数据、评测数据集/预算守卫/报告</td><td>冻结数据集与原始证据、S5 真实复测 100 次调用、A2/A2f/A3/A4 与 semantic 报告</td></tr><tr><td>ZCode</td><td>Vue 座舱、Mock/真实模式入口、卡片、地图、录音/播报、E2E、Windows 实机、HD 录制与材料</td><td>27 项 Chromium E2E、HD 视频候选 5fa224b 实机截图、S4 Windows 实机</td></tr></tbody></table>
     <div class="note">三 Harness 在最终交付源码 5ba0d6e 上协作；S5 量化产品冻结为 9521a69，HD 候选为 5fa224b。
     内部评测使用冻结数据集，不等同于组委会正式题库或官方评分；旧量化成绩未在新版本重跑。</div>
     <div class="footer">内部报告 · 不是赛事官方评分 · 第 2 页 / 共 10 页</div></div><div class="page"><div class="header"><span>DriveMind V3.0 智能座舱助手 · 技术报告</span><span>内部自测数据，非官方评分</span></div>
@@ -114,21 +114,21 @@
     <h3>A2 重点用例变化（同一冻结数据集，S5 复测）</h3>
     <table class=""><colgroup><col style="width:48mm"><col style="width:62mm"><col style="width:74mm"></colgroup><thead><tr><th>case</th><th>基线</th><th>S5 复测</th></tr></thead><tbody><tr><td>a2-11 导航去外滩</td><td>额外 navigation_poi</td><td>仅 navigation_route，通过</td></tr><tr><td>a2-21/22 电影</td><td>选 cinema_movies</td><td>选 cinema_showtimes，通过</td></tr><tr><td>a2f-04 排片故障</td><td>故障未注入</td><td>实际注入并如实告知，通过</td></tr><tr><td>a2-13 人民广场加油站</td><td>无结构化结果</td><td>工具选择正确但 Mock 仍无结构化结果，保留失败</td></tr></tbody></table>
     <div class="footer">内部报告 · 不是赛事官方评分 · 第 6 页 / 共 10 页</div></div><div class="page"><div class="header"><span>DriveMind V3.0 智能座舱助手 · 技术报告</span><span>内部自测数据，非官方评分</span></div>
-    <h2>6. 双模式座舱、可见条目指代与语音交互</h2>
+    <h2>6. 座舱交互、可见条目指代与语音</h2>
     <div class="shots">
-      <div class="shot"><img src="screenshots/s6-hd-live-route.png" alt="ZCode HD live route and dual-mode cockpit"/>
+      <div class="shot"><img src="screenshots/s6-hd-live-route.png" alt="ZCode HD live route cockpit (dual-mode candidate build, 5fa224b)"/>
         <div class="caption">图 4  ZCode 高清录制候选 5fa224b 实机 · 真实模式 live：顶部 Mock/真实模式入口、真实高德路线绘入地图</div></div>
       <div class="shot"><img src="screenshots/s6-hd-live-poi.png" alt="ZCode HD live dining fuel charging POI"/>
         <div class="caption">图 5  同一实机 · 真实模式 live：真实高德加油站/餐厅/充电站 POI；车辆、音乐、票务仍为模拟</div></div>
     </div>
     <p>两张截图来自 ZCode 高清视频录制候选 <b>5fa224b</b> 的 1920×1080 实机（live 实例），不是 S5 量化产品
-    <b>9521a69</b> 的截图，也不是最终交付 <b>5ba0d6e</b> 的重新量化评测。最终交付版本合并同一双模式 UI/启动代码并通过回归，
+    <b>9521a69</b> 的截图，也不是最终交付 <b>5ba0d6e</b> 的重新量化评测。最终交付版本合并同一双模式 UI/启动代码并通过回归（最终发布前按负责人决策改为单实例统一运行），
     未重新运行付费真实服务联调。图中真实部分为真实 DeepSeek 规划、真实高德地图/路线/POI（界面标注“高德地图·真实渲染”）与
     真实百炼云端语音；<b>车辆状态、音乐、票务/座位为模拟</b>，不冒充真实服务。</p>
     <h3>主界面 Mock / 真实模式切换</h3>
     <ul><li><b>入口与校验：</b>座舱顶部提供 Mock 模式/真实模式按钮；启动器默认在 127.0.0.1:8773 启动 live、在 8774 启动 contest，页面对目标实例的 /api/v3/health 核对实际 mode、同一次启动 ID 与互为对端的端口后才允许切换，只允许本机 IPv4 回环对端。</li><li><b>切换行为：</b>切换是顶层导航到另一个独立进程，不是前端假切换；切换前进行中的指令/识别先完成，切换成功结束录音、停止播报、不重发旧指令；对端不可用时保留当前页面并提示。</li><li><b>Mock 模式 · contest：</b>真实 DeepSeek + 自造 Mock 业务，禁用真实业务地图、定位和云语音；可用文字或浏览器播报，供比赛场景。</li><li><b>真实模式 · live：</b>真实 DeepSeek、高德天气/导航/餐饮补能查询和百炼 ASR/TTS；车辆、音乐、票务继续标为模拟；缺配置/降级时明确提示；两种模式都可能产生 DeepSeek 费用。</li></ul>
-    <h3>双实例隔离架构</h3>
-    <ul><li><b>独立运行时：</b>live 与 contest 是两个独立进程，各自持有 Runtime、会话/历史、车辆状态、结果引用、语音与地图能力；不共享可变状态，不跨实例复用 UI 引用/地图/语音闭包。</li><li><b>独立账本：</b>每个实例分别写 .drivemind/dual-&lt;启动ID&gt;/live.jsonl 与 contest.jsonl；模型/工具/车辆/失败证据互不混写；切换后目标模式开始新会话。</li><li><b>启动与清理：</b>启动器共享一次依赖安装和前端构建，校验两端 health 后打开 Mock 页面；端口冲突安全停止，Ctrl+C 只清理本轮启动的进程；单实例 dev 入口仍保留无密钥降级。</li></ul>
+    <h3>部署形态与历史候选说明</h3>
+    <ul><li><b>当前交付形态（单实例统一运行）：</b>启动器拉起 live:8773 单实例，持有 Runtime、会话/历史、车辆状态、结果引用、语音与地图能力；JSONL 账本统一写 .drivemind/ledger.jsonl。dev（无密钥离线）与 contest（评测）以显式参数运行同一应用。</li><li><b>历史候选（双实例）：</b>双实例隔离架构存在于候选 5fa224b/5ba0d6e（live:8773 + contest:8774 双进程、独立账本），按负责人最终决策在交付版改为单实例统一运行；该隔离设计的会话/账本独立性已由当时测试验证。</li><li><b>启动与清理：</b>启动器共享一次依赖安装和前端构建，校验 health 后打开浏览器；端口冲突安全停止，Ctrl+C 清理本轮启动的进程。</li></ul>
     <h3>可见条目指代与播报</h3>
     <ul><li><b>可见条目指代：</b>前端上报实际显示顺序的 visible_ids 与 selected_id；运行时校验会话、视图修订、可见性与选择后再按序号/选中/属性解析；过期/跨模式引用被拒绝，不臆测执行。</li><li><b>属性与同页体验：</b>属性支持 price_cny、distance_m、rating；并列/缺失时澄清；卡片由工具返回值结构化渲染，来源标签区分实时/模拟。</li><li><b>M5 播报：</b>展示文本与播报文本分离；contest 浏览器 TTS 可听可停；live 云 CosyVoice 为 S4 历史实测证据；ZCode 播报扫描未发现 Markdown/JSON/代码符号（报告子集，范围未核实）。</li></ul>
     <div class="note">A5 证据边界：ZCode 旧版本真实浏览器 10/10（含按前置条件重跑）为摘要，不是最终完整端到端；同视图重排/旧 revision
@@ -150,24 +150,24 @@
     <div class="footer">内部报告 · 不是赛事官方评分 · 第 8 页 / 共 10 页</div></div><div class="page"><div class="header"><span>DriveMind V3.0 智能座舱助手 · 技术报告</span><span>内部自测数据，非官方评分</span></div>
     <h2>8. 技术创新、开源融合、AI 开发与真实人工贡献</h2>
     <h3>技术创新</h3>
-    <ul><li><b>工程一致性：</b>快慢双路径与同一权威状态：高频车控零模型确定性执行，复杂语言交给真实模型提案，执行器统一校验和提交。</li><li><b>按需上下文：</b>按需工具目录 + 单次扩展重规划：既减少 schema token，又保留未知动作的全目录兜底；M6 第 29 轮由 26 工具/4521 tokens 降至 2 工具/1289 tokens。</li><li><b>界面语义：</b>可见条目指代：前端按实际 DOM 顺序上报 visible_ids/selected_id，服务端校验后本地解析，不让模型猜界面。</li><li><b>双模式交付：</b>主界面 Mock/真实模式入口由受控启动器拉起两个隔离回环实例；切换前校验 health/启动 ID/对端端口，切换后独立会话与账本，真实/模拟服务显式标注。</li><li><b>可审计评测：</b>完整脱敏 messages、真实/缺失 usage、工具顺序、失败与时延进入独立账本；预算守卫在请求前预留、usage 返回后结算。</li></ul>
+    <ul><li><b>工程一致性：</b>快慢双路径与同一权威状态：高频车控零模型确定性执行，复杂语言交给真实模型提案，执行器统一校验和提交。</li><li><b>按需上下文：</b>按需工具目录 + 单次扩展重规划：既减少 schema token，又保留未知动作的全目录兜底；M6 第 29 轮由 26 工具/4521 tokens 降至 2 工具/1289 tokens。</li><li><b>界面语义：</b>可见条目指代：前端按实际 DOM 顺序上报 visible_ids/selected_id，服务端校验后本地解析，不让模型猜界面。</li><li><b>统一交付：</b>评委与演示均使用单实例 live:8773（真实模型+真实高德/百炼；车辆/音乐/票务为模拟并显式标注）；dev/contest 为显式参数模式。历史候选中的双模式入口在最终交付前按负责人决策移除。</li><li><b>可审计评测：</b>完整脱敏 messages、真实/缺失 usage、工具顺序、失败与时延进入独立账本；预算守卫在请求前预留、usage 返回后结算。</li></ul>
     <h3>开源融合与来源声明</h3>
     <p>本项目不声称全部代码原创。中文语言判据精选移植自 SuperDeMan/cockpit-agent（Apache-2.0，Copyright 2026 SuperdeMan），
     仅移植 clause_split、polarity、question_shape、reported_speech、deferred_condition、cntime 六个 Python 文件，保留版权与出处头，
     许可证见 third_party/cockpit-agent/LICENSE；完整上游执行器会引入 protobuf 和独立服务，未采用。状态/会话/执行语义参考并复用了
     旧 DriveMind Step 2 的 state_store、scheduling、context 与前端 Vue 结果卡结构，按 V3 契约重写；其余 Runtime、工具注册、业务适配、
     评测与前端为三 Harness 实现。</p>
-    <table class=""><colgroup><col style="width:28mm"><col style="width:156mm"></colgroup><thead><tr><th>角色</th><th>实际贡献（有证据的部分）</th></tr></thead><tbody><tr><td>AI 辅助开发</td><td>Codex / DSH / ZCode 三个 AI Harness 分别实现核心与双模式启动、业务与评测、前端与验收；AI 完成代码、测试、CI、证据整理和报告草稿。</td></tr><tr><td>负责人决策</td><td>批准 S3–S5 各阶段、S5-C01、D-009–D-015、最终集成顺序与复测授权；决定预算切片和暂停付费并发；验收 S4 Windows 实机。</td></tr><tr><td>真实人工操作</td><td>S4 Windows：负责人亲自配置 .env、本人浏览器录音触发 Paraformer、亲耳试听 CosyVoice 播报并确认停止；S5 浏览器：负责人试听播报、确认暂停并发付费。</td></tr><tr><td>审核边界</td><td>代码与证据有人工决策和实机操作记录，但未声称逐文件人工审核；AI 自测/CI 属于工程验证，不冒充人工评审。</td></tr></tbody></table>
+    <table class=""><colgroup><col style="width:28mm"><col style="width:156mm"></colgroup><thead><tr><th>角色</th><th>实际贡献（有证据的部分）</th></tr></thead><tbody><tr><td>AI 辅助开发</td><td>Codex / DSH / ZCode 三个 AI Harness 分别实现核心与启动脚本、业务与评测、前端与验收；AI 完成代码、测试、CI、证据整理和报告草稿。</td></tr><tr><td>负责人决策</td><td>批准 S3–S5 各阶段、S5-C01、D-009–D-015、最终集成顺序与复测授权；决定预算切片和暂停付费并发；验收 S4 Windows 实机。</td></tr><tr><td>真实人工操作</td><td>S4 Windows：负责人亲自配置 .env、本人浏览器录音触发 Paraformer、亲耳试听 CosyVoice 播报并确认停止；S5 浏览器：负责人试听播报、确认暂停并发付费。</td></tr><tr><td>审核边界</td><td>代码与证据有人工决策和实机操作记录，但未声称逐文件人工审核；AI 自测/CI 属于工程验证，不冒充人工评审。</td></tr></tbody></table>
     <div class="note">除上述 Apache-2.0 移植外，未引入新的第三方源码；赛事 Mock 数据为项目自造，未抓取或冒充官方数据。
     AI 开发工具链和模型调用费用按内部预算记录，真实账单以供应商控制台为准。</div>
     <div class="footer">内部报告 · 不是赛事官方评分 · 第 9 页 / 共 10 页</div></div><div class="page"><div class="header"><span>DriveMind V3.0 智能座舱助手 · 技术报告</span><span>内部自测数据，非官方评分</span></div>
     <h2>9. 部署方式、已知限制与总结</h2>
     <h3>部署与运行</h3>
-    <ul><li><b>双模式启动（推荐）：</b>Windows PowerShell 执行 <code>.\scripts\start-v3-dual.ps1</code>；Linux 执行 <code>sh scripts/start-v3-dual.sh</code>。默认 live:8773 / contest:8774；启动器校验两端 health 后打开 Mock 页面，Ctrl+C 清理本轮两个进程。</li><li><b>单实例/离线：</b>Windows <code>scripts\start-v3.ps1</code>、Linux <code>sh scripts/start-v3.sh</code>，可设 dev/all10 做无密钥演示；双实例是比赛/演示入口，服务只监听本机回环。</li><li><b>模式与安全：</b>Mock(contest)=真实 DeepSeek+自造 Mock 业务，禁用真实地图/云语音；真实(live)=真实高德/百炼，车辆/音乐/票务仍模拟；.env.example 只列变量名，TLS 全程校验，两个实例账本分开。</li><li><b>评测入口：</b>python -m evaluation_adapter --suite list / 逐套件执行；付费需显式 --allow-paid-calls + 预算账本，禁止无保护 --suite all。</li></ul>
+    <ul><li><b>单实例启动（推荐）：</b>Windows PowerShell 执行 <code>.scriptsstart-v3.ps1</code>；Linux 执行 <code>sh scripts/start-v3.sh</code>。默认 live:8773 单实例（真实模型+真实高德/百炼），健康检查确认实际模式后打开浏览器，Ctrl+C 清理本轮进程。</li><li><b>单实例/离线：</b>Windows <code>scripts\start-v3.ps1</code>、Linux <code>sh scripts/start-v3.sh</code>，可设 dev/all10 做无密钥演示；dev/contest 以显式参数运行同一应用，服务只监听本机回环。</li><li><b>模式与安全：</b>Mock(contest)=真实 DeepSeek+自造 Mock 业务，禁用真实地图/云语音；真实(live)=真实高德/百炼，车辆/音乐/票务仍模拟；.env.example 只列变量名，TLS 全程校验，账本按模式分文件。</li><li><b>评测入口：</b>python -m evaluation_adapter --suite list / 逐套件执行；付费需显式 --allow-paid-calls + 预算账本，禁止无保护 --suite all。</li></ul>
     <h3>已知限制（未隐藏，均保留原始失败）</h3>
     <ul><li><b>业务限制：</b>a2-13：显式城市 + 地标 near 的 Mock 组合仍无结构化加油站；工具选择正确，属已接受的 Mock 数据限制，不是模型/契约阻塞。</li><li><b>语义口径：</b>sem-04：旧冻结期望要求执行音量，产品按 D-014 新安全策略正确澄清（保留失败并单列策略差异）；sem-06：实际工具顺序正确但冻结期望编码差异导致形状失败（未修改预期）。</li><li><b>界面证据：</b>A5 scripted 10/10 仅组件证据；ZCode 旧版本浏览器 10/10 为摘要、不是最终完整端到端；同视图重排/旧 revision 仅组件级。</li><li><b>版本与指标边界：</b>S5 量化只在 9521a69 执行，5fa224b/5ba0d6e 未重新付费评测；A3 内部耗时不是浏览器响应；官方 T0/T/T2、题库、统计窗口未知；内部自测不是官方评分；真实高德/云语音只在 live 实机证据中出现。</li><li><b>交付边界：</b>最终源码/包为 5ba0d6e；Windows 干净解压、MP4/ZIP 正式命名与赛事提交由负责人最终验收；本报告不代替官方提交。</li></ul>
     <h3>总结</h3>
-    <p>DriveMind V3.0 以“双模式座舱 + 确定性快路径 + 真实模型规划 + 统一执行器 + 可核验证据”完成最终交付：主界面可切换
+    <p>DriveMind V3.0 以“单实例 live 座舱 + 确定性快路径 + 真实模型规划 + 统一执行器 + 可核验证据”完成最终交付：默认 live/all10（dev/contest 显式参数运行，双模式为历史候选架构）
     Mock(contest) 与真实(live) 两个隔离实例，每个实例独立会话、车辆状态与账本；真实高德/百炼与模拟车辆/音乐/票务明确分列。
     S5 真实量化结果（产品 9521a69）保留不变，HD 候选 5fa224b 与最终交付 5ba0d6e 未重新付费评测；最终集成 CI 47628753655
     以 590 pytest / 27 E2E 通过。已知的 a2-13、sem-04/06 与 A5 证据边界均如实保留；官方阈值仍未知，最终评判以组委会规则为准。</p>
@@ -176,5 +176,5 @@
     S5 量化产品 9521a69、证据 02e644；HD 候选 5fa224b；最终交付 5ba0d6e；最终 CI 47628753655；S5 归档 CI 47606570291。
     队名/联系人待负责人确认后填写。</div>
     <h3>关键证据索引</h3>
-    <table class=""><colgroup><col style="width:35mm"><col style="width:149mm"></colgroup><thead><tr><th>类别</th><th>位置/标识</th></tr></thead><tbody><tr><td>版本角色</td><td>S5 量化产品 9521a69 / HD 视频录制候选 5fa224b / 最终集成交付 5ba0d6e</td></tr><tr><td>最终 CI / S5 归档 CI</td><td>47628753655（590 pytest、27 E2E）；47606570291（S5 归档，历史 583/22）</td></tr><tr><td>S5 量化产品/证据</td><td>9521a69d13a84f2edefe00e50ed43b4b27d6b7b7 / 02e644f2591c3bb2d199efe055fa2877a3fd3c6e</td></tr><tr><td>baseline 原始证据</td><td>reports/evaluation/s5/baseline/；基线产品 ef8c904，证据提交 56f16e0</td></tr><tr><td>S5 复测证据</td><td>reports/evaluation/s5/retest-20261206/（raw cases/ledger + summary）</td></tr><tr><td>双模式/交付交接</td><td>handover/s6-dual-mode.md、handover/s6-delivery-audit.md、handover/s6-report.md</td></tr><tr><td>报告源/图表</td><td>release_materials/report/（HTML/CSS 源、构建脚本、charts、screenshots、data）</td></tr></tbody></table>
+    <table class=""><colgroup><col style="width:35mm"><col style="width:149mm"></colgroup><thead><tr><th>类别</th><th>位置/标识</th></tr></thead><tbody><tr><td>版本角色</td><td>S5 量化产品 9521a69 / HD 视频录制候选 5fa224b / 最终集成交付 5ba0d6e</td></tr><tr><td>最终 CI / S5 归档 CI</td><td>47628753655（590 pytest、27 E2E）；47606570291（S5 归档，历史 583/22）</td></tr><tr><td>S5 量化产品/证据</td><td>9521a69d13a84f2edefe00e50ed43b4b27d6b7b7 / 02e644f2591c3bb2d199efe055fa2877a3fd3c6e</td></tr><tr><td>baseline 原始证据</td><td>reports/evaluation/s5/baseline/；基线产品 ef8c904，证据提交 56f16e0</td></tr><tr><td>S5 复测证据</td><td>reports/evaluation/s5/retest-20261206/（raw cases/ledger + summary）</td></tr><tr><td>双模式/交付交接</td><td>handover/s6-dual-mode.md（历史候选架构）、handover/s6-delivery-audit.md、handover/s6-report.md；最终单实例交付说明见 README 与本报告第 6/10 页</td></tr><tr><td>报告源/图表</td><td>release_materials/report/（HTML/CSS 源、构建脚本、charts、screenshots、data）</td></tr></tbody></table>
     <div class="footer">内部报告 · 不是赛事官方评分 · 第 10 页 / 共 10 页</div></div></body></html>

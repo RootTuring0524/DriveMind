@@ -8,6 +8,7 @@
 param(
     [Parameter(Mandatory = $true)][string] $RepoDir,
     [Parameter(Mandatory = $true)][string] $Sha,
+    [Parameter(Mandatory = $true)][string] $AllowListFile,
     [Parameter(Mandatory = $true)][string] $RequiredList,
     [Parameter(Mandatory = $true)][string] $Out,
     [string] $Python = ".venv\Scripts\python.exe"
@@ -71,7 +72,10 @@ try {
     $pathFile = "$OutN.paths.tmp"
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
     [System.IO.File]::WriteAllLines($pathFile, $wanted, $utf8NoBom)
-    git archive --format=zip --prefix=$Prefix -o $tmpZip $Sha -- (Get-Content $pathFile)
+    # Archive with the ORIGINAL rules (directory pathspecs let git recurse; ~35 args
+    # fit the command line, while 785 expanded files would not). The expanded wanted
+    # set is kept for the exact post-archive verification.
+    git archive --format=zip --prefix=$Prefix -o $tmpZip $Sha -- $paths
     if ($LASTEXITCODE -ne 0) { Fail "git archive failed"; throw "archive step failed" }
     Remove-Item $pathFile -Force -ErrorAction SilentlyContinue
 
