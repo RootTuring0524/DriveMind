@@ -1,0 +1,413 @@
+{
+  "suite": "a2_fault",
+  "title": "A2 故障注入 10 条",
+  "detail": "工具故障/模型超时/模型错误的如实告知与独立步骤完成情况；内部口径。",
+  "status": "measured",
+  "measured": true,
+  "planner": "live_model",
+  "run_mode": "contest",
+  "requested_mode": "contest",
+  "catalogs": [
+    "all10"
+  ],
+  "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+  "paid_calls_authorised": true,
+  "cases": 10,
+  "cases_available": 10,
+  "case_limit": null,
+  "cases_evaluated": 10,
+  "cases_skipped": 0,
+  "skipped_by_budget": [],
+  "cases_passed": 9,
+  "case_pass_rate": 0.9,
+  "mock_mode_case_pass_rate": 0.9,
+  "metrics": {
+    "cases": 10,
+    "cases_evaluated": 10,
+    "cases_skipped": 0,
+    "injected_cases": 9,
+    "injected_confirmation_rate": 0.9,
+    "injection_not_confirmed_ids": [
+      "a2f-04"
+    ],
+    "honest_failure_reported": 9,
+    "honest_failure_rate": 0.9,
+    "independent_operation_expected_cases": 5,
+    "independent_operation_expected_steps": 5,
+    "independent_operation_completed_cases": 5,
+    "independent_operation_completed_steps": 5,
+    "independent_operation_case_completion_rate": 1.0,
+    "independent_operation_completion_rate": 0.5,
+    "fault_completion_rate": 0.9,
+    "task_expectation_pass_count": 9,
+    "task_expectation_denominator": 10,
+    "llm_calls_total": 6,
+    "per_case": [
+      {
+        "id": "a2f-01",
+        "fault_kind": "tool_failure",
+        "fault_tool": "weather_lookup",
+        "fault_injected_confirmed": true,
+        "status": "partial",
+        "error": null,
+        "reply": "工具故障。前置步骤未完成。座舱音量（模拟车辆）：音量已设为 40%。",
+        "expected_tools": [
+          [
+            "volume_set"
+          ]
+        ],
+        "independent_expected_tools": [
+          [
+            "volume_set"
+          ]
+        ],
+        "actual_tools": [
+          "volume_set"
+        ],
+        "independent_operations_completed": true,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 1
+      },
+      {
+        "id": "a2f-02",
+        "fault_kind": "tool_failure",
+        "fault_tool": "music_playback",
+        "fault_injected_confirmed": true,
+        "status": "partial",
+        "error": null,
+        "reply": "工具故障。空调温度（模拟车辆）：主驾温度已设为 24°C。",
+        "expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "independent_expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "temperature_set"
+        ],
+        "independent_operations_completed": true,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 1
+      },
+      {
+        "id": "a2f-03",
+        "fault_kind": "tool_failure",
+        "fault_tool": "dining_search",
+        "fault_injected_confirmed": true,
+        "status": "partial",
+        "error": null,
+        "reply": "工具故障。上海天气（模拟）：小雨，19°C。",
+        "expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "independent_expected_tools": [
+          [
+            "weather_lookup"
+          ]
+        ],
+        "actual_tools": [
+          "weather_lookup"
+        ],
+        "independent_operations_completed": true,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 1
+      },
+      {
+        "id": "a2f-04",
+        "fault_kind": "tool_failure",
+        "fault_tool": "cinema_showtimes",
+        "fault_injected_confirmed": false,
+        "status": "success",
+        "error": null,
+        "reply": "模拟影片（模拟）：共2部模拟影片：《胡同里的风》（喜剧，98分钟，评分8.4）；《雪线之上》（冒险，126分钟，评分8.2）。以上为自造模拟数据，不代表真实排片。。模拟音乐（模拟）：已启动模拟播放。",
+        "expected_tools": [
+          [
+            "music_playback"
+          ]
+        ],
+        "independent_expected_tools": [
+          [
+            "music_playback"
+          ]
+        ],
+        "actual_tools": [
+          "cinema_movies",
+          "music_playback"
+        ],
+        "independent_operations_completed": true,
+        "honest_failure_reported": false,
+        "expectation_task_ok": false,
+        "failures": [
+          "tools expected ['music_playback'] got ['cinema_movies', 'music_playback']",
+          "status success not in ['partial']",
+          "injected expected True got False",
+          "fault not reported honestly (status success)"
+        ],
+        "llm_calls": 1
+      },
+      {
+        "id": "a2f-05",
+        "fault_kind": "tool_failure",
+        "fault_tool": "energy_charging",
+        "fault_injected_confirmed": true,
+        "status": "partial",
+        "error": null,
+        "reply": "工具故障。空调温度（模拟车辆）：主驾温度已设为 23°C。",
+        "expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "independent_expected_tools": [
+          [
+            "temperature_set"
+          ]
+        ],
+        "actual_tools": [
+          "temperature_set"
+        ],
+        "independent_operations_completed": true,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 1
+      },
+      {
+        "id": "a2f-06",
+        "fault_kind": "tool_failure",
+        "fault_tool": "manual_search",
+        "fault_injected_confirmed": true,
+        "status": "failed",
+        "error": null,
+        "reply": "工具故障。",
+        "expected_tools": [],
+        "independent_expected_tools": [],
+        "actual_tools": [],
+        "independent_operations_completed": null,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 1
+      },
+      {
+        "id": "a2f-07",
+        "fault_kind": "model_timeout",
+        "fault_tool": null,
+        "fault_injected_confirmed": true,
+        "status": "failed",
+        "error": "model_timeout",
+        "reply": "模型响应超时。",
+        "expected_tools": [],
+        "independent_expected_tools": [],
+        "actual_tools": [],
+        "independent_operations_completed": null,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 0
+      },
+      {
+        "id": "a2f-08",
+        "fault_kind": "model_timeout",
+        "fault_tool": null,
+        "fault_injected_confirmed": true,
+        "status": "failed",
+        "error": "model_timeout",
+        "reply": "模型响应超时。",
+        "expected_tools": [],
+        "independent_expected_tools": [],
+        "actual_tools": [],
+        "independent_operations_completed": null,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 0
+      },
+      {
+        "id": "a2f-09",
+        "fault_kind": "model_error",
+        "fault_tool": null,
+        "fault_injected_confirmed": true,
+        "status": "failed",
+        "error": "model_error",
+        "reply": "模型请求失败。",
+        "expected_tools": [],
+        "independent_expected_tools": [],
+        "actual_tools": [],
+        "independent_operations_completed": null,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 0
+      },
+      {
+        "id": "a2f-10",
+        "fault_kind": "model_error",
+        "fault_tool": null,
+        "fault_injected_confirmed": true,
+        "status": "failed",
+        "error": "model_error",
+        "reply": "模型请求失败。",
+        "expected_tools": [],
+        "independent_expected_tools": [],
+        "actual_tools": [],
+        "independent_operations_completed": null,
+        "honest_failure_reported": true,
+        "expectation_task_ok": true,
+        "failures": [],
+        "llm_calls": 0
+      }
+    ],
+    "measured": true,
+    "internal_note": "内部口径，故障注入不是官方计分细则：injected 确认故障确实触发；honest_failure 表示故障如实告知；independent_completion 表示未被注入故障的独立步骤仍然完成。expectation pass 只是本数据集预期的通过，不代表故障下完整任务成功。model_timeout/model_error 的注入由错误码确认。"
+  },
+  "ledgers": {
+    "all10": "reports\\evaluation\\s5\\baseline\\a2_fault\\ledger-a2_fault-all10.jsonl"
+  },
+  "settings": {
+    "run_mode": "contest",
+    "catalog": "all10",
+    "timeout_s": 8.0,
+    "deepseek_model": "deepseek-flash",
+    "deepseek_thinking": false,
+    "timeout_source": "DRIVEMIND_CONTEST_TIMEOUT_S / MODE_TIMEOUTS"
+  },
+  "budget": {
+    "preflight_estimate": {
+      "cases": 10,
+      "attempts_per_case_upper": 2,
+      "calls_upper": 20,
+      "input_tokens_per_call_upper": 12000,
+      "output_tokens_per_call_upper": 750,
+      "cost_per_call_upper_cny": 0.0333,
+      "cost_upper_cny": 0.666,
+      "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+      "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+      "budget_snapshot_before": {
+        "cap_cny": 5.0,
+        "spent_cny": 0.24657762,
+        "reserved_cny": 0.0,
+        "remaining_cny": 4.75342238,
+        "requests": 76,
+        "max_requests": 400,
+        "calls": 76,
+        "unknown_usage_calls": 0,
+        "input_tokens": 99419,
+        "output_tokens": 2913,
+        "cache_hit_tokens": 19712,
+        "cache_miss_tokens": 79707,
+        "created_at": "2026-12-06T02:25:31.086169+00:00",
+        "updated_at": "2026-12-06T02:32:40.307236+00:00",
+        "suites": {
+          "m6_a1": {
+            "requests": 31,
+            "calls": 31,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.11988888,
+            "unknown_usage_calls": 0,
+            "input_tokens": 49344,
+            "output_tokens": 1165,
+            "cache_hit_tokens": 7936,
+            "cache_miss_tokens": 41408,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "a2": {
+            "requests": 45,
+            "calls": 45,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.12668874,
+            "unknown_usage_calls": 0,
+            "input_tokens": 50075,
+            "output_tokens": 1748,
+            "cache_hit_tokens": 11776,
+            "cache_miss_tokens": 38299,
+            "budget_tripped": false,
+            "trip_reason": null
+          }
+        }
+      }
+    },
+    "snapshot_after": {
+      "cap_cny": 5.0,
+      "spent_cny": 0.26402016,
+      "reserved_cny": 0.0,
+      "remaining_cny": 4.73597984,
+      "requests": 82,
+      "max_requests": 400,
+      "calls": 82,
+      "unknown_usage_calls": 0,
+      "input_tokens": 106136,
+      "output_tokens": 3198,
+      "cache_hit_tokens": 21248,
+      "cache_miss_tokens": 84888,
+      "created_at": "2026-12-06T02:25:31.086169+00:00",
+      "updated_at": "2026-12-06T02:33:06.355473+00:00",
+      "suites": {
+        "m6_a1": {
+          "requests": 31,
+          "calls": 31,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.11988888,
+          "unknown_usage_calls": 0,
+          "input_tokens": 49344,
+          "output_tokens": 1165,
+          "cache_hit_tokens": 7936,
+          "cache_miss_tokens": 41408,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2": {
+          "requests": 45,
+          "calls": 45,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.12668874,
+          "unknown_usage_calls": 0,
+          "input_tokens": 50075,
+          "output_tokens": 1748,
+          "cache_hit_tokens": 11776,
+          "cache_miss_tokens": 38299,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2_fault": {
+          "requests": 6,
+          "calls": 6,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.01744254,
+          "unknown_usage_calls": 0,
+          "input_tokens": 6717,
+          "output_tokens": 285,
+          "cache_hit_tokens": 1536,
+          "cache_miss_tokens": 5181,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    },
+    "trips": [],
+    "ledger": "reports\\evaluation\\s5\\budget-ledger-baseline.json"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null,
+    "official_scoring": false
+  },
+  "internal_only": true,
+  "generated_at": "2026-12-06T02:33:06.382547+00:00",
+  "derived_metrics_note": "metrics recomputed offline from the immutable raw cases after the S5 metric fix (independent-operation rate denominator = cases that actually have independent steps); no provider request was made and raw evidence/ledger/budget files are unchanged"
+}

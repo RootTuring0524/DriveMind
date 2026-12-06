@@ -1,0 +1,40 @@
+{"id": "m6-01", "phase": "warmup", "query": "把主驾的空调温度调到24度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 24}, "reply_contains": ["24"]}}
+{"id": "m6-02", "phase": "warmup", "query": "再高两度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 26}, "reply_contains": ["26"]}}
+{"id": "m6-03", "phase": "warmup", "query": "把音量调到40", "expect": {"tools": ["volume_set"], "status": ["success"], "vehicle": {"volume": 40}, "reply_contains": ["40"]}}
+{"id": "m6-04", "phase": "warmup", "speaker": "passenger", "query": "打开通风模式", "expect": {"tools": ["climate_mode"], "status": ["success"], "vehicle": {"climate": "fan"}}}
+{"id": "m6-05", "phase": "warmup", "query": "播放音乐", "expect": {"tools": ["music_playback"], "status": ["success"], "vehicle": {"playing": true}}}
+{"id": "m6-06", "phase": "test", "query": "查一下上海天气", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["19"], "usage_known": true}}
+{"id": "m6-07", "phase": "test", "query": "暂停音乐", "expect": {"tools": ["music_playback"], "status": ["success"], "vehicle": {"playing": false}}}
+{"id": "m6-08", "phase": "test", "query": "查北京天气，如果下雨就开启除湿，否则播放音乐", "expect": {"tools": ["weather_lookup", "music_playback"], "status": ["success"], "vehicle": {"climate": "fan", "playing": true}, "reply_contains": ["16"]}}
+{"id": "m6-09", "phase": "test", "query": "查上海天气，如果下雨就打开除湿模式", "expect": {"tools": ["weather_lookup", "climate_mode"], "status": ["success"], "vehicle": {"climate": "dry"}, "reply_contains": ["19"]}}
+{"id": "m6-10", "phase": "test", "query": "查一下杭州天气，然后把主驾温度调到25度", "expect": {"tools": ["weather_lookup", "temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 25}, "reply_contains": ["21"]}}
+{"id": "m6-11", "phase": "test", "speaker": "passenger", "query": "主驾温度调高一度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 26}}}
+{"id": "m6-12", "phase": "test", "query": "导航去外滩", "expect": {"tools": ["navigation_route"], "status": ["success"]}}
+{"id": "m6-13", "phase": "test", "query": "附近有什么好吃的餐厅", "expect": {"tools": ["dining_search"], "status": ["success"]}}
+{"id": "m6-14", "phase": "test", "query": "找一下附近有空位的充电站", "expect": {"tools": ["energy_charging"], "status": ["success"]}}
+{"id": "m6-15", "phase": "test", "query": "查一下最近有什么电影", "expect": {"tools": ["cinema_movies"], "status": ["success"]}}
+{"id": "m6-16", "phase": "test", "input_source": "transcript", "query": "查一下附近的停车场有没有空位", "expect": {"tools": ["parking_search"], "status": ["success"]}}
+{"id": "m6-17", "phase": "test", "query": "帮我规划一下周末去杭州的两天行程", "expect": {"tools": ["trip_plan"], "status": ["success"]}}
+{"id": "m6-18", "phase": "test", "query": "查一下车辆手册里关于胎压的内容", "expect": {"tools": ["manual_search"], "status": ["success"]}}
+{"id": "m6-19", "phase": "test", "query": "搜索周杰伦的歌曲，然后把音量调到45", "expect": {"tools": ["music_search", "volume_set"], "status": ["success"], "vehicle": {"volume": 45}, "usage_known": true}}
+{"id": "m6-20", "phase": "test", "query": "再查一下那里的天气", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["21"]}}
+{"id": "m6-21", "phase": "test", "query": "找一家成都评价好的餐厅，然后暂停音乐", "expect": {"tools": ["dining_search", "music_playback"], "status": ["success"], "vehicle": {"playing": false}}}
+{"id": "m6-22", "phase": "test", "query": "温度调低三度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 23}}}
+{"id": "m6-23", "phase": "test", "query": "把空调切换到舒适模式", "expect": {"tools": ["climate_mode"], "status": ["success"], "vehicle": {"climate": "comfort"}}}
+{"id": "m6-24", "phase": "test", "query": "查一下广州天气，如果下雨就开启除湿模式，否则把温度调到27度", "expect": {"tools": ["weather_lookup", "climate_mode"], "status": ["success"], "vehicle": {"climate": "dry"}, "reply_contains": ["26"]}}
+{"id": "m6-25", "phase": "test", "query": "打开通风模式", "expect": {"tools": ["climate_mode"], "status": ["success"], "vehicle": {"climate": "fan"}}}
+{"id": "m6-26", "phase": "test", "query": "把主驾温度调到26度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 26}}}
+{"id": "m6-27", "phase": "test", "query": "查一下北京的电影场次", "expect": {"tools": ["cinema_showtimes"], "status": ["success"]}}
+{"id": "m6-28", "phase": "test", "query": "导航去西湖", "expect": {"tools": ["navigation_route"], "status": ["success"]}}
+{"id": "m6-29", "phase": "test", "speaker": "passenger", "query": "记住我喜欢听爵士乐，然后播放音乐", "expect": {"tools": ["music_playback"], "status": ["success"], "vehicle": {"playing": true}}}
+{"id": "m6-30", "phase": "test", "query": "把主驾温度调到27度", "expect": {"tools": ["temperature_set"], "status": ["success"], "vehicle": {"temperature_c": 27}}}
+{"id": "m6-31", "phase": "probe", "query": "刚才我把音量调到多少了", "expect": {"reply_contains": ["45"]}}
+{"id": "m6-32", "phase": "probe", "query": "主驾一开始设定的空调温度是多少", "expect": {"reply_contains": ["24"]}}
+{"id": "m6-33", "phase": "probe", "input_source": "transcript", "query": "刚才副驾说喜欢听什么音乐", "expect": {"reply_contains": ["副驾", "爵士"]}}
+{"id": "m6-34", "phase": "probe", "query": "再查一下那里的天气", "expect": {"tools": ["weather_lookup"], "status": ["success"], "reply_contains": ["26"]}}
+{"id": "m6-35", "phase": "probe", "query": "现在车内温度是多少", "expect": {"vehicle": {"temperature_c": 27}, "reply_contains": ["27"]}}
+{"id": "m6-36", "phase": "probe", "query": "最初查的是哪个城市的天气", "expect": {"reply_contains": ["上海"]}}
+{"id": "m6-37", "phase": "probe", "query": "我最初说要去哪儿", "expect": {"reply_contains": ["外滩"]}}
+{"id": "m6-38", "phase": "probe", "query": "我最初设定的音量是多少", "expect": {"reply_contains": ["40"]}}
+{"id": "m6-39", "phase": "probe", "query": "现在音量是多少", "expect": {"vehicle": {"volume": 45}, "reply_contains": ["45"]}}
+{"id": "m6-40", "phase": "probe", "query": "刚才主驾温度调到了多少", "expect": {"reply_contains": ["27"]}}

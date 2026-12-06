@@ -1,49 +1,565 @@
 {
   "items": [
-    {"id": "dining-sh-001", "label": "弄堂小馆", "city": "上海", "address": "静安区清和路128号",
-     "longitude": 121.4523, "latitude": 31.2281, "cuisine": "本帮菜", "price_cny": 78,
-     "rating": 4.6, "distance_m": 1200, "open_hours": "10:30-21:30", "tags": ["家常", "红烧"]},
-    {"id": "dining-sh-002", "label": "巷尾面铺", "city": "上海", "address": "黄浦区安平巷36号",
-     "longitude": 121.4801, "latitude": 31.2322, "cuisine": "面食", "price_cny": 32,
-     "rating": 4.4, "distance_m": 650, "open_hours": "07:00-20:00", "tags": ["面条", "小吃"]},
-    {"id": "dining-sh-003", "label": "江畔茶餐厅", "city": "上海", "address": "浦东新区望江路88号",
-     "longitude": 121.5120, "latitude": 31.2410, "cuisine": "粤菜", "price_cny": 96,
-     "rating": 4.7, "distance_m": 3200, "open_hours": "10:00-22:00", "tags": ["早茶", "江景"]},
-    {"id": "dining-sh-004", "label": "梧桐素食馆", "city": "上海", "address": "徐汇区梧桐路15号",
-     "longitude": 121.4410, "latitude": 31.2050, "cuisine": "素食", "price_cny": 65,
-     "rating": 4.2, "distance_m": 1800, "open_hours": "11:00-21:00", "tags": ["素食", "清淡"]},
-    {"id": "dining-bj-001", "label": "胡同烧麦馆", "city": "北京", "address": "东城区南巷21号",
-     "longitude": 116.4172, "latitude": 39.9135, "cuisine": "京菜", "price_cny": 55,
-     "rating": 4.5, "distance_m": 990, "open_hours": "06:30-20:30", "tags": ["烧麦", "小吃"]},
-    {"id": "dining-bj-002", "label": "北城涮肉坊", "city": "北京", "address": "西城区鼓楼西街66号",
-     "longitude": 116.3887, "latitude": 39.9411, "cuisine": "火锅", "price_cny": 128,
-     "rating": 4.8, "distance_m": 2400, "open_hours": "11:00-23:00", "tags": ["涮肉", "火锅"]},
-    {"id": "dining-bj-003", "label": "槐荫咖啡书吧", "city": "北京", "address": "朝阳区槐荫路3号",
-     "longitude": 116.4620, "latitude": 39.9280, "cuisine": "咖啡", "price_cny": 48,
-     "rating": 4.3, "distance_m": 1500, "open_hours": "09:00-22:00", "tags": ["咖啡", "简餐"]},
-    {"id": "dining-hz-001", "label": "镜湖鱼庄", "city": "杭州", "address": "西湖区镜湖路9号",
-     "longitude": 120.1372, "latitude": 30.2590, "cuisine": "江浙菜", "price_cny": 108,
-     "rating": 4.7, "distance_m": 2100, "open_hours": "10:30-21:30", "tags": ["河鲜", "包厢"]},
-    {"id": "dining-hz-002", "label": "茶山小厨", "city": "杭州", "address": "西湖区茶山路27号",
-     "longitude": 120.1684, "latitude": 30.2866, "cuisine": "江浙菜", "price_cny": 72,
-     "rating": 4.5, "distance_m": 2600, "open_hours": "11:00-21:00", "tags": ["家常", "茶香"]},
-    {"id": "dining-hz-003", "label": "运河面馆", "city": "杭州", "address": "拱墅区运河街12号",
-     "longitude": 120.1420, "latitude": 30.3120, "cuisine": "面食", "price_cny": 28,
-     "rating": 4.1, "distance_m": 3800, "open_hours": "06:00-19:30", "tags": ["面条", "早点"]},
-    {"id": "dining-gz-001", "label": "花城茶楼", "city": "广州", "address": "天河区花城大道45号",
-     "longitude": 113.3210, "latitude": 23.1190, "cuisine": "粤菜", "price_cny": 118,
-     "rating": 4.6, "distance_m": 1600, "open_hours": "08:00-22:00", "tags": ["早茶", "点心"]},
-    {"id": "dining-gz-002", "label": "岭南烧味铺", "city": "广州", "address": "越秀区岭南街8号",
-     "longitude": 113.2705, "latitude": 23.1360, "cuisine": "粤菜", "price_cny": 46,
-     "rating": 4.4, "distance_m": 900, "open_hours": "10:00-21:00", "tags": ["烧味", "快餐"]},
-    {"id": "dining-cd-001", "label": "蜀香小厨", "city": "成都", "address": "锦江区锦官巷19号",
-     "longitude": 104.0830, "latitude": 30.6520, "cuisine": "川菜", "price_cny": 88,
-     "rating": 4.8, "distance_m": 1400, "open_hours": "11:00-22:30", "tags": ["川菜", "香辣"]},
-    {"id": "dining-cd-002", "label": "巷子火锅", "city": "成都", "address": "青羊区青石板街22号",
-     "longitude": 104.0520, "latitude": 30.6700, "cuisine": "火锅", "price_cny": 112,
-     "rating": 4.5, "distance_m": 2200, "open_hours": "11:30-02:00", "tags": ["火锅", "夜宵" ]},
-    {"id": "dining-cd-003", "label": "慢煮豆花店", "city": "成都", "address": "锦江区豆花街5号",
-     "longitude": 104.0905, "latitude": 30.6420, "cuisine": "小吃", "price_cny": 25,
-     "rating": 4.0, "distance_m": 700, "open_hours": "07:30-19:00", "tags": ["豆花", "小吃"]}
+    {
+      "id": "dining-sh-001",
+      "label": "弄堂小馆",
+      "city": "上海",
+      "address": "静安区清和路128号",
+      "longitude": 121.4523,
+      "latitude": 31.2281,
+      "cuisine": "本帮菜",
+      "price_cny": 78,
+      "rating": 4.6,
+      "distance_m": 1200,
+      "open_hours": "10:30-21:30",
+      "tags": [
+        "家常",
+        "红烧"
+      ]
+    },
+    {
+      "id": "dining-sh-002",
+      "label": "巷尾面铺",
+      "city": "上海",
+      "address": "黄浦区安平巷36号",
+      "longitude": 121.4801,
+      "latitude": 31.2322,
+      "cuisine": "面食",
+      "price_cny": 32,
+      "rating": 4.4,
+      "distance_m": 650,
+      "open_hours": "07:00-20:00",
+      "tags": [
+        "面条",
+        "小吃"
+      ]
+    },
+    {
+      "id": "dining-sh-003",
+      "label": "江畔茶餐厅",
+      "city": "上海",
+      "address": "浦东新区望江路88号",
+      "longitude": 121.512,
+      "latitude": 31.241,
+      "cuisine": "粤菜",
+      "price_cny": 96,
+      "rating": 4.7,
+      "distance_m": 3200,
+      "open_hours": "10:00-22:00",
+      "tags": [
+        "早茶",
+        "江景"
+      ]
+    },
+    {
+      "id": "dining-sh-004",
+      "label": "梧桐素食馆",
+      "city": "上海",
+      "address": "徐汇区梧桐路15号",
+      "longitude": 121.441,
+      "latitude": 31.205,
+      "cuisine": "素食",
+      "price_cny": 65,
+      "rating": 4.2,
+      "distance_m": 1800,
+      "open_hours": "11:00-21:00",
+      "tags": [
+        "素食",
+        "清淡"
+      ]
+    },
+    {
+      "id": "dining-bj-001",
+      "label": "胡同烧麦馆",
+      "city": "北京",
+      "address": "东城区南巷21号",
+      "longitude": 116.4172,
+      "latitude": 39.9135,
+      "cuisine": "京菜",
+      "price_cny": 55,
+      "rating": 4.5,
+      "distance_m": 990,
+      "open_hours": "06:30-20:30",
+      "tags": [
+        "烧麦",
+        "小吃"
+      ]
+    },
+    {
+      "id": "dining-bj-002",
+      "label": "北城涮肉坊",
+      "city": "北京",
+      "address": "西城区鼓楼西街66号",
+      "longitude": 116.3887,
+      "latitude": 39.9411,
+      "cuisine": "火锅",
+      "price_cny": 128,
+      "rating": 4.8,
+      "distance_m": 2400,
+      "open_hours": "11:00-23:00",
+      "tags": [
+        "涮肉",
+        "火锅"
+      ]
+    },
+    {
+      "id": "dining-bj-003",
+      "label": "槐荫咖啡书吧",
+      "city": "北京",
+      "address": "朝阳区槐荫路3号",
+      "longitude": 116.462,
+      "latitude": 39.928,
+      "cuisine": "咖啡",
+      "price_cny": 48,
+      "rating": 4.3,
+      "distance_m": 1500,
+      "open_hours": "09:00-22:00",
+      "tags": [
+        "咖啡",
+        "简餐"
+      ]
+    },
+    {
+      "id": "dining-hz-001",
+      "label": "镜湖鱼庄",
+      "city": "杭州",
+      "address": "西湖区镜湖路9号",
+      "longitude": 120.1372,
+      "latitude": 30.259,
+      "cuisine": "江浙菜",
+      "price_cny": 108,
+      "rating": 4.7,
+      "distance_m": 2100,
+      "open_hours": "10:30-21:30",
+      "tags": [
+        "河鲜",
+        "包厢"
+      ]
+    },
+    {
+      "id": "dining-hz-002",
+      "label": "茶山小厨",
+      "city": "杭州",
+      "address": "西湖区茶山路27号",
+      "longitude": 120.1684,
+      "latitude": 30.2866,
+      "cuisine": "江浙菜",
+      "price_cny": 72,
+      "rating": 4.5,
+      "distance_m": 2600,
+      "open_hours": "11:00-21:00",
+      "tags": [
+        "家常",
+        "茶香"
+      ]
+    },
+    {
+      "id": "dining-hz-003",
+      "label": "运河面馆",
+      "city": "杭州",
+      "address": "拱墅区运河街12号",
+      "longitude": 120.142,
+      "latitude": 30.312,
+      "cuisine": "面食",
+      "price_cny": 28,
+      "rating": 4.1,
+      "distance_m": 3800,
+      "open_hours": "06:00-19:30",
+      "tags": [
+        "面条",
+        "早点"
+      ]
+    },
+    {
+      "id": "dining-gz-001",
+      "label": "花城茶楼",
+      "city": "广州",
+      "address": "天河区花城大道45号",
+      "longitude": 113.321,
+      "latitude": 23.119,
+      "cuisine": "粤菜",
+      "price_cny": 118,
+      "rating": 4.6,
+      "distance_m": 1600,
+      "open_hours": "08:00-22:00",
+      "tags": [
+        "早茶",
+        "点心"
+      ]
+    },
+    {
+      "id": "dining-gz-002",
+      "label": "岭南烧味铺",
+      "city": "广州",
+      "address": "越秀区岭南街8号",
+      "longitude": 113.2705,
+      "latitude": 23.136,
+      "cuisine": "粤菜",
+      "price_cny": 46,
+      "rating": 4.4,
+      "distance_m": 900,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "烧味",
+        "快餐"
+      ]
+    },
+    {
+      "id": "dining-cd-001",
+      "label": "蜀香小厨",
+      "city": "成都",
+      "address": "锦江区锦官巷19号",
+      "longitude": 104.083,
+      "latitude": 30.652,
+      "cuisine": "川菜",
+      "price_cny": 88,
+      "rating": 4.8,
+      "distance_m": 1400,
+      "open_hours": "11:00-22:30",
+      "tags": [
+        "川菜",
+        "香辣"
+      ]
+    },
+    {
+      "id": "dining-cd-002",
+      "label": "巷子火锅",
+      "city": "成都",
+      "address": "青羊区青石板街22号",
+      "longitude": 104.052,
+      "latitude": 30.67,
+      "cuisine": "火锅",
+      "price_cny": 112,
+      "rating": 4.5,
+      "distance_m": 2200,
+      "open_hours": "11:30-02:00",
+      "tags": [
+        "火锅",
+        "夜宵"
+      ]
+    },
+    {
+      "id": "dining-cd-003",
+      "label": "慢煮豆花店",
+      "city": "成都",
+      "address": "锦江区豆花街5号",
+      "longitude": 104.0905,
+      "latitude": 30.642,
+      "cuisine": "小吃",
+      "price_cny": 25,
+      "rating": 4.0,
+      "distance_m": 700,
+      "open_hours": "07:30-19:00",
+      "tags": [
+        "豆花",
+        "小吃"
+      ]
+    },
+    {
+      "id": "dining-sz-001",
+      "label": "深圳老城家常菜馆",
+      "city": "深圳",
+      "address": "深圳中心区青云路26号",
+      "longitude": 114.0699,
+      "latitude": 22.5531,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-sz-002",
+      "label": "深圳江畔轻食餐厅",
+      "city": "深圳",
+      "address": "深圳滨江路88号",
+      "longitude": 114.0779,
+      "latitude": 22.5591,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-nj-001",
+      "label": "南京老城家常菜馆",
+      "city": "南京",
+      "address": "南京中心区青云路26号",
+      "longitude": 118.8089,
+      "latitude": 32.0703,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-nj-002",
+      "label": "南京江畔轻食餐厅",
+      "city": "南京",
+      "address": "南京滨江路88号",
+      "longitude": 118.8169,
+      "latitude": 32.0763,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-su-001",
+      "label": "苏州老城家常菜馆",
+      "city": "苏州",
+      "address": "苏州中心区青云路26号",
+      "longitude": 120.5973,
+      "latitude": 31.3089,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-su-002",
+      "label": "苏州江畔轻食餐厅",
+      "city": "苏州",
+      "address": "苏州滨江路88号",
+      "longitude": 120.6053,
+      "latitude": 31.3149,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-wh-001",
+      "label": "武汉老城家常菜馆",
+      "city": "武汉",
+      "address": "武汉中心区青云路26号",
+      "longitude": 114.3174,
+      "latitude": 30.6031,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-wh-002",
+      "label": "武汉江畔轻食餐厅",
+      "city": "武汉",
+      "address": "武汉滨江路88号",
+      "longitude": 114.3254,
+      "latitude": 30.6091,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-xa-001",
+      "label": "西安老城家常菜馆",
+      "city": "西安",
+      "address": "西安中心区青云路26号",
+      "longitude": 108.9518,
+      "latitude": 34.3516,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-xa-002",
+      "label": "西安江畔轻食餐厅",
+      "city": "西安",
+      "address": "西安滨江路88号",
+      "longitude": 108.9598,
+      "latitude": 34.3576,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-cq-001",
+      "label": "重庆老城家常菜馆",
+      "city": "重庆",
+      "address": "重庆中心区青云路26号",
+      "longitude": 106.5625,
+      "latitude": 29.5738,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-cq-002",
+      "label": "重庆江畔轻食餐厅",
+      "city": "重庆",
+      "address": "重庆滨江路88号",
+      "longitude": 106.5705,
+      "latitude": 29.5798,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-tj-001",
+      "label": "天津老城家常菜馆",
+      "city": "天津",
+      "address": "天津中心区青云路26号",
+      "longitude": 117.213,
+      "latitude": 39.0942,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-tj-002",
+      "label": "天津江畔轻食餐厅",
+      "city": "天津",
+      "address": "天津滨江路88号",
+      "longitude": 117.221,
+      "latitude": 39.1002,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-qd-001",
+      "label": "青岛老城家常菜馆",
+      "city": "青岛",
+      "address": "青岛中心区青云路26号",
+      "longitude": 120.3946,
+      "latitude": 36.0771,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-qd-002",
+      "label": "青岛江畔轻食餐厅",
+      "city": "青岛",
+      "address": "青岛滨江路88号",
+      "longitude": 120.4026,
+      "latitude": 36.0831,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    },
+    {
+      "id": "dining-xm-001",
+      "label": "厦门老城家常菜馆",
+      "city": "厦门",
+      "address": "厦门中心区青云路26号",
+      "longitude": 118.1014,
+      "latitude": 24.4898,
+      "cuisine": "家常菜",
+      "price_cny": 62,
+      "rating": 4.3,
+      "distance_m": 900,
+      "open_hours": "11:00-22:00",
+      "tags": [
+        "家常",
+        "本地"
+      ]
+    },
+    {
+      "id": "dining-xm-002",
+      "label": "厦门江畔轻食餐厅",
+      "city": "厦门",
+      "address": "厦门滨江路88号",
+      "longitude": 118.1094,
+      "latitude": 24.4958,
+      "cuisine": "轻食",
+      "price_cny": 45,
+      "rating": 4.1,
+      "distance_m": 1500,
+      "open_hours": "10:00-21:00",
+      "tags": [
+        "轻食",
+        "景观"
+      ]
+    }
   ]
 }

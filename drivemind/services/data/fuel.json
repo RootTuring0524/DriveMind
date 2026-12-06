@@ -10,9 +10,16 @@
       "distance_m": 850,
       "price_cny": 7.68,
       "rating": 4.5,
-      "fuel_types": ["92号汽油", "95号汽油", "0号柴油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
       "hours": "24小时",
-      "tags": ["综合能源站", "便利店"]
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
     },
     {
       "id": "fuel-sh-02",
@@ -24,9 +31,14 @@
       "distance_m": 1600,
       "price_cny": 7.62,
       "rating": 4.2,
-      "fuel_types": ["92号汽油", "95号汽油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
       "hours": "06:00-23:00",
-      "tags": ["自助加油"]
+      "tags": [
+        "自助加油"
+      ]
     },
     {
       "id": "fuel-sh-03",
@@ -38,9 +50,15 @@
       "distance_m": 3200,
       "price_cny": 7.75,
       "rating": 4.0,
-      "fuel_types": ["92号汽油", "95号汽油", "98号汽油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "98号汽油"
+      ],
       "hours": "24小时",
-      "tags": ["洗车服务"]
+      "tags": [
+        "洗车服务"
+      ]
     },
     {
       "id": "fuel-bj-01",
@@ -52,9 +70,15 @@
       "distance_m": 1100,
       "price_cny": 7.85,
       "rating": 4.3,
-      "fuel_types": ["92号汽油", "95号汽油", "0号柴油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
       "hours": "24小时",
-      "tags": ["便利店"]
+      "tags": [
+        "便利店"
+      ]
     },
     {
       "id": "fuel-bj-02",
@@ -66,9 +90,15 @@
       "distance_m": 2600,
       "price_cny": 7.79,
       "rating": 4.1,
-      "fuel_types": ["92号汽油", "95号汽油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
       "hours": "05:30-23:30",
-      "tags": ["自助加油", "便利店"]
+      "tags": [
+        "自助加油",
+        "便利店"
+      ]
     },
     {
       "id": "fuel-hz-01",
@@ -80,9 +110,15 @@
       "distance_m": 780,
       "price_cny": 7.55,
       "rating": 4.6,
-      "fuel_types": ["92号汽油", "95号汽油", "98号汽油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "98号汽油"
+      ],
       "hours": "24小时",
-      "tags": ["自助加油"]
+      "tags": [
+        "自助加油"
+      ]
     },
     {
       "id": "fuel-hz-02",
@@ -94,9 +130,15 @@
       "distance_m": 2900,
       "price_cny": 7.59,
       "rating": 4.0,
-      "fuel_types": ["92号汽油", "95号汽油", "0号柴油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
       "hours": "06:00-22:00",
-      "tags": ["洗车服务"]
+      "tags": [
+        "洗车服务"
+      ]
     },
     {
       "id": "fuel-gz-01",
@@ -108,9 +150,14 @@
       "distance_m": 1300,
       "price_cny": 7.72,
       "rating": 4.4,
-      "fuel_types": ["92号汽油", "95号汽油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
       "hours": "24小时",
-      "tags": ["便利店"]
+      "tags": [
+        "便利店"
+      ]
     },
     {
       "id": "fuel-gz-02",
@@ -122,9 +169,15 @@
       "distance_m": 2100,
       "price_cny": 7.76,
       "rating": 4.2,
-      "fuel_types": ["92号汽油", "95号汽油", "0号柴油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
       "hours": "05:00-23:00",
-      "tags": ["综合能源站"]
+      "tags": [
+        "综合能源站"
+      ]
     },
     {
       "id": "fuel-cd-01",
@@ -136,9 +189,14 @@
       "distance_m": 960,
       "price_cny": 7.48,
       "rating": 4.3,
-      "fuel_types": ["92号汽油", "95号汽油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
       "hours": "24小时",
-      "tags": ["自助加油"]
+      "tags": [
+        "自助加油"
+      ]
     },
     {
       "id": "fuel-cd-02",
@@ -150,23 +208,365 @@
       "distance_m": 2400,
       "price_cny": 7.52,
       "rating": 4.1,
-      "fuel_types": ["92号汽油", "95号汽油", "0号柴油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
       "hours": "06:00-22:30",
-      "tags": ["便利店", "洗车服务"]
+      "tags": [
+        "便利店",
+        "洗车服务"
+      ]
     },
     {
       "id": "fuel-sz-01",
       "label": "南湾能源站",
       "city": "深圳",
       "address": "南山区南湾路55号",
-      "longitude": 114.0620,
+      "longitude": 114.062,
       "latitude": 22.5385,
       "distance_m": 1400,
       "price_cny": 7.81,
       "rating": 4.5,
-      "fuel_types": ["92号汽油", "95号汽油", "0号柴油"],
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
       "hours": "24小时",
-      "tags": ["综合能源站", "便利店"]
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-nj-01",
+      "label": "南京东环路综合能源站",
+      "city": "南京",
+      "address": "南京东环路112号",
+      "longitude": 118.8029,
+      "latitude": 32.0683,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-nj-02",
+      "label": "南京南城智慧加油站",
+      "city": "南京",
+      "address": "南京南城大道46号",
+      "longitude": 118.8129,
+      "latitude": 32.0753,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
+    },
+    {
+      "id": "fuel-su-01",
+      "label": "苏州东环路综合能源站",
+      "city": "苏州",
+      "address": "苏州东环路112号",
+      "longitude": 120.5913,
+      "latitude": 31.3069,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-su-02",
+      "label": "苏州南城智慧加油站",
+      "city": "苏州",
+      "address": "苏州南城大道46号",
+      "longitude": 120.6013,
+      "latitude": 31.3139,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
+    },
+    {
+      "id": "fuel-wh-01",
+      "label": "武汉东环路综合能源站",
+      "city": "武汉",
+      "address": "武汉东环路112号",
+      "longitude": 114.3114,
+      "latitude": 30.6011,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-wh-02",
+      "label": "武汉南城智慧加油站",
+      "city": "武汉",
+      "address": "武汉南城大道46号",
+      "longitude": 114.3214,
+      "latitude": 30.6081,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
+    },
+    {
+      "id": "fuel-xa-01",
+      "label": "西安东环路综合能源站",
+      "city": "西安",
+      "address": "西安东环路112号",
+      "longitude": 108.9458,
+      "latitude": 34.3496,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-xa-02",
+      "label": "西安南城智慧加油站",
+      "city": "西安",
+      "address": "西安南城大道46号",
+      "longitude": 108.9558,
+      "latitude": 34.3566,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
+    },
+    {
+      "id": "fuel-cq-01",
+      "label": "重庆东环路综合能源站",
+      "city": "重庆",
+      "address": "重庆东环路112号",
+      "longitude": 106.5565,
+      "latitude": 29.5718,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-cq-02",
+      "label": "重庆南城智慧加油站",
+      "city": "重庆",
+      "address": "重庆南城大道46号",
+      "longitude": 106.5665,
+      "latitude": 29.5788,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
+    },
+    {
+      "id": "fuel-tj-01",
+      "label": "天津东环路综合能源站",
+      "city": "天津",
+      "address": "天津东环路112号",
+      "longitude": 117.207,
+      "latitude": 39.0922,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-tj-02",
+      "label": "天津南城智慧加油站",
+      "city": "天津",
+      "address": "天津南城大道46号",
+      "longitude": 117.217,
+      "latitude": 39.0992,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
+    },
+    {
+      "id": "fuel-qd-01",
+      "label": "青岛东环路综合能源站",
+      "city": "青岛",
+      "address": "青岛东环路112号",
+      "longitude": 120.3886,
+      "latitude": 36.0751,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-qd-02",
+      "label": "青岛南城智慧加油站",
+      "city": "青岛",
+      "address": "青岛南城大道46号",
+      "longitude": 120.3986,
+      "latitude": 36.0821,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
+    },
+    {
+      "id": "fuel-xm-01",
+      "label": "厦门东环路综合能源站",
+      "city": "厦门",
+      "address": "厦门东环路112号",
+      "longitude": 118.0954,
+      "latitude": 24.4878,
+      "distance_m": 1200,
+      "price_cny": 7.62,
+      "rating": 4.2,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油",
+        "0号柴油"
+      ],
+      "hours": "24小时",
+      "tags": [
+        "综合能源站",
+        "便利店"
+      ]
+    },
+    {
+      "id": "fuel-xm-02",
+      "label": "厦门南城智慧加油站",
+      "city": "厦门",
+      "address": "厦门南城大道46号",
+      "longitude": 118.1054,
+      "latitude": 24.4948,
+      "distance_m": 2400,
+      "price_cny": 7.71,
+      "rating": 4.0,
+      "fuel_types": [
+        "92号汽油",
+        "95号汽油"
+      ],
+      "hours": "06:00-23:00",
+      "tags": [
+        "加油",
+        "洗车"
+      ]
     }
   ]
 }

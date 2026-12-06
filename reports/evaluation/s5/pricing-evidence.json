@@ -1,0 +1,25 @@
+{
+  "verified_at": "2026-12-06T10:20:00+08:00",
+  "source": "https://api-docs.deepseek.com/quick_start/pricing",
+  "fetched_html_sha256": "recorded-locally-only-not-committed",
+  "note": "Official public pricing page fetched before paid calls; values below are the ones used for the conservative evaluation-side estimate. The provider console remains the bill of record.",
+  "model": "deepseek-flash",
+  "usd_per_million_tokens": {
+    "input_cache_miss_peak": 0.30,
+    "input_cache_miss_off_peak": 0.15,
+    "input_cache_hit_peak": 0.006,
+    "input_cache_hit_off_peak": 0.003,
+    "output_peak": 1.20,
+    "output_off_peak": 0.60
+  },
+  "conservative_guard_prices_cny_per_million": {
+    "input": 2.22,
+    "output": 8.88,
+    "usd_cny": 7.4,
+    "formula": "peak USD list price x conservative USD/CNY 7.4; cache-hit discounts are never used to lower the guard"
+  },
+  "other_provider_sources": {
+    "dashscope_speech": "https://help.aliyun.com/zh/model-studio/model-pricing (S4 evidence; speech services are not part of this S5 quantified run)",
+    "amap": "free daily quota assumption from S4; map services are mocked in contest and not part of this paid run"
+  }
+}

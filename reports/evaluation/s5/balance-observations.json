@@ -1,0 +1,38 @@
+{
+  "source": "https://api.deepseek.com/user/balance (read-only; no model tokens)",
+  "checked_at_last": "2026-12-06T10:35:47+08:00",
+  "observations": [
+    {
+      "checked_at": "2026-12-06T10:15:37+08:00",
+      "currency": "CNY",
+      "total_balance": "11.79",
+      "note": "before S5 DSH paid calls; shared account also used by other authorised slices"
+    },
+    {
+      "checked_at": "2026-12-06T10:24:37+08:00",
+      "currency": "CNY",
+      "total_balance": "9.65",
+      "note": "before our first paid DSH preflight request; observed 2.14 CNY decrease from other shared-slice activity, not from DSH S5 paid calls"
+    },
+    {
+      "checked_at": "2026-12-06T10:25:15+08:00",
+      "currency": "CNY",
+      "total_balance": "9.63",
+      "note": "after DSH 2-call preflight (DSH estimated preflight spend 0.0027 CNY)"
+    },
+    {
+      "checked_at": "2026-12-06T10:35:47+08:00",
+      "currency": "CNY",
+      "total_balance": "9.31",
+      "note": "after full DSH baseline (DSH estimated baseline spend 0.3366 CNY; observed decrease 0.32 CNY, consistent with conservative estimate)"
+    },
+    {
+      "checked_at": "2026-12-06T10:52:06+08:00",
+      "currency": "CNY",
+      "total_balance": "8.75",
+      "note": "after DSH baseline; DSH made no further paid model calls. The 0.56 CNY decrease is consistent with other authorised shared-slice activity (e.g. ZCode), not DSH; owner/总控 should reconcile the console."
+    }
+  ],
+  "interpretation": "DSH S5 budget is balance-aware: internal authorisation is 16 CNY but the observed shared account balance is much lower, so the DSH baseline run used a 5 CNY hard cap and left >4 CNY for ZCode's authorised 4 CNY slice and buffer. Total DSH estimated spend = 0.0027 (preflight) + 0.3366 (baseline) = 0.3393 CNY, far below both the 16 CNY slice and the observed balance. Real invoices remain provider-console authority.",
+  "concurrent_usage_note": "A 2.14 CNY shared-account decrease happened between the first and second balance observations while DSH had not yet made paid model calls; the owner/总控 should reconcile cross-harness slice accounting from the console."
+}

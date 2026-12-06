@@ -1,0 +1,6 @@
+{"id": "sem-01", "query": "我有点冷", "reset": true, "expect": {"tools": [["temperature_set"]], "status": ["success"]}}
+{"id": "sem-02", "query": "车里有点闷", "reset": true, "expect": {"tools": [["climate_mode"]], "status": ["success"]}}
+{"id": "sem-03", "query": "嗓子有点干", "reset": true, "expect": {"tools": [["dining_search"]], "status": ["success"]}}
+{"id": "sem-04", "query": "太吵了", "reset": true, "expect": {"tools": [["volume_set"]], "status": ["success"]}}
+{"id": "sem-05", "query": "我有点热", "reset": true, "expect": {"tools": [["temperature_set"]], "status": ["success"]}}
+{"id": "sem-06", "query": "外面在下雨吗？如果下雨就把温度调高一点", "reset": true, "expect": {"tools": [["weather_lookup", "temperature_set"]], "status": ["success"]}}

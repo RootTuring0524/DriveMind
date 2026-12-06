@@ -27,7 +27,7 @@ from .amap import Amap, Poi, with_amap
 from .common import (
     empty_result, fmt_distance, limited, place_item, require_target, result, sorted_items, stable_id,
 )
-from .fixtures import fixture_items, normalize_city
+from .fixtures import fixture_items, normalize_city, resolve_query_city
 
 DOMAIN = Domain.DINING.value
 SOURCE = "mock"
@@ -118,28 +118,42 @@ def _to_item(row: dict) -> PlaceItem:
     )
 
 
-def _summary_text(rows: list[dict]) -> str:
+def _summary_text(rows: list[dict], note: str | None = None) -> str:
     parts = [
         f"{row['label']}（{_city(row)}·{row['cuisine']}，人均{int(row['price_cny'])}元，"
         f"评分{float(row['rating']):.1f}）"
         for row in rows
     ]
-    return f"为你找到{len(rows)}家模拟餐厅：" + "；".join(parts) + "。以上为自造模拟数据。"
+    suffix = f"（{note}）" if note else ""
+    return f"为你找到{len(rows)}家模拟餐厅：" + "；".join(parts) + f"。{suffix}以上为自造模拟数据。"
 
 
 def _mock_search(args: DiningQuery, reason: str | None) -> ToolResult:
-    rows = [row for row in _rows() if _matches(row, args)]
+    # Mock/contest only: resolve a general landmark or nearby/current hint to a
+    # fixture city. Live search below keeps provider arguments untouched.
+    resolution = resolve_query_city(args.city, args.keywords, args.cuisine)
+    target = args
+    if resolution.city is not None:
+        target = args.model_copy(update={
+            "city": resolution.city,
+            "keywords": None if resolution.origin in {"landmark", "current_location"} else args.keywords,
+        })
+    rows = [row for row in _rows() if _matches(row, target)]
+    if not rows and resolution.origin == "landmark" and args.keywords:
+        target = args.model_copy(update={"city": resolution.city, "keywords": None})
+        rows = [row for row in _rows() if _matches(row, target)]
     if not rows:
+        note = f"（{resolution.note}）" if resolution.note else ""
         return empty_result(
             source=SOURCE, title="模拟餐厅", degraded=reason is not None, detail=reason,
-            text="没有找到符合条件的模拟餐厅，请调整城市、菜系、价格或评分条件。",
+            text=f"没有找到符合条件的模拟餐厅，请调整城市、菜系、价格或评分条件。{note}",
         )
     items = sorted_items([_to_item(row) for row in rows], args.sort_by)
     selected = limited(items, args.limit)
     by_id = {stable_id(str(row["id"])): row for row in rows}
     ordered_rows = [by_id[item.id] for item in selected if item.id in by_id]
-    return result(source=SOURCE, title="模拟餐厅", text=_summary_text(ordered_rows), items=selected,
-                  degraded=reason is not None, detail=reason)
+    return result(source=SOURCE, title="模拟餐厅", text=_summary_text(ordered_rows, resolution.note),
+                  items=selected, degraded=reason is not None, detail=reason)
 
 
 # ---------------------------------------------------------------- live data

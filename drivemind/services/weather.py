@@ -11,14 +11,14 @@ from drivemind.core.registry import ToolFailure
 
 from .amap import async_client
 from .common import tool_budget
+from .fixtures import load as load_fixture
+from .fixtures import resolve_query_city
 
+#: Self-authored deterministic mock weather for every fixture city (contest/dev).
+_WEATHER_ROWS = load_fixture("weather")
 FIXTURES = {
-    "上海": ("rain", "小雨", 19),
-    "北京": ("clear", "晴", 16),
-    "杭州": ("cloudy", "多云", 21),
-    "广州": ("rain", "雷阵雨", 26),
-    "成都": ("cloudy", "多云", 20),
-    "深圳": ("clear", "晴", 27),
+    str(city): (str(row["condition"]), str(row["description"]), int(row["temperature"]))
+    for city, row in _WEATHER_ROWS.items()
 }
 WeatherLookup = Callable[[str], Awaitable[ToolResult]]
 
@@ -35,18 +35,22 @@ def weather_kind(description: str) -> str:
     return "unknown"
 
 
-def result(city: str, description: str, temperature: int, condition: str, source: str, reason=None) -> ToolResult:
+def result(city: str, description: str, temperature: int, condition: str, source: str, reason=None,
+           note: str | None = None) -> ToolResult:
+    text = f"{description}，{temperature}°C"
+    if note:
+        text = f"{text}（{note}）"
     return ToolResult(
-        source=source, title=f"{city}天气", text=f"{description}，{temperature}°C", weather=condition,
+        source=source, title=f"{city}天气", text=text, weather=condition,
         degraded=reason is not None, detail=reason,
     )
 
 
-def fixture(city: str, reason: str | None = None) -> ToolResult:
+def fixture(city: str, reason: str | None = None, note: str | None = None) -> ToolResult:
     if city not in FIXTURES:
         raise ToolFailure("weather_unavailable")
     condition, description, temperature = FIXTURES[city]
-    return result(city, description, temperature, condition, "mock", reason)
+    return result(city, description, temperature, condition, "mock", reason, note)
 
 
 class Weather:
@@ -54,7 +58,14 @@ class Weather:
         self.settings = settings
 
     async def __call__(self, city: str) -> ToolResult:
-        city = city.strip().removesuffix("市")
+        raw_city = city.strip()
+        if self.settings.mode != Mode.LIVE:
+            # Mock/contest current-location handling. Live mode below never uses
+            # this resolver: real location/weather stays on the provider path.
+            resolution = resolve_query_city(None, raw_city)
+            if resolution.city is not None and resolution.origin in {"current_location", "landmark"}:
+                return fixture(resolution.city, note=resolution.note)
+        city = raw_city.removesuffix("市")
         if self.settings.mode != Mode.LIVE:
             return fixture(city)
         if not self.settings.amap_web_key.get_secret_value():
