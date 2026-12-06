@@ -34,17 +34,9 @@ try {
     if ($LASTEXITCODE -ne 0) { Fail "SHA is not a commit: $Sha" }
 
     # Codex-approved path list (handover/s6-delivery-audit.md section 1 at frozen SHA).
-    $paths = @(
-        ".env.example", ".gitignore", ".editorconfig", ".node-version", ".python-version",
-        "README.md", "REQUIREMENTS.md", "ARCHITECTURE.md", "HANDOVER.md", "versions.md",
-        "pyproject.toml", "requirements.txt", "requirements.lock.txt",
-        "drivemind", "evaluation_adapter", "frontend", "tests", "third_party",
-        "backend", "benchmark", "configs", "contracts", "mock_data",
-        "scripts/setup.sh", "scripts/setup.ps1", "scripts/start-v3.sh", "scripts/start-v3.ps1",
-        "scripts/start-v3-dual.sh", "scripts/start-v3-dual.ps1", "scripts/start-v3-dual.py",
-        "scripts/generate-v3-contract.py", "scripts/contracts", "scripts/evaluate.py",
-        "handover", "reports/evaluation/s5", "reports/evaluation/s4-backend"
-    )
+    # Path list is loaded from the approved allow-list file (Codex manifest at the
+    # frozen delivery SHA) - one git pathspec per line, ASCII, no BOM.
+    $paths = Read-List $AllowListFile
 
     $required = Read-List $RequiredList
     if ($required.Count -eq 0) { Fail "required list empty" }
