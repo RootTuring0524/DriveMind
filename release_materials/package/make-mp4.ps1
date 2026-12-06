@@ -1,4 +1,4 @@
-# Convert Playwright webm recording to the deliverable MP4 and print metrics.
+﻿# Convert Playwright webm recording to the deliverable MP4 and print metrics.
 param(
     [Parameter(Mandatory = $true)][string] $WebM,
     [Parameter(Mandatory = $true)][string] $Out
