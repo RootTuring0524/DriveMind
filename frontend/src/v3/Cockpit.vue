@@ -9,7 +9,7 @@ import MapPanel from './components/MapPanel.vue'
 import type { Exchange, MapEntry } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
-import { AUDIO_LIMIT_BYTES, fetchHealth, postAsr, postTts, postTurn, RequestError } from './services/api'
+import { AUDIO_LIMIT_BYTES, fetchHealth, postAsr, postTts, postTurn, RequestError, type HealthInfo } from './services/api'
 import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
 import { WAV_HEADER_BYTES } from './services/wav'
 
@@ -17,6 +17,11 @@ type Turn = components['schemas']['TurnResult']
 type TurnRequest = components['schemas']['TurnRequest']
 
 const mode = ref<Turn['mode']>()
+const peer = ref<HealthInfo['peer']>()
+const configured = ref<HealthInfo['configured']>()
+const switching = ref(false)
+const switchingNotice = ref('')
+const modeOptions = [{ mode: 'contest', label: 'Mock模式' }, { mode: 'live', label: '真实模式' }] as const
 const turns = ref<Exchange[]>([])
 const busy = ref(false)
 const notice = ref('')
@@ -68,7 +73,7 @@ function toggleSelection(id: string) {
 
 // ---------------------------------------------------------------- turn flow
 async function send(query: string, via: 'text' | 'voice') {
-  if (!query.trim() || busy.value) return
+  if (!query.trim() || busy.value || switching.value) return
   const request: TurnRequest = {
     query, session_id: last.value?.session_id, speaker: 'driver',
     input_source: via === 'voice' ? 'transcript' : 'text',
@@ -86,7 +91,6 @@ async function send(query: string, via: 'text' | 'voice') {
   try {
     const answer: Turn = await postTurn(request)
     turns.value.push({ query, via, answer })
-    mode.value = answer.mode
     // Compare against the view that WAS displayed: a new view invalidates the old
     // selection, while a resolved reference carries its id over within the same view.
     selected.value = answer.ui_target?.id
@@ -111,22 +115,28 @@ let audioUrl: string | null = null
 let ttsController: AbortController | null = null
 
 async function speak(text: string) {
+  if (switching.value) return
   stopSpeaking()
   if (!text.trim()) return
   speaking.value = true
   if (!ttsCloudDown.value) {
-    ttsController = new AbortController()
-    const blob = await postTts(text, ttsController.signal)
+    const controller = new AbortController()
+    ttsController = controller
+    const blob = await postTts(text, controller.signal)
+    if (controller.signal.aborted || ttsController !== controller) return
     ttsController = null
     if (blob) {
       audioUrl = URL.createObjectURL(blob)
-      audio = new Audio(audioUrl)
-      audio.onended = () => resetSpeaking()
-      audio.onerror = () => resetSpeaking()
+      const playingAudio = new Audio(audioUrl)
+      audio = playingAudio
+      const endPlayback = () => { if (audio === playingAudio) resetSpeaking() }
+      playingAudio.onended = endPlayback
+      playingAudio.onerror = endPlayback
       try {
-        await audio.play()
+        await playingAudio.play()
         return
       } catch {
+        if (audio !== playingAudio) return
         resetSpeaking()
       }
     } else {
@@ -162,11 +172,13 @@ function stopSpeaking() {
 // ---------------------------------------------------------------- speech input
 const recording = ref(false)
 const recognizing = ref(false)
+const startingMic = ref(false)
 const micReady = ref(typeof navigator.mediaDevices?.getUserMedia === 'function' || browserAsrAvailable)
 const asrCloudDown = ref(false)
 let recorder: Recorder | null = null
 
 function micClick() {
+  if (startingMic.value || recognizing.value || switching.value || busy.value) return
   if (recording.value) {
     finishRecording()
     return
@@ -180,20 +192,24 @@ function micClick() {
 }
 
 async function startRecording() {
-  recorder = await createRecorder()
-  if (recorder) {
-    recording.value = true
-    return
-  }
-  if (browserAsrAvailable) {
-    await recognizeLive()
-  } else {
-    notice.value = '麦克风不可用，请使用文字输入。'
+  startingMic.value = true
+  try {
+    recorder = await createRecorder()
+    if (recorder) recording.value = true
+    else if (browserAsrAvailable) await recognizeLive()
+    else notice.value = '麦克风不可用，请使用文字输入。'
+  } finally {
+    startingMic.value = false
   }
 }
 
 function finishRecording() {
-  const pending = recorder?.stop().then(result => recognizeFile(result))
+  if (!recorder) return
+  recognizing.value = true
+  const pending = recorder.stop().then(result => recognizeFile(result)).catch(() => {
+    recognizing.value = false
+    notice.value = '录音处理失败，请重新录音或使用文字输入。'
+  })
   recording.value = false
   recorder = null
   void pending
@@ -245,9 +261,29 @@ async function recognizeLive() {
 }
 
 // ---------------------------------------------------------------- boot
+const switchBlocked = computed(() => busy.value || startingMic.value || recognizing.value || switching.value)
+
+async function switchMode(target: 'live' | 'contest') {
+  if (switchBlocked.value || !peer.value || target !== peer.value.mode) return
+  switching.value = true
+  switchingNotice.value = ''
+  const health = await fetchHealth(true)
+  peer.value = health.peer ?? peer.value
+  if (health.mode !== mode.value || health.peer?.mode !== target || !health.peer.ready) {
+    switchingNotice.value = '对端服务不可用或模式不匹配，请检查双模式启动窗口后重试。'
+    switching.value = false
+    return
+  }
+  cancelRecording()
+  stopSpeaking()
+  window.location.replace(`http://127.0.0.1:${health.peer.port}/`)
+}
+
 onMounted(async () => {
-  const health = await fetchHealth()
+  const health = await fetchHealth(true)
   mode.value = health.mode ?? undefined
+  peer.value = health.peer
+  configured.value = health.configured
   if (!health.reachable) notice.value = '服务暂未连接，请检查启动窗口。'
 })
 </script>
@@ -261,13 +297,34 @@ onMounted(async () => {
         <span v-else-if="asrCloudDown" class="chip warn">语音识别不可用</span>
         <span v-if="ttsCloudDown" class="chip warn">播报：浏览器</span>
         <span v-if="mapData.wgs84Count > 0" class="chip">WGS84×{{ mapData.wgs84Count }}</span>
-        <span class="mode" data-testid="mode">{{ mode ? { dev: '本地模拟', live: '联网模式', contest: '赛事评测' }[mode] : '连接中' }}</span>
+        <span class="mode" data-testid="mode">{{ mode ? { dev: '本地离线 · dev', live: '真实模式 · live', contest: 'Mock模式 · contest' }[mode] : '模式未确认' }}</span>
       </div>
     </header>
 
+    <section class="mode-bar" aria-label="运行模式">
+      <div class="mode-options">
+        <button v-for="option in modeOptions" :key="option.mode" type="button"
+                :aria-pressed="mode === option.mode" :data-testid="'switch-' + option.mode"
+                :disabled="switchBlocked || peer?.mode !== option.mode" @click="switchMode(option.mode)">
+          <strong>{{ option.label }}</strong>
+          <small>{{ option.mode === 'contest' ? '真实模型 + 模拟业务' : '真实服务优先 · 需 API 配置，可能收费' }}</small>
+        </button>
+      </div>
+      <div class="mode-notes" aria-live="polite">
+        <p>两个模式的会话和车辆状态独立。切换会结束录音和播报，指令不会重发。</p>
+        <p v-if="switching">正在核对对端服务…</p>
+        <p v-else-if="switchingNotice" class="notice" role="alert">{{ switchingNotice }}</p>
+        <p v-else-if="!peer">当前是单实例或连接未确认，请使用双模式启动命令启用切换。</p>
+        <p v-else-if="!peer.ready" class="notice">对端暂不可用，请检查双模式启动窗口。</p>
+        <p v-else-if="switchBlocked">请等当前请求或识别完成后切换。</p>
+        <p v-if="mode && mode !== 'dev' && configured && !configured.model" class="notice">DeepSeek 未配置，请在本地设置模型 ID 和 API Key。</p>
+        <p v-if="mode === 'live'">车控、音乐和票务仍为模拟。<span v-if="configured && (!configured.map || !configured.location || !configured.speech)" class="notice">部分地图、位置服务或云语音未配置。</span></p>
+      </div>
+    </section>
+
     <main class="workspace">
-      <DialoguePanel class="dialogue" :turns="turns" :busy="busy" :notice="notice" :speaking="speaking"
-                     v-model:auto-speak="autoSpeak" :recording="recording" :recognizing="recognizing" :mic-ready="micReady"
+      <DialoguePanel class="dialogue" :turns="turns" :busy="busy || switching" :notice="notice" :speaking="speaking"
+                     v-model:auto-speak="autoSpeak" :recording="recording" :recognizing="recognizing || startingMic" :mic-ready="micReady"
                      @submit="send" @mic="micClick" @mic-cancel="cancelRecording" @replay="speak" @stop="stopSpeaking" />
 
       <aside class="side">

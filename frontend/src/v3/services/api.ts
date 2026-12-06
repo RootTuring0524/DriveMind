@@ -11,6 +11,8 @@ type TurnRequest = components['schemas']['TurnRequest']
 export interface HealthInfo {
   mode: Turn['mode'] | null
   reachable: boolean
+  peer?: { port: number; mode: 'live' | 'contest'; ready: boolean }
+  configured?: { model: boolean; map: boolean; location: boolean; speech: boolean }
 }
 
 export interface MapConfig {
@@ -45,12 +47,23 @@ async function parseError(response: Response): Promise<never> {
   throw new RequestError(response.status, detail)
 }
 
-export async function fetchHealth(): Promise<HealthInfo> {
+export async function fetchHealth(checkPeer = false): Promise<HealthInfo> {
   try {
-    const response = await fetch('/api/v3/health')
+    const response = await fetch(checkPeer ? '/api/v3/health?check_peer=1' : '/api/v3/health', {
+      cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3500),
+    })
     if (!response.ok) throw new Error()
     const body = await response.json()
-    return { mode: body.mode, reachable: true }
+    const mode = body.mode
+    if (body.status !== 'ok' || (mode !== 'dev' && mode !== 'live' && mode !== 'contest')) throw new Error()
+    const dual = body.dual_mode
+    const peerPort = dual?.peer_port
+    const peerMode = mode === 'live' ? 'contest' : 'live'
+    const peer: HealthInfo['peer'] = (mode !== 'dev' && ['127.0.0.1', 'localhost', '[::1]'].includes(location.hostname)
+      && dual?.port === Number(location.port) && Number.isInteger(peerPort)
+      && peerPort >= 1024 && peerPort <= 65535 && peerPort !== dual.port && dual.peer_mode === peerMode)
+      ? { port: peerPort, mode: peerMode, ready: dual.peer_ready === true } : undefined
+    return { mode, reachable: true, peer, configured: body.configured }
   } catch {
     return { mode: null, reachable: false }
   }
