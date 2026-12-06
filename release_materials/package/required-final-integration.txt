@@ -1,0 +1,19 @@
+﻿# Required files for the final integration delivery ZIP (e19aeb0b tree; single-instance).
+README.md
+versions.md
+requirements.txt
+requirements.lock.txt
+.env.example
+scripts/setup.ps1
+scripts/setup.sh
+scripts/start-v3.ps1
+scripts/start-v3.sh
+scripts/start-v3.py
+scripts/generate-v3-contract.py
+drivemind/api.py
+drivemind/evaluate.py
+evaluation_adapter/__init__.py
+third_party/cockpit-agent/LICENSE
+frontend/package.json
+frontend/package-lock.json
+tests/v3/test_baseline.py
