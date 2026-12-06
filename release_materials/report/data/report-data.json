@@ -1,0 +1,319 @@
+{
+  "report_version": "2026-12-06",
+  "product_sha": "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7",
+  "evidence_sha": "02e644f2591c3bb2d199efe055fa2877a3fd3c6e",
+  "final_ci_run": "47604218691",
+  "s5_evidence_archive_ci": "47606570291",
+  "pytest_count": 583,
+  "e2e_count": 22,
+  "baseline_product_sha": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+  "baseline_evidence_commit": "56f16e02966dcb0c6db378dacac72e409f508945",
+  "in_evaluation": {
+    "mode": "contest",
+    "model": "deepseek-flash",
+    "thinking": "disabled",
+    "timeout_s": 8.0,
+    "business": "Mock / self-authored fixtures",
+    "official_thresholds": null,
+    "disclaimer": "内部自测，不是赛事官方评分；官方 T0/T/T2 未知。"
+  },
+  "m6_a1": {
+    "baseline_cases_passed": 38,
+    "baseline_cases": 40,
+    "retest_cases_passed": 40,
+    "retest_cases": 40,
+    "baseline_probe_accuracy": 0.9,
+    "retest_probe_accuracy": 1.0,
+    "baseline_probes_failed": [
+      "m6-34"
+    ],
+    "retest_probes_failed": [],
+    "rounds": 30,
+    "warmup": 5,
+    "test": 25,
+    "probes": 10,
+    "baseline_checkpoints": {
+      "10": 1543,
+      "15": 1675,
+      "29": 4521,
+      "30": 0
+    },
+    "retest_checkpoints": {
+      "10": 1647,
+      "15": 1962,
+      "29": 1289,
+      "30": 0
+    },
+    "round29_reduction_pct": 71.49,
+    "baseline_post25_max": 4521,
+    "retest_post25_max": 2219,
+    "baseline_window": {
+      "mean_14_16": 1586.33,
+      "mean_28_30": 1991.67,
+      "ratio": 0.2555
+    },
+    "retest_window": {
+      "mean_14_16": 1803.0,
+      "mean_28_30": 946.67,
+      "ratio": -0.4749
+    },
+    "baseline_zero_call_rounds": [
+      "m6-01",
+      "m6-02",
+      "m6-03",
+      "m6-04",
+      "m6-11",
+      "m6-22",
+      "m6-25",
+      "m6-26",
+      "m6-30"
+    ],
+    "retest_zero_call_rounds": [
+      "m6-01",
+      "m6-02",
+      "m6-03",
+      "m6-04",
+      "m6-11",
+      "m6-20",
+      "m6-22",
+      "m6-25",
+      "m6-26",
+      "m6-30"
+    ],
+    "baseline_unknown_usage_rounds": 0,
+    "retest_unknown_usage_rounds": 0,
+    "baseline_round29_payload": {
+      "tools_count": 26,
+      "tools_chars": 15070,
+      "messages_chars": 18303,
+      "source": "baseline ledger attempt analysis"
+    },
+    "retest_round29_payload": {
+      "tools_count": 2,
+      "tools_chars": 1021,
+      "messages_chars": 3686,
+      "source": "retest ledger attempt analysis"
+    }
+  },
+  "a2": {
+    "baseline_tool_correct": 47,
+    "baseline_cases": 50,
+    "baseline_tool_accuracy": 0.94,
+    "retest_tool_correct": 50,
+    "retest_cases": 50,
+    "retest_tool_accuracy": 1.0,
+    "baseline_task_correct": 46,
+    "baseline_task_accuracy": 0.92,
+    "retest_task_correct": 49,
+    "retest_task_accuracy": 0.98,
+    "skipped": 0,
+    "position_accuracy": 1.0,
+    "failures": [
+      "a2-13"
+    ]
+  },
+  "a2_fault": {
+    "cases": 10,
+    "baseline_injected": 9,
+    "retest_injected": 10,
+    "retest_injected_rate": 1.0,
+    "retest_honest_rate": 1.0,
+    "retest_independent_cases": 5,
+    "retest_independent_cases_denominator": 5,
+    "retest_independent_steps": 5,
+    "retest_independent_steps_denominator": 5,
+    "retest_expectation_pass_rate": 1.0,
+    "note": "如实告知/独立完成分别报告，不把故障预期全通过称为完整任务成功。"
+  },
+  "a3": {
+    "fast_cases": 12,
+    "retest_fast_zero_llm_rate": 1.0,
+    "baseline_latency": {
+      "samples": 12,
+      "mean": 0.62,
+      "p50": 0.366,
+      "p95": 1.6967999999999996,
+      "max": 2.04,
+      "note": "失败用例不排除；数值取自同一运行时 TurnResult.latency_ms。"
+    },
+    "retest_latency": {
+      "samples": 12,
+      "mean": 0.301,
+      "p50": 0.22,
+      "p95": 0.6911499999999999,
+      "max": 0.783,
+      "note": "失败用例不排除；数值取自同一运行时 TurnResult.latency_ms。"
+    },
+    "baseline_continuity": 0.9,
+    "retest_continuity": 1.0,
+    "retest_probes": 10,
+    "retest_probes_failed": [],
+    "note": "内部 TurnResult.latency_ms，不是浏览器端到端响应耗时。"
+  },
+  "a4": {
+    "paired_cases": 10,
+    "paired_usage_known": 10,
+    "baseline_paired_mean": 638.2,
+    "retest_paired_mean": 697.2,
+    "retest_increase_ratio": 0.0,
+    "retest_tool_base3": 1.0,
+    "retest_tool_all10": 1.0,
+    "retest_task_base3": 1.0,
+    "retest_task_all10": 1.0,
+    "baseline_increase_ratio": 0.0,
+    "note": "仅代表本组 10 条同组指令；含真实零调用配对。"
+  },
+  "semantic": {
+    "baseline_cases_passed": 3,
+    "retest_cases_passed": 4,
+    "cases": 6,
+    "baseline_tool_accuracy": 0.6667,
+    "retest_tool_accuracy": 0.6667,
+    "retest_task_accuracy": 0.6667,
+    "failures": [
+      "sem-04",
+      "sem-06"
+    ],
+    "policy_notes": {
+      "sem-04": "新 D-014 安全策略下无播放/音量语境时澄清；冻结旧期望仍按失败记录。",
+      "sem-06": "实际工具顺序正确；冻结期望编码差异导致形状失败，未修改。"
+    }
+  },
+  "a5": {
+    "scripted_component": "10/10",
+    "old_browser_evidence": "10/10（旧版本真实浏览器证据，含重跑；不是最终完整端到端）",
+    "final_e2e": "not measured in this retest",
+    "note": "scripted 组件不能冒充浏览器端到端成绩。"
+  },
+  "budget": {
+    "retest_cap_cny": 2.0,
+    "retest_calls": 100,
+    "retest_requests": 100,
+    "retest_input_tokens": 130657,
+    "retest_output_tokens": 4088,
+    "retest_cache_hit": 30976,
+    "retest_cache_miss": 99681,
+    "retest_estimated_cny": 0.32635998,
+    "retest_unknown_usage_calls": 0,
+    "baseline_estimated_cny": 0.33659418,
+    "balance_observations": [
+      {
+        "checked_at": "2026-12-06T11:42:58+08:00",
+        "currency": "CNY",
+        "total_balance": "7.79",
+        "note": "first retest balance check; no DSH paid calls yet"
+      },
+      {
+        "checked_at": "2026-12-06T11:44:10+08:00",
+        "currency": "CNY",
+        "total_balance": "7.78",
+        "note": "60s idle check; owner was asked to confirm no concurrent paid requests"
+      },
+      {
+        "checked_at": "2026-12-06T11:45:58+08:00",
+        "currency": "CNY",
+        "total_balance": "7.68",
+        "note": "further movement observed before DSH paid retest; owner confirmed no concurrent paid requests and authorised cap 2 CNY"
+      },
+      {
+        "checked_at": "2026-12-06T11:47:05+08:00",
+        "currency": "CNY",
+        "total_balance": "7.67",
+        "note": "immediately before DSH 2-request preflight"
+      },
+      {
+        "checked_at": "2026-12-06T11:54:22+08:00",
+        "currency": "CNY",
+        "total_balance": "7.44",
+        "note": "after all DSH retest paid calls; DSH ledger estimated 0.32636 CNY, observed decrease 0.23 CNY"
+      }
+    ],
+    "balance_note": "余额为共享账户只读观察，含其他切片/计费时点；实际账单以供应商控制台为准。",
+    "preflight_requests": 2
+  },
+  "datasets": {
+    "manifest": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
+    "files": {
+      "m6_a1_30": {
+        "frozen_sha256": "B9478A43DE1E5B0F1E68BFF0417F864E35F3E13FD6A8B5AF78C1C6D9DC2233D2",
+        "rows": 40,
+        "phases": {
+          "warmup": 5,
+          "test": 25,
+          "probe": 10
+        }
+      },
+      "a2_50": {
+        "frozen_sha256": "169E256E71E25634A382BC41BD571BBF9F447BA9B5342A9F73E6DE52CE1DBAF1",
+        "rows": 50,
+        "phases": {
+          "warmup": 0,
+          "test": 50,
+          "probe": 0
+        }
+      },
+      "a2_fault": {
+        "frozen_sha256": "CDA088353F30064C7D4A580628FED73C8767593BC3D3471021BF89C0E99FAB72",
+        "rows": 10,
+        "phases": {
+          "warmup": 0,
+          "test": 10,
+          "probe": 0
+        }
+      },
+      "a3_fast": {
+        "frozen_sha256": "A1F7E96B8F68B5ABB3D2E6A83D50403FEC0BE3A84EECE84025B6973763F591FC",
+        "rows": 22,
+        "phases": {
+          "warmup": 0,
+          "test": 12,
+          "probe": 10
+        }
+      },
+      "a4_group": {
+        "frozen_sha256": "CC671BADFC096B11DDBB76A6DBBA4CB26688E05E67DD12B6C7E1B9F644D02486",
+        "rows": 10,
+        "phases": {
+          "warmup": 0,
+          "test": 10,
+          "probe": 0
+        }
+      },
+      "a5_ui": {
+        "frozen_sha256": "413C859BA2377F7C2FD285406B76A911248AE96B70C3EA4819A6A60FBEDCF7D8",
+        "rows": 10,
+        "phases": {
+          "warmup": 0,
+          "test": 10,
+          "probe": 0
+        }
+      },
+      "semantic_probes": {
+        "frozen_sha256": "5FD1170AEECBB6EBA583948947D07CFBCD33374D67E217098712A8E374BB6BFB",
+        "rows": 6,
+        "phases": {
+          "warmup": 0,
+          "test": 6,
+          "probe": 0
+        }
+      }
+    }
+  },
+  "real_vs_mock": {
+    "real": [
+      "最终复测真实 DeepSeek Flash（thinking disabled）规划请求与真实 usage",
+      "S4 Windows 历史实测：真实高德地图/POI、云 Paraformer ASR、CosyVoice TTS",
+      "S5 前端历史浏览器验收：真实模型生成列表与浏览器 TTS（M5 试听）"
+    ],
+    "mock": [
+      "contest 业务数据为自造 Mock（餐厅/加油站/充电站/停车/电影/行程/手册等）",
+      "音乐、车辆、票务/座位均为模拟，无真实交易",
+      "A5 scripted 组件为离线 seed 视图，不是浏览器端到端"
+    ]
+  },
+  "failures": [
+    "a2-13：显式城市 + 地标 near 的 Mock 组合仍无结构化加油站；工具选择正确（已接受为非阻塞）",
+    "sem-04：旧冻结期望 vs 新 D-014 安全策略，产品正确澄清；保留失败并单列策略差异",
+    "sem-06：冻结期望工具形状编码差异；实际工具顺序正确"
+  ]
+}
