@@ -1,0 +1,235 @@
+{
+ "source": "local ledger .drivemind/ledger.jsonl (sanitized extract; full ledger stays local)",
+ "instance": "live/all10, testdrive unzipped package, sha b2235cd7",
+ "turns": [
+  {
+   "case": "F1",
+   "query": "我有点冷",
+   "path": "slow",
+   "status": "success",
+   "llm_calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "backend_latency_ms": 3.556,
+   "tools_succeeded": [
+    "temperature_set"
+   ],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 23,
+    "volume": 30,
+    "climate": "comfort",
+    "playing": false
+   },
+   "reply": "空调温度（模拟车辆）：主驾温度已设为 23°C。"
+  },
+  {
+   "case": "F2",
+   "query": "车里有点闷",
+   "path": "slow",
+   "status": "success",
+   "llm_calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "backend_latency_ms": 0.683,
+   "tools_succeeded": [
+    "climate_mode"
+   ],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 23,
+    "volume": 30,
+    "climate": "fan",
+    "playing": false
+   },
+   "reply": "空调模式（模拟车辆）：已切换至通风模式。"
+  },
+  {
+   "case": "F3",
+   "query": "嗓子有点干，想喝点东西",
+   "path": "slow",
+   "status": "clarify",
+   "llm_calls": 1,
+   "input_tokens": 1115,
+   "output_tokens": 44,
+   "backend_latency_ms": 4189.618,
+   "tools_succeeded": [],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 23,
+    "volume": 30,
+    "climate": "fan",
+    "playing": false
+   },
+   "reply": "嗓子干想喝点东西，是想让我帮你找附近的饮品店或餐厅吗？请告诉我城市或大致位置，我再帮你搜。"
+  },
+  {
+   "case": "F4",
+   "query": "把空调温度调到24度，音量调到50，然后播放音乐",
+   "path": "slow",
+   "status": "success",
+   "llm_calls": 1,
+   "input_tokens": 1488,
+   "output_tokens": 55,
+   "backend_latency_ms": 3737.655,
+   "tools_succeeded": [
+    "temperature_set",
+    "volume_set",
+    "music_playback"
+   ],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 24,
+    "volume": 50,
+    "climate": "fan",
+    "playing": true
+   },
+   "reply": "空调温度（模拟车辆）：主驾温度已设为 24°C。座舱音量（模拟车辆）：音量已设为 50%。模拟音乐（模拟）：已启动模拟播放。"
+  },
+  {
+   "case": "F5",
+   "query": "查上海的天气，如果下雨就开启除湿，无论如何把音量调到40",
+   "path": "slow",
+   "status": "partial",
+   "llm_calls": 1,
+   "input_tokens": 1438,
+   "output_tokens": 79,
+   "backend_latency_ms": 5569.879,
+   "tools_succeeded": [
+    "weather_lookup",
+    "volume_set"
+   ],
+   "tools_skipped": [
+    "climate_mode"
+   ],
+   "condition_unverified": true,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 24,
+    "volume": 40,
+    "climate": "fan",
+    "playing": true
+   },
+   "reply": "上海天气：雾，20°C。天气条件无法核实。座舱音量（模拟车辆）：音量已设为 40%。"
+  },
+  {
+   "case": "F6",
+   "query": "再高两度",
+   "path": "fast",
+   "status": "success",
+   "llm_calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "backend_latency_ms": 0.63,
+   "tools_succeeded": [
+    "temperature_set"
+   ],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 26,
+    "volume": 40,
+    "climate": "fan",
+    "playing": true
+   },
+   "reply": "空调温度（模拟车辆）：主驾温度已设为 26°C。"
+  },
+  {
+   "case": "F7",
+   "query": "之前调到的音量是多少",
+   "path": "slow",
+   "status": "success",
+   "llm_calls": 1,
+   "input_tokens": 1452,
+   "output_tokens": 38,
+   "backend_latency_ms": 3632.487,
+   "tools_succeeded": [],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 26,
+    "volume": 40,
+    "climate": "fan",
+    "playing": true
+   },
+   "reply": "你之前把音量调到了 40%（第 5 轮从 50% 调到 40%）。"
+  },
+  {
+   "case": "F8",
+   "query": "撤销刚才的温度调整",
+   "path": "fast",
+   "status": "success",
+   "llm_calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "backend_latency_ms": 0.617,
+   "tools_succeeded": [
+    "vehicle_recovery"
+   ],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 24,
+    "volume": 40,
+    "climate": "fan",
+    "playing": true
+   },
+   "reply": "模拟车控恢复（模拟车辆）：已撤销主驾温度变更。"
+  },
+  {
+   "case": "F9",
+   "query": "重做",
+   "path": "fast",
+   "status": "success",
+   "llm_calls": 0,
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "backend_latency_ms": 0.482,
+   "tools_succeeded": [
+    "vehicle_recovery"
+   ],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 26,
+    "volume": 40,
+    "climate": "fan",
+    "playing": true
+   },
+   "reply": "模拟车控恢复（模拟车辆）：已重做主驾温度变更。"
+  },
+  {
+   "case": "F10",
+   "query": "别把空调温度调到26度",
+   "path": "slow",
+   "status": "success",
+   "llm_calls": 1,
+   "input_tokens": 1583,
+   "output_tokens": 47,
+   "backend_latency_ms": 3595.259,
+   "tools_succeeded": [],
+   "tools_skipped": [],
+   "condition_unverified": false,
+   "error": null,
+   "vehicle_after": {
+    "temperature_c": 26,
+    "volume": 40,
+    "climate": "fan",
+    "playing": true
+   },
+   "reply": "当前主驾温度已经是 26°C，无需再调整；你这条“别把空调温度调到26度”我理解为不需要执行调温操作。"
+  }
+ ]
+}

@@ -1,0 +1,65 @@
+{
+  "source": "GitHub Actions job log, checked by controller 2026-12-06",
+  "run_id": 47654682061,
+  "job_id": 146098265450,
+  "head_sha": "ce1156d6b222021eb0be99c7be7c10b5d2e948e4",
+  "url": "https://github.com/RootTuring0524/DriveMind/actions/runs/47654682061",
+  "environment": "Linux Chromium + actual FastAPI runtime + contest Mock; credential-empty Playwright configuration",
+  "python_passed": 602,
+  "python_warnings": 1,
+  "chromium_passed": 34,
+  "cases": [
+    {
+      "id": "01",
+      "name": "第一家",
+      "status": "passed"
+    },
+    {
+      "id": "02",
+      "name": "第四个",
+      "status": "passed"
+    },
+    {
+      "id": "03",
+      "name": "重排后第一个",
+      "status": "passed"
+    },
+    {
+      "id": "04",
+      "name": "重排后第二家",
+      "status": "passed"
+    },
+    {
+      "id": "05",
+      "name": "就这个",
+      "status": "passed"
+    },
+    {
+      "id": "06",
+      "name": "最低价格",
+      "status": "passed"
+    },
+    {
+      "id": "07",
+      "name": "最近",
+      "status": "passed"
+    },
+    {
+      "id": "08",
+      "name": "最高评分",
+      "status": "passed"
+    },
+    {
+      "id": "09",
+      "name": "越界序号安全拒绝",
+      "status": "passed"
+    },
+    {
+      "id": "10",
+      "name": "过期上下文安全拒绝",
+      "status": "passed"
+    }
+  ],
+  "windows_full_ten": "not run",
+  "official_score": null
+}
