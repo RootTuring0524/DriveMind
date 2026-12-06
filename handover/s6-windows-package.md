@@ -49,6 +49,41 @@
 - 5fa224b 候选包:**635 文件/1.79MB**,全部检查 PASS(密钥扫描细化:sk- 材料全文件,KEY=value 仅非 .py 配置文件,.env.example 空占位允许)。
 - **正式 ZIP 待总控给定最终交付 SHA 后以同一脚本重生成**;候选包与本轮记录为兜底保留。
 
+## S6 终稿:正式 ZIP 与 Windows 最终验收(负责人指令执行完毕)
+
+### 正式源码 ZIP(已发布)
+- 来源:**冻结交付 SHA 5ba0d6e48572ac3b92755ea581af09f814a56647**(PR #38 合并,双模式集成)
+- 方式:严格按该 SHA 的 handover/s6-delivery-audit.md §1 精确允许清单,**直接 git archive pathspec 归档**(带 DriveMind-V3/ 前缀;整树归档后删除方式已弃用)
+- 路径:`C:\Users\Root Turing\Desktop\drivemind\Materials\package\DriveMind-V3-源码.zip`
+- **1,906,080 字节(1.82MB)**;**SHA256 29C0FE7276D3FBD72A83F1A0E1AF9F7F6075159116C529CC26FDCF6DD9162FC3**
+- 检查全部通过(Python zipfile 严格校验,`release_materials/package/check-zip.py`):
+  - CRC zipfile.testzip() 全过;**文件集合与允许清单完全一致**(635/635,双向零差异)
+  - 无路径穿越/绝对路径/大小写冲突/符号链接;全层级禁止段扫描 PASS
+  - 密钥扫描 PASS(sk- 材料 + 非代码 KEY=value);必备文件 PASS(双模式启动文件/评测入口/依赖锁/许可)
+  - 1.82MB ≤ 200MB
+
+### Windows 最终验收(正式 ZIP 解包 → 全新独立目录 `release-final-check/DriveMind-V3`)
+1. **锁安装**:新 venv 哈希锁 pip + npm ci(首次安装需网络,如实注明)
+2. **dev 无密钥离线**:显式 `DRIVEMIND_MODE=dev` 启动(该目录无 .env;产品默认 live 已实测并如实记录——显式模式验证符合任务要求)→ health dev/all10/26 工具、快路径 24°C 零 LLM
+3. **start-v3-dual.ps1 双实例**:8773 live + 8774 contest 双 health(live 无凭证时降级提示如实展示);独立账本 dual-<id>/live.jsonl 与 contest.jsonl
+4. **主界面双向切换**:Mock→live→Mock 顶层导航,徽标逐次核验(截图 s6-final-dual-isolation.png)
+5. **会话/车辆状态/账本隔离**:live 的 26°C 未泄漏至 contest(切换后新会话为设计语义,Codex 交接明确);两实例账本文件分离
+6. **快路径状态联动**:contest 24°C、live 26°C 各自正确
+7. **进程退出及清理**:停止启动器后 8773/8774/8775 端口全部关闭,启动的进程被清理
+
+### 演示视频(保留 v2,未重录)
+- `Materials\demo-video\DriveMind-V3-演示.mp4`:178.00s、1920×1080@30fps、H.264 High + AAC 192k/48kHz stereo、62,150,504 字节、SHA256 a5187a27b493124712eb6bd92826d8d33986e836026ebaec093d01c367de899c
+- 录制版本 5fa224b(双模式实现,与正式 ZIP 产品代码一致;5ba0d6e4 仅合入证据/文档)
+
+### 费用
+- S6 全程真实调用:打包/验收 **0 元**(零付费);HD 录制 9 次 DeepSeek + 2 次百炼 TTS ≈ 0.054 元(0.4 元上限内);余额 ≥2 元约束满足;账单以供应商控制台为准。
+
+### 交接 DSH
+`Materials/dsh-handoff/`:双模式切换横幅、真实路线地图、真实 POI 卡片、contest 指代会话共 4 张脱敏高清截图,README 注明录制版本 5fa224b。
+
+### 任务结束声明
+ZCode 全部任务(S0–S6)至此完成:不修改产品、不充值、不新增付费调用、不修改 main、不自行合并 PR #37、不提交比赛。PR #37(release/v3-s6-package)含最终验收与打包证据,CI 以 GitHub 实际运行为准。
+
 ## 交付物与位置
 
 - 候选 ZIP:`Desktop/drivemind/Materials/package/DriveMind-V3-源码.zip`(本地保存,不提交 GitHub)
