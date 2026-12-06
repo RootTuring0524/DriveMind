@@ -36,9 +36,15 @@ class CityResolution:
     """City resolved for a mock business query, with explicit provenance."""
 
     city: str | None
-    origin: str  # argument | current_location | landmark | none
+    origin: str  # argument | current_location | landmark | conflict | none
     landmark: str | None = None
     note: str | None = None
+    #: True when the user supplied a city plus a landmark/generic "nearby" hint
+    #: that is already represented by the city-level fixture rows. In that case
+    #: the mock adapters use the city rows instead of requiring the self-authored
+    #: addresses to contain the landmark text.
+    skip_near_filter: bool = False
+    conflict: bool = False
 
 
 def normalize_city(city: str | None) -> str:
@@ -112,10 +118,35 @@ def resolve_query_city(city: str | None = None, *hints: str | None) -> CityResol
     if raw_city.casefold() in CURRENT_SYNONYMS:
         return CityResolution(mock_current_city(), "current_location",
                               note=f"模拟当前位置：{mock_current_city()}")
-    if raw_city:
-        return CityResolution(normalize_city(raw_city), "argument")
 
     text = " ".join(hint.strip() for hint in hints if isinstance(hint, str) and hint.strip())
+    if raw_city:
+        explicit = normalize_city(raw_city)
+        found_landmark = _find_landmark(text) if text else None
+        if found_landmark:
+            mapped = landmark_table()[found_landmark]
+            if normalize_city(mapped) != explicit:
+                return CityResolution(
+                    explicit, "conflict", found_landmark, conflict=True,
+                    note=f"地标“{found_landmark}”属于{mapped}，与指定城市{explicit}冲突，请确认城市或地标。",
+                )
+            return CityResolution(
+                explicit, "landmark", found_landmark, skip_near_filter=True,
+                note=f"模拟地标：{found_landmark}（{explicit}）",
+            )
+        found_city = _find_city(text) if text else None
+        if found_city and normalize_city(found_city) != explicit:
+            return CityResolution(
+                explicit, "conflict", None, conflict=True,
+                note=f"查询中的城市“{found_city}”与指定城市{explicit}冲突，请确认目标城市。",
+            )
+        if text and any(marker in text.casefold() for marker in NEAR_MARKERS):
+            # A city plus a generic "nearby/current" hint is a city-level query;
+            # the self-authored fixture labels are not real POI/street labels.
+            return CityResolution(explicit, "argument", note=f"按指定城市{explicit}查询。",
+                                  skip_near_filter=True)
+        return CityResolution(explicit, "argument")
+
     if not text:
         return CityResolution(None, "none")
     found_city = _find_city(text)

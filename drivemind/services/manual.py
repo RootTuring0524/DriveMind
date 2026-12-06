@@ -88,7 +88,7 @@ def _to_item(row: dict):
 def _read_result(row: dict) -> ToolResult:
     text = (
         f"【{row['title']}｜{row['section']}｜第{int(row['page'])}页】{row['body']}"
-        "（以上为模拟车辆手册内容，仅供开发与赛事演示。）"
+        "（以上为自造模拟车辆手册资料，非厂商官方手册，仅供开发与赛事演示。）"
     )
     return result(source=SOURCE, title="车辆手册", text=text, items=[_to_item(row)])
 
