@@ -2,10 +2,12 @@ import type { components } from '../contracts'
 
 export type ItemSource = components['schemas']['ListItem']['source']
 export type BusinessItem = NonNullable<components['schemas']['ToolResult']['data']>['items'][number]
+export type Speaker = NonNullable<components['schemas']['TurnRequest']['speaker']>
 
 export interface Exchange {
   query: string
   via: 'text' | 'voice'
+  speaker: Speaker
   answer: components['schemas']['TurnResult']
 }
 

@@ -2,7 +2,7 @@
 /** Dialogue thread, composer, microphone input and speech playback controls.
  * Voice engines are labeled explicitly (cloud/browser); text input always remains. */
 import { nextTick, ref, watch } from 'vue'
-import type { Exchange } from './types'
+import type { Exchange, Speaker } from './types'
 
 const props = defineProps<{
   turns: Exchange[]
@@ -15,6 +15,7 @@ const props = defineProps<{
 }>()
 
 const autoSpeak = defineModel<boolean>('autoSpeak', { default: false })
+const speaker = defineModel<Speaker>('speaker', { required: true })
 
 const emit = defineEmits<{
   submit: [query: string, via: 'text' | 'voice']
@@ -24,7 +25,7 @@ const emit = defineEmits<{
   stop: []
 }>()
 
-const pathLabels = { fast: '快路径', slow: '模型规划', fallback: '降级回复', ui: '界面选择' } as const
+const pathLabels = { fast: '快路径', slow: '规划', fallback: '降级回复', ui: '界面选择' } as const
 const statusLabels = { success: '', partial: '部分完成', failed: '执行失败', clarify: '待澄清' } as const
 const draft = ref('')
 const latestLine = ref<HTMLElement>()
@@ -46,7 +47,13 @@ function submit() {
   <section class="panel dialogue" aria-labelledby="dialogue">
     <div class="panel-heading">
       <h2 id="dialogue">对话</h2>
-      <label class="auto-speak"><input v-model="autoSpeak" type="checkbox" data-testid="auto-speak" /> 自动播报</label>
+      <div class="dialogue-controls">
+        <select v-model="speaker" aria-label="说话人" :disabled="busy || recording || recognizing">
+          <option value="driver">主驾</option>
+          <option value="passenger">副驾</option>
+        </select>
+        <label class="auto-speak"><input v-model="autoSpeak" type="checkbox" data-testid="auto-speak" /> 自动播报</label>
+      </div>
     </div>
     <div class="thread" role="log" aria-label="座舱对话">
       <div v-if="turns.length === 0" class="welcome">
@@ -58,7 +65,8 @@ function submit() {
       </div>
       <div v-for="exchange in turns" :key="exchange.answer.turn_id" class="exchange">
         <p class="question">
-          <span v-if="exchange.via === 'voice'" class="via" title="语音输入">🎙</span>{{ exchange.query }}
+          <small class="speaker">{{ exchange.speaker === 'driver' ? '主驾' : '副驾' }}</small>
+          <span v-if="exchange.via === 'voice'" class="via" title="语音输入">🎙</span><span>{{ exchange.query }}</span>
         </p>
         <div class="answer">
           <p>{{ exchange.answer.reply }}</p>

@@ -15,6 +15,10 @@ const props = defineProps<{ cardId: string; result: ToolResult; selectedId?: str
 defineEmits<{ select: [id: string] }>()
 
 const source = { mock: '模拟数据', real: '实时服务', cache: '缓存', simulator: '车辆仿真' } as const
+const degraded = {
+  mock: '实时服务不可用，已切换到模拟数据', cache: '实时服务不可用，显示缓存结果',
+  simulator: '部分服务不可用，显示模拟车辆状态', real: '部分实时数据不可用',
+} as const
 const weatherIcons = { rain: '🌧', clear: '☀️', cloudy: '⛅', snow: '❄️', unknown: '🌤' } as const
 
 const weather = computed(() => (props.result.weather ? `${weatherIcons[props.result.weather]} ` : ''))
@@ -68,7 +72,7 @@ function placeSummary(item: PlaceItem): string {
       <small>{{ source[result.source] }}</small>
     </span>
     <span>{{ weather + result.text }}</span>
-    <small v-if="result.degraded" class="notice">实时服务不可用，已切换到模拟数据</small>
+    <small v-if="result.degraded" class="notice">{{ degraded[result.source] }}</small>
     <button v-for="item in items" :key="item.id" type="button" class="result-item"
             :aria-pressed="selectedId === referenceId(item)" @click="$emit('select', referenceId(item))">
       <span class="item-line">
@@ -101,6 +105,6 @@ function placeSummary(item: PlaceItem): string {
       <small>{{ source[result.source] }}</small>
     </span>
     <span>{{ weather + result.text }}</span>
-    <small v-if="result.degraded" class="notice">实时服务不可用，已切换到模拟数据</small>
+    <small v-if="result.degraded" class="notice">{{ degraded[result.source] }}</small>
   </button>
 </template>

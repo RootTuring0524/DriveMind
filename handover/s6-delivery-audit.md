@@ -1,5 +1,7 @@
 # DriveMind V3.0 · S6 源码交付与部署审查
 
+> 本页归档此前 S6 双模式版本。最终整改使用单实例启动与新的[源码允许清单](final-source-allowlist.txt)，参赛 ZIP 的本地配置规则见[最终交接](final-core.md)。
+
 | 对象 | 已核实版本 |
 | --- | --- |
 | S6 共同任务基线 | `219edee473aef36dd72ab7d72698baaad8636c09` |

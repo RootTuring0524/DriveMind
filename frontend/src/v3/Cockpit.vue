@@ -6,7 +6,7 @@ import { computed, onMounted, ref } from 'vue'
 import type { components } from './contracts'
 import DialoguePanel from './components/DialoguePanel.vue'
 import MapPanel from './components/MapPanel.vue'
-import type { Exchange, MapEntry } from './components/types'
+import type { BusinessItem, Exchange, MapEntry, Speaker } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
 import { AUDIO_LIMIT_BYTES, fetchHealth, postAsr, postTts, postTurn, RequestError, type HealthInfo } from './services/api'
@@ -17,19 +17,51 @@ type Turn = components['schemas']['TurnResult']
 type TurnRequest = components['schemas']['TurnRequest']
 
 const mode = ref<Turn['mode']>()
-const peer = ref<HealthInfo['peer']>()
 const configured = ref<HealthInfo['configured']>()
-const switching = ref(false)
-const switchingNotice = ref('')
-const modeOptions = [{ mode: 'contest', label: 'Mock模式' }, { mode: 'live', label: '真实模式' }] as const
 const turns = ref<Exchange[]>([])
+const speaker = ref<Speaker>('driver')
 const busy = ref(false)
 const notice = ref('')
 const selected = ref<string>()
 const last = computed(() => turns.value.at(-1)?.answer)
 const vehicle = computed(() => last.value?.vehicle)
 const view = computed(() => last.value?.view)
-const cards = computed(() => Object.entries(view.value?.cards ?? {}))
+const orders = [
+  { value: 'original', label: '原始顺序' },
+  { value: 'distance_m', label: '距离由近到远' },
+  { value: 'price_cny', label: '价格由低到高' },
+  { value: 'rating', label: '评分由高到低' },
+] as const
+type Order = typeof orders[number]['value']
+type Metric = Exclude<Order, 'original'>
+const order = ref<Order>('original')
+const originalCards = computed(() => Object.entries(view.value?.cards ?? {}))
+
+function metric(item: BusinessItem, key: Metric): number | undefined {
+  const value = item.attributes?.[key] ?? (key === 'distance_m' && item.kind === 'route' ? item.distance_m : null)
+  return typeof value === 'number' ? value : undefined
+}
+
+const availableOrders = computed(() => orders.filter(({ value }) =>
+  value === 'original' || originalCards.value.some(([, card]) =>
+    (card.data?.items ?? []).filter(item => metric(item, value) !== undefined).length >= 2,
+  ),
+))
+const cards = computed(() => {
+  const key = order.value
+  if (key === 'original') return originalCards.value
+  return originalCards.value.map(([id, card]): [string, typeof card] => {
+    if (!card.data) return [id, card]
+    const items = [...card.data.items].sort((left, right) => {
+      const a = metric(left, key)
+      const b = metric(right, key)
+      if (a === undefined) return b === undefined ? 0 : 1
+      if (b === undefined) return -1
+      return key === 'rating' ? b - a : a - b
+    })
+    return [id, { ...card, data: { ...card.data, items } }]
+  })
+})
 
 /** Reported in real display order; ids match the runtime's `步骤ID.业务ID` scheme. */
 const visibleIds = computed(() => cards.value.flatMap(([id, card]) =>
@@ -73,9 +105,10 @@ function toggleSelection(id: string) {
 
 // ---------------------------------------------------------------- turn flow
 async function send(query: string, via: 'text' | 'voice') {
-  if (!query.trim() || busy.value || switching.value) return
+  if (!query.trim() || busy.value) return
+  const speakerAtSubmit = speaker.value
   const request: TurnRequest = {
-    query, session_id: last.value?.session_id, speaker: 'driver',
+    query, session_id: last.value?.session_id, speaker: speakerAtSubmit,
     input_source: via === 'voice' ? 'transcript' : 'text',
   }
   const displayedView = view.value
@@ -90,11 +123,13 @@ async function send(query: string, via: 'text' | 'voice') {
   notice.value = ''
   try {
     const answer: Turn = await postTurn(request)
-    turns.value.push({ query, via, answer })
-    // Compare against the view that WAS displayed: a new view invalidates the old
-    // selection, while a resolved reference carries its id over within the same view.
-    selected.value = answer.ui_target?.id
-      ?? (answer.view?.view_id === displayedView?.view_id ? selected.value : undefined)
+    turns.value.push({ query, via, speaker: speakerAtSubmit, answer })
+    if (answer.view?.view_id === displayedView?.view_id) {
+      selected.value = answer.ui_target?.id ?? selected.value
+    } else {
+      selected.value = undefined
+      order.value = 'original'
+    }
     if (answer.status === 'failed') {
       notice.value = `本轮执行失败${answer.error ? '：' + answer.error : ''}，已如实反馈，请重试或换个说法。`
     }
@@ -115,7 +150,6 @@ let audioUrl: string | null = null
 let ttsController: AbortController | null = null
 
 async function speak(text: string) {
-  if (switching.value) return
   stopSpeaking()
   if (!text.trim()) return
   speaking.value = true
@@ -178,7 +212,7 @@ const asrCloudDown = ref(false)
 let recorder: Recorder | null = null
 
 function micClick() {
-  if (startingMic.value || recognizing.value || switching.value || busy.value) return
+  if (startingMic.value || recognizing.value || busy.value) return
   if (recording.value) {
     finishRecording()
     return
@@ -261,28 +295,9 @@ async function recognizeLive() {
 }
 
 // ---------------------------------------------------------------- boot
-const switchBlocked = computed(() => busy.value || startingMic.value || recognizing.value || switching.value)
-
-async function switchMode(target: 'live' | 'contest') {
-  if (switchBlocked.value || !peer.value || target !== peer.value.mode) return
-  switching.value = true
-  switchingNotice.value = ''
-  const health = await fetchHealth(true)
-  peer.value = health.peer ?? peer.value
-  if (health.mode !== mode.value || health.peer?.mode !== target || !health.peer.ready) {
-    switchingNotice.value = '对端服务不可用或模式不匹配，请检查双模式启动窗口后重试。'
-    switching.value = false
-    return
-  }
-  cancelRecording()
-  stopSpeaking()
-  window.location.replace(`http://127.0.0.1:${health.peer.port}/`)
-}
-
 onMounted(async () => {
-  const health = await fetchHealth(true)
+  const health = await fetchHealth()
   mode.value = health.mode ?? undefined
-  peer.value = health.peer
   configured.value = health.configured
   if (!health.reachable) notice.value = '服务暂未连接，请检查启动窗口。'
 })
@@ -295,36 +310,22 @@ onMounted(async () => {
       <div class="topbar-status">
         <span v-if="asrCloudDown && browserAsrAvailable" class="chip warn">语音识别：浏览器</span>
         <span v-else-if="asrCloudDown" class="chip warn">语音识别不可用</span>
-        <span v-if="ttsCloudDown" class="chip warn">播报：浏览器</span>
+        <span v-if="ttsCloudDown" class="chip warn">{{ browserTtsAvailable ? '播报：浏览器' : '语音播报不可用' }}</span>
         <span v-if="mapData.wgs84Count > 0" class="chip">WGS84×{{ mapData.wgs84Count }}</span>
-        <span class="mode" data-testid="mode">{{ mode ? { dev: '本地离线 · dev', live: '真实模式 · live', contest: 'Mock模式 · contest' }[mode] : '模式未确认' }}</span>
+        <span class="mode" data-testid="mode">{{ mode ? { dev: '本地离线 · dev', live: '联网服务 · live', contest: '赛事评测 · Mock' }[mode] : '连接未确认' }}</span>
       </div>
     </header>
 
-    <section class="mode-bar" aria-label="运行模式">
-      <div class="mode-options">
-        <button v-for="option in modeOptions" :key="option.mode" type="button"
-                :aria-pressed="mode === option.mode" :data-testid="'switch-' + option.mode"
-                :disabled="switchBlocked || peer?.mode !== option.mode" @click="switchMode(option.mode)">
-          <strong>{{ option.label }}</strong>
-          <small>{{ option.mode === 'contest' ? '真实模型 + 模拟业务' : '真实服务优先 · 需 API 配置，可能收费' }}</small>
-        </button>
-      </div>
-      <div class="mode-notes" aria-live="polite">
-        <p>两个模式的会话和车辆状态独立。切换会结束录音和播报，指令不会重发。</p>
-        <p v-if="switching">正在核对对端服务…</p>
-        <p v-else-if="switchingNotice" class="notice" role="alert">{{ switchingNotice }}</p>
-        <p v-else-if="!peer">当前是单实例或连接未确认，请使用双模式启动命令启用切换。</p>
-        <p v-else-if="!peer.ready" class="notice">对端暂不可用，请检查双模式启动窗口。</p>
-        <p v-else-if="switchBlocked">请等当前请求或识别完成后切换。</p>
-        <p v-if="mode && mode !== 'dev' && configured && !configured.model" class="notice">DeepSeek 未配置，请在本地设置模型 ID 和 API Key。</p>
-        <p v-if="mode === 'live'">车控、音乐和票务仍为模拟。<span v-if="configured && (!configured.map || !configured.location || !configured.speech)" class="notice">部分地图、位置服务或云语音未配置。</span></p>
-      </div>
-    </section>
+    <p v-if="mode && mode !== 'dev' && configured && !configured.model" class="notice setup-notice" role="status">
+      DeepSeek 未配置，请检查本地 .env 中的模型 ID 和 API Key。
+    </p>
+    <p v-if="mode === 'live' && configured && (!configured.map || !configured.location || !configured.speech)"
+       class="notice setup-notice" role="status">部分地图、位置服务或云语音未配置。</p>
 
     <main class="workspace">
-      <DialoguePanel class="dialogue" :turns="turns" :busy="busy || switching" :notice="notice" :speaking="speaking"
-                     v-model:auto-speak="autoSpeak" :recording="recording" :recognizing="recognizing || startingMic" :mic-ready="micReady"
+      <DialoguePanel class="dialogue" :turns="turns" :busy="busy" :notice="notice" :speaking="speaking"
+                     v-model:auto-speak="autoSpeak" v-model:speaker="speaker"
+                     :recording="recording" :recognizing="recognizing || startingMic" :mic-ready="micReady"
                      @submit="send" @mic="micClick" @mic-cancel="cancelRecording" @replay="speak" @stop="stopSpeaking" />
 
       <aside class="side">
@@ -336,6 +337,12 @@ onMounted(async () => {
             <h2 id="results-heading">本轮结果</h2>
             <small v-if="cards.length > 0">点击条目可作为“这个/第 N 个”指代目标</small>
           </div>
+          <label v-if="availableOrders.length > 1" class="result-order">
+            结果排序
+            <select v-model="order" :disabled="busy">
+              <option v-for="option in availableOrders" :key="option.value" :value="option.value">{{ option.label }}</option>
+            </select>
+          </label>
           <p v-if="cards.length === 0" class="empty">完成操作后在这里查看结果。</p>
           <ResultCard v-for="[id, result] in cards" :key="id" :card-id="id" :result="result" :selected-id="selected"
                       @select="toggleSelection" />

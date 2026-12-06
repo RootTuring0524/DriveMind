@@ -15,6 +15,11 @@ NUM = r"[0-9]{1,3}|[零〇一二两三四五六七八九十]{1,4}"
 SET_TEMP = re.compile(rf"(?:将|把)?(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度)(?:设为|设置为|调到|调至|调成|设到|设置到|定在)\s*(?P<n>{NUM})(?:度|℃|°C)?")
 DELTA = re.compile(rf"(?:(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度))?(?:再)?(?:往)?(?:调)?(?P<d>升高|降低|调高|调低|上调|下调|高|低|升|降|上|下)\s*(?P<n>{NUM})(?:摄氏)?度")
 SET_VOLUME = re.compile(rf"(?:将|把)?音量(?:调到|调至|调成|设为|设置为|定在)\s*(?P<n>{NUM})\s*(?:%|％)?")
+VEHICLE_READ = re.compile(
+    r"(?:查看|查询|问一下|问)?\s*(?:车辆状态|"
+    r"(?:当前|现在|此刻)?(?:(?:主驾(?:驶)?的?)?(?:空调)?温度|(?:座舱)?音量)"
+    r"(?:当前|现在|此刻)?(?:是?(?:多少|几度|多大))?)(?:吗|呢)?"
+)
 WEATHER = re.compile(r"(?:先)?(?:查(?:看|询|一下)?|看看)?\s*(?P<city>[\u4e00-\u9fff]{2,12}?)(?:市)?(?:的)?(?:当前)?天气(?:怎么样|如何)?")
 CONDITION = re.compile(r"(?:如果|若|要是)(?P<neg>不)?(?P<kind>下雨|下雪|晴天|多云)(?:的话)?(?:就|则)?(?P<action>.+)")
 CONDITIONAL_LEAD = re.compile(r"^(?:如果|要是|假如|假设|倘若|只要|除非|一旦|若(?=.*(?:下雨|下雪|晴天|多云)$))")
@@ -24,8 +29,19 @@ RECOVERY_FIELDS = {"温度": "temperature_c", "空调温度": "temperature_c", "
                    "空调模式": "climate", "通风": "climate", "音乐": "playing", "播放": "playing"}
 WEATHER_FOLLOWUP = re.compile(r"(?:再查(?:一下)?|看看|查询)?(?:那里|那边|上次那个城市|刚才那个城市)(?:的)?天气(?:如何|怎么样)?")
 WEATHER_HISTORY = re.compile(r"(?=.*(?:刚才|之前|上次|先前))(?=.*(?:查|看|问))(?=.*天气).*?(?:哪个城市|哪里|哪儿)(?:的?天气)?")
-THIRST = re.compile(r"(?:我)?(?:(?:嗓子|喉咙|嘴巴)(?:有点儿?|很|太|挺)?干|口干(?:舌燥)?|(?:有点儿?|很|太|挺)?渴)(?:了|啊)?")
+THIRST = re.compile(
+    r"(?:我)?(?:觉得|感觉)?(?:(?:嗓子|喉咙|嘴巴)(?:有点儿?|有些|很|太|挺)?干"
+    r"|(?:有点儿?|有些|很|太|挺)?(?:口干(?:舌燥)?|渴))(?:了|啊)?"
+)
 NOISE = re.compile(r"(?:还是|仍然|依然)?(?:车(?:里|内)(?:的)?\s*)?(?:(?P<explicit>音乐|音量|喇叭)\s*)?(?:有点儿?|太|好|很|挺)(?:吵|响|大声)(?:了|啊)?")
+COMFORT_PREFIX = (
+    r"(?:(?:车里|车内|座舱(?:里|内)?|空调(?:吹得)?)\s*)?(?:我\s*)?"
+    r"(?:(?:觉得|感觉)\s*)?(?:(?:还是|仍然|依然)\s*)?"
+)
+COMFORT_DEGREE = r"(?:有点儿?|有些|稍微|太|好|挺|很)?"
+COLD = re.compile(rf"{COMFORT_PREFIX}{COMFORT_DEGREE}(?:冷|凉|冻得?慌)(?:了|啊)?")
+HOT = re.compile(rf"{COMFORT_PREFIX}{COMFORT_DEGREE}(?:热|热得慌)(?:了|啊)?")
+STUFFY = re.compile(rf"{COMFORT_PREFIX}{COMFORT_DEGREE}(?:闷|不透气)(?:了|啊)?")
 RECALL_ACTION = re.compile(r"(?:调到|设置|改成|重新|再次|再查|播放|暂停|开启|关闭|重做|撤销)")
 WEATHER_WORDS = {"下雨": "rain", "下雪": "snow", "晴天": "clear", "多云": "cloudy"}
 REQUEST_PREFIX = re.compile(r"^(?:(?:请|帮我|给我|麻烦你|能不能帮我|可以帮我)\s*)+")
@@ -74,8 +90,18 @@ def vehicle_command(text: str) -> tuple[str, dict] | None:
         return "climate_mode", {"mode": "dry"}
     if re.fullmatch(r"(?:打开|开启|切换到|启用)(?:空调)?(?:通风|换风)(?:模式)?", text):
         return "climate_mode", {"mode": "fan"}
-    if re.fullmatch(r"(?:查看|查询)?(?:车辆状态|当前温度|当前音量|空调温度)", text):
+    if VEHICLE_READ.fullmatch(text):
         return "vehicle_status", {}
+    return None
+
+
+def comfort_command(text: str) -> tuple[str, dict] | None:
+    if COLD.fullmatch(text):
+        return "temperature_set", {"delta": 1}
+    if HOT.fullmatch(text):
+        return "temperature_set", {"delta": -1}
+    if STUFFY.fullmatch(text):
+        return "climate_mode", {"mode": "fan"}
     return None
 
 
@@ -88,21 +114,20 @@ def command(text: str) -> tuple[str, dict] | None:
         return "music_playback", {"action": "play"}
     if re.fullmatch(r"(?:暂停|停止)(?:播放)?(?:音乐|歌曲)", text):
         return "music_playback", {"action": "pause"}
-    if re.fullmatch(r"(?:车里|车内|座舱|我)?(?:觉得|感觉)?(?:有点儿?|太|好|挺)?(?:冷|凉)(?:了|啊)?|(?:冻得|冻)慌", text):
-        return "temperature_set", {"delta": 1}
-    if re.fullmatch(r"(?:车里|车内|座舱|我)?(?:觉得|感觉)?(?:有点儿?|太|好|挺)?(?:闷|不透气)(?:了|啊)?", text):
-        return "climate_mode", {"mode": "fan"}
-    return None
+    return comfort_command(text)
 
 
 def fast_plan(query: str) -> Plan | None:
     text = clean(query)
     try:
-        if (not RECOVERY.fullmatch(text) and blocked(text)) or not (proposal := vehicle_command(text)):
+        proposal = vehicle_command(text)
+        if not proposal:
             return None
     except ValueError:
         return None
     tool, arguments = proposal
+    if tool not in {"vehicle_status", "vehicle_recovery"} and blocked(text):
+        return None
     if needs_write_confirmation(query, tool):
         return Plan(message=CONFIRM_WRITE)
     return Plan(steps=(Step(id="s1", tool=tool, arguments=arguments),))
@@ -154,7 +179,8 @@ def local_plan(query: str) -> Plan:
             last_condition = None
         if condition is not None and is_negated_directive(text):
             continue
-        if blocked(text) and not (WEATHER_QUESTION.fullmatch(text) or RECOVERY.fullmatch(text)):
+        if blocked(text) and not (WEATHER_QUESTION.fullmatch(text) or RECOVERY.fullmatch(text)
+                                  or VEHICLE_READ.fullmatch(text)):
             return Plan()
         try:
             proposal = command(text)
