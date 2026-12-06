@@ -3,12 +3,11 @@
 
 1. git archive of the frozen correction SHA with the handover allow-list
    (DriveMind-V3/ prefix, direct pathspec archive - no whole-tree pruning).
-2. Inject the owner-authorized project .env so judges need no API setup.
+2. Optionally inject an explicitly owner-authorized local .env.
    (Local candidate only; this ZIP is never committed to GitHub.)
 3. Full checks: CRC (zipfile.testzip), exact manifest match (allow-list +
    .env injection), path safety, case collisions, forbidden segments at all
-   levels, symlink/bit scan, secret material scan (.env/.env.example exempt as
-   the owner-authorized config; every other file must be clean), required
+   levels, symlink/bit scan, secret material pattern scan (only the explicitly injected .env is exempt), required
    files, size cap. Any failure exits non-zero without publishing.
 """
 import os
@@ -29,7 +28,7 @@ KEY_CONFIG = re.compile(r'(AMAP_WEB_KEY|DEEPSEEK_API_KEY|DASHSCOPE_API_KEY|AMAP_
 
 def read_allowlist(repo, sha, path):
     text = subprocess.run(['git', 'show', '%s:%s' % (sha, path)], cwd=repo,
-                          capture_output=True, text=True, check=True).stdout
+                          capture_output=True, encoding='utf-8', check=True).stdout
     return [line.split('#', 1)[0].strip() for line in text.splitlines()
             if line.split('#', 1)[0].strip() != '']
 
@@ -142,8 +141,8 @@ def _assemble(repo, sha, wanted, env_path, tmp, destination, fail, failed):
             fail('extra file not on allow-list: ' + item)
         for item in missing:
             fail('expected file missing from ZIP: ' + item)
-        print('set match: %d files, expected %d (+.env), extra=%d missing=%d'
-              % (len(files), len(wanted), len(extra), len(missing)))
+        print('set match: %d files, expected %d, extra=%d missing=%d'
+              % (len(files), len(expected), len(extra), len(missing)))
 
         seen = {}
         for rel in files:
@@ -172,7 +171,7 @@ def _assemble(repo, sha, wanted, env_path, tmp, destination, fail, failed):
         secret_files = set()
         for rel in files:
             if rel == '.env':
-                continue  # owner-authorized config / empty template
+                continue  # explicitly authorized local config
             data = archive.read(PREFIX + rel)
             text = data.decode('utf-8', errors='ignore')
             hit = any(p.search(text) for p in SECRET_PATTERNS)

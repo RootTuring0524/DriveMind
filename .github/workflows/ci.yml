@@ -25,3 +25,9 @@ jobs:
       - run: npx --no-install playwright install --with-deps chromium
         working-directory: frontend
       - run: npm --prefix frontend run test:e2e
+      - name: Verify archived evidence and delivery script syntax (offline)
+        run: |
+          node release_materials/package/s6-final-ten-cases.mjs
+          node release_materials/package/s6-final-a3a5.mjs
+          node --check release_materials/package/judge-ui-check.mjs
+          .venv/bin/python -m py_compile release_materials/package/build-candidate-final.py reports/evaluation/final-correction/retest-20261206/summary/make_retest_charts.py
