@@ -203,7 +203,11 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
   [47600426177](https://github.com/RootTuring0524/DriveMind/actions/runs/47600426177)
   / [47600423367](https://github.com/RootTuring0524/DriveMind/actions/runs/47600423367)。
   首次 CI run 47599905130 曾因 Windows CRLF 哈希不匹配失败，已修复并保留记录。
-- 本地 `pytest -q` **561 通过**（1 warning，均为既有非付费测试）。
+- S5 后端专项补充修复提交（D-013~D-015，离线、无真实调用）：
+  `6ad298ffd83bef7a9dea4e369a85713ab167337a`；CI 成功 run
+  [47602362013](https://github.com/RootTuring0524/DriveMind/actions/runs/47602362013)
+  / [47602358611](https://github.com/RootTuring0524/DriveMind/actions/runs/47602358611)。
+- 本地 `pytest -q` **562 通过**（1 warning，均为既有非付费测试）。
 - 边界：本补充轮按 D-013~D-015 只修改 DSH 授权的 Mock 业务文件（`drivemind/services/` 的
   fixtures/weather/dining/energy/cinema 与自造 data），未改核心规划/公共配置/前端；未改 `main`、
   未合并、未进入 S6、未提交比赛；S4 可运行版本仍是今日交付兜底。
