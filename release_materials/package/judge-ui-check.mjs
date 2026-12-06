@@ -6,7 +6,7 @@ const check = (name, ok, detail = '') => { results.push([name, ok, detail]); con
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
 
-await page.goto('http://127.0.0.1:8777/')
+await page.goto('http://127.0.0.1:' + (process.env.JUDGE_PORT || '8777') + '/')
 await page.waitForTimeout(1500)
 check('mode_badge_live', (await page.getByTestId('mode').textContent()).includes('live'), await page.getByTestId('mode').textContent())
 check('ui_no_dual_entry', (await page.getByTestId('switch-live').count()) === 0 && (await page.getByTestId('switch-contest').count()) === 0, 'single-instance UI, no dual switch buttons')

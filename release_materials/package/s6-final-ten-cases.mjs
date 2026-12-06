@@ -21,7 +21,7 @@ const CASES = [
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-await page.goto('http://127.0.0.1:8777/')
+await page.goto('http://127.0.0.1:' + (process.env.JUDGE_PORT || '8777') + '/')
 await page.waitForTimeout(1500)
 
 const rows = []
@@ -42,7 +42,7 @@ for (const c of CASES) {
     const last = exchanges[exchanges.length - 1]
     if (!last) return { meta: '', reply: '', status: '' }
     const meta = last.querySelector('.meta')?.textContent ?? ''
-    const reply = last.querySelector('p')?.textContent ?? ''
+    const reply = last.querySelector('.answer p')?.textContent ?? ''  // assistant bubble, not the question echo
     const status = last.querySelector('[data-testid="turn-status"]')?.textContent ?? '成功'
     return { meta, reply, status }
   })
@@ -58,6 +58,9 @@ for (const c of CASES) {
     llm, inTok, outTok, backendMs, e2eMs, status: turn.status || 'success',
     reply: turn.reply.slice(0, 70), before, after,
   }
+  // NOTE: tool-level and ledger-level verdicts are re-derived from the ledger JSON
+  // (handover/evidence/s6-final-f1-f10-ledger.json); the in-page assertion below only
+  // checks panel state. F5 tools and F10 zero-tool refusal are ledger-authoritative.
   const verdict = c.expect({
     temp: after.temp, vol: after.vol, climate: after.climate, playing: after.playing, reply: turn.reply, turn: { status: turn.status || 'success' },
     tempDelta: (after.temp !== before.temp), tools: [],

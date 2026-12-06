@@ -1,0 +1,14 @@
+{
+ "costDistinction": {
+  "ledgerEstimate_00278": "9 DeepSeek turns in the ten-case sweep: input 11482 / output 258 tokens (peak-price formula)",
+  "sweepTotal_0033": "adds the A5 real-POI list turn (1 DeepSeek call, input ~1430) executed in the same acceptance session; total 10 paid turns, input ~12912 / output ~258, est. 0.033 CNY",
+  "bothAre": "conservative peak-price estimates, NOT bills; source: handover/s6-delivery-audit pricing (2.22/8.88 CNY per 1M)"
+ },
+ "balanceVariance_056": {
+  "observed": "master: 21.72->21.38 (DSH est 0.3122); ZCode read-only: 20.82 at S6 final acceptance",
+  "delta_after_master": "21.38 - 20.82 = 0.56 CNY unattributed in ledger terms",
+  "knownContributors": "ZCode S5 acceptance 0.09 + S6 recording 0.054 + S6 ten-case 0.0278 + S6 A5 list ~0.005 (approx 0.18 total, all documented in handovers)",
+  "unverifiedRemainder": "development-model usage is billed on the same account but outside the shared-evaluation ledger; exact attribution requires the provider console",
+  "status": "NOT fully verified - recorded as unverified per owner instruction"
+ }
+}

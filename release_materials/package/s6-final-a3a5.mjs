@@ -5,7 +5,7 @@ import fs from 'node:fs'
 
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE })
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
-await page.goto('http://127.0.0.1:8777/')
+await page.goto('http://127.0.0.1:' + (process.env.JUDGE_PORT || '8777') + '/')
 await page.waitForTimeout(1500)
 
 // A3: fast-path E2E wall clock (temperature reflected in the panel)
