@@ -9,7 +9,7 @@ try {
         py -3.12 -m venv .venv
         if ($LASTEXITCODE) { exit $LASTEXITCODE }
     }
-    & ".venv/Scripts/python.exe" -m pip install --disable-pip-version-check --require-hashes -r requirements.lock.txt
+    & ".venv/Scripts/python.exe" -m pip install --disable-pip-version-check -r requirements.txt
     if ($LASTEXITCODE) { exit $LASTEXITCODE }
     npm.cmd --prefix frontend ci --no-fund --no-audit
     exit $LASTEXITCODE

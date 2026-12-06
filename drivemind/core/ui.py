@@ -9,9 +9,15 @@ from drivemind.language.cntime import cn_int
 ORDINAL = r"第(?P<number>[0-9]{1,3}|[零〇一二两三四五六七八九十百]{1,5})(?:个|条|家|项|座|位)"
 DEICTIC = r"(?:这|那)(?:个|条|家|项|里|座|位)|(?:刚才|当前)?(?:选中|选好)(?:的那[个条项])?|就它"
 ATTRIBUTE_ITEM = r"(?:那[个条家项]|一[个家处])"
-ATTRIBUTE = rf"(?P<attribute>最便宜|价格最低|最近(?=的?(?:{ATTRIBUTE_ITEM}|[。！!？?\s]*$))|评分最高)的?{ATTRIBUTE_ITEM}?"
+WHICH_ITEM = r"哪[个条家项座位]"
+ATTRIBUTE = (rf"(?P<attribute>最便宜|价格最低|最近(?=的?(?:{ATTRIBUTE_ITEM}|是?{WHICH_ITEM}|"
+             rf"(?:呢|呀)?[。！!？?\s]*$))|评分最高)的?{ATTRIBUTE_ITEM}?")
 REFERENCE = re.compile(rf"{ORDINAL}|{ATTRIBUTE}|{DEICTIC}")
 INSPECT = re.compile(rf"(?:请)?(?:查看|选择|选中|就选|就|选)?\s*(?:{ORDINAL}|{ATTRIBUTE}|{DEICTIC})(?:的)?[。！!？?]?")
+ATTRIBUTE_QUESTION = re.compile(
+    rf"(?:请问)?(?:{WHICH_ITEM}\s*(?:最便宜|价格最低|最近|评分最高)|"
+    rf"(?:最便宜|价格最低|最近|评分最高)的?是?{WHICH_ITEM})(?:呢|呀)?[。！!？?]?"
+)
 METRICS = {"最便宜": ("price_cny", min), "价格最低": ("price_cny", min),
            "最近": ("distance_m", min), "评分最高": ("rating", max)}
 

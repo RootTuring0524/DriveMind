@@ -9,16 +9,13 @@ const emptyCredentials = {
   AMAP_JS_SECURITY_CODE: '', DASHSCOPE_API_KEY: '',
 }
 
-function server(mode: 'dev' | 'live' | 'contest', port: number, peer?: number) {
+function server(mode: 'dev' | 'live' | 'contest', port: number) {
   return {
     command: `"${python}" -m uvicorn drivemind.api:create_app --factory --host 127.0.0.1 --port ${port} --no-access-log`,
     cwd: root,
     env: {
-      ...emptyCredentials, DRIVEMIND_MODE: mode, DRIVEMIND_LEDGER: `.drivemind/playwright-${mode}.jsonl`,
-      ...(peer && {
-        DRIVEMIND_DUAL_ID: 'a953bc2195b34c22a6e80393985edd17',
-        DRIVEMIND_DUAL_PORT: String(port), DRIVEMIND_DUAL_PEER_PORT: String(peer),
-      }),
+      ...emptyCredentials, DRIVEMIND_MODE: mode, DRIVEMIND_CATALOG: 'all10',
+      DRIVEMIND_LEDGER: `.drivemind/playwright-${mode}.jsonl`,
     },
     url: `http://127.0.0.1:${port}/api/v3/health`,
   }
@@ -38,5 +35,5 @@ export default defineConfig({
     },
     contextOptions: { permissions: ['microphone'] },
   },
-  webServer: [server('dev', 18773), server('live', 18774, 18775), server('contest', 18775, 18774)],
+  webServer: [server('dev', 18773), server('live', 18774), server('contest', 18775)],
 })

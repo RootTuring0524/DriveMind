@@ -13,15 +13,15 @@ from drivemind.services.model import (
 )
 from .executor import Executor
 from .language import (
-    CONFIRM_WRITE, NOISE, THIRST, WEATHER_FOLLOWUP, WEATHER_HISTORY, action_clauses, clean, fast_plan, local_plan,
-    needs_write_confirmation,
+    CONFIRM_WRITE, NOISE, THIRST, WEATHER_FOLLOWUP, WEATHER_HISTORY, action_clauses, blocked, clean,
+    comfort_command, fast_plan, local_plan, needs_write_confirmation,
 )
 from .ledger import Ledger, Redactor
 from .memory import previous_weather, recall, remember, speaker_filter
 from .registry import Registry
 from .routing import select_domains
 from .state import Session
-from .ui import INSPECT, REFERENCE, planning_view, resolve_reference, visible_entries
+from .ui import ATTRIBUTE_QUESTION, INSPECT, REFERENCE, planning_view, resolve_reference, visible_entries
 
 MESSAGES = {
     "model_not_configured": "云端模型尚未配置",
@@ -127,7 +127,7 @@ class Runtime:
                     target = resolve_reference(query, entries, ref.selected_id)
                     if target is None:
                         error = "ui_reference_ambiguous"
-                    elif not INSPECT.fullmatch(query.strip()):
+                    elif not (INSPECT.fullmatch(query.strip()) or ATTRIBUTE_QUESTION.fullmatch(query.strip())):
                         ui = self.redactor.data(planning_view(target))
             if path != "ui" or ui is not None:
                 path = "slow"
@@ -179,6 +179,17 @@ class Runtime:
 
     def context_plan(self, session: Session, request: TurnRequest, query: str) -> Plan | None:
         text = clean(query)
+        if (comfort := comfort_command(text)) and not blocked(text):
+            tool, arguments = comfort
+            if needs_write_confirmation(query, tool):
+                return Plan(message=CONFIRM_WRITE)
+            if tool == "temperature_set":
+                temperature = session.vehicle.temperature_c
+                target = temperature + arguments["delta"]
+                if not 16 <= target <= 30:
+                    limit = "上限" if arguments["delta"] > 0 else "下限"
+                    return Plan(message=f"当前主驾温度已到{temperature}度{limit}。", message_kind="answer")
+            return Plan(steps=(Step(id="s1", tool=tool, arguments=arguments),))
         recheck = WEATHER_FOLLOWUP.fullmatch(text) and (request.ui is None or request.ui.selected_id is None)
         history_question = WEATHER_HISTORY.fullmatch(text) and len(action_clauses(query)) == 1
         # The dev planner still records the full bounded prompt for its existing recheck path.

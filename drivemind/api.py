@@ -16,7 +16,6 @@ from .config import ROOT, Settings
 from .contracts import MapConfig, Mode, SpeechRequest, SpeechTranscript, SpeechUnavailable, TurnRequest, TurnResult
 from .core.registry import ToolFailure
 from .core.runtime import Runtime
-from .dual_mode import DualMode
 
 NO_STORE = {"Cache-Control": "no-store"}
 MAP_PROXY = "/_AMapService"
@@ -113,7 +112,6 @@ class SpeechRequests:
 def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None = None) -> FastAPI:
     runtime = runtime if runtime is not None else create_runtime(Settings.from_env())
     settings = runtime.settings
-    dual_mode = DualMode.from_env(settings.mode)
     speech = speech if speech is not None else create_speech_adapter(settings)
     app = FastAPI(title="DriveMind V3", version="3.0.0")
     app.add_middleware(SpeechRequests)
@@ -128,7 +126,7 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
         payload = {"status": "ok", "mode": settings.mode, "catalog": settings.catalog,
                    "domains": sorted(runtime.registry.domains),
                    "built_in_tools": runtime.registry.names()}
-        # Only disclose switch metadata to a loopback page on this instance.
+        # Expose configuration presence only to the same-origin loopback page.
         if map_origin_allowed(request, require_origin=False):
             payload["configured"] = {
                 "model": bool(settings.deepseek_model and settings.deepseek_key.get_secret_value()),
@@ -136,13 +134,6 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
                 "location": settings.mode == Mode.LIVE and bool(web_key),
                 "speech": settings.mode == Mode.LIVE and speech is not None,
             }
-            if dual_mode and request.url.netloc.rsplit(":", 1)[-1] == str(dual_mode.port):
-                payload["dual_mode"] = {
-                    "launch_id": dual_mode.launch_id, "port": dual_mode.port,
-                    "peer_port": dual_mode.peer_port, "peer_mode": dual_mode.peer_mode,
-                }
-                if request.query_params.get("check_peer") == "1":
-                    payload["dual_mode"]["peer_ready"] = await dual_mode.peer_ready()
         return payload
 
     @app.post("/api/v3/turn", response_model=TurnResult)

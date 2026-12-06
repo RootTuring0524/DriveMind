@@ -10,5 +10,5 @@ fi
 if ! .venv/bin/python -m pip --version >/dev/null 2>&1; then
   .venv/bin/python -m ensurepip
 fi
-.venv/bin/python -m pip install --disable-pip-version-check --no-cache-dir --require-hashes -r requirements.lock.txt
+.venv/bin/python -m pip install --disable-pip-version-check --no-cache-dir -r requirements.txt
 npm --prefix frontend ci --cache "${npm_config_cache:-${TMPDIR:-/tmp}/drivemind-npm-cache-$(id -u)}" --no-fund --no-audit
