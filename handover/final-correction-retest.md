@@ -94,6 +94,15 @@
 
 ## 6. PR / CI
 
-- 本分支基于 `b2235cd`；报告证据与矩阵待提交 PR 到 `integration/v3-final-correction`。
-- PR/提交 SHA/CI：待提交后补充（不自行合并）。
-- 未修改产品代码/main，未合并，未更新最终 PDF，未充值/换模型/提交比赛。
+- 本分支基于 `b2235cd`；报告证据与矩阵已提交 PR：
+  [#42](https://github.com/RootTuring0524/DriveMind/pull/42)，目标 `integration/v3-final-correction`；
+  `state=open`、`mergeable_state=clean`，**未合并**
+- 提交 SHA：`4942bf7309a866eae572ab290ce4d8b8217713af`
+- 真实复测 PR CI：成功
+  [47651578170](https://github.com/RootTuring0524/DriveMind/actions/runs/47651578170) /
+  [47651541650](https://github.com/RootTuring0524/DriveMind/actions/runs/47651541650)
+- 前置候选 CI：47648616642、47648688529 均成功
+- 付费测试已经结束：DSH 估算使用 **0.31224078 CNY**，余额 21.38 CNY；共享本轮上限 0.4 CNY，
+  剩余约 0.08776 CNY。**允许 ZCode 在总控确认后使用剩余预算开展必要真实服务验收**；
+  视频/最终 ZIP/最终 PDF 仍由 ZCode/负责人完成。
+- 未改产品/main、未自行合并、未更新 PDF、未充值/换模型/提交比赛。
