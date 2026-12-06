@@ -128,8 +128,10 @@ $env:DRIVEMIND_MODE='dev'; $env:DRIVEMIND_CATALOG='all10'
 
 ## 6. 提交 PR / CI
 
-- PR：待创建后补充（目标 `integration/v3-final-correction`；未合并）
-- 提交 SHA：待创建后补充
-- CI：待创建后补充
-- 本文件与 `evaluation_adapter/ACCEPTANCE_MATRIX.md` 是 B 组本轮证据交接；后续真实复测
-  记录必须新目录、旧证据只读。
+- PR：[#41](https://github.com/RootTuring0524/DriveMind/pull/41)，目标 `integration/v3-final-correction`；
+  `state=open`、`mergeable_state=clean`，**未合并**
+- 提交 SHA：`7c4a3374bc654da3f0848f05aa0e642df84955e2`（PR head）
+- CI：成功 run
+  [47641590206](https://github.com/RootTuring0524/DriveMind/actions/runs/47641590206) /
+  [47641570329](https://github.com/RootTuring0524/DriveMind/actions/runs/47641570329)
+- 本文件提交后的最终分支头/CI 以 PR #41 当前 head 为准；真实量化复测仍须等总控合成后另行执行。
