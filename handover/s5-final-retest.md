@@ -107,9 +107,13 @@
 
 ## 6. 最终提交与 CI
 
-- 复测证据提交/分支：待提交后补充（本文件随 `test/v3-s5-final-retest` 提交）
-- 归档 PR：待创建（目标 `rebuild/v3`，仅证据归档，不合并产品）
-- CI：待填
+- 复测证据提交：`81c95c2d465549d7183bc39a2078e21a1dc647d8`（基于冻结 SHA `9521a69…`；仅证据、
+  报告与评测侧对比工具 `--compare-summary`，未改产品代码/冻结用例/预期/baseline）。
+- 归档 PR：[#34](https://github.com/RootTuring0524/DriveMind/pull/34)，目标 `rebuild/v3`；**未合并**。
+- CI：成功 run
+  [47605858525](https://github.com/RootTuring0524/DriveMind/actions/runs/47605858525) /
+  [47605843247](https://github.com/RootTuring0524/DriveMind/actions/runs/47605843247)；
+  本地 `pytest -q` **583 通过**。
 - 本轮未修改产品代码；`a2-13` 的最小修复需负责人另行批准后在新一轮处理（不在本轮边界内）。
 
 ## 7. 给总控的结论
