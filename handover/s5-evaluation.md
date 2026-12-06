@@ -71,7 +71,8 @@ DSH **未跨归属修改核心**。
   `deepseek-flash` 峰时 input cache-miss $0.30/M、output $1.20/M，谷时更低、cache hit $0.006/M；
   评测守卫按 $→7.4 保守换算 CNY（input 2.22、output 8.88 元/M），cache 折扣不用于降低预留。
 - 真实余额（只读 `/user/balance`）：10:15 **11.79** CNY → 10:24 **9.65**（此前 DSH 未付费调用，
-  观察到的 2.14 元下降应来自共享切片其他活动，需总控从控制台核对）→ 预检后 9.63 → baseline 后 **9.31**。
+  观察到的 2.14 元下降应来自共享切片其他活动，需总控从控制台核对）→ 预检后 9.63 → baseline 后
+  **9.31** → 10:52（DSH 已停止付费调用）**8.75**（其他授权切片继续消耗，非 DSH）。
 - 内部授权切片 DSH 16 / ZCode 4 / Codex 0（合计不超原 20，非平台硬限额）；由于**真实余额低于
   内部切片**，本轮采用余额感知方案：预检账本 cap 7 CNY（2 次请求，估算 0.00272），baseline 账本
   cap 5 CNY（104 次请求，估算 **0.33659**，unknown usage 0），合计估算 **0.3393 元**，并给 ZCode
@@ -145,8 +146,15 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
 | 核心缺陷候选 | `reports/evaluation/s5/baseline-summary/core-issue-candidates.md` |
 | 评测工具与测试 | `evaluation_adapter/budget.py`、`runner.py`、`s5_report.py`、`tests/v3/test_backend_s5_metrics.py` |
 
-## 8. 最终提交信息（提交/PR 后补充）
+## 8. 最终提交与 CI 信息
 
-- Commit：待填（本文件随分支提交；提交后可由 `git log -1` 查看）
-- PR：待填（目标 `rebuild/v3`，不自行合并）
-- CI：待填
+- 主实现提交：`aea0371cd1c4570f7f5606fed4e03bbdc04cb1a9`
+  （统计口径修复、预算守卫、冻结数据集、真实 baseline 及证据）。
+- 数据集哈希口径修复提交：`862dd7a5e9d5218d32809cbdb7942bf1f6cca490`
+  （CRLF/LF 归一化哈希；首次 CI run 47599905130 因 Windows CRLF 哈希不匹配失败，修复后通过；
+  该失败记录保留，不隐藏）。
+- PR：[#33](https://github.com/RootTuring0524/DriveMind/pull/33)，目标 `rebuild/v3`，**未合并**。
+- CI：修复后成功 run [47600224737](https://github.com/RootTuring0524/DriveMind/actions/runs/47600224737)
+  / [47600221514](https://github.com/RootTuring0524/DriveMind/actions/runs/47600221514)；
+  本地 `pytest -q` 546 通过（1 warning，均为既有非付费测试）。
+- 本轮 DSH 未修改产品代码；未改 `main`、未合并、未进入 S6、未提交比赛；S4 可运行版本为兜底。

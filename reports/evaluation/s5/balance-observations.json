@@ -25,6 +25,12 @@
       "currency": "CNY",
       "total_balance": "9.31",
       "note": "after full DSH baseline (DSH estimated baseline spend 0.3366 CNY; observed decrease 0.32 CNY, consistent with conservative estimate)"
+    },
+    {
+      "checked_at": "2026-12-06T10:52:06+08:00",
+      "currency": "CNY",
+      "total_balance": "8.75",
+      "note": "after DSH baseline; DSH made no further paid model calls. The 0.56 CNY decrease is consistent with other authorised shared-slice activity (e.g. ZCode), not DSH; owner/总控 should reconcile the console."
     }
   ],
   "interpretation": "DSH S5 budget is balance-aware: internal authorisation is 16 CNY but the observed shared account balance is much lower, so the DSH baseline run used a 5 CNY hard cap and left >4 CNY for ZCode's authorised 4 CNY slice and buffer. Total DSH estimated spend = 0.0027 (preflight) + 0.3366 (baseline) = 0.3393 CNY, far below both the 16 CNY slice and the observed balance. Real invoices remain provider-console authority.",

@@ -34,7 +34,9 @@
       {"checked_at": "2026-12-06T10:24:37+08:00", "currency": "CNY", "total_balance": "9.65",
        "note": "before our first paid preflight request"},
       {"checked_at": "2026-12-06T10:35:47+08:00", "currency": "CNY", "total_balance": "9.31",
-       "note": "after full DSH baseline; observed decrease 0.32 CNY vs DSH estimated 0.3366 CNY; other slices may also use the shared account"}
+       "note": "after full DSH baseline; observed decrease 0.32 CNY vs DSH estimated 0.3366 CNY; other slices may also use the shared account"},
+      {"checked_at": "2026-12-06T10:52:06+08:00", "currency": "CNY", "total_balance": "8.75",
+       "note": "after DSH paid calls stopped; further shared-account decrease is other authorised slice activity, not DSH"}
     ],
     "note": "Real balance (9.63 CNY at baseline start) is below the internal 20 CNY/16 CNY slices; DSH therefore uses a balance-aware hard cap and never treats the internal slice as available cash."
   },
