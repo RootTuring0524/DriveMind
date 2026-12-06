@@ -17,6 +17,9 @@
 | `budget-ledger.json` | 预检预算账本（cap 7 CNY，2 次请求） |
 | `budget-ledger-baseline.json` | baseline 共享预算账本（cap 5 CNY，104 次请求；每请求前预留、usage 返回后结算） |
 | `regression/` | 若运行离线测试/评测回归，另建目录；不得覆盖基线 |
+| `retest-20261206/` | **最终集成真实复测**（产品 SHA `9521a69…`）：独立目录/预算账本、原始 cases/ledger/metrics、summary 报告与 baseline↔retest 对比、analysis；不覆盖 baseline |
+
+最终集成复测详情见 `handover/s5-final-retest.md` 与 `retest-20261206/summary/`。
 
 ## S5 后端专项补充修复（D-013 ~ D-015，离线，无真实调用）
 

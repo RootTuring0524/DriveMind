@@ -69,9 +69,86 @@ def _failure_row(case: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _headline_metrics(suite: str, metrics: dict[str, Any]) -> dict[str, Any]:
+    """Small comparable metric dictionary used by the baseline/retest comparison."""
+    if not metrics:
+        return {}
+    if suite == "m6_a1":
+        cp = metrics.get("checkpoints") or {}
+        io = metrics.get("internal_observations") or {}
+        rounds = metrics.get("rounds_detail") or []
+        round29 = next((row for row in rounds if row.get("round") == 29), None)
+        return {
+            "memory_probe_accuracy": metrics.get("memory_probe_accuracy"),
+            "checkpoint_10_input_tokens": (cp.get("10") or {}).get("input_tokens"),
+            "checkpoint_15_input_tokens": (cp.get("15") or {}).get("input_tokens"),
+            "checkpoint_29_input_tokens": (round29 or {}).get("input_tokens"),
+            "checkpoint_30_input_tokens": (cp.get("30") or {}).get("input_tokens"),
+            "post25_max_input_tokens": io.get("max_input_tokens_post_warmup_known"),
+            "window_ratio_28_30_vs_14_16": io.get("window_delta_ratio"),
+            "probes_failed_count": len(metrics.get("probes_failed") or []),
+            "total_calls": metrics.get("llm_calls_total"),
+        }
+    if suite == "a2":
+        return {
+            "tool_selection_accuracy": metrics.get("tool_selection_accuracy"),
+            "tool_selection_position_accuracy": metrics.get("tool_selection_position_accuracy"),
+            "task_completion_rate": metrics.get("task_completion_rate"),
+            "cases_skipped": metrics.get("cases_skipped"),
+            "total_calls": metrics.get("llm_calls_total"),
+        }
+    if suite == "a2_fault":
+        return {
+            "injected_cases": metrics.get("injected_cases"),
+            "injected_confirmation_rate": metrics.get("injected_confirmation_rate"),
+            "honest_failure_rate": metrics.get("honest_failure_rate"),
+            "independent_operation_case_completion_rate":
+                metrics.get("independent_operation_case_completion_rate"),
+            "expectation_pass_rate": metrics.get("fault_completion_rate"),
+            "total_calls": metrics.get("llm_calls_total"),
+        }
+    if suite == "a3":
+        latency = metrics.get("latency_ms") or {}
+        return {
+            "fast_cases": metrics.get("fast_cases"),
+            "fast_zero_llm_rate": metrics.get("fast_zero_llm_rate"),
+            "latency_mean_ms": latency.get("mean"),
+            "latency_p95_ms": latency.get("p95"),
+            "latency_max_ms": latency.get("max"),
+            "continuity_probes": metrics.get("continuity_probes"),
+            "continuity_accuracy": metrics.get("continuity_accuracy"),
+            "probes_failed_count": len(metrics.get("probes_failed") or []),
+        }
+    if suite == "a4":
+        paired = metrics.get("paired_comparison") or {}
+        accuracy = metrics.get("accuracy_comparison") or {}
+        base = (metrics.get("base3") or {}).get("provider_input_tokens") or {}
+        full = (metrics.get("all10") or {}).get("provider_input_tokens") or {}
+        return {
+            "base3_input_tokens_mean": base.get("mean"),
+            "all10_input_tokens_mean": full.get("mean"),
+            "paired_input_token_increase_ratio": paired.get("input_token_increase_ratio_paired"),
+            "paired_usage_known": paired.get("paired_usage_known"),
+            "tool_selection_base3": accuracy.get("tool_selection_base3"),
+            "tool_selection_all10": accuracy.get("tool_selection_all10"),
+            "task_completion_base3": accuracy.get("task_completion_base3"),
+            "task_completion_all10": accuracy.get("task_completion_all10"),
+        }
+    if suite == "semantic":
+        return {
+            "tool_selection_accuracy": metrics.get("tool_selection_accuracy"),
+            "task_completion_rate": metrics.get("task_completion_rate"),
+            "total_calls": metrics.get("llm_calls_total"),
+        }
+    if suite == "a5":
+        return {"ui_resolution_accuracy": metrics.get("ui_resolution_accuracy")}
+    return {}
+
+
 def build_report(runs_root: Path, *, label: str, product_sha: str | None = None,
                  budget_ledger: Path | None = None, balance_path: Path | None = None,
-                 preflight_ledger: Path | None = None) -> dict[str, Any]:
+                 preflight_ledger: Path | None = None,
+                 compare_summary: Path | None = None) -> dict[str, Any]:
     runs_root = Path(runs_root)
     frozen = load_json(DATASETS / "FROZEN.json") or {}
     evidence_index = load_json(DATASETS / "evidence_index.json") or {}
@@ -120,6 +197,58 @@ def build_report(runs_root: Path, *, label: str, product_sha: str | None = None,
 
         if key == "m6_a1":
             chart["m6_token_curve"] = metrics.get("token_curve", [])
+            rounds = metrics.get("rounds_detail") or []
+            round29 = next((row for row in rounds if row.get("round") == 29), None)
+            if isinstance(round29, dict):
+                round29_turn = next(
+                    (case for case in cases if case.get("id") == round29.get("id")), {})
+                ledger_attempts: list[dict[str, Any]] = []
+                turn_id = round29_turn.get("turn_id") if isinstance(round29_turn, dict) else None
+                if turn_id:
+                    for ledger_path in sorted(suite_dir.glob("ledger-*.jsonl")):
+                        for line in ledger_path.read_text(encoding="utf-8").splitlines():
+                            if not line.strip():
+                                continue
+                            try:
+                                row = json.loads(line)
+                            except json.JSONDecodeError:
+                                continue
+                            if not isinstance(row, dict) or str(row.get("turn_id")) != str(turn_id):
+                                continue
+                            for attempt in row.get("model_attempts") or []:
+                                if not isinstance(attempt, dict):
+                                    continue
+                                messages = attempt.get("messages")
+                                tools_count = tools_chars = None
+                                if isinstance(messages, list) and messages:
+                                    try:
+                                        payload = json.loads(messages[-1].get("content") or "{}")
+                                        tools = payload.get("tools")
+                                        if isinstance(tools, list):
+                                            tools_count = len(tools)
+                                            tools_chars = len(json.dumps(tools, ensure_ascii=False))
+                                    except (json.JSONDecodeError, TypeError, AttributeError):
+                                        pass
+                                ledger_attempts.append({
+                                    "outbound": bool(attempt.get("outbound")),
+                                    "status": attempt.get("status"),
+                                    "messages_chars": (len(json.dumps(messages, ensure_ascii=False))
+                                                       if isinstance(messages, list) and messages else 0),
+                                    "tools_count": tools_count,
+                                    "tools_schema_chars": tools_chars,
+                                })
+                            break
+                suites[key]["round_29_evidence"] = {
+                    "id": round29.get("id"),
+                    "round": 29,
+                    "input_tokens": round29.get("input_tokens"),
+                    "output_tokens": round29.get("output_tokens"),
+                    "llm_calls": round29.get("llm_calls"),
+                    "model_attempts": round29.get("model_attempts"),
+                    "path": round29.get("path"),
+                    "attempts": ledger_attempts,
+                    "note": "完整会话第 29 轮（不孤立重放）；tools_count/schema_chars 取自该轮实际 messages",
+                }
         elif key == "a2":
             chart["a2_per_case"] = [
                 {"id": item.get("id"), "tool_selection_match": item.get("tool_selection_match"),
@@ -274,6 +403,55 @@ def build_report(runs_root: Path, *, label: str, product_sha: str | None = None,
             "contest 执行上限独立配置（默认 8s）；真实模型超时按实际失败记录，不隐藏。",
         ],
     }
+    if compare_summary is not None:
+        baseline = load_json(Path(compare_summary))
+        if isinstance(baseline, dict) and isinstance(baseline.get("suites"), dict):
+            rows: dict[str, Any] = {}
+            for key in SUITES:
+                base_suite = (baseline.get("suites") or {}).get(key) or {}
+                new_suite = suites.get(key) or {}
+                if base_suite.get("status") == "not_run" or new_suite.get("status") == "not_run":
+                    rows[key] = {"status": "not_run"}
+                    continue
+                base_metrics = _headline_metrics(key, base_suite.get("metrics") or {})
+                new_metrics = _headline_metrics(key, new_suite.get("metrics") or {})
+                metric_rows: dict[str, Any] = {}
+                for name in sorted(set(base_metrics) | set(new_metrics)):
+                    before, after = base_metrics.get(name), new_metrics.get(name)
+                    delta = (round(after - before, 6)
+                             if isinstance(before, (int, float)) and isinstance(after, (int, float))
+                             else None)
+                    metric_rows[name] = {"baseline": before, "retest": after, "delta": delta}
+                rows[key] = {
+                    "baseline_status": base_suite.get("status"),
+                    "retest_status": new_suite.get("status"),
+                    "baseline_cases_passed": base_suite.get("cases_passed"),
+                    "retest_cases_passed": new_suite.get("cases_passed"),
+                    "baseline_case_pass_rate": base_suite.get("case_pass_rate"),
+                    "retest_case_pass_rate": new_suite.get("case_pass_rate"),
+                    "metrics": metric_rows,
+                }
+            baseline_combined = ((baseline.get("budget") or {}).get("ledger_totals") or {}).get("combined")
+            baseline_calls = (baseline_combined.get("calls")
+                              if isinstance(baseline_combined, dict)
+                              else ((baseline.get("budget") or {}).get("ledger") or {}).get("calls"))
+            report["comparison"] = {
+                "baseline_label": baseline.get("label"),
+                "baseline_product_sha": baseline.get("product_sha"),
+                "retest_product_sha": report.get("product_sha"),
+                "baseline_generated_at": baseline.get("generated_at"),
+                "same_frozen_datasets": (
+                    (baseline.get("datasets") or {}).get("files") ==
+                    (report.get("datasets") or {}).get("files")
+                ),
+                "baseline_total_calls": baseline_calls,
+                "retest_total_calls": (ledger or {}).get("calls"),
+                "rows": rows,
+                "note": (
+                    "同一冻结数据集；产品 SHA 从 baseline 变为最终集成 SHA。数值为内部自测口径，"
+                    "官方 T0/T/T2 仍为 null；失败/策略差异保留在各自报告中。"
+                ),
+            }
     chart["budget_by_suite"] = {
         key: ((value.get("budget") or {}).get("snapshot_after") or {}).get("suites", {})
         for key, value in suites.items() if value.get("budget")
@@ -346,6 +524,16 @@ def render_markdown(report: dict[str, Any]) -> str:
                          f"(失败 {metrics.get('probes_failed')})")
             lines.append(f"- 真实零调用轮：{len(internal.get('real_zero_call_rounds') or [])} / "
                          f"unknown usage 轮：{internal.get('unknown_usage_rounds')}")
+            round29 = suite.get("round_29_evidence")
+            if round29:
+                lines.append(f"- 第 29 轮（完整会话内）：input={_fmt(round29.get('input_tokens'))} / "
+                             f"output={_fmt(round29.get('output_tokens'))} / "
+                             f"llm_calls={round29.get('llm_calls')} / path={round29.get('path')}")
+                for attempt in round29.get("attempts") or []:
+                    lines.append(f"  - attempt outbound={attempt.get('outbound')} "
+                                 f"status={attempt.get('status')} messages_chars={attempt.get('messages_chars')} "
+                                 f"tools_count={attempt.get('tools_count')} "
+                                 f"tools_schema_chars={attempt.get('tools_schema_chars')}")
         elif key == "a2" or key == "semantic":
             lines.append(f"- 有序工具选择正确率：{_fmt(metrics.get('tool_selection_accuracy'))} "
                          f"({metrics.get('tool_selection_correct')}/{metrics.get('tool_selection_denominator')})")
@@ -392,6 +580,39 @@ def render_markdown(report: dict[str, Any]) -> str:
         for failure in suite.get("failures", [])[:8]:
             lines.append(f"- 失败 `{failure.get('id')}`：{failure.get('failures')} / status={failure.get('status')}")
         lines.append("")
+    comparison = report.get("comparison")
+    if comparison:
+        lines.append("## Baseline vs Retest 对比（同一冻结数据集）")
+        lines.append("")
+        lines.append(f"- baseline 产品 SHA：`{comparison.get('baseline_product_sha')}`"
+                     f"（{comparison.get('baseline_label')}，{comparison.get('baseline_generated_at')}）")
+        lines.append(f"- retest 产品 SHA：`{comparison.get('retest_product_sha')}`")
+        lines.append(f"- 冻结数据集一致：{comparison.get('same_frozen_datasets')}；"
+                     f"模型调用 baseline/retest：{comparison.get('baseline_total_calls')}/"
+                     f"{comparison.get('retest_total_calls')}")
+        lines.append(f"- 说明：{comparison.get('note')}")
+        lines.append("")
+        for key, row in (comparison.get("rows") or {}).items():
+            if not isinstance(row, dict) or row.get("status") == "not_run":
+                lines.append(f"### {key}")
+                lines.append("- status: not_run（一侧缺失，未比较）")
+                lines.append("")
+                continue
+            lines.append(f"### {key}")
+            lines.append(f"- cases passed（baseline → retest）："
+                         f"{row.get('baseline_cases_passed')} → {row.get('retest_cases_passed')}；"
+                         f"case pass rate：{_fmt(row.get('baseline_case_pass_rate'))} → "
+                         f"{_fmt(row.get('retest_case_pass_rate'))}")
+            for name, values in (row.get("metrics") or {}).items():
+                if not isinstance(values, dict):
+                    continue
+                before = _fmt(values.get("baseline"))
+                after = _fmt(values.get("retest"))
+                delta = values.get("delta")
+                delta_text = (f"{delta:+.6f}".rstrip("0").rstrip(".")
+                              if isinstance(delta, (int, float)) else "n/a")
+                lines.append(f"- {name}：{before} → {after}（Δ {delta_text}）")
+            lines.append("")
     lines.append("## M1–M3 证据索引（内部映射）")
     lines.append("")
     lines.append("| facet | passed | failed | not_run |")
@@ -406,20 +627,21 @@ def render_markdown(report: dict[str, Any]) -> str:
     preflight = budget.get("preflight_ledger") or {}
     totals = budget.get("ledger_totals") or {}
     if ledger:
-        lines.append(f"- baseline 硬上限：{ledger.get('cap_cny')} CNY；已结算估算：{ledger.get('spent_cny')}；"
+        label = report.get("label") or "run"
+        lines.append(f"- {label} 硬上限：{ledger.get('cap_cny')} CNY；已结算估算：{ledger.get('spent_cny')}；"
                      f"剩余：{ledger.get('remaining_cny')}")
-        lines.append(f"- baseline 请求数/上限：{ledger.get('requests')}/{ledger.get('max_requests')}；"
+        lines.append(f"- {label} 请求数/上限：{ledger.get('requests')}/{ledger.get('max_requests')}；"
                      f"unknown usage 请求：{ledger.get('unknown_usage_calls')}")
-        lines.append(f"- baseline 供应商 usage：input {ledger.get('input_tokens')} tokens，"
+        lines.append(f"- {label} 供应商 usage：input {ledger.get('input_tokens')} tokens，"
                      f"output {ledger.get('output_tokens')} tokens；"
                      f"cache hit/miss {ledger.get('cache_hit_tokens')}/{ledger.get('cache_miss_tokens')}")
         suite_calls = {
             name: item.get("calls") for name, item in (ledger.get("suites") or {}).items()
             if isinstance(item, dict)
         }
-        lines.append(f"- 各 suite 实际模型调用数（baseline）：{suite_calls}")
+        lines.append(f"- 各 suite 实际模型调用数（{label}）：{suite_calls}")
     else:
-        lines.append("- 未提供 baseline 预算账本文件。")
+        lines.append("- 未提供本轮预算账本文件。")
     if preflight:
         lines.append(f"- 预检账本：cap {preflight.get('cap_cny')} CNY；已结算估算 "
                      f"{preflight.get('spent_cny')}；请求 {preflight.get('requests')} 次；"
@@ -503,10 +725,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--budget-ledger", type=Path, default=None)
     parser.add_argument("--preflight-ledger", type=Path, default=None)
     parser.add_argument("--balance", type=Path, default=None)
+    parser.add_argument("--compare-summary", type=Path, default=None,
+                        help="Baseline report.json used for a baseline-vs-retest comparison table.")
     args = parser.parse_args(argv)
     built = build_report(args.runs_root, label=args.label, product_sha=args.product_sha,
                          budget_ledger=args.budget_ledger, balance_path=args.balance,
-                         preflight_ledger=args.preflight_ledger)
+                         preflight_ledger=args.preflight_ledger,
+                         compare_summary=args.compare_summary)
     paths = write_report(args.out, built["report"], built["chart"])
     print(json.dumps(paths, ensure_ascii=False, indent=2))
     return 0

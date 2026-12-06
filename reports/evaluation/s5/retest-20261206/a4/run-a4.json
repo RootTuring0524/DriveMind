@@ -1,0 +1,334 @@
+{
+  "suite": "a4",
+  "title": "A4 3→10 域同组对照",
+  "detail": "同一组指令分别在 base3/all10 运行，比较真实 usage 与选择正确率；无真实模型时只给 payload 估算。",
+  "status": "measured",
+  "measured": true,
+  "planner": "live_model",
+  "run_mode": "contest",
+  "requested_mode": "contest",
+  "catalogs": [
+    "base3",
+    "all10"
+  ],
+  "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+  "paid_calls_authorised": true,
+  "cases": 10,
+  "cases_available": 10,
+  "case_limit": null,
+  "case_ids_filter": null,
+  "cases_evaluated": 10,
+  "cases_skipped": 0,
+  "skipped_by_budget": [],
+  "cases_passed": 10,
+  "case_pass_rate": 1.0,
+  "mock_mode_case_pass_rate": 1.0,
+  "metrics": {
+    "measured": true,
+    "base3": {
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_skipped": 0,
+      "tool_selection_accuracy": 1.0,
+      "tool_selection_correct": 10,
+      "tool_selection_denominator": 10,
+      "tool_selection_position_accuracy": 1.0,
+      "task_completion_rate": 1.0,
+      "task_completion_correct": 10,
+      "provider_input_tokens": {
+        "samples": 6,
+        "mean": 1162.0,
+        "median": 1187.0,
+        "min": 871,
+        "max": 1354,
+        "known_rounds": 10,
+        "unknown_rounds": [],
+        "zero_call_rounds": [
+          "a4-01",
+          "a4-02",
+          "a4-03",
+          "a4-04"
+        ]
+      },
+      "payload_chars": {
+        "mean": 2518.0
+      },
+      "payload_token_estimate": 629.5,
+      "llm_calls": 6
+    },
+    "all10": {
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_skipped": 0,
+      "tool_selection_accuracy": 1.0,
+      "tool_selection_correct": 10,
+      "tool_selection_denominator": 10,
+      "tool_selection_position_accuracy": 1.0,
+      "task_completion_rate": 1.0,
+      "task_completion_correct": 10,
+      "provider_input_tokens": {
+        "samples": 6,
+        "mean": 1162.0,
+        "median": 1187.0,
+        "min": 871,
+        "max": 1354,
+        "known_rounds": 10,
+        "unknown_rounds": [],
+        "zero_call_rounds": [
+          "a4-01",
+          "a4-02",
+          "a4-03",
+          "a4-04"
+        ]
+      },
+      "payload_chars": {
+        "mean": 2518.0
+      },
+      "payload_token_estimate": 629.5,
+      "llm_calls": 6
+    },
+    "same_initial_state": true,
+    "state_isolation_note": "每条用例 reset=true，两个目录各自新建 runtime/session；同一 case id 使用相同查询与初始车辆状态，只有 catalog（base3/all10）不同。",
+    "payload_increase_ratio": 0.0,
+    "paired_comparison": {
+      "paired_ids": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04",
+        "a4-05",
+        "a4-06",
+        "a4-07",
+        "a4-08",
+        "a4-09",
+        "a4-10"
+      ],
+      "paired_cases": 10,
+      "paired_usage_known": 10,
+      "paired_usage_known_ids": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04",
+        "a4-05",
+        "a4-06",
+        "a4-07",
+        "a4-08",
+        "a4-09",
+        "a4-10"
+      ],
+      "unknown_pairs": [],
+      "zero_token_pairs": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04"
+      ],
+      "formula": "paired comparison uses only case ids where both catalogs returned integer input_tokens",
+      "base3_input_tokens_mean_paired": 697.2,
+      "all10_input_tokens_mean_paired": 697.2,
+      "input_token_delta_mean_paired": 0.0,
+      "input_token_increase_ratio_paired": 0.0
+    },
+    "accuracy_comparison": {
+      "tool_selection_base3": 1.0,
+      "tool_selection_all10": 1.0,
+      "tool_selection_absolute_delta": 0.0,
+      "tool_selection_relative_delta": 0.0,
+      "task_completion_base3": 1.0,
+      "task_completion_all10": 1.0,
+      "task_completion_absolute_delta": 0.0,
+      "task_completion_relative_delta": 0.0
+    },
+    "internal_note": "同一组 10 条指令、各自 reset 的相同初始状态；base3 与 all10 分别运行。无真实模型时只报告 messages payload 字符数及 chars/4 估算（不是供应商 usage）；真实 token 增幅按配对 case id 计算，配对不可用的样本单列 unknown，未返回 usage 不当 0。"
+  },
+  "ledgers": {
+    "base3": "reports\\evaluation\\s5\\retest-20261206\\a4\\ledger-a4-base3.jsonl",
+    "all10": "reports\\evaluation\\s5\\retest-20261206\\a4\\ledger-a4-all10.jsonl"
+  },
+  "settings": {
+    "run_mode": "contest",
+    "catalog": "all10",
+    "timeout_s": 8.0,
+    "deepseek_model": "deepseek-flash",
+    "deepseek_thinking": false,
+    "timeout_source": "DRIVEMIND_CONTEST_TIMEOUT_S / MODE_TIMEOUTS"
+  },
+  "budget": {
+    "preflight_estimate": {
+      "cases": 10,
+      "attempts_per_case_upper": 2,
+      "calls_upper": 20,
+      "input_tokens_per_call_upper": 12000,
+      "output_tokens_per_call_upper": 750,
+      "cost_per_call_upper_cny": 0.0333,
+      "cost_upper_cny": 0.666,
+      "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+      "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+      "budget_snapshot_before": {
+        "cap_cny": 2.0,
+        "spent_cny": 0.27903402,
+        "reserved_cny": 0.0,
+        "remaining_cny": 1.72096598,
+        "requests": 84,
+        "max_requests": 200,
+        "calls": 84,
+        "unknown_usage_calls": 0,
+        "input_tokens": 112547,
+        "output_tokens": 3286,
+        "cache_hit_tokens": 21504,
+        "cache_miss_tokens": 91043,
+        "created_at": "2026-12-06T03:47:08.940517+00:00",
+        "updated_at": "2026-12-06T03:52:41.955881+00:00",
+        "suites": {
+          "a2": {
+            "requests": 47,
+            "calls": 47,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.14043942,
+            "unknown_usage_calls": 0,
+            "input_tokens": 55993,
+            "output_tokens": 1817,
+            "cache_hit_tokens": 12032,
+            "cache_miss_tokens": 43961,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "m6_a1": {
+            "requests": 29,
+            "calls": 29,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.11340204,
+            "unknown_usage_calls": 0,
+            "input_tokens": 46634,
+            "output_tokens": 1112,
+            "cache_hit_tokens": 7424,
+            "cache_miss_tokens": 39210,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "a2_fault": {
+            "requests": 6,
+            "calls": 6,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.01887666,
+            "unknown_usage_calls": 0,
+            "input_tokens": 7339,
+            "output_tokens": 291,
+            "cache_hit_tokens": 1536,
+            "cache_miss_tokens": 5803,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "a3": {
+            "requests": 2,
+            "calls": 2,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.0063159,
+            "unknown_usage_calls": 0,
+            "input_tokens": 2581,
+            "output_tokens": 66,
+            "cache_hit_tokens": 512,
+            "cache_miss_tokens": 2069,
+            "budget_tripped": false,
+            "trip_reason": null
+          }
+        }
+      }
+    },
+    "snapshot_after": {
+      "cap_cny": 2.0,
+      "spent_cny": 0.31559298,
+      "reserved_cny": 0.0,
+      "remaining_cny": 1.68440702,
+      "requests": 96,
+      "max_requests": 200,
+      "calls": 96,
+      "unknown_usage_calls": 0,
+      "input_tokens": 126491,
+      "output_tokens": 3917,
+      "cache_hit_tokens": 29952,
+      "cache_miss_tokens": 96539,
+      "created_at": "2026-12-06T03:47:08.940517+00:00",
+      "updated_at": "2026-12-06T03:53:20.171520+00:00",
+      "suites": {
+        "a2": {
+          "requests": 47,
+          "calls": 47,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.14043942,
+          "unknown_usage_calls": 0,
+          "input_tokens": 55993,
+          "output_tokens": 1817,
+          "cache_hit_tokens": 12032,
+          "cache_miss_tokens": 43961,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "m6_a1": {
+          "requests": 29,
+          "calls": 29,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.11340204,
+          "unknown_usage_calls": 0,
+          "input_tokens": 46634,
+          "output_tokens": 1112,
+          "cache_hit_tokens": 7424,
+          "cache_miss_tokens": 39210,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2_fault": {
+          "requests": 6,
+          "calls": 6,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.01887666,
+          "unknown_usage_calls": 0,
+          "input_tokens": 7339,
+          "output_tokens": 291,
+          "cache_hit_tokens": 1536,
+          "cache_miss_tokens": 5803,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a3": {
+          "requests": 2,
+          "calls": 2,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.0063159,
+          "unknown_usage_calls": 0,
+          "input_tokens": 2581,
+          "output_tokens": 66,
+          "cache_hit_tokens": 512,
+          "cache_miss_tokens": 2069,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a4": {
+          "requests": 12,
+          "calls": 12,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.03655896,
+          "unknown_usage_calls": 0,
+          "input_tokens": 13944,
+          "output_tokens": 631,
+          "cache_hit_tokens": 8448,
+          "cache_miss_tokens": 5496,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    },
+    "trips": [],
+    "ledger": "reports\\evaluation\\s5\\retest-20261206\\budget-ledger.json"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null,
+    "official_scoring": false
+  },
+  "internal_only": true,
+  "generated_at": "2026-12-06T03:53:20.180716+00:00"
+}

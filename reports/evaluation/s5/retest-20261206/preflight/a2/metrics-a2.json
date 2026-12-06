@@ -1,0 +1,156 @@
+{
+  "cases": 5,
+  "cases_evaluated": 5,
+  "cases_skipped": 0,
+  "skipped_ids": [],
+  "tool_selection_accuracy": 1.0,
+  "tool_selection_correct": 5,
+  "tool_selection_denominator": 5,
+  "tool_selection_position_accuracy": 1.0,
+  "tool_selection_position_matches": 5,
+  "tool_selection_positions": 5,
+  "task_completion_rate": 1.0,
+  "task_completion_correct": 5,
+  "task_completion_denominator": 5,
+  "cases_correct": 5,
+  "llm_calls_total": 2,
+  "per_case": [
+    {
+      "id": "a2-01",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "temperature_set"
+        ]
+      ],
+      "actual_tools": [
+        "temperature_set"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "temperature_set"
+          ],
+          "actual": "temperature_set",
+          "match": true
+        }
+      ],
+      "llm_calls": 0,
+      "latency_ms": 0.568
+    },
+    {
+      "id": "a2-02",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "temperature_set"
+        ]
+      ],
+      "actual_tools": [
+        "temperature_set"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "temperature_set"
+          ],
+          "actual": "temperature_set",
+          "match": true
+        }
+      ],
+      "llm_calls": 0,
+      "latency_ms": 0.257
+    },
+    {
+      "id": "a2-03",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "volume_set"
+        ]
+      ],
+      "actual_tools": [
+        "volume_set"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "volume_set"
+          ],
+          "actual": "volume_set",
+          "match": true
+        }
+      ],
+      "llm_calls": 0,
+      "latency_ms": 0.238
+    },
+    {
+      "id": "a2-04",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "weather_lookup"
+        ]
+      ],
+      "actual_tools": [
+        "weather_lookup"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "weather_lookup"
+          ],
+          "actual": "weather_lookup",
+          "match": true
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 3301.774
+    },
+    {
+      "id": "a2-05",
+      "status": "success",
+      "ok": true,
+      "failures": [],
+      "expected_tools": [
+        [
+          "weather_lookup"
+        ]
+      ],
+      "actual_tools": [
+        "weather_lookup"
+      ],
+      "tool_selection_match": true,
+      "tool_selection_detail": [
+        {
+          "position": 1,
+          "expected": [
+            "weather_lookup"
+          ],
+          "actual": "weather_lookup",
+          "match": true
+        }
+      ],
+      "llm_calls": 1,
+      "latency_ms": 3256.105
+    }
+  ],
+  "measured": true,
+  "internal_note": "内部自测口径：tool_selection_accuracy 只按有序工具选择逐位判定；task_completion_rate 由该用例全部 expect（工具/状态/车辆状态/回复约束）共同判定。跳过用例不计入两者分母，但单列 skipped_ids。组委会统计窗口未公布。"
+}
