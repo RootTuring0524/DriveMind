@@ -1,0 +1,22 @@
+﻿# Required files for the S6 dual-mode delivery ZIP (per Codex manifest).
+README.md
+versions.md
+requirements.txt
+requirements.lock.txt
+.env.example
+scripts/setup.ps1
+scripts/setup.sh
+scripts/start-v3.ps1
+scripts/start-v3.sh
+scripts/start-v3-dual.ps1
+scripts/start-v3-dual.sh
+scripts/start-v3-dual.py
+scripts/generate-v3-contract.py
+drivemind/api.py
+drivemind/evaluate.py
+evaluation_adapter/__init__.py
+third_party/cockpit-agent/LICENSE
+frontend/package.json
+frontend/package-lock.json
+tests/v3/test_baseline.py
+tests/v3/test_core_dual_mode.py

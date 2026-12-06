@@ -1,0 +1,28 @@
+# DriveMind V3 candidate allow-list (drafted 2026-12-06 by ZCode; ASCII only for PS5.1).
+# Codex release/v3-s6-docs final approved list takes precedence; append new dual-mode
+# startup files/tests here when they land. Directory rules end with '/' (recursive).
+drivemind/
+frontend/src/
+frontend/tests/
+frontend/index.html
+frontend/package.json
+frontend/package-lock.json
+frontend/tsconfig.json
+frontend/vite.config.ts
+frontend/playwright.config.ts
+scripts/
+tests/v3/
+evaluation_adapter/
+contracts/generated/
+contracts/fixtures/
+third_party/
+configs/
+requirements.txt
+requirements.lock.txt
+pyproject.toml
+.env.example
+README.md
+ARCHITECTURE.md
+versions.md
+reports/evaluation/s5/
+handover/evidence/

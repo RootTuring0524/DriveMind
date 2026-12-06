@@ -1,0 +1,14 @@
+# Required files (any missing -> fail). Dual-mode startup entries appended per Codex list.
+README.md
+versions.md
+requirements.txt
+requirements.lock.txt
+.env.example
+scripts/start-v3.ps1
+scripts/start-v3.sh
+drivemind/api.py
+drivemind/evaluate.py
+evaluation_adapter/__init__.py
+third_party/cockpit-agent/LICENSE
+frontend/package.json
+tests/v3/test_baseline.py
