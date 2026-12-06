@@ -21,13 +21,14 @@ git archive --format=zip --prefix=DriveMind-V3/ --output=../DriveMind-V3-source-
   drivemind evaluation_adapter frontend tests third_party \
   backend benchmark configs contracts mock_data \
   scripts/setup.sh scripts/setup.ps1 scripts/start-v3.sh scripts/start-v3.ps1 \
+  scripts/start-v3-dual.sh scripts/start-v3-dual.ps1 scripts/start-v3-dual.py \
   scripts/generate-v3-contract.py scripts/contracts scripts/evaluate.py \
   handover reports/evaluation/s5 reports/evaluation/s4-backend
 ```
 
 | 保留 | 理由 |
 | --- | --- |
-| `drivemind/`、`frontend/`、四个 V3 启动及安装脚本、生成契约脚本 | V3 运行入口、Vue 生产构建及契约核验。前端现有类型检查覆盖 `src/**/*.ts`、`src/**/*.vue` 和浏览器测试，因此保留整个已跟踪前端。 |
+| `drivemind/`、`frontend/`、V3 单实例和双实例启动脚本、安装及契约生成脚本 | V3 运行入口、Vue 生产构建及契约核验。前端现有类型检查覆盖 `src/**/*.ts`、`src/**/*.vue` 和浏览器测试，因此保留整个已跟踪前端。双模式新增的三个启动文件均须保留。 |
 | `requirements.txt`、哈希锁、`pyproject.toml`、Node/Python 版本、前端 npm manifest/lock、空密钥模板 | 支持干净安装及跨平台版本选择。模块源码包含自造 Mock 业务数据。 |
 | `evaluation_adapter/`、`tests/` | 评测 Python/CLI、数据散列及冻结用例、完整 Python 回归。 |
 | `backend/`、`benchmark/`、`configs/`、`contracts/`、`mock_data/`、`scripts/contracts/`、`scripts/evaluate.py` | V3 HTTP 通过 `drivemind.api:create_app` 启动，旧模块不在该运行入口。保留这些目录供包内完整测试复现。例如 `tests/contracts/test_compatibility.py` 导入旧契约生成器，`tests/e2e/test_step01_benchmark.py` 导入旧评测脚本及基准数据。 |
@@ -35,7 +36,7 @@ git archive --format=zip --prefix=DriveMind-V3/ --output=../DriveMind-V3-source-
 
 **排除**　整个 `.git/`、`.github/`、旧 `management/`、旧 `docs/`、管理脚本及清单之外的旧启动和 Docker 文件；其他历史 `reports/`；`.env` 与其本地变体（仅保留 `.env.example`）、凭据/私钥/个人证书、`.drivemind/` 与私人账本、未归档的截图或日志。排除 `.venv/`、`node_modules/`、`dist/`、`__pycache__/`、测试结果及缓存、大型依赖、模型权重、FFmpeg/Chromium 二进制、ZIP/PDF/MP4 及其他打包材料。允许清单基于提交对象，避免将本地生成物拷入。
 
-打包后执行 ZIP 完整性检查。核对顶层 `DriveMind-V3/`、绝对路径/路径穿越、Windows 大小写冲突、链接条目、大小及 SHA256，复查凭据和私人日志。最终文件须不超过 200 MB。用一个全新的 Windows 目录解压，先显式运行 `dev/all10` 再记录健康检查、页面、状态联动及需要的验收项。正式文件名及提交由负责人确认。
+打包后执行 ZIP 完整性检查。核对顶层 `DriveMind-V3/`、绝对路径/路径穿越、Windows 大小写冲突、链接条目、大小及 SHA256，复查凭据和私人日志。最终文件须不超过 200 MB。用一个全新的 Windows 目录解压，先显式运行 `dev/all10`，再用双模式命令验收两端健康、切换和会话隔离。正式文件名及提交由负责人确认。
 
 ## 2. 部署与闭包审查
 

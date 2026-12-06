@@ -2,6 +2,33 @@
 
 DriveMind 在本机浏览器中运行。对话、结果卡片、车辆状态、地图及语音入口位于同一页面，评测使用同一个运行时。车辆、音乐和票务均为模拟操作。产品版本 `9521a69d13a84f2edefe00e50ed43b4b27d6b7b7`，交付证据版本 `02e644f2591c3bb2d199efe055fa2877a3fd3c6e`。[冻结 CI](https://github.com/RootTuring0524/DriveMind/actions/runs/47606570291)
 
+## 座舱双模式
+
+准备 Python 3.12 和 Node.js 24，在源码根目录执行。首次运行安装一份锁定依赖，每次启动共用一次前端构建。
+
+**Windows PowerShell**
+
+```powershell
+.\scripts\start-v3-dual.ps1
+# 自定义端口，手动打开浏览器
+.\scripts\start-v3-dual.ps1 -LivePort 8873 -ContestPort 8874 -NoBrowser
+```
+
+**Linux**
+
+```sh
+sh scripts/start-v3-dual.sh
+# 自定义端口，手动打开浏览器
+DRIVEMIND_PYTHON=python3.12 sh scripts/start-v3-dual.sh --live-port 8873 --contest-port 8874 --no-browser
+```
+
+启动器确认两端的健康检查后打开 [Mock模式](http://127.0.0.1:8774/)。座舱顶部可切换到 [真实模式](http://127.0.0.1:8773/)。可在各自的 `/api/v3/health` 查看后端实际运行的 `mode`。端口须为两个不同的空闲端口，可在 1024 至 65535 之间选择。端口占用时更换端口重试。Ctrl+C 停止本次启动的两个实例。重装依赖用 `-Install` 或 `--install`。
+
+- **Mock模式 · contest** 使用已配置的真实 DeepSeek 和自造 Mock 业务，供比赛评测。后台禁用真实业务地图、定位和云语音，可用文字或可用的浏览器语音。
+- **真实模式 · live** 使用已配置的 DeepSeek、高德地图及天气、导航、餐饮补能查询和百炼 ASR/TTS。模拟车辆、音乐和票务继续标为模拟，服务不可用时界面会显示配置或降级信息。
+
+两个模式用独立进程维护各自的会话、车辆状态及结果引用。每次切换打开目标模式的新会话，终止录音和播报，进行中的请求须先完成，旧指令不会重发。账本分别写到 `.drivemind/dual-<启动ID>/{live,contest}.jsonl`。两种模式均可能产生 DeepSeek 费用，其他真实服务也按使用者的供应商账户计费。只在本机配置凭证。纯离线体验按下一节启动 `dev`。
+
 ## 1. 安装与无密钥演示
 
 解压源码 ZIP，在含 `README.md` 的目录运行命令。准备 Python **3.12**、Node.js **24**（含 npm）及现代浏览器。锁定环境使用 Python 3.12.14 和 Node.js 24.22.3。Windows 脚本依赖 Python Launcher，先用 `py -3.12 --version` 检查。首次启动需要访问 Python/npm 软件源，脚本会按锁文件安装并构建页面。依赖装好后，`dev` 的文字、模拟车控与固定天气演示可离线运行。
