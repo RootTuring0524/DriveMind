@@ -51,12 +51,17 @@ def pct(numerator, denominator):
 def main():
     data = {
         "report_version": "2026-12-06",
+        "s5_eval_product_sha": "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7",
+        "hd_video_candidate_sha": "5fa224b142e6539c0f91e9ec6cea9a34f199e850",
+        "final_delivery_sha": "5ba0d6e48572ac3b92755ea581af09f814a56647",
         "product_sha": "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7",
         "evidence_sha": "02e644f2591c3bb2d199efe055fa2877a3fd3c6e",
-        "final_ci_run": "47604218691",
+        "final_ci_run": "47628753655",
         "s5_evidence_archive_ci": "47606570291",
-        "pytest_count": 583,
-        "e2e_count": 22,
+        "pytest_count": 590,
+        "e2e_count": 27,
+        "s5_evidence_archive_pytest": 583,
+        "s5_evidence_archive_e2e": 22,
         "baseline_product_sha": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
         "baseline_evidence_commit": "56f16e02966dcb0c6db378dacac72e409f508945",
         "in_evaluation": {
@@ -261,8 +266,13 @@ def main():
     assert data["budget"]["retest_input_tokens"] == 130657
     assert data["budget"]["retest_output_tokens"] == 4088
     assert abs(data["budget"]["retest_estimated_cny"] - 0.32635998) < 1e-9
-    assert data["pytest_count"] == 583 and data["e2e_count"] == 22
+    assert data["pytest_count"] == 590 and data["e2e_count"] == 27
+    assert data["s5_evidence_archive_pytest"] == 583 and data["s5_evidence_archive_e2e"] == 22
     assert data["s5_evidence_archive_ci"] == "47606570291"
+    assert data["final_ci_run"] == "47628753655"
+    assert data["final_delivery_sha"] == "5ba0d6e48572ac3b92755ea581af09f814a56647"
+    assert data["hd_video_candidate_sha"] == "5fa224b142e6539c0f91e9ec6cea9a34f199e850"
+    assert data["s5_eval_product_sha"] == "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7"
 
     (OUT / "report-data.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                                           encoding="utf-8")
