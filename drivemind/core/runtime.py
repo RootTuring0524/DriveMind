@@ -6,14 +6,18 @@ from time import perf_counter
 from uuid import UUID, uuid4
 
 from drivemind.config import Settings
-from drivemind.contracts import Domain, Fault, Mode, Outcome, Plan, ResultView, TurnRequest, TurnResult, ViewEntry
+from drivemind.contracts import Domain, Fault, Mode, Outcome, Plan, ResultView, Step, TurnRequest, TurnResult, ViewEntry
+from drivemind.services.fixtures import DEFAULT_CITY
 from drivemind.services.model import (
     Attempt, DeepSeekPlanner, MockPlanner, ModelFailure, Planner, model_messages, run_planner, usage,
 )
 from .executor import Executor
-from .language import WEATHER_FOLLOWUP, action_clauses, clean, fast_plan, local_plan
+from .language import (
+    CONFIRM_WRITE, NOISE, THIRST, WEATHER_FOLLOWUP, WEATHER_HISTORY, action_clauses, clean, fast_plan, local_plan,
+    needs_write_confirmation,
+)
 from .ledger import Ledger, Redactor
-from .memory import recall, remember
+from .memory import previous_weather, recall, remember, speaker_filter
 from .registry import Registry
 from .routing import select_domains
 from .state import Session
@@ -46,6 +50,9 @@ EXECUTION_CLAIM = re.compile(
     r"|(?:车控|空调|音量|温度|音乐|导航|路线|订单)已(?:好|完成|调好|生效)"
 )
 FOLLOWUP = re.compile(r"^(?:请|帮我)?(?:再来一[个首次]|换一[个首]|换个|继续|照刚才的)[。！!？?]?$")
+VOLUME_TOOLS = {"volume_set", "volume_adjust"}
+LOCATION_DOMAINS = {Domain.DINING, Domain.WEATHER, Domain.NAVIGATION, Domain.ENERGY, Domain.PARKING, Domain.CINEMA}
+CURRENT_PLACE = re.compile(r"当前位置|附近|周边|(?:我|现在)?(?:这里|这儿)|外面|车外")
 SPEECH_MARKUP = re.compile(r'[`*_#~<>\[\]{}|]')
 SOURCES = {
     "simulator": ("（模拟车辆）", ""),
@@ -102,10 +109,14 @@ class Runtime:
         ui = None
         target = None
         fast = fast_plan(query)
-        if fast and not (fault and fault.kind.startswith("model_")):
+        model_fault = fault and fault.kind.startswith("model_")
+        context = self.context_plan(session, request, query) if not fast and not model_fault else None
+        if fast and (not fast.steps or not model_fault):
             plan = fast
+        elif context is not None:
+            path, plan = "slow", context
         else:
-            memory_reference = request.ui is None and WEATHER_FOLLOWUP.fullmatch(clean(query))
+            memory_reference = (request.ui is None or request.ui.selected_id is None) and WEATHER_FOLLOWUP.fullmatch(clean(query))
             if not fast and not memory_reference and REFERENCE.search(query):
                 path = "ui"
                 ref = request.ui
@@ -130,7 +141,15 @@ class Runtime:
                             path, plan = "fallback", supported
 
         outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault, ui_target=target)
-        status, reply, speech = describe(outcomes, error, self.redactor.text(plan.message) if plan.message else None)
+        status, reply, speech = describe(outcomes, error, self.redactor.text(plan.message) if plan.message else None,
+                                         answered=plan.message_kind == "answer")
+        if context is not None and context.steps and context.message:
+            reply = context.message + reply
+            speech = speech_text(context.message + speech)
+        elif (self.settings.mode == Mode.CONTEST and DEFAULT_CITY not in query and CURRENT_PLACE.search(query)
+              and any(item.invoked and item.arguments.get("city") == DEFAULT_CITY for item in outcomes)):
+            note = f"模拟当前位置为{DEFAULT_CITY}。"
+            reply, speech = note + reply, speech_text(note + speech)
         if path == "ui" and target is not None:
             reply = f"已定位到{target.label}。"
             status, speech = "success", speech_text(reply)
@@ -158,6 +177,40 @@ class Runtime:
         })
         return result
 
+    def context_plan(self, session: Session, request: TurnRequest, query: str) -> Plan | None:
+        text = clean(query)
+        recheck = WEATHER_FOLLOWUP.fullmatch(text) and (request.ui is None or request.ui.selected_id is None)
+        history_question = WEATHER_HISTORY.fullmatch(text) and len(action_clauses(query)) == 1
+        # The dev planner still records the full bounded prompt for its existing recheck path.
+        if history_question or (recheck and self.settings.mode != Mode.DEV):
+            fact = previous_weather(session.recent, speaker_filter(text) or request.speaker)
+            if fact is None:
+                return Plan(message="请告诉我你指的是哪个城市。")
+            if history_question:
+                return Plan(message=f"上次查的是{fact['city']}的天气，当时结果是{fact['text']}。",
+                            message_kind="answer")
+            return Plan(steps=(Step(id="s1", tool="weather_lookup", arguments={"city": fact["city"]}),))
+        if self.settings.mode != Mode.DEV and THIRST.fullmatch(text):
+            if self.registry.get("dining_search") is None:
+                return Plan(message="当前工具目录未启用餐饮查询。")
+            if self.settings.mode == Mode.CONTEST:
+                return Plan(steps=(Step(id="s1", tool="dining_search",
+                                        arguments={"city": DEFAULT_CITY, "sort_by": "distance"}),),
+                            message=f"按模拟当前位置（{DEFAULT_CITY}）查找。")
+            return Plan(message="你在哪个城市或地标附近？我可以帮你找餐饮。")
+        if noise := NOISE.fullmatch(text):
+            if needs_write_confirmation(query, "volume_adjust"):
+                return Plan(message=CONFIRM_WRITE)
+            volume_context = any(turn.speaker == request.speaker and fact["tool"] in VOLUME_TOOLS
+                                 for turn in list(session.recent)[-3:] for fact in turn.evidence)
+            if noise["explicit"] or session.vehicle.playing or volume_context:
+                delta = min(5, session.vehicle.volume)
+                if not delta:
+                    return Plan(message="当前座舱音量已经是零。", message_kind="answer")
+                return Plan(steps=(Step(id="s1", tool="volume_adjust", arguments={"delta": -delta}),))
+            return Plan(message="是车内播放的声音太吵，还是车外的噪声？")
+        return None
+
     async def plan(self, session: Session, query: str, speaker: str, target: ViewEntry | None,
                    ui: dict | None, fault: Fault | None, attempts: list[Attempt]) -> Plan:
         recent, older = recall(session.recent, query, speaker)
@@ -179,6 +232,11 @@ class Runtime:
             "query": query, "speaker": speaker, "recent_turns": recent, "recalled_turns": older,
             "vehicle": session.vehicle.model_dump(mode="json"), "ui": ui,
         }
+        if self.settings.mode == Mode.CONTEST and (domains is None or domains & LOCATION_DOMAINS):
+            payload["current_location"] = {"city": DEFAULT_CITY, "source": "mock", "label": "模拟当前位置"}
+        if self.settings.mode == Mode.DEV and target is None and WEATHER_FOLLOWUP.fullmatch(clean(query)):
+            fact = previous_weather(session.recent, speaker)
+            payload["weather_history_city"] = fact["city"] if fact is not None else None
 
         async def request(tool_domains: set[Domain] | None) -> Plan:
             messages = model_messages(self.redactor.data(payload | {"tools": self.registry.schemas(tool_domains)}))
@@ -201,7 +259,7 @@ def speech_text(message: str) -> str:
 
 
 def describe(outcomes: tuple[Outcome, ...], error: str | None,
-             dialogue: str | None = None) -> tuple[str, str, str]:
+             dialogue: str | None = None, *, answered: bool = False) -> tuple[str, str, str]:
     successes = [item for item in outcomes if item.status == "succeeded"]
     issues = [item for item in outcomes if item.status == "failed" or (
         item.status == "skipped" and item.code != "condition_false"
@@ -229,11 +287,17 @@ def describe(outcomes: tuple[Outcome, ...], error: str | None,
         if value is not None:
             display_source, spoken_source = (DEGRADED if value.degraded else SOURCES)[value.source]
             details.append(f"{value.title}{display_source}：{value.text}。")
-            spoken.append(speech_text(f"{value.title}，{spoken_source}{value.text}。"))
+            text = value.text
+            if value.data is not None and len(value.data.items) > 2 and len(text) > 100:
+                labels = "、".join(entry.label[:30] for entry in value.data.items[:2])
+                text = f"共{len(value.data.items)}项，前两项是{labels}，其余请看屏幕"
+            spoken.append(speech_text(f"{value.title}，{spoken_source}{text}。"))
         elif item.code:
             details.append(MESSAGES.get(item.code, "步骤未完成") + "。")
     if not details:
         if dialogue and dialogue.strip() and not EXECUTION_CLAIM.search(dialogue):
+            if answered and not dialogue.rstrip().endswith(("?", "？")):
+                status = "success"
             return status, dialogue.strip(), speech_text(dialogue.strip())
         return status, "请明确要操作的功能、城市或参数。", "请再说清楚一点。"
     summary = "".join(spoken[:3])[:300]

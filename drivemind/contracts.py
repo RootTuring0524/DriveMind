@@ -73,6 +73,7 @@ class Step(Wire):
 class Plan(Wire):
     steps: tuple[Step, ...] = Field(default=(), max_length=8)
     message: str | None = Field(default=None, max_length=300)
+    message_kind: Literal["answer", "clarification"] | None = None
 
     @model_validator(mode="after")
     def check_order(self):
