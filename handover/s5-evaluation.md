@@ -153,8 +153,15 @@ foreach ($suite in 'm6_a1','a2','a2_fault','a3','a4','semantic') {
 - 数据集哈希口径修复提交：`862dd7a5e9d5218d32809cbdb7942bf1f6cca490`
   （CRLF/LF 归一化哈希；首次 CI run 47599905130 因 Windows CRLF 哈希不匹配失败，修复后通过；
   该失败记录保留，不隐藏）。
+- 后续文档/余额提交：`9e9bcbc2ec0b85a22c5723285d1ad0fd7eb8c8a1`
+  （本交接最终 SHA 与 CI、余额观察；doc-only，无付费调用）。
 - PR：[#33](https://github.com/RootTuring0524/DriveMind/pull/33)，目标 `rebuild/v3`，**未合并**。
-- CI：修复后成功 run [47600224737](https://github.com/RootTuring0524/DriveMind/actions/runs/47600224737)
+- CI：hash 修复提交成功 run
+  [47600224737](https://github.com/RootTuring0524/DriveMind/actions/runs/47600224737)
   / [47600221514](https://github.com/RootTuring0524/DriveMind/actions/runs/47600221514)；
-  本地 `pytest -q` 546 通过（1 warning，均为既有非付费测试）。
+  最终分支头 `9e9bcbc` 成功 run
+  [47600426177](https://github.com/RootTuring0524/DriveMind/actions/runs/47600426177)
+  / [47600423367](https://github.com/RootTuring0524/DriveMind/actions/runs/47600423367)。
+  首次 CI run 47599905130 曾因 Windows CRLF 哈希不匹配失败，已修复并保留记录。
+- 本地 `pytest -q` 546 通过（1 warning，均为既有非付费测试）。
 - 本轮 DSH 未修改产品代码；未改 `main`、未合并、未进入 S6、未提交比赛；S4 可运行版本为兜底。
