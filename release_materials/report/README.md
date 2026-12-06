@@ -9,7 +9,8 @@
 - 产品冻结 SHA：`9521a69d13a84f2edefe00e50ed43b4b27d6b7b7`
 - 交付证据冻结 SHA：`02e644f2591c3bb2d199efe055fa2877a3fd3c6e`
 - 最终集成 CI：47604218691（583 项 Python、22 项 Chromium E2E）
-- baseline 产品：`ef8c904886d14da7c9b4e3e60cff84986a8bd84e`；初次评测证据提交 `56f16e0`
+- S5 交付证据归档 CI：47606570291（PR #34 合并，交付证据冻结 `02e644`）
+- baseline 产品：`ef8c904886d14da7c9b4e3e60cff84986a8bd84e`；**baseline 评测证据提交**：`56f16e02966dcb0c6db378dacac72e409f508945`（不是产品 SHA）
 - 报告版本：2026-12-06；PDF 10 页；内部报告版本，不冒充官方评分
 
 ## 文件
@@ -23,7 +24,7 @@
 | `render_pdf.cjs` | 用 Playwright/Edge 将 HTML 渲染为 PDF（同时可输出逐页 QA 截图） |
 | `data/report-data.json` | 报告中引用的结构化数字与来源索引（由 extract_data.py 生成） |
 | `charts/` | 图 1 架构示意、图 2 真实 30 轮 Token 曲线、图 3 指标对比、图 4 A4/A3 对照 |
-| `screenshots/` | 图 4 contest 浏览器证据（ZCode 旧版本）与图 5 S4 Windows live 历史证据；只复用、不修改原文件 |
+| `screenshots/` | 图 4 **S5 优化前历史** contest 浏览器证据（非最终产品 9521a69）与图 5 S4 Windows live 历史证据；只复用、不修改原文件 |
 
 ## 重新生成（Windows 本机）
 
@@ -41,9 +42,9 @@ node release_materials/report/render_pdf.cjs `
 ```
 
 - PDF 由 Chromium 打印，字体以子集嵌入；HTML 固定 10 个 `.page` 分页，页脚手工编号“第 X 页 / 共 10 页”。
-- `screenshots/` 来自已核实的 ZCode/S4 证据，未做内容编辑；`contest-m5-a5-session.png` 是 S5 旧版本
-  浏览器证据，不是最终完整端到端；`s4-windows-live-cockpit.png` 是 S4 Windows live 历史证据，
-  与 contest Mock 分开说明。
+- `screenshots/` 来自已核实的 ZCode/S4 证据，未做内容编辑；`contest-m5-a5-session.png` 是 **S5 优化前**
+  历史实测截图（对应优化前产品基线，**不是最终产品 9521a69**），不能当作最终版本同场景实测；
+  `s4-windows-live-cockpit.png` 是 S4 Windows live 历史证据，与 contest Mock 分开说明。
 - 队名/联系人未确认，封面保留“负责人确认后填写”占位；不得擅自填造。
 
 ## 数据核对

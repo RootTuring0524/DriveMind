@@ -54,6 +54,7 @@ def main():
         "product_sha": "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7",
         "evidence_sha": "02e644f2591c3bb2d199efe055fa2877a3fd3c6e",
         "final_ci_run": "47604218691",
+        "s5_evidence_archive_ci": "47606570291",
         "pytest_count": 583,
         "e2e_count": 22,
         "baseline_product_sha": "ef8c904886d14da7c9b4e3e60cff84986a8bd84e",
@@ -261,6 +262,7 @@ def main():
     assert data["budget"]["retest_output_tokens"] == 4088
     assert abs(data["budget"]["retest_estimated_cny"] - 0.32635998) < 1e-9
     assert data["pytest_count"] == 583 and data["e2e_count"] == 22
+    assert data["s5_evidence_archive_ci"] == "47606570291"
 
     (OUT / "report-data.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n",
                                           encoding="utf-8")

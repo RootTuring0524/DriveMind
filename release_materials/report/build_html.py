@@ -71,7 +71,8 @@ def build():
       {table(["项目", "信息"], [
         ("产品冻结 SHA", d["product_sha"]),
         ("交付证据冻结 SHA", d["evidence_sha"]),
-        ("最终集成 CI", f"{d['final_ci_run']}：{d['pytest_count']} 项 Python 测试 + {d['e2e_count']} 项 Chromium E2E"),
+        ("最终集成 CI / 归档 CI", f"{d['final_ci_run']}（{d['pytest_count']} 项 pytest + {d['e2e_count']} 项 E2E）；"
+                                    f"{d['s5_evidence_archive_ci']}（S5 交付证据归档）"),
         ("评测口径", "contest + 真实 DeepSeek Flash（thinking disabled）+ 自造 Mock 业务；内部自测"),
         ("队名 / 联系人", "________________（负责人确认后填写） / ________________"),
       ], ["24mm", "152mm"])}
@@ -95,7 +96,8 @@ def build():
         ("真实复测预算", "100 次模型调用；130,657 输入 / 4,088 输出 tokens；估算 0.32636 元"),
       ], ["34mm", "142mm"])}
       <div class="note">数据与限制：内部自测；未把内部指标写成官方评分。A3 内部耗时不是浏览器端到端响应耗时；A4 仅代表本组 10 条指令；
-      A5 scripted 10/10 仅组件证据，旧版本浏览器证据单独说明。a2-13、sem-04、sem-06 的已知限制在正文保留。</div>
+      图 4 的 contest 截图是 S5 优化前历史实测，不是最终产品 9521a69；A5 scripted 10/10 仅组件证据，旧版本浏览器证据单独说明。
+      a2-13、sem-04、sem-06 的已知限制在正文保留。</div>
     </div>
     """
     pages.append(page(p1, 1))
@@ -246,34 +248,37 @@ def build():
     p7 = f"""
     <h2>6. 智能座舱界面、可见条目指代与语音交互</h2>
     <div class="shots">
-      <div class="shot"><img src="screenshots/contest-m5-a5-session.png" alt="contest browser session"/>
-        <div class="caption">图 4  最终版本 contest 浏览器会话：真实模型生成模拟音乐列表、结构化卡片与 0 次模型指代</div></div>
+      <div class="shot"><img src="screenshots/contest-m5-a5-session.png" alt="S5 pre-optimization contest session"/>
+        <div class="caption">图 4  S5 优化前历史 contest 浏览器会话（非最终产品 9521a69）：真实模型生成模拟音乐列表、结构化卡片与 0 次模型指代</div></div>
       <div class="shot"><img src="screenshots/s4-windows-live-cockpit.png" alt="S4 Windows live cockpit"/>
         <div class="caption">图 5  S4 Windows live 实机（历史证据）：真实高德路线/POI 与云语音，不是 contest Mock</div></div>
     </div>
-    <p>左图为最终版本 contest 会话：真实 DeepSeek 生成业务列表，卡片展示结构化来源与字段；用户说“第二个”时系统按实际 DOM
-    顺序解析到目标条目，指代轮模型调用 0 次。右图为 S4 Windows live 实机历史证据：真实高德地图/路线/POI 与真实云语音，
-    与 contest 的 Mock 业务分别标注，不混作同一轮或同一环境。</p>
+    <p>左图是 <b>S5 优化前</b>的历史 contest 浏览器实测（当时产品为优化前基线，不是最终产品 9521a69）：真实 DeepSeek 生成业务列表，
+    卡片展示结构化来源与字段；用户说“第二个”时系统按实际 DOM 顺序解析到目标条目，指代轮模型调用 0 次。该截图仅用于界面/指代机制
+    的历史证据，不能当作最终版本 9521a69 的同场景实测；最终版本的量化指标以本报告第 7 页的冻结复测数据为准。右图为 S4 Windows live
+    实机历史证据：真实高德地图/路线/POI 与真实云语音，与 contest 的 Mock 业务分别标注，不混作同一轮或同一环境。</p>
     {bullets([
       "<b>可见条目指代：</b>前端上报实际显示顺序的 visible_ids 与选中项 selected_id；运行时校验会话、视图修订、可见性与选择后再按序号/选中/属性解析。",
       "<b>属性与失效：</b>属性支持当前价格 price_cny、距离 distance_m、评分 rating；并列、缺失或无法定位时请求澄清；过期 revision/会话不执行。",
       "<b>同页体验：</b>卡片由工具返回值结构化渲染，不直接回填原始 JSON；来源标签区分实时与模拟。",
       "<b>M5 播报：</b>展示文本与播报文本分离；contest 浏览器 TTS 实测可听可停；ZCode 的播报扫描未发现 Markdown/JSON/代码符号（报告子集，范围未核实）；live 云 CosyVoice 为 S4 独立实测证据。",
     ])}
-    <div class="note">A5 证据边界：ZCode 旧版本真实浏览器 10/10（含按前置条件重跑）作为摘要，不是最终完整端到端；
-    同视图重排与旧 revision 仅组件级验证；本报告 A5 scripted 组件 10/10 仅辅助，不冒充浏览器端到端成绩。</div>
+    <div class="note">A5 证据边界：图 4 为 S5 优化前历史截图，不是最终产品 9521a69 的同场景实测；ZCode 旧版本真实浏览器 10/10
+    （含按前置条件重跑）作为摘要，不是最终完整端到端；同视图重排与旧 revision 仅组件级验证；本报告 A5 scripted 组件 10/10 仅辅助，
+    不冒充浏览器端到端成绩。</div>
     """
     pages.append(page(p7, 7))
 
     # ------------------------------------------------------------- page 8
     p8 = f"""
     <h2>7. 实验方法：优化前后真实量化对比</h2>
-    <p>冻结产品 SHA 9521a69（最终集成 CI 47604218691）与 baseline 优化前产品 ef8c904 使用同一冻结数据集。复测在 contest 模式、
-    真实 deepseek-flash（thinking disabled）、8 秒超时、Mock 业务下逐套件执行；预算 cap = min(2 元, 剩余内部切片, 实际余额−2 元) = 2 元，
-    真实调用 100 次（含 2 次预检），input 130,657 / output 4,088 tokens，估算 0.32636 元，unknown usage 0。</p>
+    <p>冻结产品 SHA 9521a69（最终集成 CI 47604218691；S5 交付证据归档 CI 47606570291）与 baseline 优化前产品 ef8c904
+    （基线评测证据提交 56f16e0）使用同一冻结数据集。复测在 contest 模式、真实 deepseek-flash（thinking disabled）、8 秒超时、
+    Mock 业务下逐套件执行；预算 cap = min(2 元, 剩余内部切片, 实际余额−2 元) = 2 元，真实调用 100 次（含 2 次预检），
+    input 130,657 / output 4,088 tokens，估算 0.32636 元，unknown usage 0。</p>
     {figure("charts/fig3_metrics_comparison.png", "图 6  优化前后内部指标对比（百分比，分母按各套件冻结用例）",
             "来源：baseline-summary/report.json、retest-20261206/summary/report.json；A3 为 Runtime 内部口径，semantic 含保留的策略/冻结编码差异。")}
-    {table(["指标（同一冻结口径）", "基线 56f16e0（优化前产品）", "最终复测 9521a69"], [
+    {table(["指标（同一冻结口径）", "基线产品 ef8c904（评测证据 56f16e0）", "最终复测 9521a69"], [
       ("M6/A1 通过 / 第 29 轮 input / 记忆", "38/40 / 4521 / 90%", "40/40 / 1289 / 100%"),
       ("A2 工具选择 / 整任务", "94.00% / 92.00%", "100% / 98.00%"),
       ("A2 故障 注入 / 告知 / 独立", "9/10 / 9/10 / 5/5", "10/10 / 10/10 / 5/5"),
@@ -344,15 +349,16 @@ def build():
     已知的 a2-13、sem-04/06 与 A5 证据边界均如实保留；官方阈值仍未知，本报告只提供内部证据，最终评判以组委会规则为准。</p>
     <div class="note">报告源与证据：release_materials/report/（HTML/CSS 可编辑源、构建脚本、图表、截图、data/report-data.json）；
     原始 baseline/retest 证据在 reports/evaluation/s5/；交接 handover/s6-report.md。最终集成 CI 47604218691；
-    产品 SHA 9521a69；交付证据 SHA 02e644。队名/联系人待负责人确认后填写。</div>
+    S5 交付证据归档 CI 47606570291；产品 SHA 9521a69；交付证据 SHA 02e644。队名/联系人待负责人确认后填写。</div>
     <h3>关键证据索引</h3>
     {table(["类别", "位置/标识"], [
       ("产品 / 证据冻结", "9521a69d13a84f2edefe00e50ed43b4b27d6b7b7 / 02e644f2591c3bb2d199efe055fa2877a3fd3c6e"),
       ("最终集成 CI", "47604218691（583 pytest、22 Chromium E2E、契约与构建通过）"),
+      ("S5 交付证据归档 CI", "47606570291（PR #34 合并，交付证据冻结 02e644）"),
       ("baseline 原始证据", "reports/evaluation/s5/baseline/（M6/A1、A2、A2f、A3、A4、semantic、A5）"),
       ("最终复测证据", "reports/evaluation/s5/retest-20261206/（raw cases/ledger + summary）"),
       ("评测方法/交接", "S5_TASKS.md、handover/s5-evaluation.md、handover/s5-final-retest.md、handover/s6-report.md"),
-      ("报告源/图表", "release_materials/report/（build_report.py、build_html.py、charts、screenshots、data）"),
+      ("报告源/图表", "release_materials/report/（HTML/CSS 源、构建脚本、charts、screenshots、data）"),
     ], ["35mm", "149mm"])}
     """
     pages.append(page(p10, 10))

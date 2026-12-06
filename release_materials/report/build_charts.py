@@ -248,7 +248,7 @@ def fig_metrics_comparison():
     img = Image.new("RGB", (1680, 920), WHITE)
     d = ImageDraw.Draw(img)
     text(d, (70, 40), "优化前后内部指标对比（百分比；分母按各套件冻结用例）", 40, NAVY, True)
-    text(d, (70, 95), "基线 56f16e0（优化前产品）vs 最终复测 9521a69；内部自测口径，不是官方评分",
+    text(d, (70, 95), "基线产品 ef8c904（基线评测证据 56f16e0）vs 最终复测 9521a69；内部自测口径，不是官方评分",
          23, GRAY)
     left, right = 520, 1520
     top = 170
