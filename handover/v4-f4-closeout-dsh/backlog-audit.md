@@ -442,3 +442,56 @@ ID 段分布（原编号前缀原样保留）：CORE 10、PATH 7、SAFE 12、CAR
 - 交接/证据：`handover/f1-close/**`（含 `matrix.md`、`decisions.md`、`checks.md`、`a4-expanded-audit.json`、logs、attachments 摘要）、`handover/f1-final/**`、`handover/f1-review/**`、`handover/v4-core/**`、`handover/v4-core-round2/**`、`handover/v4-f4-core/**`、`handover/f2-services-completion.md`、`handover/f2-services-core-requests.md`、`handover/f4-services-interfaces.md`、`handover/f4-services-completion.md`、`handover/f2-zcode/F2-REPORT.md`、`handover/f4-zcode/F4-REPORT.md`、`handover/s4-*`、`handover/s5-*`、`handover/s6-*`、`handover/evidence/**`。
 - 评测：`reports/evaluation/v4/{f4-services-report.md,a4-expanded-dev/**,a4-expanded-f4/**}`、`reports/evaluation/final-correction/retest-20261206/**`、`handover/v4-core-round2/metrics/**`、`handover/f1-close/logs/a3-metrics.json`、`evaluation_adapter/datasets/FROZEN.json`、`evaluation_adapter/a4_expanded_cases.jsonl`。
 - 实现：`drivemind/`（api/scenario_api/assembly/contracts*/core/*/services/*/language/*）、`frontend/src/v3/**`、`frontend/tests/v3/**`、`tests/**`、`scripts/**`、`.github/workflows/ci.yml`、`pyproject.toml`、`frontend/package.json`、`frontend/playwright.config.ts`、`versions.md`、`requalifications`（无）。
+
+## 10. 复审计 addendum（2026-12-13 19:37–19:52，候选 `e522d47`）
+
+> 本节只覆盖自 §1–§9（a878a2d / 19:17 快照）以来发生的变化；§1–§9 保留为首轮证据与历史口径，不再逐字重写。最新逐项状态以 [backlog-status.csv](../../reports/evaluation/v4/f4-closeout-dsh/backlog-status.csv) 为准。
+
+### 10.1 对象与工作区状态
+
+- 候选：`e522d47dfec0e4bac553efedc4238bf194662efb`（`F4 closeout: connect cabin confirmation, journey product API, telemetry simulation, derived facts`，父 `a878a2d`，2026-12-13 19:36:14 +0800）。
+- 复审计时（19:38–19:52）工作区**不干净，但改动不是审计者造成**：`tests/v3/test_f4_closeout_core.py` 在提交后被追加 2 个测试（19:37:41，未提交，工作区共 10 tests）；`reports/evaluation/v4/f4-closeout-dsh/a4-expanded-f4-closeout/` 5 个 A4 证据文件未跟踪（19:37:19）。审计者只改了本文件、CSV、audit-findings.md 三个报告文件，未动源码/测试。
+- 复审计结论：首轮全部 S0 产品断点（cabin 慢确认/相对值/多字段、行程 API、模拟遥测、E2E 断言）在 e522d47 中已修复并可复跑；**新发现**：带 `stops` 的 `/journeys/plan` 返回 HTTP 500（见 audit-findings #17）。
+
+### 10.2 复审计实测（离线、零付费、零外网）
+
+| 检查 | 结果 |
+|---|---|
+| e522d47 全量 pytest | 867 passed, 1 failed（`.drivemind` ACL 环境）, 1 warning, 106.75s（868 collected；负责人镜像树 868 passed） |
+| `tests/v3/test_f4_closeout_core.py` | HEAD 8 tests → 8 passed；工作区 10 tests → 10 passed |
+| `scripts/generate-v3-contract.py --check` | exit 0 |
+| 14 条 UI cabin 短语（产品 turn） | 全部 fast/success（循环 3、调色板 4、车窗、温度绝对/相对、风量绝对/相对、座椅） |
+| 字段权限 | passenger 风量/主驾座椅/混合座椅 → permission_denied；passenger 副驾温度 → success |
+| 慢路径确认 | 天气从句/相对/多字段 → clarify+cabin_control → completed；导航复合从句仍 permission_denied |
+| 模拟驱动/驻车/故障 | drive→driving/61.25%/speed；行驶中开窗 parked_state_required；park 后 success；fault inject/clear + manual-007 |
+| 行程单目的地流 | plan/change/replan/cancel 200、plan_id 稳定；取消后 replan 409；参数错误 422；reserve 80/90 → infeasible |
+| 行程 stops | **HTTP 500**（query 与 location 两例），适配器抛 ValidationError（audit-findings #17） |
+| live 模拟端点 | `/simulation/drive`、`/events` → 403 `simulation_disabled` |
+| 前端 E2E 断言 | `f4-integration.spec.ts:75-83` 期望 `副驾温度 25°C`；产品 turn 实际回复一致；E2E 本地不可运行 |
+
+### 10.3 状态变更（CSV 39 行更新；15 项 partial→implemented）
+
+- partial→implemented（15）：`PATH-05`、`CAR-03`、`CAR-05`、`CAR-06`、`CAR-09`、`CAR-10`、`CAR-11`、`CAR-12`、`CAR-13`、`CAR-14`、`CAR-15`、`MAP-06`、`TRIP-04`、`NEW-10`、`NEW-20`。
+- 仅更新实现/证据/余项（状态不变，24）：`CAR-01`、`CAR-02`、`CAR-04`、`CAR-16`、`CORE-07`、`MAP-07`、`TRIP-03`、`TRIP-05`、`TRIP-11`、`NEW-11`、`NEW-12`、`NEW-13`、`PATH-02`、`MEM-03`、`MEM-04`、`SAFE-03`、`SAFE-04`、`SAFE-06`、`SAFE-10`、`NEW-15`、`EVAL-14`、`EVAL-20`、`ENG-06`、`ENG-07`。
+- 新状态计数（205 行不变）：**implemented 104 / partial 72 / not implemented 11 / blocked 4 / historical-preserved 10 / out-of-scope 4 = 205**；P0/P1/P2 仍为 153/46/6。
+- 仍未解决（保持）：`NEW-12`/`MAP-07`/`TRIP-03`/`TRIP-05`/`NEW-11`（stops 500/真实数据）、`CAR-16`（撤销恢复联调）、`NEW-13`（自动重规划）、`TRIP-11`（任务/UI 联动）、`EVAL-14/20`（证据 run_sha/基线）、`ENG-03/04/05/06/07/08`（权威状态/CI/versions）、`DEP/VOICE/EVAL-15/16`（Windows/真实服务/语音授权）。
+
+### 10.4 复审计后仍未变化的阻断
+
+- `management/final_v4/*` 未随 e522d47 更新：`task_state.yaml` 仍 `F2_F3_authorized_pending_release_gate`、205 项全 pending（ENG-03 仍 not implemented）。
+- e522d47 无 CI run/日志归档；E2E 本地不可运行；frontend build 未在审计环境复验。
+- A4-expanded 新证据仍 `run_sha=null`、`declared_baseline_sha=689ca94`（非候选），且未提交。
+- 真实服务/真实语音/Windows 干净目录/官方阈值仍无授权或无材料；继续如实标 blocked。
+
+### 10.5 复审计收尾（19:42–19:43）新出现的未提交证据（非审计者创建，未计入上述状态变更）
+
+| 文件（均为 untracked） | 内容 | 审计核对 |
+|---|---|---|
+| `reports/evaluation/v4/f4-closeout-dsh/ci-evidence.md` | 声称 e522d47 的 GitHub Actions run `49104744477`/`49104692013` success（pytest、contract check、frontend build、Chromium E2E） | 审计环境离线禁止联网，**未独立核验外链**；文件未提交 |
+| `handover/v4-f4-closeout-dsh/README.md` | 交接索引：候选 e522d47、PR #51 draft、CI run 同上 success、起点 tree `0b83f0c8…` | `git rev-parse a878a2d^{tree}` = `0b83f0c8e235a82050e93c07ee2696f48115f155`，**一致** |
+| `reports/evaluation/v4/f4-closeout-dsh/closeout-report.md` | DSH 范围整改/测试/安全/费用/未解决报告 | 报告文件，未独立核验其全部声明 |
+| `reports/evaluation/v4/f4-closeout-dsh/a4-expanded-f4-closeout/manifest.json` | 记录 `code_commit=e522d47`、branch、PR 51、run_sha_note，登记 5 个证据文件 sha256/bytes | 审计独立复算 5 个文件哈希/字节数：**全部与 manifest 一致** |
+
+因此 EVAL-14/20 的“证据无法绑定代码”已由 manifest 缓解（但 manifest 未提交、run.json 内 run_sha 仍为空，EVAL 状态仍 partial）；ENG-06/07 从“无 CI 证据”变为“有未提交 CI 声明”，仍保持 partial。**上述未提交文件在生成最终 SHA 前必须提交或明确排除。**
+
+

@@ -5,7 +5,7 @@
 - 起点：`a878a2d286e3980b193687fced831326a10026a9`
 - 基线树：`0b83f0c8e235a82050e93c07ee2696f48115f155`
 - 工作树：`C:\Users\Root Turing\Desktop\drivemind\v4-f4-closeout-dsh`（独立 worktree，未动主/候选/集成分支）
-- PR：#51（draft → 目标 `candidate/v4-f4-final`；最终 SHA/CI 以 PR 与最终提交为准）
+- PR：#51（draft → 目标 `candidate/v4-f4-final`；最终代码 SHA `23e0e83...`，最终证据 HEAD `56bd16c...`；CI run 49106326489/49106323263 success）
 - 结论边界：**未合并、未宣布 F4 完成、未进入 F5**；以下为 DSH 范围内实际可复现的整改与证据。
 
 ## 1. 实际改动与调用链
@@ -81,7 +81,7 @@
 | 新 closeout 测试 | 12 passed | `tests/v3/test_f4_closeout_core.py` |
 | 契约生成/检查 | 通过 | `python scripts/generate-v3-contract.py --check` |
 | 前端构建 | 通过 | `npm --prefix frontend run build`（typecheck + vite build） |
-| E2E | **CI 通过**（e522d47 的 run 49104744477 / 49104692013，含 Chromium E2E） | GitHub Actions；本地 Playwright loader 受 DSH 环境 duplicate-package 影响未能稳定启动，未把本地失败当成产品失败 |
+| E2E | **CI 通过**（最终代码 23e0e83 的 run 49106326489 / 49106323263，含 Chromium E2E 全部 step success） | GitHub Actions；本地 Playwright loader 受 DSH 环境 duplicate-package 影响未能稳定启动，未把本地失败当成产品失败 |
 | A4-expanded 离线重跑（最终代码） | 24 cases/48 records；B/C all10 16/16；usage confirmed_zero=8 / unknown=25 / provider_known=0；`network_calls=0`；`paid_calls=false`；safety violations=0 | `reports/evaluation/v4/f4-closeout-dsh/a4-expanded-f4-closeout/`（`manifest.json` 绑定实际代码提交与 5 个文件 SHA256；未改旧 A4） |
 | 十域/旧高频/零模型回归 | 由全量 872 覆盖；A4 使用 0 网络/0 付费 | 全量日志、A4 run.json |
 | 历史保护 | 旧 A4/A4-expanded、M1–M6/A1–A5、sem-04/sem-06、m6-29、a2-13 未删除/未改写 | 仓库与审计报告 |

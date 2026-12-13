@@ -2,9 +2,9 @@
 
 - 分支：`feature/v4-f4-closeout-dsh`
 - 起点：`a878a2d286e3980b193687fced831326a10026a9`（tree `0b83f0c8e235a82050e93c07ee2696f48115f155`）
-- 当前代码提交：`e522d47dfec0e4bac553efedc4238bf194662efb`（后续证据提交见最终回复）
+- 最终代码提交：`23e0e83e12e001d99a284a1955806395ea35c843`；最终证据 HEAD：`56bd16c7ae1cdfa054a99736bc6785f157cc824b`
 - PR：#51（Draft）→ `candidate/v4-f4-final`
-- CI：run `49104744477` / `49104692013`，e522d47 上 **success**（pytest、contract check、frontend build、Chromium E2E）
+- CI：run `49106326489` / `49106323263`，23e0e83 上 **success**（pytest、contract check、frontend build、Chromium E2E、离线证据检查）
 
 ## 本目录
 
