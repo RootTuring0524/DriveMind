@@ -11,7 +11,10 @@ from tempfile import TemporaryDirectory
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from pydantic.json_schema import models_json_schema
+
 from drivemind.api import create_app
+from drivemind.contracts_v4 import JourneyPlan, ProviderConfig
 from drivemind.config import Settings
 from drivemind.assembly import create_runtime
 
@@ -22,7 +25,15 @@ def main() -> None:
     args = parser.parse_args()
     with TemporaryDirectory() as sandbox:
         schema = Path(sandbox) / "openapi.json"
-        schema.write_text(json.dumps(create_app(create_runtime(Settings())).openapi()), encoding="utf-8")
+        document = create_app(create_runtime(Settings())).openapi()
+        # Internal integration types have no public mutation endpoint.
+        _, definitions = models_json_schema(
+            [(JourneyPlan, "validation"), (ProviderConfig, "validation")],
+            ref_template="#/components/schemas/{model}",
+        )
+        for name, definition in definitions["$defs"].items():
+            document["components"]["schemas"].setdefault(name, definition)
+        schema.write_text(json.dumps(document), encoding="utf-8")
         binary = ROOT / "frontend/node_modules/.bin" / ("openapi-typescript.cmd" if os.name == "nt" else "openapi-typescript")
         output = ROOT / "frontend/src/v3/contracts.ts"
         generated = Path(sandbox) / output.name if args.check else output

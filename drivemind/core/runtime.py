@@ -1,7 +1,8 @@
 """The shared conversation and execution entry point."""
 
 import re
-from dataclasses import asdict, replace
+from dataclasses import asdict
+from hashlib import sha256
 from time import perf_counter
 from uuid import UUID, uuid4
 
@@ -9,7 +10,7 @@ from drivemind.config import Settings
 from drivemind.contracts import Domain, Fault, Mode, Outcome, Plan, ResultView, Step, TurnRequest, TurnResult, ViewEntry
 from drivemind.services.fixtures import mock_current_city
 from drivemind.services.model import (
-    Attempt, DeepSeekPlanner, MockPlanner, ModelFailure, Planner, model_messages, run_planner, usage,
+    Attempt, DeepSeekPlanner, MockPlanner, ModelFailure, ModelGateway, Planner, model_messages, run_planner, usage,
 )
 from .executor import Executor
 from .language import (
@@ -21,6 +22,7 @@ from .memory import previous_weather, recall, remember, speaker_filter
 from .registry import Registry
 from .routing import select_domains
 from .state import Session
+from .scenarios import ScenarioError, ScenarioHub
 from .ui import ATTRIBUTE_QUESTION, INSPECT, REFERENCE, planning_view, resolve_reference, visible_entries
 
 MESSAGES = {
@@ -37,6 +39,7 @@ MESSAGES = {
     "weather_unavailable": "该城市暂无可用天气",
     "tool_failure": "工具故障",
     "tool_timeout": "工具响应超时",
+    "permission_denied": "请明确操作、参数和条件后再试",
     "tool_error": "工具未能完成",
     "no_recoverable_operation": "没有可恢复的匹配操作",
     "recovery_speaker_mismatch": "这次变更由另一位乘员执行，请明确给出要设定的值",
@@ -71,7 +74,8 @@ DEGRADED = {
 class Runtime:
     def __init__(self, settings: Settings, registry: Registry, *, planner: Planner | None = None):
         self.settings = settings
-        self.redactor = Redactor(settings.redactions())
+        extra = planner.redactions() if isinstance(planner, ModelGateway) else ()
+        self.redactor = Redactor(settings.redactions() + extra)
         self.ledger = Ledger(settings.ledger_path, self.redactor)
         self.registry = registry
         self.executor = Executor(self.registry, settings.timeout_s)
@@ -79,25 +83,38 @@ class Runtime:
             MockPlanner() if settings.mode == Mode.DEV else DeepSeekPlanner(settings)
         )
         self.sessions: dict[UUID, Session] = {}
+        self.scenarios = ScenarioHub(self)
 
-    async def turn(self, request: TurnRequest, *, fault: Fault | None = None) -> TurnResult:
+    async def turn(self, request: TurnRequest, *, fault: Fault | None = None,
+                   request_id: UUID | None = None) -> TurnResult:
         session_id = request.session_id or uuid4()
-        session = self.sessions.setdefault(session_id, Session())
+        if session_id not in self.sessions:
+            if request_id is not None:
+                raise ScenarioError("session_required")
+            if len(self.sessions) >= 512:
+                raise ScenarioError("session_limit", 429)
+            self.sessions[session_id] = Session(managed=True)
+        session = self.sessions[session_id]
         async with session.lock:
-            draft = replace(session, operations=session.operations.copy(), recent=session.recent.copy(),
-                            reversals=session.reversals.copy())
-            result = await self._turn(session_id, draft, request, fault)
-            session.vehicle = draft.vehicle
-            session.operations = draft.operations
-            session.recent = draft.recent
-            session.view = draft.view
-            session.view_domains = draft.view_domains
-            session.reversals = draft.reversals
-            session.revision = draft.revision
+            if request_id is not None:
+                payload = request.model_dump_json() + (fault.model_dump_json() if fault else "")
+                digest = sha256(payload.encode()).digest()
+                if request_id in session.receipts:
+                    previous, result = session.receipts[request_id]
+                    if previous != digest:
+                        raise ScenarioError("id_conflict")
+                    return result.model_copy(deep=True)
+                if len(session.receipts) >= 128:
+                    raise ScenarioError("history_limit", 429)
+            draft = session.draft()
+            result = await self._turn(session_id, draft, request, fault, request_id)
+            session.commit(draft)
+            if request_id is not None:
+                session.receipts[request_id] = digest, result.model_copy(deep=True)
             return result
 
     async def _turn(self, session_id: UUID, session: Session, request: TurnRequest,
-                    fault: Fault | None) -> TurnResult:
+                    fault: Fault | None, request_id: UUID | None) -> TurnResult:
         started = perf_counter()
         turn_id = uuid4()
         query = self.redactor.text(request.query)
@@ -140,7 +157,12 @@ class Runtime:
                         if len(supported.steps) == 1:
                             path, plan = "fallback", supported
 
-        outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault, ui_target=target)
+        # Only deterministic parsing of this turn may authorize planner writes.
+        grant = plan
+        if attempts and path == "slow":
+            grant = local_plan(query)
+        outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault,
+                                               grant=grant, ui_target=target)
         status, reply, speech = describe(outcomes, error, self.redactor.text(plan.message) if plan.message else None,
                                          answered=plan.message_kind == "answer")
         if context is not None and context.steps and context.message:
@@ -169,6 +191,7 @@ class Runtime:
         session.recent.append(remember(session.revision, request, query, self.redactor.text(reply),
                                        outcomes, operations, self.redactor.data))
         self.ledger.append({
+            **({"request_id": str(request_id)} if request_id else {}),
             "query": query, "speaker": request.speaker, "input_source": request.input_source,
             "ui": request.ui.model_dump(mode="json") if request.ui else None,
             "fault": fault.model_dump(mode="json") if fault else None,

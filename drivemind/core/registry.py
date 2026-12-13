@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from drivemind.contracts import BASE_DOMAINS, Domain, ToolResult, Wire
 from .state import ToolContext
+from .policy import policy_for
 
 
 @dataclass(frozen=True)
@@ -14,6 +15,10 @@ class Tool:
     description: str
     parameters: type[Wire]
     run: Callable[[ToolContext, Wire], Awaitable[ToolResult]]
+
+    @property
+    def policy(self):
+        return policy_for(self.name)
 
     def schema(self) -> dict:
         return {

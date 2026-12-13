@@ -2,10 +2,10 @@
 
 import asyncio
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from uuid import UUID
 
-from drivemind.contracts import Domain, Operation, ResultView, Vehicle, ViewEntry
+from drivemind.contracts import Domain, Operation, ResultView, TurnResult, Vehicle, ViewEntry
 from .memory import MEMORY_LIMIT, MemoryTurn
 
 
@@ -19,6 +19,20 @@ class Session:
     recent: deque[MemoryTurn] = field(default_factory=lambda: deque(maxlen=MEMORY_LIMIT))
     view_domains: dict[str, Domain] = field(default_factory=dict)
     reversals: deque[tuple[Operation, Operation, bool]] = field(default_factory=lambda: deque(maxlen=100))
+
+    managed: bool = False
+    receipts: dict[UUID, tuple[bytes, TurnResult]] = field(default_factory=dict, repr=False)
+
+    def draft(self) -> "Session":
+        return replace(self, operations=self.operations.copy(), recent=self.recent.copy(),
+                       reversals=self.reversals.copy(), view_domains=self.view_domains.copy())
+
+    def commit(self, draft: "Session") -> None:
+        if draft.lock is not self.lock or not self.lock.locked():
+            raise RuntimeError("Session transaction requires the original lock")
+        self.vehicle, self.operations, self.recent = draft.vehicle, draft.operations, draft.recent
+        self.view, self.view_domains = draft.view, draft.view_domains
+        self.reversals, self.revision = draft.reversals, draft.revision
 
 
 @dataclass
@@ -51,10 +65,19 @@ class ToolContext:
         self.update_vehicle(**changes)
         self._reversal = (original, redo)
 
-    def commit(self) -> None:
+    def commit_to(self, target: Session, fields: tuple[str, ...]) -> None:
+        """Publish only a validated staged change, never the tool's working copy."""
+        if bool(fields) != (self._pending is not None):
+            raise ValueError("Tool violated its write policy")
         if self._pending is not None:
-            self.session.vehicle = self._pending.after
-            self.session.operations.append(self._pending)
+            before, after = self._pending.before, self._pending.after
+            if before != target.vehicle or after.revision != before.revision + 1:
+                raise ValueError("Stale vehicle")
+            if any(getattr(before, k) != getattr(after, k)
+                   for k in Vehicle.model_fields if k != "revision" and k not in fields):
+                raise ValueError("Out-of-scope change")
+            target.vehicle = self._pending.after
+            target.operations.append(self._pending)
             if self._reversal is not None:
                 original, redo = self._reversal
-                self.session.reversals.append((self._pending, original, redo))
+                target.reversals.append((self._pending, original, redo))

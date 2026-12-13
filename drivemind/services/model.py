@@ -2,11 +2,14 @@
 
 import asyncio
 import json
+import os
 from dataclasses import dataclass, field
 from typing import Protocol
 
 import httpx
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
+
+from drivemind.contracts_v4 import ProviderConfig
 
 from drivemind.config import Settings
 from drivemind.contracts import Fault, Plan, Step, Usage
@@ -53,6 +56,7 @@ class Attempt:
     status: str = "pending"
     usage: dict | None = field(default=None)
     thinking: dict[str, str] | None = None
+    http_status: int | None = None
 
 
 class ModelFailure(Exception):
@@ -81,35 +85,90 @@ class MockPlanner:
         return local_dialogue(request["query"], request["speaker"], history) or local_plan(request["query"])
 
 
-class DeepSeekPlanner:
-    provider = "deepseek"
+class ModelGateway:
+    """A single approved profile, never a fallback chain or user-selectable URL."""
 
-    def __init__(self, settings: Settings):
-        self.settings = settings
-        self.model = settings.deepseek_model
+    def __init__(self, profile: ProviderConfig, settings: Settings, *,
+                 approved: dict[str, tuple[str, str]] | None = None,
+                 transport: httpx.MockTransport | None = None):
+        profile = ProviderConfig.model_validate(profile.model_dump())
+        if profile.protocol == "deepseek":
+            if profile.model_id != settings.deepseek_model:
+                raise ValueError("DeepSeek model differs from server settings")
+            self._secret = settings.deepseek_key
+        else:
+            if (approved or {}).get(profile.provider) != (profile.base_url, profile.key_ref):
+                raise ValueError("Unapproved provider binding")
+            key = os.getenv(profile.key_ref, "")
+            if key and key in settings.redactions():
+                raise ValueError("Credential reuse is prohibited")
+            self._secret = SecretStr(key)
+        self.profile = profile
+        self.provider = profile.provider
+        self.model = profile.model_id
+        self.transport = transport
+
+    def redactions(self) -> tuple[str, ...]:
+        value = self._secret.get_secret_value()
+        return (value,) if value else ()
 
     async def plan(self, messages: list[dict], attempt: Attempt) -> Plan:
-        key = self.settings.deepseek_key.get_secret_value()
-        if not key or not self.model:
+        key = self._secret.get_secret_value()
+        if not key:
             raise ModelFailure("model_not_configured")
-        async with httpx.AsyncClient(timeout=self.settings.timeout_s) as client:
-            attempt.thinking = {"type": "enabled" if self.settings.deepseek_thinking else "disabled"}
+        profile = self.profile
+        body = {"model": self.model, "messages": messages, "max_tokens": profile.max_tokens, "temperature": 0}
+        if profile.json_object:
+            body["response_format"] = {"type": "json_object"}
+        if profile.protocol == "deepseek":
+            attempt.thinking = {"type": "enabled" if profile.thinking else "disabled"}
+            body["thinking"] = attempt.thinking
+        options = {"transport": self.transport} if self.transport is not None else {}
+        async with asyncio.timeout(profile.timeout_s), httpx.AsyncClient(
+            timeout=profile.timeout_s, follow_redirects=False, **options
+        ) as client:
             attempt.outbound = True
-            response = await client.post(
-                "https://api.deepseek.com/chat/completions", headers={"Authorization": f"Bearer {key}"},
-                json={"model": self.model, "messages": messages, "response_format": {"type": "json_object"},
-                      "max_tokens": 750, "temperature": 0, "thinking": attempt.thinking},
-            )
+            response = await client.post(profile.base_url + "/chat/completions",
+                                         headers={"Authorization": f"Bearer {key}"}, json=body)
+            attempt.http_status = response.status_code
         try:
             data = response.json(parse_constant=reject_constant)
         except ValueError:
             response.raise_for_status()
             raise
+        json.dumps(data, allow_nan=False)
         if isinstance(data, dict) and isinstance(data.get("usage"), dict):
             attempt.usage = data["usage"]
         response.raise_for_status()
-        content = json.loads(data["choices"][0]["message"]["content"], parse_constant=reject_constant)
+        choice = data["choices"][0]
+        if choice.get("finish_reason") not in (None, "stop") or choice["message"].get("refusal"):
+            raise ModelFailure("invalid_model_plan")
+        content = json.loads(choice["message"]["content"], parse_constant=reject_constant,
+                             object_pairs_hook=unique_fields)
         return Plan.model_validate(content)
+
+
+class DeepSeekPlanner:
+    provider = "deepseek"
+
+    def __init__(self, settings: Settings):
+        self.model = settings.deepseek_model
+        self.settings = settings
+
+    async def plan(self, messages: list[dict], attempt: Attempt) -> Plan:
+        if not self.model or not self.settings.deepseek_key.get_secret_value():
+            raise ModelFailure("model_not_configured")
+        profile = ProviderConfig(provider=self.provider, protocol="deepseek", model_id=self.model,
+                                 base_url="https://api.deepseek.com", key_ref="DEEPSEEK_API_KEY",
+                                 timeout_s=self.settings.timeout_s, thinking=self.settings.deepseek_thinking)
+        return await ModelGateway(profile, self.settings).plan(messages, attempt)
+
+
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Ambiguous duplicate JSON fields")
+    return result
 
 
 def reject_constant(value: str):
@@ -134,7 +193,7 @@ async def run_planner(planner: Planner, attempt: Attempt, fault: Fault | None, t
         attempt.status = "model_timeout"
     except httpx.HTTPError:
         attempt.status = "model_error"
-    except (ValidationError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+    except (ValidationError, ValueError, KeyError, IndexError, TypeError, AttributeError, RecursionError, OverflowError):
         attempt.status = "invalid_model_plan"
     raise ModelFailure(attempt.status)
 

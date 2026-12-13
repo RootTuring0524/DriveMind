@@ -167,6 +167,7 @@ class BusinessData(Wire):
 
 
 class ToolResult(Wire):
+    temperature_c: int | None = Field(default=None, strict=True, ge=16, le=30, exclude_if=lambda v: v is None)
     source: Source
     title: str
     text: str

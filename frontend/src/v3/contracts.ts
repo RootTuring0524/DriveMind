@@ -4,6 +4,91 @@
  */
 
 export interface paths {
+    "/api/v4/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Session */
+        post: operations["start_session_api_v4_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Snapshot */
+        get: operations["snapshot_api_v4_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Register Rule */
+        post: operations["register_rule_api_v4_rules_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ingest Event */
+        post: operations["ingest_event_api_v4_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/commands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Control Task */
+        post: operations["control_task_api_v4_commands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v3/health": {
         parameters: {
             query?: never;
@@ -93,6 +178,80 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionConfirmation */
+        ActionConfirmation: {
+            /**
+             * Confirmation Id
+             * Format: uuid
+             */
+            confirmation_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Owner
+             * @enum {string}
+             */
+            owner: "driver" | "passenger";
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /** Sequence */
+            sequence: number;
+            /** Vehicle Revision */
+            vehicle_revision: number;
+            action: components["schemas"]["SetTemperature"];
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+        };
+        /** ActionPolicy */
+        ActionPolicy: {
+            /** Tool */
+            tool: string;
+            /**
+             * Risk
+             * @enum {string}
+             */
+            risk: "read" | "simulated_write";
+            /**
+             * Permission
+             * @enum {string}
+             */
+            permission: "read" | "explicit_request";
+            /**
+             * Scenario
+             * @default deny
+             * @enum {string}
+             */
+            scenario: "deny" | "confirm_parked";
+            /**
+             * Fields
+             * @default []
+             */
+            fields: ("temperature_c" | "volume" | "climate" | "playing")[];
+        };
+        /** AdjustTemperature */
+        AdjustTemperature: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "adjust_temperature";
+            /** Delta C */
+            delta_c: number;
+        };
         /** Body_transcribe_api_v3_speech_transcribe_post */
         Body_transcribe_api_v3_speech_transcribe_post: {
             /** Audio */
@@ -109,6 +268,47 @@ export interface components {
             longitude: number;
             /** Latitude */
             latitude: number;
+        };
+        /** EnergyCondition */
+        EnergyCondition: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "soc_below";
+            /** Threshold Pct */
+            threshold_pct: number;
+        };
+        /** ExecutionTrace */
+        ExecutionTrace: {
+            /**
+             * Trace Id
+             * Format: uuid
+             */
+            trace_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Task Id */
+            task_id?: string | null;
+            /** Event Id */
+            event_id?: string | null;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "user";
+            /** Code */
+            code: string;
+            /** Latency Ms */
+            latency_ms: number;
+            /** Outcomes */
+            outcomes: components["schemas"]["Outcome"][];
+            /** Operations */
+            operations: components["schemas"]["Operation"][];
+            usage: components["schemas"]["Usage"];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -173,6 +373,46 @@ export interface components {
          * @enum {string}
          */
         Mode: "dev" | "live" | "contest";
+        /** MotionCondition */
+        MotionCondition: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "motion";
+            /**
+             * Equals
+             * @enum {string}
+             */
+            equals: "parked" | "driving";
+        };
+        /** Notification */
+        Notification: {
+            /**
+             * Notification Id
+             * Format: uuid
+             */
+            notification_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /**
+             * Priority
+             * @enum {string}
+             */
+            priority: "low" | "normal" | "urgent";
+            /** Text */
+            text: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Suppress Until */
+            suppress_until?: string | null;
+        };
         /** Operation */
         Operation: {
             /**
@@ -247,6 +487,22 @@ export interface components {
             /** Address */
             address?: string | null;
         };
+        /** Position */
+        Position: {
+            point: components["schemas"]["Location"];
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "manual" | "browser";
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Accuracy M */
+            accuracy_m?: number | null;
+        };
         /** ResultView */
         ResultView: {
             /**
@@ -299,6 +555,94 @@ export interface components {
             /** Duration S */
             duration_s: number;
         };
+        /** ScenarioAccess */
+        ScenarioAccess: {
+            /** Token */
+            token: string;
+            snapshot: components["schemas"]["ScenarioSnapshot"];
+            /** Policies */
+            policies: components["schemas"]["ActionPolicy"][];
+        };
+        /** ScenarioEvent */
+        ScenarioEvent: {
+            /**
+             * Event Id
+             * Format: uuid
+             */
+            event_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Kind
+             * @constant
+             */
+            kind: "telemetry";
+            /** Vehicle Revision */
+            vehicle_revision: number;
+            /** Sequence */
+            sequence: number;
+            telemetry: components["schemas"]["VehicleTelemetry"];
+        };
+        /** ScenarioRule */
+        ScenarioRule: {
+            /**
+             * Rule Id
+             * Format: uuid
+             */
+            rule_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Owner
+             * @enum {string}
+             */
+            owner: "driver" | "passenger";
+            /** All Of */
+            all_of: (components["schemas"]["EnergyCondition"] | components["schemas"]["MotionCondition"] | components["schemas"]["TimeCondition"])[];
+            /** Action */
+            action: components["schemas"]["SetTemperature"] | components["schemas"]["AdjustTemperature"];
+            /**
+             * Enabled
+             * @default true
+             */
+            enabled: boolean;
+            /**
+             * Cooldown S
+             * @default 60
+             */
+            cooldown_s: number;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Authorization
+             * @default confirm_each
+             * @constant
+             */
+            authorization: "confirm_each";
+        };
+        /** ScenarioSnapshot */
+        ScenarioSnapshot: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            vehicle: components["schemas"]["Vehicle"];
+            latest: components["schemas"]["ScenarioEvent"] | null;
+            /** Tasks */
+            tasks: components["schemas"]["TaskRecord"][];
+            /** Traces */
+            traces: components["schemas"]["ExecutionTrace"][];
+        };
         /** SeatItem */
         SeatItem: {
             /** Id */
@@ -327,6 +671,16 @@ export interface components {
             number: number;
             /** Available */
             available: boolean;
+        };
+        /** SetTemperature */
+        SetTemperature: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "set_temperature";
+            /** Value C */
+            value_c: number;
         };
         /** SpeechRequest */
         SpeechRequest: {
@@ -370,8 +724,80 @@ export interface components {
              */
             reason: "not_configured" | "request_too_large" | "unsupported_format" | "service_unavailable" | "service_timeout" | "cross_origin";
         };
+        /** TaskCommand */
+        TaskCommand: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Version */
+            version: number;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "confirm" | "reject" | "pause" | "resume" | "cancel";
+            /** Confirmation Id */
+            confirmation_id?: string | null;
+        };
+        /** TaskRecord */
+        TaskRecord: {
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            rule: components["schemas"]["ScenarioRule"];
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "draft" | "pending" | "active" | "triggered" | "running" | "completed" | "failed" | "paused" | "cancelled" | "expired";
+            /** Version */
+            version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            confirmation?: components["schemas"]["ActionConfirmation"] | null;
+            notification?: components["schemas"]["Notification"] | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** TimeCondition */
+        TimeCondition: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "time_window";
+            /**
+             * Start
+             * Format: date-time
+             */
+            start: string;
+            /**
+             * End
+             * Format: date-time
+             */
+            end: string;
+        };
         /** ToolResult */
         ToolResult: {
+            /** Temperature C */
+            temperature_c?: number | null;
             /**
              * Source
              * @enum {string}
@@ -513,6 +939,30 @@ export interface components {
              */
             playing: boolean;
         };
+        /** VehicleTelemetry */
+        VehicleTelemetry: {
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "real" | "mock" | "cache";
+            /** Soc Pct */
+            soc_pct?: number | null;
+            /** Capacity Kwh */
+            capacity_kwh?: number | null;
+            /** Consumption Kwh Per 100Km */
+            consumption_kwh_per_100km?: number | null;
+            /** Motion */
+            motion?: ("parked" | "driving") | null;
+            /** Speed Kmh */
+            speed_kmh?: number | null;
+            position?: components["schemas"]["Position"] | null;
+        };
         /** ViewEntry */
         ViewEntry: {
             /** Id */
@@ -541,6 +991,115 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** JourneyCandidate */
+        JourneyCandidate: {
+            route: components["schemas"]["RouteItem"];
+            /** Via */
+            via: components["schemas"]["JourneyStop"][];
+            /**
+             * Estimated Kwh
+             * @default null
+             */
+            estimated_kwh: number | null;
+            /**
+             * Remaining Pct
+             * @default null
+             */
+            remaining_pct: number | null;
+            /** Violations */
+            violations: string[];
+            /** Unknowns */
+            unknowns: string[];
+        };
+        /** JourneyPlan */
+        JourneyPlan: {
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Vehicle Revision */
+            vehicle_revision: number;
+            /** Telemetry Sequence */
+            telemetry_sequence: number;
+            /**
+             * Depart At
+             * Format: date-time
+             */
+            depart_at: string;
+            /**
+             * Arrive By
+             * Format: date-time
+             */
+            arrive_by: string;
+            /** Reserve Pct */
+            reserve_pct: number;
+            /** Required Stops */
+            required_stops: string[];
+            /** Candidates */
+            candidates: components["schemas"]["JourneyCandidate"][];
+            /**
+             * Selected Id
+             * @default null
+             */
+            selected_id: string | null;
+        };
+        /** JourneyStop */
+        JourneyStop: {
+            /** Place Id */
+            place_id: string;
+            location: components["schemas"]["Position"];
+            /** Dwell S */
+            dwell_s: number;
+            /**
+             * Charging
+             * @default null
+             */
+            charging: ("available" | "unavailable" | "unknown") | null;
+            /**
+             * Arrive By
+             * @default null
+             */
+            arrive_by: string | null;
+        };
+        /** ProviderConfig */
+        ProviderConfig: {
+            /** Provider */
+            provider: string;
+            /**
+             * Protocol
+             * @enum {string}
+             */
+            protocol: "deepseek" | "openai_chat";
+            /** Base Url */
+            base_url: string;
+            /** Model Id */
+            model_id: string;
+            /** Key Ref */
+            key_ref: string;
+            /**
+             * Json Object
+             * @default true
+             */
+            json_object: boolean;
+            /**
+             * Thinking
+             * @default null
+             */
+            thinking: boolean | null;
+            /** Timeout S */
+            timeout_s: number;
+            /**
+             * Max Tokens
+             * @default 750
+             */
+            max_tokens: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -550,6 +1109,164 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    start_session_api_v4_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioAccess"];
+                };
+            };
+        };
+    };
+    snapshot_api_v4_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_rule_api_v4_rules_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioRule"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ingest_event_api_v4_events_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScenarioEvent"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    control_task_api_v4_commands_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     health_api_v3_health_get: {
         parameters: {
             query?: never;
@@ -573,7 +1290,10 @@ export interface operations {
     turn_api_v3_turn_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-request-id"?: string | null;
+                "x-scenario-token"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };

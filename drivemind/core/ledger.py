@@ -37,7 +37,7 @@ class Ledger:
         self.redactor = redactor
         self._lock = threading.Lock()
 
-    def append(self, record: dict) -> None:
+    def append(self, record: dict, *, durable: bool = False) -> None:
         entry = {"timestamp": datetime.now(UTC).isoformat(), **record}
         line = json.dumps(self.redactor.data(entry), ensure_ascii=False, allow_nan=False) + "\n"
         with self._lock:
@@ -45,3 +45,6 @@ class Ledger:
             fd = os.open(self.path, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o600)
             with os.fdopen(fd, "a", encoding="utf-8", newline="\n") as out:
                 out.write(line)
+                if durable:
+                    out.flush()
+                    os.fsync(out.fileno())
