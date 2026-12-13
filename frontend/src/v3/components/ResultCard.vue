@@ -44,11 +44,18 @@ function metricLabel(key: string, value: string | number | boolean | null): stri
 }
 
 const KNOWN_METRICS = ['price_cny', 'rating', 'distance_m']
+/** Attribute keys arrive from tools; present them in the driver's language and keep
+ * unknown keys verbatim rather than guessing. */
+const ATTRIBUTE_LABELS: Record<string, string> = {
+  domain: '类别', city: '城市', cuisine: '菜系', open_hours: '营业时间', tags: '标签',
+  open_time: '营业时间', close_time: '结束时间', peak_price: '高峰价', empty_count: '空位',
+  charging_power_kw: '充电功率', piles_available: '可用桩数', station: '站点',
+}
 function extraAttributes(item: BusinessItem): [string, string][] {
   const attributes = item.attributes ?? {}
   return Object.entries(attributes)
     .filter(([key, value]) => value !== null && value !== undefined && !KNOWN_METRICS.includes(key))
-    .map(([key, value]) => [key, metricLabel(key, value)])
+    .map(([key, value]) => [ATTRIBUTE_LABELS[key] ?? key, metricLabel(key, value)])
 }
 
 function placeSummary(item: PlaceItem): string {
@@ -93,7 +100,7 @@ function placeSummary(item: PlaceItem): string {
         {{ (item as PlaceItem).address }} {{ placeSummary(item as PlaceItem) }}
       </span>
       <span v-for="[key, value] in extraAttributes(item)" :key="key" class="item-line item-detail">
-        {{ key }}: {{ value }}
+        {{ key }} {{ value }}
       </span>
     </button>
   </article>

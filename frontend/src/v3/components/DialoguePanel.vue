@@ -1,6 +1,7 @@
 <script setup lang="ts">
 /** Dialogue thread, composer, microphone input and speech playback controls.
- * Voice engines are labeled explicitly (cloud/browser); text input always remains. */
+ * Voice engines are labeled explicitly (cloud/browser); text input always remains.
+ * Technical metrics moved to the tech drawer (UI-12): the bubble stays driver-clean. */
 import { nextTick, ref, watch } from 'vue'
 import type { Exchange, Speaker } from './types'
 
@@ -12,6 +13,8 @@ const props = defineProps<{
   recording: boolean
   recognizing: boolean
   micReady: boolean
+  recSeconds?: number
+  recordingLimit?: number
 }>()
 
 const autoSpeak = defineModel<boolean>('autoSpeak', { default: false })
@@ -23,6 +26,7 @@ const emit = defineEmits<{
   'mic-cancel': []
   replay: [speech: string]
   stop: []
+  tech: []
 }>()
 
 const pathLabels = { fast: '快路径', slow: '规划', fallback: '降级回复', ui: '界面选择' } as const
@@ -44,7 +48,7 @@ function submit() {
 </script>
 
 <template>
-  <section class="panel dialogue" aria-labelledby="dialogue">
+  <section class="panel dialogue" aria-labelledby="dialogue" style="flex:3 1 0%;min-height:0;display:flex;flex-direction:column;gap:10px">
     <div class="panel-heading">
       <h2 id="dialogue">对话</h2>
       <div class="dialogue-controls">
@@ -75,15 +79,13 @@ function submit() {
           </p>
           <div class="answer-actions">
             <button type="button" data-testid="replay" @click="emit('replay', exchange.answer.speech)">播报</button>
-            <small class="meta">
-              {{ pathLabels[exchange.answer.path] }} · 模型调用 {{ exchange.answer.usage.llm_calls }} 次 ·
-              输入 {{ exchange.answer.usage.input_tokens ?? '—' }} / 输出 {{ exchange.answer.usage.output_tokens ?? '—' }} tokens ·
-              {{ exchange.answer.latency_ms }}ms
-            </small>
+            <button type="button" class="meta" data-testid="turn-detail" @click="emit('tech')">
+              {{ pathLabels[exchange.answer.path] }} · {{ exchange.answer.latency_ms }}ms · 执行详情
+            </button>
           </div>
         </div>
       </div>
-      <p v-if="busy" class="working" aria-live="polite">正在处理…</p>
+      <p v-if="busy" class="working" aria-live="polite"><span class="step cur">正在处理…</span><span class="step">规划</span><span class="step">执行</span></p>
       <div ref="latestLine" />
     </div>
     <form class="composer" @submit.prevent="submit">
@@ -93,6 +95,9 @@ function submit() {
       </button>
       <button v-if="recording" type="button" class="mic cancel" data-testid="mic-cancel"
               title="取消录音并释放麦克风" @click="emit('mic-cancel')">✕</button>
+      <span v-if="recording && recordingLimit" class="rec-timer" data-testid="rec-timer">
+        {{ recordingLimit - (recSeconds ?? 0) }}s
+      </span>
       <label class="sr-only" for="query">输入指令</label>
       <input id="query" v-model="draft" maxlength="1000" placeholder="输入指令，或点击麦克风说话…" :disabled="busy"
              autocomplete="off" />
