@@ -1,0 +1,31 @@
+
+> drivemind-cockpit@0.1.0 build
+> npm run typecheck && vite build
+
+
+> drivemind-cockpit@0.1.0 typecheck
+> vue-tsc --noEmit
+
+src/v3/components/TasksPanel.vue(31,31): error TS2339: Property 'start' does not exist on type '{ kind: "business_fact"; domain: "navigation" | "parking" | "energy"; equals: "active" | "near_destination" | "arrived" | "available" | "unavailable" | "charge_required" | "sufficient"; } | ... 7 more ... | { ...; }'.
+  Property 'start' does not exist on type '{ kind: "business_fact"; domain: "navigation" | "parking" | "energy"; equals: "active" | "near_destination" | "arrived" | "available" | "unavailable" | "charge_required" | "sufficient"; }'.
+src/v3/components/TasksPanel.vue(31,57): error TS2339: Property 'end' does not exist on type '{ kind: "business_fact"; domain: "navigation" | "parking" | "energy"; equals: "active" | "near_destination" | "arrived" | "available" | "unavailable" | "charge_required" | "sufficient"; } | ... 7 more ... | { ...; }'.
+  Property 'end' does not exist on type '{ kind: "business_fact"; domain: "navigation" | "parking" | "energy"; equals: "active" | "near_destination" | "arrived" | "available" | "unavailable" | "charge_required" | "sufficient"; }'.
+src/v3/components/TasksPanel.vue(41,27): error TS2339: Property 'delta_c' does not exist on type '{ kind: "steps"; steps: { id: string; tool: string; arguments: { [key: string]: unknown; }; requires: string[]; condition?: { step_id: string; is_weather: "clear" | "rain" | "cloudy" | "snow"; negate: boolean; } | null | undefined; }[]; } | { ...; } | { ...; } | { ...; }'.
+  Property 'delta_c' does not exist on type '{ kind: "steps"; steps: { id: string; tool: string; arguments: { [key: string]: unknown; }; requires: string[]; condition?: { step_id: string; is_weather: "clear" | "rain" | "cloudy" | "snow"; negate: boolean; } | null | undefined; }[]; }'.
+src/v3/components/TasksPanel.vue(41,59): error TS2339: Property 'delta_c' does not exist on type '{ kind: "steps"; steps: { id: string; tool: string; arguments: { [key: string]: unknown; }; requires: string[]; condition?: { step_id: string; is_weather: "clear" | "rain" | "cloudy" | "snow"; negate: boolean; } | null | undefined; }[]; } | { ...; } | { ...; } | { ...; }'.
+  Property 'delta_c' does not exist on type '{ kind: "steps"; steps: { id: string; tool: string; arguments: { [key: string]: unknown; }; requires: string[]; condition?: { step_id: string; is_weather: "clear" | "rain" | "cloudy" | "snow"; negate: boolean; } | null | undefined; }[]; }'.
+tests/v3/v4-cockpit.spec.ts(58,3): error TS2322: Type '{ session_id: string; cursor: number; mode: "dev" | "live" | "contest"; vehicle: components["schemas"]["Vehicle"]; telemetry: components["schemas"]["ScenarioEvent"] | null; ... 7 more ...; notifications?: { ...; }[] | undefined; }' is not assignable to type '{ session_id: string; cursor: number; mode: "live" | "dev" | "contest"; vehicle: { revision: number; temperature_c: number; volume: number; climate: "comfort" | "fan" | "dry"; playing: boolean; cabin?: { ...; } | ... 1 more ... | undefined; }; ... 8 more ...; notifications: { ...; }[]; }'.
+  Types of property 'notifications' are incompatible.
+    Type '{ notification_id: string; task_id: string; priority: "low" | "normal" | "urgent"; text: string; expires_at: string; suppress_until?: string | null | undefined; created_at?: string | null | undefined; read_at?: string | ... 1 more ... | undefined; dismissed_at?: string | ... 1 more ... | undefined; evidence_event_id...' is not assignable to type '{ notification_id: string; task_id: string; priority: "low" | "normal" | "urgent"; text: string; expires_at: string; suppress_until?: string | null | undefined; created_at?: string | null | undefined; read_at?: string | ... 1 more ... | undefined; dismissed_at?: string | ... 1 more ... | undefined; evidence_event_id...'. Two different types with this name exist, but they are unrelated.
+      Type 'undefined' is not assignable to type '{ notification_id: string; task_id: string; priority: "low" | "normal" | "urgent"; text: string; expires_at: string; suppress_until?: string | null | undefined; created_at?: string | null | undefined; read_at?: string | ... 1 more ... | undefined; dismissed_at?: string | ... 1 more ... | undefined; evidence_event_id...'.
+tests/v3/v4-cockpit.spec.ts(126,13): error TS2741: Property 'latched' is missing in type '{ task_id: `${string}-${string}-${string}-${string}-${string}`; rule: { rule_id: `${string}-${string}-${string}-${string}-${string}`; session_id: `${string}-${string}-${string}-${string}-${string}`; owner: "driver"; all_of: ({ kind: "soc_below"; threshold_pct: number; } | { ...; })[]; ... 4 more ...; authorization: ...' but required in type '{ task_id: string; rule: { rule_id: string; session_id: string; owner: "driver" | "passenger"; all_of: ({ kind: "business_fact"; domain: "navigation" | "parking" | "energy"; equals: "active" | ... 5 more ... | "sufficient"; } | ... 9 more ... | { ...; })[]; ... 4 more ...; authorization: "confirm_each"; }; ... 7 mor...'.
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

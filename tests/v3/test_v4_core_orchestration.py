@@ -455,3 +455,19 @@ def test_faulty_task_does_not_block_follow_on_in_same_session(tmp_path, monkeypa
         assert child.state == "paused" and child.confirmation is None
         assert runtime.sessions[sid].vehicle.revision == 0
     asyncio.run(run())
+
+
+def test_fast_match_respects_active_catalog():
+    from drivemind.contracts import Domain, Wire
+    from drivemind.contracts_v4 import ActionPolicy
+    from drivemind.core.registry import Registry, Tool, WriteAccess
+
+    async def run(context, params):
+        raise AssertionError("Inactive tool must not run")
+
+    registry = Registry("base3")
+    policy = ActionPolicy(tool="extension_write", risk="simulated_write", permission="explicit_request",
+                          fields=("volume",))
+    registry.register(Tool("extension_write", Domain.NAVIGATION, "extension", Wire, run,
+                           WriteAccess(policy, frozenset({"driver"})), fast_match=lambda text: Wire()))
+    assert list(registry.fast_matches("anything")) == []

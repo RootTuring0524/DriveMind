@@ -61,14 +61,14 @@ export async function fetchHealth(): Promise<HealthInfo> {
   }
 }
 
-export async function postTurn(request: TurnRequest, token?: string): Promise<Turn> {
+export async function postTurn(request: TurnRequest, token?: string, requestId?: string): Promise<Turn> {
   let response: Response
   try {
     response = await fetch('/api/v3/turn', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(token ? { 'X-Scenario-Token': token, 'X-Request-ID': crypto.randomUUID() } : {}),
+        ...(token ? { 'X-Scenario-Token': token, 'X-Request-ID': requestId ?? crypto.randomUUID() } : {}),
       },
       body: JSON.stringify(request),
     })
@@ -208,4 +208,154 @@ export async function postTaskCommand(command: TaskCommand, token: string):
   })
   if (!response.ok) await parseError(response)
   return await response.json()
+}
+
+/* ---------------------------------------------------------------- F4 additions.
+ All shapes come from the generated contracts; no hand-written payload types. */
+
+type SessionId = string
+type ScenarioRule = components['schemas']['ScenarioRule']
+type ScenarioSnapshot = components['schemas']['ScenarioSnapshot']
+
+async function postV4<T>(path: string, body: unknown, token: string, timeoutMs = 35000): Promise<T> {
+  const response = await fetch(path, {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(timeoutMs),
+    headers: { 'Content-Type': 'application/json', 'X-Scenario-Token': token },
+    body: JSON.stringify(body),
+  })
+  if (!response.ok) await parseError(response)
+  return await response.json() as T
+}
+
+/** Deterministic NL → ScenarioRule preview. No authority until explicitly saved. */
+export function previewRule(sessionId: SessionId, query: string, speaker: 'driver' | 'passenger', token: string) {
+  return postV4<ScenarioRule>('/api/v4/rules/preview', { session_id: sessionId, query, speaker }, token)
+}
+
+export function saveRule(rule: ScenarioRule, token: string) {
+  return postV4<ScenarioSnapshot>('/api/v4/rules', rule, token)
+}
+
+export type RuleChange = components['schemas']['RuleChange']
+
+/** Versioned edit or delete of a registered rule (server checks task version). */
+export function changeRule(command: RuleChange, token: string) {
+  return postV4<ScenarioSnapshot>('/api/v4/rules/change', command, token)
+}
+
+export type TurnCancelResult = components['schemas']['TurnCancelReceipt']
+
+/** Cooperative server-side cancel keyed by the original turn's X-Request-ID. */
+export function cancelTurn(sessionId: SessionId, requestId: string, token: string) {
+  return postV4<TurnCancelResult>('/api/v4/turns/cancel', { session_id: sessionId, request_id: requestId }, token)
+}
+
+export type NotificationOperation = 'read' | 'dismiss'
+
+/** Acknowledge or dismiss a notification by its stable id (driver-authorised). */
+export function markNotification(sessionId: SessionId, notificationId: string, operation: NotificationOperation, token: string) {
+  return postV4<components['schemas']['Notification']>('/api/v4/notifications/read',
+    { session_id: sessionId, notification_id: notificationId, operation }, token)
+}
+
+export type JourneyEditRequest = {
+  session_id: SessionId
+  plan_id: string
+  request_id: string
+  expected_cursor: number
+  destination_query?: string | null
+  arrive_by?: string | null
+  required_stops?: string[] | null
+  stops?: components['schemas']['JourneyStop'][] | null
+}
+
+/** Journey amendment intent; planning/revalidation stays server-side. */
+export function changeJourney(edit: JourneyEditRequest, token: string) {
+  return postV4<components['schemas']['CockpitSnapshot']>('/api/v4/journeys/change', edit, token)
+}
+
+export type Preferences = components['schemas']['Preferences']
+
+export function getPreferences(sessionId: SessionId, speaker: 'driver' | 'passenger', token: string) {
+  const path = `/api/v4/preferences?session_id=${encodeURIComponent(sessionId)}&speaker=${speaker}`
+  const response = fetch(path, {
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3500),
+    headers: { 'X-Scenario-Token': token },
+  })
+  return response.then(async r => {
+    if (!r.ok) await parseError(r)
+    return await r.json() as Preferences
+  })
+}
+
+export function savePreferences(sessionId: SessionId, speaker: 'driver' | 'passenger',
+                                operation: 'save' | 'clear', values: Preferences | null, token: string) {
+  return postV4<Preferences>('/api/v4/preferences',
+    { session_id: sessionId, speaker, operation, ...(operation === 'save' ? { values } : {}) }, token)
+}
+
+export type ProfileEnrollResult = components['schemas']['ProfileCapability']
+
+/** Bind the simulated occupant of a fresh, empty session for local recovery. */
+export function enrollProfile(sessionId: SessionId, speaker: 'driver' | 'passenger', token: string) {
+  return postV4<ProfileEnrollResult>('/api/v4/profiles/enroll', { session_id: sessionId, speaker }, token)
+}
+
+/** Recovery capability is a secret: it lives only in this call body and user input. */
+export function restoreProfile(recoveryKey: string) {
+  const response = fetch('/api/v4/profiles/restore', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(35000),
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ recovery_key: recoveryKey }),
+  })
+  return response.then(async r => {
+    if (!r.ok) await parseError(r)
+    return await r.json() as CockpitAccess
+  })
+}
+
+export type ProfileHistory = components['schemas']['ProfileHistory']
+
+export function profileHistory(sessionId: SessionId, token: string) {
+  const path = `/api/v4/profiles/${encodeURIComponent(sessionId)}/history`
+  const response = fetch(path, {
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(35000),
+    headers: { 'X-Scenario-Token': token },
+  })
+  return response.then(async r => {
+    if (!r.ok) await parseError(r)
+    return await r.json() as ProfileHistory
+  })
+}
+
+/** Revoke the recovery capability and close the bound session (204). */
+export async function revokeProfile(sessionId: SessionId, token: string): Promise<void> {
+  const response = await fetch(`/api/v4/profiles/${encodeURIComponent(sessionId)}`, {
+    method: 'DELETE', redirect: 'error', signal: AbortSignal.timeout(35000),
+    headers: { 'X-Scenario-Token': token },
+  })
+  if (!response.ok && response.status !== 204) await parseError(response)
+}
+
+/** Close the current cockpit session and authorisation (204); archives stay recoverable. */
+export async function closeCockpitSession(sessionId: SessionId, token: string): Promise<void> {
+  const response = await fetch(`/api/v4/cockpit/sessions/${encodeURIComponent(sessionId)}`, {
+    method: 'DELETE', redirect: 'error', signal: AbortSignal.timeout(35000),
+    headers: { 'X-Scenario-Token': token },
+  })
+  if (!response.ok && response.status !== 204) await parseError(response)
+}
+
+export type PlannerStatus = components['schemas']['PlannerStatus']
+
+export function fetchPlanner(sessionId: SessionId, token: string) {
+  const path = `/api/v4/cockpit/sessions/${encodeURIComponent(sessionId)}/planner`
+  const response = fetch(path, {
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3500),
+    headers: { 'X-Scenario-Token': token },
+  })
+  return response.then(async r => {
+    if (!r.ok) await parseError(r)
+    return await r.json() as PlannerStatus
+  })
 }

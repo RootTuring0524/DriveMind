@@ -68,7 +68,7 @@ class Registry:
 
     def fast_matches(self, text: str):
         for tool in self._tools.values():
-            if tool.fast_match and (match := tool.fast_match(text)) is not None:
+            if tool.domain in self.domains and tool.fast_match and (match := tool.fast_match(text)) is not None:
                 params = tool.parameters.model_validate(match.model_dump())
                 yield tool.name, params.model_dump(mode="json", exclude_none=True)
 
