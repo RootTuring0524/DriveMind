@@ -23,12 +23,12 @@ from drivemind.services.vehicle_controls import (
 from drivemind.services.vehicle_sim import SimulatedVehicle
 
 
-def execute(tool: str, arguments: dict, session: Session | None = None):
+def execute(tool: str, arguments: dict, session: Session | None = None, *, parked: bool = True):
     registry = Registry("all10")
     register(registry)
     plan = Plan(steps=(Step(id="s1", tool=tool, arguments=arguments),))
     session = session or Session(managed=True)
-    outcomes = asyncio.run(Executor(registry, 5.0).execute(
+    outcomes = asyncio.run(Executor(registry, 5.0, parked=lambda _session: parked).execute(
         plan, session, uuid4(), "driver", None, grant=plan))
     return outcomes[0], session
 

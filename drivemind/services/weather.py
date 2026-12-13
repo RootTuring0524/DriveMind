@@ -25,7 +25,9 @@ observation; its observation time is the request time, never a provider time.
 """
 
 import asyncio
+import re
 from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, timezone
 
 import httpx
@@ -198,6 +200,65 @@ def fixture(city: str, reason: str | None = None, note: str | None = None) -> To
 for _city, (_declared, _description, _temperature) in FIXTURES.items():
     if weather_kind(_description) != _declared:
         raise ValueError(f"weather fixture {_city} declares {_declared} for {_description!r}")
+
+
+@dataclass(frozen=True)
+class WeatherAssessment:
+    """Weather impact for a departure/arrival window with honest freshness."""
+
+    condition: str
+    condition_detail: str
+    temperature_c: int | None
+    source: str
+    observed_at: datetime | None
+    valid_until: datetime | None
+    fresh: bool
+    forecast_known: bool
+    impact: str
+    unknowns: tuple[str, ...] = ()
+    degraded: bool = False
+
+
+def travel_assessment(result: ToolResult, *, now: datetime,
+                      departure: datetime, arrival: datetime) -> WeatherAssessment:
+    """Assess only observed weather; never invent a forecast.
+
+    A current observation remains useful for a near departure.  If the requested
+    arrival is beyond ``provenance.valid_until`` the forecast is explicitly
+    unknown; the caller must not claim a dry/clear arrival.
+    """
+    provenance = result.provenance
+    observed_at = provenance.observed_at if provenance else None
+    valid_until = provenance.valid_until if provenance else None
+    fresh = bool(provenance and not provenance.degraded and observed_at is not None
+                 and observed_at <= now < (valid_until or observed_at))
+    forecast_known = bool(valid_until is not None and arrival <= valid_until and fresh)
+    weather = result.weather or "unknown"
+    detail = str(result.text or "")
+    match = re.search(r"(-?\d+)\s*°C", detail)
+    temperature = int(match.group(1)) if match else None
+    if weather == "rain":
+        impact = "路面可能湿滑，建议降低车速并开启除雾/雨刮。"
+    elif weather == "snow":
+        impact = "路面可能积雪结冰，建议减速并保持车距。"
+    elif weather == "clear":
+        impact = "天气条件适合出行，但仍需结合实时路况。"
+    elif weather == "cloudy":
+        impact = "云量较多，出发前请确认视野与灯光。"
+    else:
+        impact = "天气现象未映射为已知安全条件，出发前请人工确认，不能按晴天处理。"
+    if not fresh:
+        impact += "当前观测已过期，不能据此作到达时段承诺。"
+    if not forecast_known:
+        impact += "无可用预报，到达时段天气未知。"
+    return WeatherAssessment(
+        condition=weather, condition_detail=condition_detail(detail.split("，", 1)[0])[1],
+        temperature_c=temperature, source=result.source,
+        observed_at=observed_at, valid_until=valid_until, fresh=fresh,
+        forecast_known=forecast_known, impact=impact,
+        unknowns=tuple(provenance.unknowns) if provenance else ("weather",),
+        degraded=bool(result.degraded),
+    )
 
 
 class Weather:

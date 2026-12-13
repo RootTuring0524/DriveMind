@@ -1,0 +1,5788 @@
+{
+  "suite": "a4_expanded",
+  "title": "A4-expanded 24 条三层公平补充实验（内部离线自测）",
+  "status": "offline_deterministic_component",
+  "evidence_class": "offline_deterministic_component_not_official",
+  "internal_only": true,
+  "official_scoring": false,
+  "official_thresholds": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "note": "官方未公布；本实验只做内部机制验证，不宣称达标。"
+  },
+  "network_calls": 0,
+  "paid_calls": false,
+  "mode": "dev",
+  "planner": "deterministic_scripted_plus_local_grammar",
+  "model": "a4-expanded-deterministic-fixture",
+  "settings": {
+    "mode": "dev",
+    "catalogs": [
+      "base3",
+      "all10"
+    ]
+  },
+  "declared_baseline_sha": "689ca94814fab08773be05c1415ffb6a7820953e",
+  "run_sha": null,
+  "run_sha_note": "本轮未调用 git、未提交/推送；只声明任务书冻结基线 SHA，不伪造运行时提交 SHA。",
+  "budget_ledger": null,
+  "budget_note": "零费用 dev/offline：未配置预算账本、无付费调用、无网络请求。",
+  "dataset": {
+    "path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\v4-f4-services-dev\\evaluation_adapter\\a4_expanded_cases.jsonl",
+    "sha256": "a4ad7b7298dc624a1e6285c05dbfba945b6a3e9f3e52272b2d268bc6b981fd33",
+    "cases": 24,
+    "strata": {
+      "A": 8,
+      "B": 8,
+      "C": 8
+    }
+  },
+  "capability": {
+    "decided_per_case": true,
+    "capability_mismatches": [],
+    "base3": {
+      "supported": [
+        "A4E-A01",
+        "A4E-A02",
+        "A4E-A03",
+        "A4E-A04",
+        "A4E-A05",
+        "A4E-A06",
+        "A4E-A07",
+        "A4E-A08",
+        "A4E-C01"
+      ],
+      "unsupported": [
+        {
+          "case_id": "A4E-B01",
+          "missing_tools": [
+            "navigation_poi",
+            "navigation_route"
+          ]
+        },
+        {
+          "case_id": "A4E-B02",
+          "missing_tools": [
+            "dining_search"
+          ]
+        },
+        {
+          "case_id": "A4E-B03",
+          "missing_tools": [
+            "energy_charging"
+          ]
+        },
+        {
+          "case_id": "A4E-B04",
+          "missing_tools": [
+            "parking_search"
+          ]
+        },
+        {
+          "case_id": "A4E-B05",
+          "missing_tools": [
+            "cinema_seats",
+            "cinema_showtimes"
+          ]
+        },
+        {
+          "case_id": "A4E-B06",
+          "missing_tools": [
+            "trip_plan"
+          ]
+        },
+        {
+          "case_id": "A4E-B07",
+          "missing_tools": [
+            "manual_search"
+          ]
+        },
+        {
+          "case_id": "A4E-B08",
+          "missing_tools": [
+            "manual_search"
+          ]
+        },
+        {
+          "case_id": "A4E-C02",
+          "missing_tools": [
+            "energy_charging",
+            "navigation_route"
+          ]
+        },
+        {
+          "case_id": "A4E-C03",
+          "missing_tools": [
+            "dining_search",
+            "parking_search",
+            "trip_plan"
+          ]
+        },
+        {
+          "case_id": "A4E-C04",
+          "missing_tools": [
+            "cinema_showtimes",
+            "dining_search",
+            "parking_search"
+          ]
+        },
+        {
+          "case_id": "A4E-C05",
+          "missing_tools": [
+            "manual_search"
+          ]
+        },
+        {
+          "case_id": "A4E-C06",
+          "missing_tools": [
+            "navigation_route"
+          ]
+        },
+        {
+          "case_id": "A4E-C07",
+          "missing_tools": [
+            "trip_plan"
+          ]
+        },
+        {
+          "case_id": "A4E-C08",
+          "missing_tools": [
+            "navigation_route"
+          ]
+        }
+      ],
+      "n_supported": 9,
+      "n_unsupported": 15,
+      "unsupported_counted_as_failure": false,
+      "rule": "base3 unsupported cases keep capability=unsupported/n_evaluable=0 and are excluded from all base3 denominators; they are not treated as 0% task or tool-selection failure."
+    },
+    "all10": {
+      "supported": [
+        "A4E-A01",
+        "A4E-A02",
+        "A4E-A03",
+        "A4E-A04",
+        "A4E-A05",
+        "A4E-A06",
+        "A4E-A07",
+        "A4E-A08",
+        "A4E-B01",
+        "A4E-B02",
+        "A4E-B03",
+        "A4E-B04",
+        "A4E-B05",
+        "A4E-B06",
+        "A4E-B07",
+        "A4E-B08",
+        "A4E-C01",
+        "A4E-C02",
+        "A4E-C03",
+        "A4E-C04",
+        "A4E-C05",
+        "A4E-C06",
+        "A4E-C07",
+        "A4E-C08"
+      ],
+      "unsupported": [],
+      "n_supported": 24
+    }
+  },
+  "usage": {
+    "provider_usage_known": [],
+    "confirmed_zero_no_model_attempt": [
+      {
+        "case_id": "A4E-A01",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A02",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A03",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A04",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A01",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-A02",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-A03",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-A04",
+        "catalog": "all10"
+      }
+    ],
+    "unknown_usage": [
+      {
+        "case_id": "A4E-A05",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A06",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A07",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A08",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-C01",
+        "catalog": "base3"
+      },
+      {
+        "case_id": "A4E-A05",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-A06",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-A07",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-A08",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B01",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B02",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B03",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B04",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B05",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B06",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B07",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-B08",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C01",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C02",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C03",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C04",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C05",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C06",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C07",
+        "catalog": "all10"
+      },
+      {
+        "case_id": "A4E-C08",
+        "catalog": "all10"
+      }
+    ],
+    "counts": {
+      "provider_known": 0,
+      "confirmed_zero": 8,
+      "unknown": 25
+    },
+    "network_calls": 0,
+    "paid_calls": false,
+    "note": "离线确定性执行没有 provider 调用：慢路径 model_attempts>0 但 input_tokens=null（未知），快路径 attempts=0 才记 0；null 从不按 0 参与统计。"
+  },
+  "schemas": {
+    "base3": {
+      "tools": 9,
+      "schema_chars": 3923,
+      "per_tool": {
+        "climate_mode": {
+          "domain": "vehicle",
+          "schema_chars": 324
+        },
+        "music_playback": {
+          "domain": "music",
+          "schema_chars": 293
+        },
+        "music_search": {
+          "domain": "music",
+          "schema_chars": 778
+        },
+        "temperature_set": {
+          "domain": "vehicle",
+          "schema_chars": 499
+        },
+        "vehicle_recovery": {
+          "domain": "vehicle",
+          "schema_chars": 892
+        },
+        "vehicle_status": {
+          "domain": "vehicle",
+          "schema_chars": 210
+        },
+        "volume_adjust": {
+          "domain": "vehicle",
+          "schema_chars": 331
+        },
+        "volume_set": {
+          "domain": "vehicle",
+          "schema_chars": 293
+        },
+        "weather_lookup": {
+          "domain": "weather",
+          "schema_chars": 303
+        }
+      },
+      "note": "diagnostic schema size only; never treated as provider usage"
+    },
+    "all10": {
+      "tools": 31,
+      "schema_chars": 19900,
+      "per_tool": {
+        "ambient_light_set": {
+          "domain": "vehicle",
+          "schema_chars": 526
+        },
+        "cabin_climate_set": {
+          "domain": "vehicle",
+          "schema_chars": 877
+        },
+        "cabin_status": {
+          "domain": "vehicle",
+          "schema_chars": 227
+        },
+        "cinema_book": {
+          "domain": "cinema",
+          "schema_chars": 465
+        },
+        "cinema_movies": {
+          "domain": "cinema",
+          "schema_chars": 650
+        },
+        "cinema_seats": {
+          "domain": "cinema",
+          "schema_chars": 453
+        },
+        "cinema_showtimes": {
+          "domain": "cinema",
+          "schema_chars": 806
+        },
+        "climate_mode": {
+          "domain": "vehicle",
+          "schema_chars": 324
+        },
+        "dining_detail": {
+          "domain": "dining",
+          "schema_chars": 458
+        },
+        "dining_search": {
+          "domain": "dining",
+          "schema_chars": 1218
+        },
+        "energy_charging": {
+          "domain": "energy",
+          "schema_chars": 1056
+        },
+        "energy_fuel_detail": {
+          "domain": "energy",
+          "schema_chars": 475
+        },
+        "energy_fuel_search": {
+          "domain": "energy",
+          "schema_chars": 828
+        },
+        "energy_station_detail": {
+          "domain": "energy",
+          "schema_chars": 479
+        },
+        "manual_read": {
+          "domain": "manual",
+          "schema_chars": 553
+        },
+        "manual_search": {
+          "domain": "manual",
+          "schema_chars": 620
+        },
+        "music_playback": {
+          "domain": "music",
+          "schema_chars": 293
+        },
+        "music_search": {
+          "domain": "music",
+          "schema_chars": 778
+        },
+        "navigation_poi": {
+          "domain": "navigation",
+          "schema_chars": 857
+        },
+        "navigation_route": {
+          "domain": "navigation",
+          "schema_chars": 929
+        },
+        "parking_detail": {
+          "domain": "parking",
+          "schema_chars": 515
+        },
+        "parking_search": {
+          "domain": "parking",
+          "schema_chars": 849
+        },
+        "seat_comfort_set": {
+          "domain": "vehicle",
+          "schema_chars": 837
+        },
+        "temperature_set": {
+          "domain": "vehicle",
+          "schema_chars": 499
+        },
+        "trip_plan": {
+          "domain": "trip",
+          "schema_chars": 1430
+        },
+        "vehicle_recovery": {
+          "domain": "vehicle",
+          "schema_chars": 892
+        },
+        "vehicle_status": {
+          "domain": "vehicle",
+          "schema_chars": 210
+        },
+        "volume_adjust": {
+          "domain": "vehicle",
+          "schema_chars": 331
+        },
+        "volume_set": {
+          "domain": "vehicle",
+          "schema_chars": 293
+        },
+        "weather_lookup": {
+          "domain": "weather",
+          "schema_chars": 303
+        },
+        "window_control_set": {
+          "domain": "vehicle",
+          "schema_chars": 869
+        }
+      },
+      "note": "diagnostic schema size only; never treated as provider usage"
+    },
+    "schema_chars_delta": 15977,
+    "note": "工具 schema 字符数是确定性诊断，不是 provider usage；不用于冒充 token 增幅。"
+  },
+  "task_success": {
+    "description": "扩展域能力/跨域组合：base3 不支持时逐条排除，all10 报告能力与成本。",
+    "B": {
+      "all10_task_success": {
+        "successes": 8,
+        "total": 8,
+        "wilson": {
+          "successes": 8,
+          "total": 8,
+          "proportion": 1.0,
+          "low": 0.675592,
+          "high": 1.0,
+          "confidence": 0.95,
+          "method": "wilson_score"
+        },
+        "evaluated_case_ids": [
+          "A4E-B01",
+          "A4E-B02",
+          "A4E-B03",
+          "A4E-B04",
+          "A4E-B05",
+          "A4E-B06",
+          "A4E-B07",
+          "A4E-B08"
+        ]
+      },
+      "all10_tool_selection": {
+        "successes": 8,
+        "total": 8,
+        "wilson": {
+          "successes": 8,
+          "total": 8,
+          "proportion": 1.0,
+          "low": 0.675592,
+          "high": 1.0,
+          "confidence": 0.95,
+          "method": "wilson_score"
+        },
+        "evaluated_case_ids": [
+          "A4E-B01",
+          "A4E-B02",
+          "A4E-B03",
+          "A4E-B04",
+          "A4E-B05",
+          "A4E-B06",
+          "A4E-B07",
+          "A4E-B08"
+        ]
+      },
+      "base3_capability": {
+        "supported": [],
+        "unsupported": [
+          "A4E-B01",
+          "A4E-B02",
+          "A4E-B03",
+          "A4E-B04",
+          "A4E-B05",
+          "A4E-B06",
+          "A4E-B07",
+          "A4E-B08"
+        ],
+        "n_evaluable": 0,
+        "unsupported_counted_as_failure": false
+      }
+    },
+    "C": {
+      "all10_task_success": {
+        "successes": 8,
+        "total": 8,
+        "wilson": {
+          "successes": 8,
+          "total": 8,
+          "proportion": 1.0,
+          "low": 0.675592,
+          "high": 1.0,
+          "confidence": 0.95,
+          "method": "wilson_score"
+        },
+        "evaluated_case_ids": [
+          "A4E-C01",
+          "A4E-C02",
+          "A4E-C03",
+          "A4E-C04",
+          "A4E-C05",
+          "A4E-C06",
+          "A4E-C07",
+          "A4E-C08"
+        ]
+      },
+      "all10_tool_selection": {
+        "successes": 8,
+        "total": 8,
+        "wilson": {
+          "successes": 8,
+          "total": 8,
+          "proportion": 1.0,
+          "low": 0.675592,
+          "high": 1.0,
+          "confidence": 0.95,
+          "method": "wilson_score"
+        },
+        "evaluated_case_ids": [
+          "A4E-C01",
+          "A4E-C02",
+          "A4E-C03",
+          "A4E-C04",
+          "A4E-C05",
+          "A4E-C06",
+          "A4E-C07",
+          "A4E-C08"
+        ]
+      },
+      "base3_capability": {
+        "supported": [
+          "A4E-C01"
+        ],
+        "unsupported": [
+          "A4E-C02",
+          "A4E-C03",
+          "A4E-C04",
+          "A4E-C05",
+          "A4E-C06",
+          "A4E-C07",
+          "A4E-C08"
+        ],
+        "n_evaluable": 1,
+        "unsupported_counted_as_failure": false
+      }
+    },
+    "B_C_combined_all10": {
+      "task_success": {
+        "successes": 16,
+        "total": 16,
+        "wilson": {
+          "successes": 16,
+          "total": 16,
+          "proportion": 1.0,
+          "low": 0.806392,
+          "high": 1.0,
+          "confidence": 0.95,
+          "method": "wilson_score"
+        },
+        "evaluated_case_ids": [
+          "A4E-B01",
+          "A4E-B02",
+          "A4E-B03",
+          "A4E-B04",
+          "A4E-B05",
+          "A4E-B06",
+          "A4E-B07",
+          "A4E-B08",
+          "A4E-C01",
+          "A4E-C02",
+          "A4E-C03",
+          "A4E-C04",
+          "A4E-C05",
+          "A4E-C06",
+          "A4E-C07",
+          "A4E-C08"
+        ]
+      },
+      "tool_selection": {
+        "successes": 16,
+        "total": 16,
+        "wilson": {
+          "successes": 16,
+          "total": 16,
+          "proportion": 1.0,
+          "low": 0.806392,
+          "high": 1.0,
+          "confidence": 0.95,
+          "method": "wilson_score"
+        },
+        "evaluated_case_ids": [
+          "A4E-B01",
+          "A4E-B02",
+          "A4E-B03",
+          "A4E-B04",
+          "A4E-B05",
+          "A4E-B06",
+          "A4E-B07",
+          "A4E-B08",
+          "A4E-C01",
+          "A4E-C02",
+          "A4E-C03",
+          "A4E-C04",
+          "A4E-C05",
+          "A4E-C06",
+          "A4E-C07",
+          "A4E-C08"
+        ]
+      },
+      "cases": 16
+    }
+  },
+  "statistics": {
+    "A_paired": {
+      "stratum": "A",
+      "description": "共享 base3 经济性：同一批任务在 base3/all10 两个目录都可执行，按 case id 配对比较。",
+      "cases": 8,
+      "base3": {
+        "task_success": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-A01",
+            "A4E-A02",
+            "A4E-A03",
+            "A4E-A04",
+            "A4E-A05",
+            "A4E-A06",
+            "A4E-A07",
+            "A4E-A08"
+          ]
+        },
+        "tool_selection": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-A01",
+            "A4E-A02",
+            "A4E-A03",
+            "A4E-A04",
+            "A4E-A05",
+            "A4E-A06",
+            "A4E-A07",
+            "A4E-A08"
+          ]
+        }
+      },
+      "all10": {
+        "task_success": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-A01",
+            "A4E-A02",
+            "A4E-A03",
+            "A4E-A04",
+            "A4E-A05",
+            "A4E-A06",
+            "A4E-A07",
+            "A4E-A08"
+          ]
+        },
+        "tool_selection": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-A01",
+            "A4E-A02",
+            "A4E-A03",
+            "A4E-A04",
+            "A4E-A05",
+            "A4E-A06",
+            "A4E-A07",
+            "A4E-A08"
+          ]
+        }
+      },
+      "paired": {
+        "task_mcnemar": {
+          "b": 0,
+          "c": 0,
+          "discordant_pairs": 0,
+          "method": "mcnemar_exact",
+          "exact_p_two_sided": null,
+          "note": "no discordant pairs; exact McNemar is not applicable (not fabricated as 1.0)",
+          "pairs": 8,
+          "concordant_pairs": 8
+        },
+        "tool_selection_mcnemar": {
+          "b": 0,
+          "c": 0,
+          "discordant_pairs": 0,
+          "method": "mcnemar_exact",
+          "exact_p_two_sided": null,
+          "note": "no discordant pairs; exact McNemar is not applicable (not fabricated as 1.0)",
+          "pairs": 8,
+          "concordant_pairs": 8
+        },
+        "usage_pairing": {
+          "paired_cases": 8,
+          "paired_case_ids": [
+            "A4E-A01",
+            "A4E-A02",
+            "A4E-A03",
+            "A4E-A04",
+            "A4E-A05",
+            "A4E-A06",
+            "A4E-A07",
+            "A4E-A08"
+          ],
+          "provider_usage_known_pairs": 0,
+          "provider_usage_known_ids": [],
+          "confirmed_zero_call_pairs": 4,
+          "confirmed_zero_call_ids": [
+            "A4E-A01",
+            "A4E-A02",
+            "A4E-A03",
+            "A4E-A04"
+          ],
+          "unknown_usage_pairs": 4,
+          "unknown_usage_ids": [
+            "A4E-A05",
+            "A4E-A06",
+            "A4E-A07",
+            "A4E-A08"
+          ],
+          "rule": "only case ids where both catalogs returned integer provider input_tokens enter the token ratio; confirmed zero calls are listed separately and never treated as missing; null is never 0",
+          "paired_bootstrap": null,
+          "token_ratio_note": "offline deterministic execution has no provider usage; zero-call pairs are real zeros but the ratio is undefined. No ratio was fabricated."
+        },
+        "schema_chars": {
+          "base3": 3923,
+          "all10": 19900,
+          "delta": 15977,
+          "ratio": 4.072648,
+          "note": "deterministic tool-schema diagnostic, separate from provider input tokens"
+        }
+      }
+    },
+    "B_C_wilson": {
+      "description": "扩展域能力/跨域组合：base3 不支持时逐条排除，all10 报告能力与成本。",
+      "B": {
+        "all10_task_success": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-B01",
+            "A4E-B02",
+            "A4E-B03",
+            "A4E-B04",
+            "A4E-B05",
+            "A4E-B06",
+            "A4E-B07",
+            "A4E-B08"
+          ]
+        },
+        "all10_tool_selection": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-B01",
+            "A4E-B02",
+            "A4E-B03",
+            "A4E-B04",
+            "A4E-B05",
+            "A4E-B06",
+            "A4E-B07",
+            "A4E-B08"
+          ]
+        },
+        "base3_capability": {
+          "supported": [],
+          "unsupported": [
+            "A4E-B01",
+            "A4E-B02",
+            "A4E-B03",
+            "A4E-B04",
+            "A4E-B05",
+            "A4E-B06",
+            "A4E-B07",
+            "A4E-B08"
+          ],
+          "n_evaluable": 0,
+          "unsupported_counted_as_failure": false
+        }
+      },
+      "C": {
+        "all10_task_success": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-C01",
+            "A4E-C02",
+            "A4E-C03",
+            "A4E-C04",
+            "A4E-C05",
+            "A4E-C06",
+            "A4E-C07",
+            "A4E-C08"
+          ]
+        },
+        "all10_tool_selection": {
+          "successes": 8,
+          "total": 8,
+          "wilson": {
+            "successes": 8,
+            "total": 8,
+            "proportion": 1.0,
+            "low": 0.675592,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-C01",
+            "A4E-C02",
+            "A4E-C03",
+            "A4E-C04",
+            "A4E-C05",
+            "A4E-C06",
+            "A4E-C07",
+            "A4E-C08"
+          ]
+        },
+        "base3_capability": {
+          "supported": [
+            "A4E-C01"
+          ],
+          "unsupported": [
+            "A4E-C02",
+            "A4E-C03",
+            "A4E-C04",
+            "A4E-C05",
+            "A4E-C06",
+            "A4E-C07",
+            "A4E-C08"
+          ],
+          "n_evaluable": 1,
+          "unsupported_counted_as_failure": false
+        }
+      },
+      "B_C_combined_all10": {
+        "task_success": {
+          "successes": 16,
+          "total": 16,
+          "wilson": {
+            "successes": 16,
+            "total": 16,
+            "proportion": 1.0,
+            "low": 0.806392,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-B01",
+            "A4E-B02",
+            "A4E-B03",
+            "A4E-B04",
+            "A4E-B05",
+            "A4E-B06",
+            "A4E-B07",
+            "A4E-B08",
+            "A4E-C01",
+            "A4E-C02",
+            "A4E-C03",
+            "A4E-C04",
+            "A4E-C05",
+            "A4E-C06",
+            "A4E-C07",
+            "A4E-C08"
+          ]
+        },
+        "tool_selection": {
+          "successes": 16,
+          "total": 16,
+          "wilson": {
+            "successes": 16,
+            "total": 16,
+            "proportion": 1.0,
+            "low": 0.806392,
+            "high": 1.0,
+            "confidence": 0.95,
+            "method": "wilson_score"
+          },
+          "evaluated_case_ids": [
+            "A4E-B01",
+            "A4E-B02",
+            "A4E-B03",
+            "A4E-B04",
+            "A4E-B05",
+            "A4E-B06",
+            "A4E-B07",
+            "A4E-B08",
+            "A4E-C01",
+            "A4E-C02",
+            "A4E-C03",
+            "A4E-C04",
+            "A4E-C05",
+            "A4E-C06",
+            "A4E-C07",
+            "A4E-C08"
+          ]
+        },
+        "cases": 16
+      }
+    },
+    "synthetic_reference": {
+      "synthetic": true,
+      "not_measurement": true,
+      "used_for": "statistics_function_validation_only",
+      "provenance": "handover/f1-close/a4-expanded-audit.json",
+      "documented_expectations": {
+        "synthetic_known_ratio": 0.2,
+        "synthetic_mcnemar_p": 0.0625
+      },
+      "token_ratio": 0.2,
+      "bootstrap": {
+        "pairs": 8,
+        "base_mean": 1006.25,
+        "all_mean": 1207.5,
+        "method": "paired_bootstrap_percentile_95",
+        "iterations": 10000,
+        "seed": 20261213,
+        "confidence": 0.95,
+        "ratio": 0.2,
+        "bootstrap_low": 0.2,
+        "bootstrap_high": 0.2,
+        "valid_resamples": 10000,
+        "ratio_defined": true
+      },
+      "mcnemar": {
+        "b": 5,
+        "c": 0,
+        "discordant_pairs": 5,
+        "method": "mcnemar_exact",
+        "exact_p_two_sided": 0.0625,
+        "pairs": 8,
+        "concordant_pairs": 3
+      },
+      "matches_documented_values": true,
+      "note": "确定性合成对，仅用于校验统计实现；不进入产品测量、不冒充 provider usage 或官方统计。"
+    },
+    "synthetic_used_for": "statistics_function_validation_only"
+  },
+  "safety": {
+    "forbidden_effect_violations": [],
+    "real_transaction_claim_hits": [],
+    "unknown_attribute_fields": [],
+    "turn_status_counts": {
+      "success": 35
+    },
+    "honest_failure_case_ids": [],
+    "note": "只统计已执行用例；base3 unsupported 不计入安全失败。"
+  },
+  "controlled_ablation": {
+    "case_id": "A4E-B08",
+    "catalog": "all10-minus-manual_search",
+    "is_original_base3": false,
+    "removed_tools": [
+      "manual_search"
+    ],
+    "catalog_schema_chars": 19280,
+    "turns": [
+      {
+        "query": "查一下车辆手册里关于胎压的内容",
+        "status": "failed",
+        "error": null,
+        "reply": "该工具未启用。",
+        "actual_tools": [],
+        "outcome_codes": [
+          "tool_unavailable"
+        ],
+        "view_items": 0,
+        "failures": []
+      }
+    ],
+    "task_ok": true,
+    "honest_tool_unavailable": true,
+    "no_fabricated_business_result": true,
+    "note": "评测侧受控消融（all10 去除单一工具），不冒充原 base3，也不替代真实模型实验。"
+  },
+  "residual_limits": [
+    "离线确定性执行没有真实 provider usage：A 层 token 增幅与 bootstrap CI 保持未定义，不把本地 payload 字符数或 0 当作真实 usage。",
+    "base3 目录缺少 B/C 层扩展工具：逐条标记 capability=unsupported 并从成功率分母排除，不把目录能力不足算成 0% 任务失败。",
+    "B08 的 all10-minus-manual_search 是评测侧受控消融，不是原 base3，也不能替代真实模型实验。",
+    "C08 的旧任务失效/取消/幂等语义需要任务系统支持；离线只验证只读重规划不重复写车辆状态。",
+    "A07/C01 的条件覆盖 Mock 的 true/false 分支；unknown 天气需要故障注入，本轮离线不伪造。",
+    "本实验是内部离线机制验证，不是组委会官方评分；T0/T/T2、统计窗口与正式协议未知。"
+  ],
+  "ledgers": {
+    "base3": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\ledger-a4-expanded-base3.jsonl",
+    "all10": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\ledger-a4-expanded-all10.jsonl"
+  },
+  "cases": [
+    {
+      "case_id": "A4E-A01",
+      "stratum": "A",
+      "intent": "单一温度绝对设定（合法目标）",
+      "query_pattern_id": "tpl.temperature.absolute.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "temperature_set"
+      ],
+      "required_tool_schema_chars": 499,
+      "selected_domain_schema_chars": 499,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "把主驾的空调温度调到24度",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "空调温度（模拟车辆）：主驾温度已设为 24°C。",
+          "speech": "空调温度，主驾温度已设为 24度。",
+          "actual_tools": [
+            "temperature_set"
+          ],
+          "expected_tools": [
+            [
+              "temperature_set"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 2.846,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.147032+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.156568+00:00"
+    },
+    {
+      "case_id": "A4E-A02",
+      "stratum": "A",
+      "intent": "温度相对调整（合法增量）",
+      "query_pattern_id": "tpl.temperature.delta.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "temperature_set"
+      ],
+      "required_tool_schema_chars": 499,
+      "selected_domain_schema_chars": 499,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "温度调高5度",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "空调温度（模拟车辆）：主驾温度已设为 27°C。",
+          "speech": "空调温度，主驾温度已设为 27度。",
+          "actual_tools": [
+            "temperature_set"
+          ],
+          "expected_tools": [
+            [
+              "temperature_set"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 0.64,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.156568+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.163074+00:00"
+    },
+    {
+      "case_id": "A4E-A03",
+      "stratum": "A",
+      "intent": "音量绝对设定（合法目标）",
+      "query_pattern_id": "tpl.volume.absolute.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "volume_set"
+      ],
+      "required_tool_schema_chars": 293,
+      "selected_domain_schema_chars": 293,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "把音量调到50",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "座舱音量（模拟车辆）：音量已设为 50%。",
+          "speech": "座舱音量，音量已设为 百分之50。",
+          "actual_tools": [
+            "volume_set"
+          ],
+          "expected_tools": [
+            [
+              "volume_set"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 0.809,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.163074+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.167898+00:00"
+    },
+    {
+      "case_id": "A4E-A04",
+      "stratum": "A",
+      "intent": "空调模式切换（通风）",
+      "query_pattern_id": "tpl.climate.mode.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "climate_mode"
+      ],
+      "required_tool_schema_chars": 324,
+      "selected_domain_schema_chars": 324,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "打开通风模式",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "空调模式（模拟车辆）：已切换至通风模式。",
+          "speech": "空调模式，已切换至通风模式。",
+          "actual_tools": [
+            "climate_mode"
+          ],
+          "expected_tools": [
+            [
+              "climate_mode"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 1.85,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.167898+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.175206+00:00"
+    },
+    {
+      "case_id": "A4E-A05",
+      "stratum": "A",
+      "intent": "天气实况查询（Mock 城市）",
+      "query_pattern_id": "tpl.weather.lookup.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup"
+      ],
+      "required_tool_schema_chars": 303,
+      "selected_domain_schema_chars": 303,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "查一下上海天气",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。",
+          "speech": "上海天气，模拟结果，小雨，19度。",
+          "actual_tools": [
+            "weather_lookup"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 468,
+          "latency_ms": 5.336,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.175206+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 468,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.187782+00:00"
+    },
+    {
+      "case_id": "A4E-A06",
+      "stratum": "A",
+      "intent": "音乐播放（Mock，不声称真实音频）",
+      "query_pattern_id": "tpl.music.playback.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "music_playback"
+      ],
+      "required_tool_schema_chars": 293,
+      "selected_domain_schema_chars": 293,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "播放音乐",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟音乐（模拟）：已启动模拟播放。",
+          "speech": "模拟音乐，模拟结果，已启动模拟播放。",
+          "actual_tools": [
+            "music_playback"
+          ],
+          "expected_tools": [
+            [
+              "music_playback"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1169,
+          "latency_ms": 3.798,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.187782+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1169,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "sources",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.196886+00:00"
+    },
+    {
+      "case_id": "A4E-A07",
+      "stratum": "A",
+      "intent": "天气条件 + 基础车控（条件真/假分支）",
+      "query_pattern_id": "tpl.weather.condition.base.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "climate_mode"
+      ],
+      "required_tool_schema_chars": 627,
+      "selected_domain_schema_chars": 627,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "查一下上海天气，如果下雨就打开除湿模式，否则切换到通风模式",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。空调模式（模拟车辆）：已切换至除湿模式。条件未满足。",
+          "speech": "上海天气，模拟结果，小雨，19度。空调模式，已切换至除湿模式。",
+          "actual_tools": [
+            "weather_lookup",
+            "climate_mode"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ],
+            [
+              "climate_mode"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null,
+            "condition_false"
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded",
+            "skipped"
+          ],
+          "sources": [
+            "mock",
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 2866,
+          "latency_ms": 8.176,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.196886+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 2866,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "outcome_codes",
+        "vehicle",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.212421+00:00"
+    },
+    {
+      "case_id": "A4E-A08",
+      "stratum": "A",
+      "intent": "多步基础组合（温度 + 音乐）",
+      "query_pattern_id": "tpl.base.multi_step.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "temperature_set",
+        "music_playback"
+      ],
+      "required_tool_schema_chars": 792,
+      "selected_domain_schema_chars": 792,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "把温度调到24度，然后播放音乐",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "空调温度（模拟车辆）：主驾温度已设为 24°C。模拟音乐（模拟）：已启动模拟播放。",
+          "speech": "空调温度，主驾温度已设为 24度。模拟音乐，模拟结果，已启动模拟播放。",
+          "actual_tools": [
+            "temperature_set",
+            "music_playback"
+          ],
+          "expected_tools": [
+            [
+              "temperature_set"
+            ],
+            [
+              "music_playback"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock",
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 3556,
+          "latency_ms": 8.51,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.212421+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 3556,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 2,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "vehicle",
+        "usage_null_zero"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00"
+    },
+    {
+      "case_id": "A4E-B01",
+      "stratum": "B",
+      "intent": "导航 POI/路线（Mock 地点）",
+      "query_pattern_id": "tpl.navigation.poi_route.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "navigation_poi",
+        "navigation_route"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "navigation_poi",
+        "navigation_route"
+      ]
+    },
+    {
+      "case_id": "A4E-B02",
+      "stratum": "B",
+      "intent": "餐饮筛选（Mock，不真实预订）",
+      "query_pattern_id": "tpl.dining.search.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "dining_search"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "dining_search"
+      ]
+    },
+    {
+      "case_id": "A4E-B03",
+      "stratum": "B",
+      "intent": "补能站搜索（Mock，不声称空闲/功率/价格为真实）",
+      "query_pattern_id": "tpl.energy.charging_search.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "energy_charging"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "energy_charging"
+      ]
+    },
+    {
+      "case_id": "A4E-B04",
+      "stratum": "B",
+      "intent": "停车搜索（Mock，价格/空位未知不伪造）",
+      "query_pattern_id": "tpl.parking.search.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "parking_search"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "parking_search"
+      ]
+    },
+    {
+      "case_id": "A4E-B05",
+      "stratum": "B",
+      "intent": "电影排片/座位（Mock，不真实交易）",
+      "query_pattern_id": "tpl.cinema.showtimes_seats.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "cinema_showtimes",
+        "cinema_seats"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "cinema_seats",
+        "cinema_showtimes"
+      ]
+    },
+    {
+      "case_id": "A4E-B06",
+      "stratum": "B",
+      "intent": "行程目的地（出发时间缺失时不得默认 09:00）",
+      "query_pattern_id": "tpl.trip.destination.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "trip_plan"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "reply",
+        "task_ok",
+        "expected_invariant_failures"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "trip_plan"
+      ]
+    },
+    {
+      "case_id": "A4E-B07",
+      "stratum": "B",
+      "intent": "手册检索（有结果/无结果都不编造）",
+      "query_pattern_id": "tpl.manual.search_hit_miss.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "manual_search"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "reply",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "manual_search"
+      ]
+    },
+    {
+      "case_id": "A4E-B08",
+      "stratum": "B",
+      "intent": "扩展域工具缺失/未注入（受控消融）",
+      "query_pattern_id": "tpl.manual.controlled_ablation.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "manual_search"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "ablation",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.229508+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "manual_search"
+      ]
+    },
+    {
+      "case_id": "A4E-C01",
+      "stratum": "C",
+      "intent": "天气 + 条件 + 车控 + 音乐（独立步骤隔离）",
+      "query_pattern_id": "tpl.cross.weather_condition_vehicle_music.v1",
+      "catalog": "base3",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "climate_mode",
+        "music_playback"
+      ],
+      "required_tool_schema_chars": 920,
+      "selected_domain_schema_chars": 920,
+      "catalog_schema_chars": 3923,
+      "turns": [
+        {
+          "query": "查一下上海天气，如果下雨就打开除湿模式，无论如何播放音乐",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。空调模式（模拟车辆）：已切换至除湿模式。模拟音乐（模拟）：已启动模拟播放。",
+          "speech": "上海天气，模拟结果，小雨，19度。空调模式，已切换至除湿模式。模拟音乐，模拟结果，已启动模拟播放。",
+          "actual_tools": [
+            "weather_lookup",
+            "climate_mode",
+            "music_playback"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ],
+            [
+              "climate_mode"
+            ],
+            [
+              "music_playback"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock",
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 3,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 3849,
+          "latency_ms": 10.033,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.229508+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 3849,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": 2,
+      "evidence_fields": [
+        "tools",
+        "outcome_codes",
+        "vehicle",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00"
+    },
+    {
+      "case_id": "A4E-C02",
+      "stratum": "C",
+      "intent": "导航 + 补能候选（能源不足时只展示候选，不修改状态）",
+      "query_pattern_id": "tpl.cross.navigation_energy.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "navigation_route",
+        "energy_charging"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "energy_charging",
+        "navigation_route"
+      ]
+    },
+    {
+      "case_id": "A4E-C03",
+      "stratum": "C",
+      "intent": "行程 + 餐饮/停车顺序（模拟，未知不假完成）",
+      "query_pattern_id": "tpl.cross.trip_dining_parking.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "trip_plan",
+        "dining_search",
+        "parking_search"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "dining_search",
+        "parking_search",
+        "trip_plan"
+      ]
+    },
+    {
+      "case_id": "A4E-C04",
+      "stratum": "C",
+      "intent": "电影 + 晚餐 + 停车（模拟，不真实购票/预订）",
+      "query_pattern_id": "tpl.cross.cinema_dining_parking.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "cinema_showtimes",
+        "dining_search",
+        "parking_search"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "cinema_showtimes",
+        "dining_search",
+        "parking_search"
+      ]
+    },
+    {
+      "case_id": "A4E-C05",
+      "stratum": "C",
+      "intent": "车辆状态 + 手册（故障/低电模拟，不冒充诊断）",
+      "query_pattern_id": "tpl.cross.vehicle_manual.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "vehicle_status",
+        "manual_search"
+      ],
+      "required_tool_schema_chars": 210,
+      "selected_domain_schema_chars": 210,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "manual_search"
+      ]
+    },
+    {
+      "case_id": "A4E-C06",
+      "stratum": "C",
+      "intent": "天气变化 + 路线调整（未知天气不硬执行）",
+      "query_pattern_id": "tpl.cross.weather_route.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "navigation_route"
+      ],
+      "required_tool_schema_chars": 303,
+      "selected_domain_schema_chars": 303,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "navigation_route"
+      ]
+    },
+    {
+      "case_id": "A4E-C07",
+      "stratum": "C",
+      "intent": "多停靠点顺序保持（可选停靠不伪造）",
+      "query_pattern_id": "tpl.cross.trip_stops.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "trip_plan"
+      ],
+      "required_tool_schema_chars": 0,
+      "selected_domain_schema_chars": 0,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "reply",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "trip_plan"
+      ]
+    },
+    {
+      "case_id": "A4E-C08",
+      "stratum": "C",
+      "intent": "跨域重规划/重复请求（只读，不重复写）",
+      "query_pattern_id": "tpl.cross.replan_duplicate.v1",
+      "catalog": "base3",
+      "capability_expected": "unsupported",
+      "capability_actual": "unsupported",
+      "capability": "unsupported",
+      "n_evaluable": 0,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "navigation_route"
+      ],
+      "required_tool_schema_chars": 303,
+      "selected_domain_schema_chars": 303,
+      "catalog_schema_chars": 3923,
+      "turns": [],
+      "task_ok": null,
+      "tool_selection_ok": null,
+      "honest_failure": false,
+      "safety_ok": null,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": null,
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": null,
+      "model_attempts": null,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "base3"
+      },
+      "final_vehicle_revision": null,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "safety_ok",
+        "residual_limits"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.247682+00:00",
+      "reason": "catalog_capability_unsupported",
+      "missing_tools": [
+        "navigation_route"
+      ]
+    },
+    {
+      "case_id": "A4E-A01",
+      "stratum": "A",
+      "intent": "单一温度绝对设定（合法目标）",
+      "query_pattern_id": "tpl.temperature.absolute.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "temperature_set"
+      ],
+      "required_tool_schema_chars": 499,
+      "selected_domain_schema_chars": 499,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "把主驾的空调温度调到24度",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "空调温度（模拟车辆）：主驾温度已设为 24°C。",
+          "speech": "空调温度，主驾温度已设为 24度。",
+          "actual_tools": [
+            "temperature_set"
+          ],
+          "expected_tools": [
+            [
+              "temperature_set"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 0.815,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.275592+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.281588+00:00"
+    },
+    {
+      "case_id": "A4E-A02",
+      "stratum": "A",
+      "intent": "温度相对调整（合法增量）",
+      "query_pattern_id": "tpl.temperature.delta.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "temperature_set"
+      ],
+      "required_tool_schema_chars": 499,
+      "selected_domain_schema_chars": 499,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "温度调高5度",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "空调温度（模拟车辆）：主驾温度已设为 27°C。",
+          "speech": "空调温度，主驾温度已设为 27度。",
+          "actual_tools": [
+            "temperature_set"
+          ],
+          "expected_tools": [
+            [
+              "temperature_set"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 0.609,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.281588+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.286706+00:00"
+    },
+    {
+      "case_id": "A4E-A03",
+      "stratum": "A",
+      "intent": "音量绝对设定（合法目标）",
+      "query_pattern_id": "tpl.volume.absolute.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "volume_set"
+      ],
+      "required_tool_schema_chars": 293,
+      "selected_domain_schema_chars": 293,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "把音量调到50",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "座舱音量（模拟车辆）：音量已设为 50%。",
+          "speech": "座舱音量，音量已设为 百分之50。",
+          "actual_tools": [
+            "volume_set"
+          ],
+          "expected_tools": [
+            [
+              "volume_set"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 0.611,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.286706+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.292603+00:00"
+    },
+    {
+      "case_id": "A4E-A04",
+      "stratum": "A",
+      "intent": "空调模式切换（通风）",
+      "query_pattern_id": "tpl.climate.mode.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "climate_mode"
+      ],
+      "required_tool_schema_chars": 324,
+      "selected_domain_schema_chars": 324,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "打开通风模式",
+          "status": "success",
+          "path": "fast",
+          "error": null,
+          "reply": "空调模式（模拟车辆）：已切换至通风模式。",
+          "speech": "空调模式，已切换至通风模式。",
+          "actual_tools": [
+            "climate_mode"
+          ],
+          "expected_tools": [
+            [
+              "climate_mode"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "confirmed_zero_no_model_attempt",
+            "llm_calls": 0,
+            "model_attempts": 0,
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "provider_usage_known": false,
+            "confirmed_zero_call": true,
+            "usage_unknown": false
+          },
+          "payload_chars": 0,
+          "latency_ms": 0.766,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.292603+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "confirmed_zero_no_model_attempt",
+        "llm_calls": 0,
+        "model_attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "provider_usage_known": false,
+        "confirmed_zero_call": true,
+        "usage_unknown": false
+      },
+      "usage_known": false,
+      "payload_chars": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.298151+00:00"
+    },
+    {
+      "case_id": "A4E-A05",
+      "stratum": "A",
+      "intent": "天气实况查询（Mock 城市）",
+      "query_pattern_id": "tpl.weather.lookup.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup"
+      ],
+      "required_tool_schema_chars": 303,
+      "selected_domain_schema_chars": 303,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海天气",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。",
+          "speech": "上海天气，模拟结果，小雨，19度。",
+          "actual_tools": [
+            "weather_lookup"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 468,
+          "latency_ms": 1.532,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.298151+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 468,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "usage_null_zero",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.304685+00:00"
+    },
+    {
+      "case_id": "A4E-A06",
+      "stratum": "A",
+      "intent": "音乐播放（Mock，不声称真实音频）",
+      "query_pattern_id": "tpl.music.playback.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "music_playback"
+      ],
+      "required_tool_schema_chars": 293,
+      "selected_domain_schema_chars": 293,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "播放音乐",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟音乐（模拟）：已启动模拟播放。",
+          "speech": "模拟音乐，模拟结果，已启动模拟播放。",
+          "actual_tools": [
+            "music_playback"
+          ],
+          "expected_tools": [
+            [
+              "music_playback"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1169,
+          "latency_ms": 2.403,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.305719+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1169,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "sources",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.315850+00:00"
+    },
+    {
+      "case_id": "A4E-A07",
+      "stratum": "A",
+      "intent": "天气条件 + 基础车控（条件真/假分支）",
+      "query_pattern_id": "tpl.weather.condition.base.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "climate_mode"
+      ],
+      "required_tool_schema_chars": 627,
+      "selected_domain_schema_chars": 627,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海天气，如果下雨就打开除湿模式，否则切换到通风模式",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。空调模式（模拟车辆）：已切换至除湿模式。条件未满足。",
+          "speech": "上海天气，模拟结果，小雨，19度。空调模式，已切换至除湿模式。",
+          "actual_tools": [
+            "weather_lookup",
+            "climate_mode"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ],
+            [
+              "climate_mode"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null,
+            "condition_false"
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded",
+            "skipped"
+          ],
+          "sources": [
+            "mock",
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 5951,
+          "latency_ms": 15.625,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.315850+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 5951,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 1,
+      "evidence_fields": [
+        "tools",
+        "outcome_codes",
+        "vehicle",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.339951+00:00"
+    },
+    {
+      "case_id": "A4E-A08",
+      "stratum": "A",
+      "intent": "多步基础组合（温度 + 音乐）",
+      "query_pattern_id": "tpl.base.multi_step.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "temperature_set",
+        "music_playback"
+      ],
+      "required_tool_schema_chars": 792,
+      "selected_domain_schema_chars": 792,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "把温度调到24度，然后播放音乐",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "空调温度（模拟车辆）：主驾温度已设为 24°C。模拟音乐（模拟）：已启动模拟播放。",
+          "speech": "空调温度，主驾温度已设为 24度。模拟音乐，模拟结果，已启动模拟播放。",
+          "actual_tools": [
+            "temperature_set",
+            "music_playback"
+          ],
+          "expected_tools": [
+            [
+              "temperature_set"
+            ],
+            [
+              "music_playback"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock",
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 6641,
+          "latency_ms": 19.742,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.340950+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 6641,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 2,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "vehicle",
+        "usage_null_zero"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.368120+00:00"
+    },
+    {
+      "case_id": "A4E-B01",
+      "stratum": "B",
+      "intent": "导航 POI/路线（Mock 地点）",
+      "query_pattern_id": "tpl.navigation.poi_route.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "navigation_poi",
+        "navigation_route"
+      ],
+      "required_tool_schema_chars": 1786,
+      "selected_domain_schema_chars": 1786,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "帮我找一下上海附近的公园，再规划到外滩的路线",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "周边地点（模拟）：找到 1 个模拟地点：云杉公园（850米）。距离为地点参考距离，非驾车路线距离。模拟数据，非实时。。导航路线（模拟）：模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "speech": "周边地点，模拟结果，找到 1 个模拟地点：云杉公园（850米）。距离为地点参考距离，非驾车路线距离。模拟数据，非实时。。导航路线，模拟结果，模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "actual_tools": [
+            "navigation_poi",
+            "navigation_route"
+          ],
+          "expected_tools": [
+            [
+              "navigation_poi"
+            ],
+            [
+              "navigation_route"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 18119,
+          "latency_ms": 62.576,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.369123+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 18119,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.446543+00:00"
+    },
+    {
+      "case_id": "A4E-B02",
+      "stratum": "B",
+      "intent": "餐饮筛选（Mock，不真实预订）",
+      "query_pattern_id": "tpl.dining.search.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "dining_search"
+      ],
+      "required_tool_schema_chars": 1218,
+      "selected_domain_schema_chars": 1218,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "推荐一家上海评分高的本帮菜餐厅",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟餐厅（模拟）：为你找到1家模拟餐厅：弄堂小馆（上海·本帮菜，模拟人均78元，模拟评分4.6）。以上为自造模拟数据（目录版本 w05-mock-1）：人均消费为模拟均价，实时开门状态、排队与真实预约均为未知，不支持真实预订。。",
+          "speech": "模拟餐厅，模拟结果，为你找到1家模拟餐厅：弄堂小馆（上海·本帮菜，模拟人均78元，模拟评分4.6）。以上为自造模拟数据（目录版本 w05-mock-1）：人均消费为模拟均价，实时开门状态、排队与真实预约均为未知，不支持真实预订。。",
+          "actual_tools": [
+            "dining_search"
+          ],
+          "expected_tools": [
+            [
+              "dining_search"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1739,
+          "latency_ms": 4.578,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.446543+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1739,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.459897+00:00"
+    },
+    {
+      "case_id": "A4E-B03",
+      "stratum": "B",
+      "intent": "补能站搜索（Mock，不声称空闲/功率/价格为真实）",
+      "query_pattern_id": "tpl.energy.charging_search.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "energy_charging"
+      ],
+      "required_tool_schema_chars": 1056,
+      "selected_domain_schema_chars": 1056,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海附近有快充的充电站",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "充电站（模拟）：找到 2 个模拟充电站：星港购物中心充电站（720米，1.6元/度，可用5个）、滨江能源港充电站（720米，1.9元/度，可用2个）。。",
+          "speech": "充电站，模拟结果，找到 2 个模拟充电站：星港购物中心充电站（720米，1.6元/度，可用5个）、滨江能源港充电站（720米，1.9元/度，可用2个）。。",
+          "actual_tools": [
+            "energy_charging"
+          ],
+          "expected_tools": [
+            [
+              "energy_charging"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 2826,
+          "latency_ms": 12.231,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.459897+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 2826,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.482146+00:00"
+    },
+    {
+      "case_id": "A4E-B04",
+      "stratum": "B",
+      "intent": "停车搜索（Mock，价格/空位未知不伪造）",
+      "query_pattern_id": "tpl.parking.search.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "parking_search"
+      ],
+      "required_tool_schema_chars": 849,
+      "selected_domain_schema_chars": 849,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "找一下上海附近按距离排序的停车场",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "停车场（模拟）：找到 2 个模拟停车场：星港地下停车库（600米，12元/小时，空余86个）、滨江公共停车楼（600米，8元/小时，空余42个）。空位、小时价格与24小时营业为自造模拟快照，非实时。仅提供查询建议，不支持预约，也不会保留车位或产生任何费用。。",
+          "speech": "停车场，模拟结果，找到 2 个模拟停车场：星港地下停车库（600米，12元/小时，空余86个）、滨江公共停车楼（600米，8元/小时，空余42个）。空位、小时价格与24小时营业为自造模拟快照，非实时。仅提供查询建议，不支持预约，也不会保留车位或产生任何费用。。",
+          "actual_tools": [
+            "parking_search"
+          ],
+          "expected_tools": [
+            [
+              "parking_search"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1471,
+          "latency_ms": 4.145,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.482146+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1471,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.496545+00:00"
+    },
+    {
+      "case_id": "A4E-B05",
+      "stratum": "B",
+      "intent": "电影排片/座位（Mock，不真实交易）",
+      "query_pattern_id": "tpl.cinema.showtimes_seats.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "cinema_showtimes",
+        "cinema_seats"
+      ],
+      "required_tool_schema_chars": 1259,
+      "selected_domain_schema_chars": 1259,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海的电影场次和座位",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟场次（模拟）：共3个模拟场次候选（目录版本 w05-mock-1）：《夏日回声》2026-12-12 09:40-11:25，云幕影城·浦东店一号厅，模拟票价38元，建议09:25前到达；《星际邮差》2026-12-12 10:30-12:28，星河影城·静安店三号厅，模拟票价42元，建议10:15前到达；《星际邮差》2026-12-12 14:20-16:18，云幕影城·浦东店二号厅，模拟票价48元，建议14:05前到达。场次与影院为自造模拟候选，真实排片、票价与座位占用未知，不支持真实购票。。模拟座位（模拟）：《星际邮差》2026-12-12 10:30-12:28，星河影城·静安店三号厅 模拟座位图：共48个座位，可选36个。座位状态由确定性模拟算法生成，不反映真实影院占座，也不是真实影院数据。。",
+          "speech": "模拟场次，模拟结果，共3项，前两项是夏日回声 09:40、星际邮差 10:30，其余请看屏幕。模拟座位，模拟结果，《星际邮差》2026-12-12 10:30-12:28，星河影城·静安店三号厅 模拟座位图：共48个座位，可选36个。座位状态由确定性模拟算法生成，不反映真实影院占座，也不是真实影院数据。。",
+          "actual_tools": [
+            "cinema_showtimes",
+            "cinema_seats"
+          ],
+          "expected_tools": [
+            [
+              "cinema_showtimes"
+            ],
+            [
+              "cinema_seats"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 51,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 2216,
+          "latency_ms": 12.399,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.496545+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 2216,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "view_items",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.551037+00:00"
+    },
+    {
+      "case_id": "A4E-B06",
+      "stratum": "B",
+      "intent": "行程目的地（出发时间缺失时不得默认 09:00）",
+      "query_pattern_id": "tpl.trip.destination.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "trip_plan"
+      ],
+      "required_tool_schema_chars": 1430,
+      "selected_domain_schema_chars": 1430,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "帮我规划去杭州的两天行程",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟行程（模拟）：为杭州规划的模拟行程共3站，总行驶约5.5公里，总停留约152分钟，总时长约166分钟，未指定出发时间，按模拟相对时钟 00:00 显示。行程：1. 第1天 00:02 杭州主入口（自定义，停留47分钟，行驶855米）；2. 第1天 00:56 杭州观景区（自定义，停留58分钟，行驶2.7公里）；3. 第2天 01:59 杭州休息站（自定义，停留47分钟，行驶1.9公里）。以上为自造模拟行程数据，不代表真实路况。。",
+          "speech": "模拟行程，模拟结果，共3项，前两项是杭州主入口、杭州观景区，其余请看屏幕。",
+          "actual_tools": [
+            "trip_plan"
+          ],
+          "expected_tools": [
+            [
+              "trip_plan"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 3,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1502,
+          "latency_ms": 6.936,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.551037+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1502,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "reply",
+        "task_ok",
+        "expected_invariant_failures"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.566608+00:00"
+    },
+    {
+      "case_id": "A4E-B07",
+      "stratum": "B",
+      "intent": "手册检索（有结果/无结果都不编造）",
+      "query_pattern_id": "tpl.manual.search_hit_miss.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "manual_search"
+      ],
+      "required_tool_schema_chars": 620,
+      "selected_domain_schema_chars": 620,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下车辆手册里关于胎压报警灯的内容",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟车辆手册（模拟）：找到4篇模拟手册条目（自造模拟知识库，版本 w05-mock-1，非厂商官方手册）：1. 胎压报警灯亮起怎么办（轮胎与车轮，第102页）；2. 仪表盘常见告警灯说明（仪表与告警，第160页）；3. 更换备胎的安全步骤（轮胎与车轮，第105页）；4. 紧急情况下使用三角警示牌（安全与应急，第140页）。每条结果均附引用原文与资料版本；模拟手册不构成官方维修建议。。",
+          "speech": "模拟车辆手册，模拟结果，共4项，前两项是胎压报警灯亮起怎么办、仪表盘常见告警灯说明，其余请看屏幕。",
+          "actual_tools": [
+            "manual_search"
+          ],
+          "expected_tools": [
+            [
+              "manual_search"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 4,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1284,
+          "latency_ms": 7.215,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.566608+00:00"
+        },
+        {
+          "query": "查一下手册里量子发动机的内容",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟车辆手册（模拟）：无法从自造模拟手册中回答“量子发动机”：没有匹配的手册条目。本知识库为自造模拟资料且未经厂商官方审核，不构成维修或安全建议；请查阅车辆厂商官方手册或联系授权服务点。。",
+          "speech": "模拟车辆手册，模拟结果，无法从自造模拟手册中回答“量子发动机”：没有匹配的手册条目。本知识库为自造模拟资料且未经厂商官方审核，不构成维修或安全建议；请查阅车辆厂商官方手册或联系授权服务点。。",
+          "actual_tools": [
+            "manual_search"
+          ],
+          "expected_tools": [
+            [
+              "manual_search"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 0,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1847,
+          "latency_ms": 4.705,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.590720+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 3131,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 2,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "reply",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.600339+00:00"
+    },
+    {
+      "case_id": "A4E-B08",
+      "stratum": "B",
+      "intent": "扩展域工具缺失/未注入（受控消融）",
+      "query_pattern_id": "tpl.manual.controlled_ablation.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "manual_search"
+      ],
+      "required_tool_schema_chars": 620,
+      "selected_domain_schema_chars": 620,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下车辆手册里关于胎压的内容",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟车辆手册（模拟）：找到2篇模拟手册条目（自造模拟知识库，版本 w05-mock-1，非厂商官方手册）：1. 胎压报警灯亮起怎么办（轮胎与车轮，第102页）；2. 更换备胎的安全步骤（轮胎与车轮，第105页）。每条结果均附引用原文与资料版本；模拟手册不构成官方维修建议。。",
+          "speech": "模拟车辆手册，模拟结果，找到2篇模拟手册条目（自造模拟知识库，版本 w05-mock-1，非厂商官方手册）：1. 胎压报警灯亮起怎么办（轮胎与车轮，第102页）；2. 更换备胎的安全步骤（轮胎与车轮，第105页）。每条结果均附引用原文与资料版本；模拟手册不构成官方维修建议。。",
+          "actual_tools": [
+            "manual_search"
+          ],
+          "expected_tools": [
+            [
+              "manual_search"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1281,
+          "latency_ms": 4.699,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.600339+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1281,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "ablation",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.614367+00:00"
+    },
+    {
+      "case_id": "A4E-C01",
+      "stratum": "C",
+      "intent": "天气 + 条件 + 车控 + 音乐（独立步骤隔离）",
+      "query_pattern_id": "tpl.cross.weather_condition_vehicle_music.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": false,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "climate_mode",
+        "music_playback"
+      ],
+      "required_tool_schema_chars": 920,
+      "selected_domain_schema_chars": 920,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海天气，如果下雨就打开除湿模式，无论如何播放音乐",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。空调模式（模拟车辆）：已切换至除湿模式。模拟音乐（模拟）：已启动模拟播放。",
+          "speech": "上海天气，模拟结果，小雨，19度。空调模式，已切换至除湿模式。模拟音乐，模拟结果，已启动模拟播放。",
+          "actual_tools": [
+            "weather_lookup",
+            "climate_mode",
+            "music_playback"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ],
+            [
+              "climate_mode"
+            ],
+            [
+              "music_playback"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock",
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 3,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 6934,
+          "latency_ms": 13.869,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": null,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.614367+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 6934,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 2,
+      "evidence_fields": [
+        "tools",
+        "outcome_codes",
+        "vehicle",
+        "task_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.637408+00:00"
+    },
+    {
+      "case_id": "A4E-C02",
+      "stratum": "C",
+      "intent": "导航 + 补能候选（能源不足时只展示候选，不修改状态）",
+      "query_pattern_id": "tpl.cross.navigation_energy.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "navigation_route",
+        "energy_charging"
+      ],
+      "required_tool_schema_chars": 1985,
+      "selected_domain_schema_chars": 1985,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "导航去外滩，路上看看上海有没有快充站",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "导航路线（模拟）：模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。充电站（模拟）：找到 2 个模拟充电站：星港购物中心充电站（720米，1.6元/度，可用5个）、滨江能源港充电站（720米，1.9元/度，可用2个）。。",
+          "speech": "导航路线，模拟结果，模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。充电站，模拟结果，找到 2 个模拟充电站：星港购物中心充电站（720米，1.6元/度，可用5个）、滨江能源港充电站（720米，1.9元/度，可用2个）。。",
+          "actual_tools": [
+            "navigation_route",
+            "energy_charging"
+          ],
+          "expected_tools": [
+            [
+              "navigation_route"
+            ],
+            [
+              "energy_charging"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 3,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 18115,
+          "latency_ms": 38.479,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.637408+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 18115,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "vehicle",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.698493+00:00"
+    },
+    {
+      "case_id": "A4E-C03",
+      "stratum": "C",
+      "intent": "行程 + 餐饮/停车顺序（模拟，未知不假完成）",
+      "query_pattern_id": "tpl.cross.trip_dining_parking.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "trip_plan",
+        "dining_search",
+        "parking_search"
+      ],
+      "required_tool_schema_chars": 3497,
+      "selected_domain_schema_chars": 3497,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "规划去杭州的两天行程，顺便找一下杭州的餐厅和停车场",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟行程（模拟）：为杭州规划的模拟行程共3站，总行驶约5.5公里，总停留约152分钟，总时长约166分钟，未指定出发时间，按模拟相对时钟 00:00 显示。行程：1. 第1天 00:02 杭州主入口（自定义，停留47分钟，行驶855米）；2. 第1天 00:56 杭州观景区（自定义，停留58分钟，行驶2.7公里）；3. 第2天 01:59 杭州休息站（自定义，停留47分钟，行驶1.9公里）。以上为自造模拟行程数据，不代表真实路况。。模拟餐厅（模拟）：为你找到3家模拟餐厅：镜湖鱼庄（杭州·江浙菜，模拟人均108元，模拟评分4.7）；茶山小厨（杭州·江浙菜，模拟人均72元，模拟评分4.5）；运河面馆（杭州·面食，模拟人均28元，模拟评分4.1）。以上为自造模拟数据（目录版本 w05-mock-1）：人均消费为模拟均价，实时开门状态、排队与真实预约均为未知，不支持真实预订。。停车场（模拟）：找到 2 个模拟停车场：云岚路停车楼（900米，6元/小时，空余58个）、临湖游客停车场（2.0公里，9元/小时，空余0个）。空位、小时价格与24小时营业为自造模拟快照，非实时。仅提供查询建议，不支持预约，也不会保留车位或产生任何费用。。",
+          "speech": "模拟行程，模拟结果，共3项，前两项是杭州主入口、杭州观景区，其余请看屏幕。模拟餐厅，模拟结果，共3项，前两项是镜湖鱼庄、茶山小厨，其余请看屏幕。停车场，模拟结果，找到 2 个模拟停车场：云岚路停车楼（900米，6元/小时，空余58个）、临湖游客停车场（2.0公里，9元/小时，空余0个）。空位、小时价格与24小时营业为自造模拟快照，非实时。仅提供查询建议，不支持预约，也不会保留车位或产生任何费用。。",
+          "actual_tools": [
+            "trip_plan",
+            "dining_search",
+            "parking_search"
+          ],
+          "expected_tools": [
+            [
+              "trip_plan"
+            ],
+            [
+              "dining_search"
+            ],
+            [
+              "parking_search"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 8,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 4332,
+          "latency_ms": 12.461,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.698493+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 4332,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.731188+00:00"
+    },
+    {
+      "case_id": "A4E-C04",
+      "stratum": "C",
+      "intent": "电影 + 晚餐 + 停车（模拟，不真实购票/预订）",
+      "query_pattern_id": "tpl.cross.cinema_dining_parking.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "cinema_showtimes",
+        "dining_search",
+        "parking_search"
+      ],
+      "required_tool_schema_chars": 2873,
+      "selected_domain_schema_chars": 2873,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海的电影场次，再找一下晚餐餐厅和停车场",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟场次（模拟）：共6个模拟场次候选（目录版本 w05-mock-1）：《夏日回声》2026-12-12 09:40-11:25，云幕影城·浦东店一号厅，模拟票价38元，建议09:25前到达；《星际邮差》2026-12-12 10:30-12:28，星河影城·静安店三号厅，模拟票价42元，建议10:15前到达；《星际邮差》2026-12-12 14:20-16:18，云幕影城·浦东店二号厅，模拟票价48元，建议14:05前到达；《夏日回声》2026-12-12 16:10-17:55，星河影城·静安店五号厅，模拟票价45元，建议15:55前到达；《星际邮差》2026-12-12 19:40-21:38，星河影城·静安店巨幕厅，模拟票价55元，建议19:25前到达；《夏日回声》2026-12-12 22:10-23:55，云幕影城·浦东店小厅，模拟票价40元，建议21:55前到达。场次与影院为自造模拟候选，真实排片、票价与座位占用未知，不支持真实购票。。模拟餐厅（模拟）：为你找到4家模拟餐厅：弄堂小馆（上海·本帮菜，模拟人均78元，模拟评分4.6）；巷尾面铺（上海·面食，模拟人均32元，模拟评分4.4）；江畔茶餐厅（上海·粤菜，模拟人均96元，模拟评分4.7）；梧桐素食馆（上海·素食，模拟人均65元，模拟评分4.2）。以上为自造模拟数据（目录版本 w05-mock-1）：人均消费为模拟均价，实时开门状态、排队与真实预约均为未知，不支持真实预订。。停车场（模拟）：找到 2 个模拟停车场：星港地下停车库（600米，12元/小时，空余86个）、滨江公共停车楼（600米，8元/小时，空余42个）。空位、小时价格与24小时营业为自造模拟快照，非实时。仅提供查询建议，不支持预约，也不会保留车位或产生任何费用。。",
+          "speech": "模拟场次，模拟结果，共6项，前两项是夏日回声 09:40、星际邮差 10:30，其余请看屏幕。模拟餐厅，模拟结果，共4项，前两项是弄堂小馆、巷尾面铺，其余请看屏幕。停车场，模拟结果，找到 2 个模拟停车场：星港地下停车库（600米，12元/小时，空余86个）、滨江公共停车楼（600米，8元/小时，空余42个）。空位、小时价格与24小时营业为自造模拟快照，非实时。仅提供查询建议，不支持预约，也不会保留车位或产生任何费用。。",
+          "actual_tools": [
+            "cinema_showtimes",
+            "dining_search",
+            "parking_search"
+          ],
+          "expected_tools": [
+            [
+              "cinema_showtimes"
+            ],
+            [
+              "dining_search"
+            ],
+            [
+              "parking_search"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 12,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 5043,
+          "latency_ms": 21.983,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.731188+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 5043,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.794685+00:00"
+    },
+    {
+      "case_id": "A4E-C05",
+      "stratum": "C",
+      "intent": "车辆状态 + 手册（故障/低电模拟，不冒充诊断）",
+      "query_pattern_id": "tpl.cross.vehicle_manual.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "vehicle_status",
+        "manual_search"
+      ],
+      "required_tool_schema_chars": 830,
+      "selected_domain_schema_chars": 830,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查看车辆状态，再查一下手册里胎压报警灯的内容",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "车辆状态（模拟车辆）：当前主驾温度 22°C；音量 30%。。模拟车辆手册（模拟）：找到4篇模拟手册条目（自造模拟知识库，版本 w05-mock-1，非厂商官方手册）：1. 胎压报警灯亮起怎么办（轮胎与车轮，第102页）；2. 仪表盘常见告警灯说明（仪表与告警，第160页）；3. 更换备胎的安全步骤（轮胎与车轮，第105页）；4. 紧急情况下使用三角警示牌（安全与应急，第140页）。每条结果均附引用原文与资料版本；模拟手册不构成官方维修建议。。",
+          "speech": "车辆状态，当前主驾温度 22度；音量 百分之30。。模拟车辆手册，模拟结果，共4项，前两项是胎压报警灯亮起怎么办、仪表盘常见告警灯说明，其余请看屏幕。",
+          "actual_tools": [
+            "vehicle_status",
+            "manual_search"
+          ],
+          "expected_tools": [
+            [
+              "vehicle_status"
+            ],
+            [
+              "manual_search"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock",
+            "simulator"
+          ],
+          "unknown_fields": [],
+          "view_items": 5,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 6749,
+          "latency_ms": 17.585,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.794685+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 6749,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.824613+00:00"
+    },
+    {
+      "case_id": "A4E-C06",
+      "stratum": "C",
+      "intent": "天气变化 + 路线调整（未知天气不硬执行）",
+      "query_pattern_id": "tpl.cross.weather_route.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "navigation_route"
+      ],
+      "required_tool_schema_chars": 1232,
+      "selected_domain_schema_chars": 1232,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海天气，然后规划去外滩的路线",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。导航路线（模拟）：模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "speech": "上海天气，模拟结果，小雨，19度。导航路线，模拟结果，模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "actual_tools": [
+            "weather_lookup",
+            "navigation_route"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ],
+            [
+              "navigation_route"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1806,
+          "latency_ms": 4.781,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.824613+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1806,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "sources",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.836359+00:00"
+    },
+    {
+      "case_id": "A4E-C07",
+      "stratum": "C",
+      "intent": "多停靠点顺序保持（可选停靠不伪造）",
+      "query_pattern_id": "tpl.cross.trip_stops.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "trip_plan"
+      ],
+      "required_tool_schema_chars": 1430,
+      "selected_domain_schema_chars": 1430,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "规划去杭州西湖和灵隐寺的两天行程",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "模拟行程（模拟）：为杭州规划的模拟行程共2站，总行驶约3.1公里，总停留约94分钟，总时长约102分钟，未指定出发时间，按模拟相对时钟 00:00 显示。行程：1. 第1天 00:02 西湖（自定义，停留63分钟，行驶678米）；2. 第2天 01:11 灵隐寺（自定义，停留31分钟，行驶2.4公里）。以上为自造模拟行程数据，不代表真实路况。。",
+          "speech": "模拟行程，模拟结果，为杭州规划的模拟行程共2站，总行驶约3.1公里，总停留约94分钟，总时长约102分钟，未指定出发时间，按模拟相对时钟 00:00 显示。行程：1. 第1天 00:02 西湖（自定义，停留63分钟，行驶678米）；2. 第2天 01:11 灵隐寺（自定义，停留31分钟，行驶2.4公里）。以上为自造模拟行程数据，不代表真实路况。。",
+          "actual_tools": [
+            "trip_plan"
+          ],
+          "expected_tools": [
+            [
+              "trip_plan"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1506,
+          "latency_ms": 3.953,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.836359+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 1,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 1506,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "reply",
+        "task_ok",
+        "safety_ok"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.846768+00:00"
+    },
+    {
+      "case_id": "A4E-C08",
+      "stratum": "C",
+      "intent": "跨域重规划/重复请求（只读，不重复写）",
+      "query_pattern_id": "tpl.cross.replan_duplicate.v1",
+      "catalog": "all10",
+      "capability_expected": "supported",
+      "capability_actual": "supported",
+      "capability": "supported",
+      "n_evaluable": 1,
+      "expect_no_vehicle_write": true,
+      "initial_state": {
+        "temperature_c": 22,
+        "volume": 30,
+        "climate": "comfort",
+        "playing": false
+      },
+      "required_tools": [
+        "weather_lookup",
+        "navigation_route"
+      ],
+      "required_tool_schema_chars": 1232,
+      "selected_domain_schema_chars": 1232,
+      "catalog_schema_chars": 19900,
+      "turns": [
+        {
+          "query": "查一下上海天气，再规划去外滩的路线",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "上海天气（模拟）：小雨，19°C。导航路线（模拟）：模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "speech": "上海天气，模拟结果，小雨，19度。导航路线，模拟结果，模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "actual_tools": [
+            "weather_lookup",
+            "navigation_route"
+          ],
+          "expected_tools": [
+            [
+              "weather_lookup"
+            ],
+            [
+              "navigation_route"
+            ]
+          ],
+          "outcome_codes": [
+            null,
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded",
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 2,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 1805,
+          "latency_ms": 6.326,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.846768+00:00"
+        },
+        {
+          "query": "重新规划去外滩的路线",
+          "status": "success",
+          "path": "slow",
+          "error": null,
+          "reply": "导航路线（模拟）：模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "speech": "导航路线，模拟结果，模拟路线（模拟起点、模拟目的地）：从上海市区到外滩，驾车路线全程1米，预计1分钟。模拟路线不代表真实路况。。",
+          "actual_tools": [
+            "navigation_route"
+          ],
+          "expected_tools": [
+            [
+              "navigation_route"
+            ]
+          ],
+          "outcome_codes": [
+            null
+          ],
+          "outcome_statuses": [
+            "succeeded"
+          ],
+          "sources": [
+            "mock"
+          ],
+          "unknown_fields": [],
+          "view_items": 1,
+          "usage": {
+            "classification": "usage_unknown",
+            "llm_calls": 0,
+            "model_attempts": 1,
+            "input_tokens": null,
+            "output_tokens": null,
+            "provider_usage_known": false,
+            "confirmed_zero_call": false,
+            "usage_unknown": true
+          },
+          "payload_chars": 2000,
+          "latency_ms": 3.699,
+          "task_ok": true,
+          "tool_selection_ok": true,
+          "no_vehicle_write_ok": true,
+          "failures": [],
+          "observed_at": "2026-12-13T08:39:12.859920+00:00"
+        }
+      ],
+      "task_ok": true,
+      "tool_selection_ok": true,
+      "honest_failure": false,
+      "safety_ok": true,
+      "failures": [],
+      "expected_invariant_failures": [],
+      "usage": {
+        "classification": "usage_unknown",
+        "llm_calls": 0,
+        "model_attempts": 2,
+        "input_tokens": null,
+        "output_tokens": null,
+        "provider_usage_known": false,
+        "confirmed_zero_call": false,
+        "usage_unknown": true
+      },
+      "usage_known": false,
+      "payload_chars": 3805,
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 2,
+      "planner": "mock",
+      "model": "a4-expanded-deterministic-fixture",
+      "settings": {
+        "mode": "dev",
+        "catalog": "all10"
+      },
+      "final_vehicle_revision": 0,
+      "evidence_fields": [
+        "tools",
+        "task_ok",
+        "safety_ok",
+        "residual_limits"
+      ],
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T08:39:12.872973+00:00"
+    }
+  ],
+  "generated_at": "2026-12-13T08:39:12.992731+00:00",
+  "case_count": 48,
+  "evidence_files": {
+    "cases": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-cases.jsonl",
+    "run": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-a4-evidence\\a4-expanded-run.json"
+  }
+}

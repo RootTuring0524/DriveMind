@@ -89,6 +89,7 @@ def charging_candidate_from_place(
     charge_s: int | None = None,
     detour_m: int | None = None,
     connector: str | None = None,
+    power_kw: float | None = None,
     observed_at: datetime | None = None,
 ) -> ChargingCandidate:
     """Adapt a station POI to ChargingCandidate without inventing provider data.
@@ -104,7 +105,7 @@ def charging_candidate_from_place(
         price = attributes.get("price_cny")
         tariff = float(price) if type(price) in (int, float) and price >= 0 else None
         connector_value = connector
-        provenance = _provenance("mock", observed_at=SIMULATED_OBSERVED_AT)
+        provenance = _provenance("mock", observed_at=observed_at or SIMULATED_OBSERVED_AT)
         assumptions = ("simulated_station_state",)
     else:
         availability = "unknown"
@@ -120,7 +121,8 @@ def charging_candidate_from_place(
     return ChargingCandidate(
         station_id=item.id, availability=availability, provenance=provenance,
         available_ports=ports if type(ports) is int else None,
-        power_kw=None, tariff_cny_per_kwh=tariff, connector=connector_value,
+        power_kw=power_kw if item.source == "mock" and power_kw is not None else None,
+        tariff_cny_per_kwh=tariff, connector=connector_value,
         detour_m=detour_m, added_energy_kwh=added_energy_kwh, charge_s=charge_s,
         estimated_cost_cny=estimated_cost, assumptions=assumptions,
     )

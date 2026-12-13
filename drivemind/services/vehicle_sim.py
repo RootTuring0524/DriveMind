@@ -27,6 +27,7 @@ class SimulatedVehicle:
     position: Location | None = None
     source: str = "simulator"
     observed_at: datetime | None = None
+    fault_codes: tuple[str, ...] = ()
 
     def __post_init__(self):
         if self.capacity_kwh is not None and self.capacity_kwh <= 0:
@@ -35,6 +36,8 @@ class SimulatedVehicle:
             raise ValueError("consumption must be positive")
         if self.soc_pct is not None and not 0 <= self.soc_pct <= 100:
             raise ValueError("soc must be within 0..100")
+        if len(set(self.fault_codes)) != len(self.fault_codes):
+            raise ValueError("duplicate fault code")
         if self.position is None:
             self.position = Location(longitude=121.47, latitude=31.23, crs="gcj02")
 
@@ -72,6 +75,13 @@ class SimulatedVehicle:
         self.motion = "parked"
         self.speed_kmh = 0.0
         return self.observe()
+
+    def inject_fault(self, code: str) -> None:
+        if code not in self.fault_codes:
+            self.fault_codes = (*self.fault_codes, code)
+
+    def clear_fault(self, code: str | None = None) -> None:
+        self.fault_codes = () if code is None else tuple(item for item in self.fault_codes if item != code)
 
     def as_event(self, *, session_id, sequence: int, vehicle_revision: int,
                  now: datetime | None = None) -> ScenarioEvent:
