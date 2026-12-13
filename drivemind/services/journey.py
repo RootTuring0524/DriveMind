@@ -376,7 +376,19 @@ def plan_journey(request: JourneyRequest, route_provider: RouteProvider) -> Jour
             violation_codes.append("arrival_below_reserve")
             explanations.append("最终到达电量低于安全余量。")
 
-    status = "infeasible" if violation_codes else ("verified" if verified else "unknown")
+    # A route observation that is already expired at the scheduled departure
+    # cannot support a *verified* future itinerary.  Keep the route preview and
+    # stops, but downgrade the candidate to unknown instead of raising a 500
+    # from the frozen JourneyPlan evidence validator.
+    for index, leg in enumerate(leg_models):
+        provenance = leg.route.provenance
+        if provenance and provenance.valid_until and leg.depart_at >= provenance.valid_until:
+            unknown_details.append(UnknownRef(
+                code="route_evidence_expired_at_departure", field="route",
+                stop_id=(leg_models[index].to_stop_id or None)))
+    status = ("infeasible" if violation_codes
+              else "verified" if verified and not unknown_details
+              else "unknown")
     candidate = JourneyCandidate(
         route=aggregate, via=tuple(stops), legs=tuple(leg_models),
         estimated_kwh=total_energy if complete_energy else None,

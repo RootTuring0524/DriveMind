@@ -1,4 +1,4 @@
-﻿# F4 CLOSEOUT DSH → ZCode API 交接
+# F4 CLOSEOUT DSH → ZCode API 交接
 
 - 分支：`feature/v4-f4-closeout-dsh`
 - 基线：`a878a2d286e3980b193687fced831326a10026a9`
@@ -76,6 +76,7 @@ impact                   = 具体字段/最终值预览
 - 同名候选返回 `needs_clarification` + `candidates`（`PlaceItem[]`），不自动选第一条。
 - 无真实位置/路线/能源依据返回 `unknown`，不伪造。
 - 请求含 `stops.location` 时可直接用客户端坐标；仅 `place_id` 无坐标会返回 `journey_stop_location_required`。
+- 若预取路线证据的有效期不覆盖未来某段计划出发时刻（例如 mock 路线 10 分钟证据 + 600 秒停留），计划仍返回 200 并保留路线/停靠点预览，但候选标记 `route_evidence_expired_at_departure`、不选中路线；**不会 500，也不伪造 verified**。
 
 ### 2.2 修改
 

@@ -469,7 +469,12 @@ async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
         except StopIteration:
             return None
 
-    result = plan_journey(request, next_route)
+    try:
+        result = plan_journey(request, next_route)
+    except ValueError as exc:
+        # A frozen-contract evidence mismatch must become an honest unknown,
+        # never an HTTP 500 or a fabricated verified plan.
+        return JourneyAdapterResult("unknown", f"路线逐段证据无法通过校验：{exc}")
     plan = result.plan
     if plan is not None and intent.plan_id is not None:
         plan = plan.model_copy(update={"plan_id": intent.plan_id})

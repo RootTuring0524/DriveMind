@@ -1,0 +1,25 @@
+# F4 CLOSEOUT DSH — 交接索引
+
+- 分支：`feature/v4-f4-closeout-dsh`
+- 起点：`a878a2d286e3980b193687fced831326a10026a9`（tree `0b83f0c8e235a82050e93c07ee2696f48115f155`）
+- 当前代码提交：`e522d47dfec0e4bac553efedc4238bf194662efb`（后续证据提交见最终回复）
+- PR：#51（Draft）→ `candidate/v4-f4-final`
+- CI：run `49104744477` / `49104692013`，e522d47 上 **success**（pytest、contract check、frontend build、Chromium E2E）
+
+## 本目录
+
+| 文件 | 内容 |
+| --- | --- |
+| `API-HANDOFF.md` | 给 ZCode 的新增/变更 API、类型、错误码、接入建议 |
+| `backlog-audit.md` | 205 项逐项审计矩阵（原 ID 全保留；独立审计） |
+| `reports/evaluation/v4/f4-closeout-dsh/closeout-report.md` | 本轮完整整改/测试/安全/费用/未解决报告 |
+| `reports/evaluation/v4/f4-closeout-dsh/backlog-status.csv` | 205 行机器可读状态 |
+| `reports/evaluation/v4/f4-closeout-dsh/audit-findings.md` | 审计 Top 缺口（含本轮修复后的增量记录） |
+| `reports/evaluation/v4/f4-closeout-dsh/a4-expanded-f4-closeout/` | A4-expanded 实际离线重跑 + manifest |
+| `reports/evaluation/v4/f4-closeout-dsh/ci-evidence.md` | CI/E2E 证据 |
+
+## 范围/边界
+
+- 只修改 DSH 负责的 core/services/API/生成契约/DSH 测试/证据；未改 `main`、`integration/v4-final`、`candidate/v4-f4-final`，未合并、未 force push、未改 `management/final_v4/task_state.yaml`。
+- 真实模型/高德/百炼/支付/票务/语音全部未调用，费用 0；模拟数据明确标注。
+- 官方阈值、真实服务、Windows A5、语音等仍按未授权/未验证处理，详见 closeout-report。

@@ -56,6 +56,73 @@ async def _decide(conn, headers, confirmation):
         "request_id": str(uuid4()), "decision": "confirm"})
 
 
+def test_confirmation_revalidates_vehicle_revision_and_rejects_replay(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            runtime.planner.next = Plan(steps=(Step(id="s1", tool="cabin_climate_set",
+                                                    arguments={"passenger_temperature_c": 24}),))
+            pending = (await _turn(client, sid, headers,
+                                   "请把副驾温度设定为24摄氏度，然后查上海天气")).json()
+            confirmation = pending["confirmation"]
+            changed = await _turn(client, sid, headers, "副驾温度调到25度")
+            assert changed.json()["status"] == "success"
+            decision = await _decide(client, headers, confirmation)
+            assert decision.status_code == 200
+            assert decision.json()["status"] == "stale"
+            assert decision.json()["vehicle"]["cabin"]["passenger_temperature_c"] == 25
+            replay = await client.post("/api/v4/confirmations/decision", headers=headers, json={
+                "session_id": sid, "confirmation_id": confirmation["confirmation_id"],
+                "request_id": str(uuid4()), "decision": "confirm"})
+            assert replay.status_code == 404
+    asyncio.run(run())
+
+
+def test_seeded_cockpit_enroll_and_restore_keep_empty_live_state(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, access = await _session(client)
+            assert access["snapshot"]["telemetry"]["telemetry"]["source"] == "simulator"
+            enrolled = await client.post("/api/v4/profiles/enroll", headers=headers, json={
+                "session_id": sid, "speaker": "driver"})
+            assert enrolled.status_code == 200, enrolled.text
+            assert enrolled.json()["recovery_key"]
+            # The seed is not archived as a private observation.
+            archived = await client.get(f"/api/v4/profiles/{sid}/history", headers=headers)
+            assert archived.status_code == 200
+            assert archived.json()["current_observations"] is False
+            assert archived.json()["archive"]["observations"] == []
+            # A real turn makes the session no longer fresh for a second enrollment.
+            assert (await _turn(client, sid, headers, "副驾温度调到24度")).json()["status"] == "success"
+            again = await client.post("/api/v4/profiles/enroll", headers=headers, json={
+                "session_id": sid, "speaker": "driver"})
+            assert again.status_code == 409, again.text
+    asyncio.run(run())
+
+
+def test_seed_replacement_and_ordered_event_guards(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            now = datetime.now(UTC)
+            def event(sequence, observed_at):
+                return {"kind": "telemetry", "event_id": str(uuid4()), "session_id": sid,
+                        "vehicle_revision": 0, "sequence": sequence,
+                        "telemetry": {"observed_at": observed_at.isoformat(),
+                                      "source": "simulator", "motion": "parked", "speed_kmh": 0}}
+            # First client observation replaces the server seed at sequence 1.
+            assert (await client.post("/api/v4/events", headers=headers,
+                                      json=event(1, now))).status_code == 200
+            assert (await client.post("/api/v4/events", headers=headers,
+                                      json=event(1, now))).status_code == 409
+            assert (await client.post("/api/v4/events", headers=headers,
+                                      json=event(2, now - timedelta(seconds=1)))).status_code == 409
+    asyncio.run(run())
+
+
 def test_ui_cabin_phrases_are_product_executable(tmp_path):
     async def run():
         runtime, client = await _client(tmp_path)
@@ -153,6 +220,32 @@ def test_window_requires_fresh_parked_telemetry_and_simulation_drives(tmp_path):
             allowed_again = await _turn(client, sid, headers, "主驾车窗开到20%")
             assert allowed_again.json()["status"] == "success"
             assert allowed_again.json()["vehicle"]["cabin"]["driver_window_pct"] == 20
+    asyncio.run(run())
+
+
+def test_journey_plan_with_stops_does_not_500_and_stays_honest(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            now = datetime.now(UTC)
+            response = await client.post("/api/v4/journeys/plan", headers=headers, json={
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat(),
+                "stops": [{"query": "星港购物中心", "dwell_s": 600, "required": True}],
+                "reserve_pct": 15.0})
+            assert response.status_code == 200, response.text
+            body = response.json()
+            assert body["journey"] is not None
+            assert body["journey"]["selected_id"] is None
+            assert body["status"] in {"unknown", "planned", "infeasible"}
+            assert any(item["code"] in {"route_evidence_expired_at_departure",
+                                        "energy_inputs_unavailable",
+                                        "charging_unverified"}
+                       for item in body["journey"]["candidates"][0]["unknown_details"])
+            assert len(body["journey"]["stops"]) == 1
+            assert body["journey"]["stops"][0]["stop_id"]
     asyncio.run(run())
 
 
