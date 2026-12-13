@@ -367,6 +367,9 @@ async function onJourneyChange(edit: { destinationQuery?: string; arriveBy?: str
       // Safety conflict: the edit is dropped (no auto re-stage with a new cursor);
       // the user re-issues the amendment against the refreshed journey.
       notice.value = '行程基线已变化(版本冲突),本次修改未记录。已加载最新行程,请核对后重新修改。'
+    } else if (error instanceof RequestError && error.status === 422) {
+      // Atomic lifecycle: an explicit validation failure keeps the original plan.
+      notice.value = `修改未通过核验(${error.message}),原行程保留;请调整目的地或时间后重试。`
     } else {
       notice.value = error instanceof RequestError ? error.message : '修改未记录,请重试。'
     }

@@ -82,14 +82,21 @@ test('C: journey plan → replan → change honours returned snapshot → cancel
 
   // One-click recompute against fresh evidence.
   await page.getByTestId('tab-journey').click()
+  const replanAck = page.waitForResponse(r => r.url().includes('/api/v4/journeys/replan'), { timeout: 20000 })
   await page.getByTestId('journey-replan').click()
+  expect((await replanAck).status()).toBe(200)
   await expect(page.getByTestId('toast')).toContainText('重新计算', { timeout: 15000 })
 
-  // Amend the destination; the returned snapshot decides (published / staged).
+  // Amend the destination; DSH's atomic lifecycle either publishes the amendment
+  // or rejects it explicitly with the original plan retained — both are honest.
   await page.getByTestId('journey-change-toggle').click()
   await page.getByTestId('journey-dest-input').fill('世纪公园')
+  const changeAck = page.waitForResponse(r => r.url().includes('/api/v4/journeys/change'), { timeout: 20000 })
   await page.getByTestId('journey-change-submit').click()
-  await expect(page.getByTestId('toast').or(page.getByTestId('notice'))).toBeVisible({ timeout: 15000 })
+  const changeStatus = (await changeAck).status()
+  expect([200, 409, 422]).toContain(changeStatus)
+  await expect(page.getByTestId('toast').first()).toBeVisible({ timeout: 15000 })
+  await expect(page.getByTestId('journey-bar')).toBeVisible() // plan retained either way
 
   // Cancel for real; the plan disappears and cannot be revived by late results.
   await page.getByTestId('journey-cancel').click()
