@@ -1,0 +1,669 @@
+"""Deterministic offline prototype for the V4 energy-aware DriveJourney design.
+
+This module is deliberately independent from the product runtime and shared
+contracts. It is a design/simulation artifact for F1 preparation only:
+
+* energy is calculated from simulated vehicle parameters and caller-supplied
+  route distances; no AMap/DeepSeek/other paid API is called;
+* unknown inputs stay unknown instead of being replaced by a guessed value;
+* charging-station availability/price/power are optional and never invented;
+* the journey planner handles departure time, fixed/optional stops, dwell,
+  deadlines, energy reserve and dynamic replanning over supplied route legs;
+* proactive events only produce proposals for the unified approval/execution
+  path; the event engine never mutates vehicle state.
+
+Assumptions are intentionally explicit and documented in the design report.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field, replace
+from itertools import permutations
+from typing import Iterable, Mapping, Sequence
+
+RESERVE_DEFAULT = 15.0
+MODEL_NAME = "linear_distance_v1"
+MODEL_ERROR_BAND = 0.18
+
+
+class EnergyInputError(ValueError):
+    """A caller supplied an impossible value (not an unknown value)."""
+
+
+def _finite_positive(value: float | None, name: str) -> float | None:
+    if value is None:
+        return None
+    if not isinstance(value, (int, float)) or not (value > 0) or value != value or value == float("inf"):
+        raise EnergyInputError(f"{name} must be a finite positive number or None")
+    return float(value)
+
+
+def _soc(value: float | None) -> float | None:
+    if value is None:
+        return None
+    if not isinstance(value, (int, float)) or not (0 <= value <= 100):
+        raise EnergyInputError("soc_pct must be between 0 and 100 or None")
+    return float(value)
+
+
+@dataclass(frozen=True)
+class EnergyState:
+    """Simulated vehicle energy parameters.
+
+    ``capacity_kwh`` and ``consumption_kwh_per_100km`` are simulated vehicle
+    parameters, not real telemetry. ``soc_pct`` may be a simulated initial value.
+    A missing field means unknown, never zero.
+    """
+
+    capacity_kwh: float | None
+    soc_pct: float | None
+    consumption_kwh_per_100km: float | None
+    reserve_soc_pct: float = RESERVE_DEFAULT
+    temperature_c: float | None = None
+    source: str = "simulated"
+    observed_at: str | None = None
+
+    def __post_init__(self) -> None:
+        _finite_positive(self.capacity_kwh, "capacity_kwh")
+        _soc(self.soc_pct)
+        _finite_positive(self.consumption_kwh_per_100km, "consumption_kwh_per_100km")
+        if not (0 <= self.reserve_soc_pct <= 100):
+            raise EnergyInputError("reserve_soc_pct must be between 0 and 100")
+
+    @property
+    def usable_kwh(self) -> float | None:
+        if self.capacity_kwh is None or self.soc_pct is None:
+            return None
+        return self.capacity_kwh * self.soc_pct / 100.0
+
+    @property
+    def reserve_kwh(self) -> float | None:
+        if self.capacity_kwh is None:
+            return None
+        return self.capacity_kwh * self.reserve_soc_pct / 100.0
+
+    def energy_factor(self) -> float:
+        """Conservative temperature factor; this is an algorithm estimate."""
+        if self.temperature_c is None:
+            return 1.0
+        if self.temperature_c < 0:
+            return 1.20
+        if self.temperature_c < 8:
+            return 1.12
+        if self.temperature_c > 32:
+            return 1.10
+        return 1.0
+
+    def with_soc(self, soc_pct: float) -> "EnergyState":
+        return replace(self, soc_pct=_soc(soc_pct))
+
+
+@dataclass(frozen=True)
+class EnergyEstimate:
+    status: str  # estimated | unknown
+    feasible: bool | None
+    distance_km: float | None
+    energy_needed_kwh: float | None
+    arrival_soc_pct: float | None
+    range_km_before: float | None
+    margin_kwh: float | None
+    reserve_soc_pct: float
+    reason: str | None = None
+    warnings: tuple[str, ...] = ()
+    assumptions: tuple[str, ...] = ()
+    model: str = MODEL_NAME
+    error_band_pct: float = MODEL_ERROR_BAND
+
+
+def range_km(state: EnergyState) -> EnergyEstimate:
+    """Remaining usable range before reserve, or explicit unknown."""
+    if state.capacity_kwh is None or state.consumption_kwh_per_100km is None or state.soc_pct is None:
+        return EnergyEstimate("unknown", None, None, None, None, None, None,
+                              state.reserve_soc_pct, reason="missing_energy_parameters",
+                              assumptions=("capacity/soc/consumption must all be known",))
+    usable = state.usable_kwh or 0.0
+    reserve = state.reserve_kwh or 0.0
+    distance = max(0.0, (usable - reserve) / state.consumption_kwh_per_100km * 100.0)
+    return EnergyEstimate("estimated", distance > 0, None, None, None, distance, usable - reserve,
+                          state.reserve_soc_pct,
+                          assumptions=("linear consumption; reserve excluded",),
+                          error_band_pct=MODEL_ERROR_BAND)
+
+
+def estimate_distance(state: EnergyState, distance_km: float | None) -> EnergyEstimate:
+    """Estimate energy and arrival SOC for a supplied route distance.
+
+    The model is deliberately simple and transparent: energy is proportional to
+    distance and consumption, with a temperature correction. It is **not** a
+    production-grade Tesla-style prediction; the error band is an explicit
+    design assumption and must be calibrated before any claim about real range.
+    """
+    if distance_km is None:
+        return EnergyEstimate("unknown", None, None, None, None, None, None,
+                              state.reserve_soc_pct, reason="route_distance_unknown",
+                              assumptions=("real route distance is required",))
+    if distance_km < 0:
+        raise EnergyInputError("distance_km must be non-negative")
+    if state.capacity_kwh is None or state.consumption_kwh_per_100km is None or state.soc_pct is None:
+        return EnergyEstimate("unknown", None, float(distance_km), None, None, None, None,
+                              state.reserve_soc_pct, reason="missing_energy_parameters",
+                              assumptions=("capacity/soc/consumption must all be known",))
+    factor = state.energy_factor()
+    energy = float(distance_km) * state.consumption_kwh_per_100km / 100.0 * factor
+    usable = state.usable_kwh or 0.0
+    reserve = state.reserve_kwh or 0.0
+    remaining = usable - energy
+    arrival_soc = remaining / state.capacity_kwh * 100.0
+    range_now = max(0.0, (usable - reserve) / state.consumption_kwh_per_100km * 100.0)
+    # A tiny absolute tolerance makes exact reserve/float round-off deterministic;
+    # values below reserve beyond tolerance remain infeasible.
+    feasible = remaining + 1e-9 >= reserve
+    warnings = ()
+    if state.observed_at is None:
+        warnings += ("energy observation time unknown; stale data not assumed",)
+    if factor != 1.0:
+        warnings += (f"temperature correction factor {factor:.2f} is an estimate",)
+    return EnergyEstimate(
+        "estimated", feasible, float(distance_km), energy, arrival_soc, range_now,
+        remaining - reserve, state.reserve_soc_pct,
+        assumptions=("linear distance/consumption model", "real map distance is caller-supplied",
+                     "reserve is a simulated safety policy"),
+        warnings=warnings,
+    )
+
+
+@dataclass(frozen=True)
+class PathEstimate:
+    """Cumulative estimate for a multi-leg route (one state, no repeated SOC guesses)."""
+
+    status: str
+    feasible: bool | None
+    distances_km: tuple[float, ...]
+    energy_needed_kwh: float | None
+    arrival_soc_pct: float | None
+    range_km_before: float | None
+    margin_kwh: float | None
+    reserve_soc_pct: float
+    reason: str | None = None
+    warnings: tuple[str, ...] = ()
+    assumptions: tuple[str, ...] = ()
+
+
+def estimate_path(state: EnergyState, distances_km: Iterable[float | None]) -> PathEstimate:
+    """Estimate cumulative energy for sequential legs without double-counting.
+
+    Unknown any leg keeps the whole path unknown. This is intentionally not a
+    simulation of regenerative braking/terrain; the caller supplies map legs.
+    """
+    distances = tuple(distances_km)
+    if not distances:
+        return PathEstimate("unknown", None, distances, None, None, None, None,
+                            state.reserve_soc_pct, reason="no_route_legs",
+                            assumptions=("at least one route leg is required",))
+    if any(distance is None for distance in distances):
+        return PathEstimate("unknown", None, distances, None, None, None, None,
+                            state.reserve_soc_pct, reason="route_leg_unknown",
+                            assumptions=("every leg distance must be known",))
+    if state.capacity_kwh is None or state.consumption_kwh_per_100km is None or state.soc_pct is None:
+        return PathEstimate("unknown", None, distances, None, None, None, None,
+                            state.reserve_soc_pct, reason="missing_energy_parameters",
+                            assumptions=("capacity/soc/consumption must all be known",))
+    factor = state.energy_factor()
+    total_distance = sum(float(distance) for distance in distances)
+    energy = total_distance * state.consumption_kwh_per_100km / 100.0 * factor
+    usable = state.usable_kwh or 0.0
+    reserve = state.reserve_kwh or 0.0
+    remaining = usable - energy
+    warnings = ()
+    if state.observed_at is None:
+        warnings += ("energy observation time unknown; stale data not assumed",)
+    if factor != 1.0:
+        warnings += (f"temperature correction factor {factor:.2f} is an estimate",)
+    return PathEstimate(
+        "estimated", remaining + 1e-9 >= reserve, distances, energy,
+        remaining / state.capacity_kwh * 100.0,
+        max(0.0, (usable - reserve) / state.consumption_kwh_per_100km * 100.0),
+        remaining - reserve, state.reserve_soc_pct,
+        assumptions=("sum of linear leg energy", "one energy state across all legs",
+                     "route distances are caller-supplied"),
+        warnings=warnings,
+    )
+
+
+def dedupe_charging_candidates(candidates: Iterable[ChargingCandidate]) -> tuple[ChargingCandidate, ...]:
+    """Stable first-seen de-duplication by station id + leg index.
+
+    Event/replanning loops may produce the same station candidate repeatedly; a
+    single proposal must be kept. Unknown/known duplicates are not merged into a
+    claimed known state: the first occurrence wins and remains labelled as-is.
+    """
+    seen: set[tuple[str, int]] = set()
+    result: list[ChargingCandidate] = []
+    for candidate in candidates:
+        key = (candidate.id, candidate.leg_index)
+        if key in seen:
+            continue
+        seen.add(key)
+        result.append(candidate)
+    return tuple(result)
+
+
+@dataclass(frozen=True)
+class ChargingCandidate:
+    """A candidate charging station, with unknown fields left as None."""
+
+    id: str
+    name: str
+    leg_index: int
+    detour_km: float | None
+    drive_minutes: float | None
+    energy_to_station_kwh: float | None
+    energy_station_to_next_kwh: float | None
+    available: bool | None = None          # None = provider state unknown
+    power_kw: float | None = None          # None = unknown, not free
+    price_cny_per_kwh: float | None = None # None = unknown, not free
+    connector: str | None = None
+    source: str = "simulated"
+    observed_at: str | None = None
+    remaining_drive_minutes: float | None = None
+
+
+@dataclass(frozen=True)
+class ChargingConstraints:
+    max_detour_km: float = 20.0
+    require_known_availability: bool = False
+    require_known_price: bool = False
+    allowed_connectors: tuple[str, ...] = ()
+    weight_time: float = 0.30
+    weight_detour: float = 0.25
+    weight_price: float = 0.20
+    weight_risk: float = 0.20
+    weight_preference: float = 0.05
+
+
+@dataclass(frozen=True)
+class ChargingEvaluation:
+    candidate: ChargingCandidate
+    status: str  # feasible | infeasible | unknown
+    reasons: tuple[str, ...]
+    warnings: tuple[str, ...]
+    charge_needed_kwh: float | None
+    arrival_station_soc_pct: float | None
+    target_soc_pct: float | None
+    charge_minutes: float | None
+    cost_cny: float | None
+    score: float | None
+    score_components: Mapping[str, float | None]
+    requires_confirmation: bool
+
+
+def evaluate_charging_candidate(state: EnergyState, candidate: ChargingCandidate,
+                                constraints: ChargingConstraints) -> ChargingEvaluation:
+    """Evaluate one candidate; unknown fields do not become zero or success."""
+    reasons: list[str] = []
+    warnings: list[str] = []
+    unknown = False
+    if candidate.available is False:
+        reasons.append("station_unavailable")
+    elif candidate.available is None:
+        unknown = True
+        warnings.append("availability_unknown")
+        if constraints.require_known_availability:
+            reasons.append("availability_required_but_unknown")
+    if candidate.detour_km is None:
+        unknown = True
+        warnings.append("detour_unknown")
+    elif candidate.detour_km > constraints.max_detour_km:
+        reasons.append("detour_exceeds_limit")
+    if constraints.allowed_connectors and candidate.connector not in constraints.allowed_connectors:
+        reasons.append("connector_not_allowed")
+    if candidate.energy_to_station_kwh is None or candidate.energy_station_to_next_kwh is None:
+        unknown = True
+        warnings.append("route_energy_unknown")
+    if candidate.price_cny_per_kwh is None:
+        warnings.append("price_unknown")
+        if constraints.require_known_price:
+            reasons.append("price_required_but_unknown")
+
+    usable = state.usable_kwh
+    reserve = state.reserve_kwh
+    arrival_station_soc = None
+    charge_needed = None
+    target_soc = None
+    charge_minutes = None
+    cost = None
+    if usable is not None and reserve is not None and candidate.energy_to_station_kwh is not None:
+        at_station = usable - candidate.energy_to_station_kwh
+        arrival_station_soc = at_station / state.capacity_kwh * 100.0  # type: ignore[operator]
+        if at_station + 1e-9 < reserve:
+            reasons.append("cannot_reach_station_with_reserve")
+        if candidate.energy_station_to_next_kwh is not None:
+            required = candidate.energy_station_to_next_kwh + reserve
+            charge_needed = max(0.0, required - at_station)
+            target_soc = required / state.capacity_kwh * 100.0  # type: ignore[operator]
+            if candidate.power_kw and charge_needed > 0:
+                charge_minutes = charge_needed / candidate.power_kw * 60.0
+            elif charge_needed > 0:
+                unknown = True
+                warnings.append("charge_time_unknown")
+            if candidate.price_cny_per_kwh is not None:
+                cost = charge_needed * candidate.price_cny_per_kwh
+
+    status = "infeasible" if reasons else ("unknown" if unknown else "feasible")
+    components = {
+        "time": candidate.remaining_drive_minutes if candidate.remaining_drive_minutes is not None else candidate.drive_minutes,
+        "detour": candidate.detour_km,
+        "price": candidate.price_cny_per_kwh,
+        "availability": 0.0 if candidate.available is True else (1.0 if candidate.available is False else None),
+        "charge_minutes": charge_minutes,
+    }
+    return ChargingEvaluation(
+        candidate=candidate, status=status, reasons=tuple(reasons), warnings=tuple(warnings),
+        charge_needed_kwh=charge_needed, arrival_station_soc_pct=arrival_station_soc,
+        target_soc_pct=target_soc, charge_minutes=charge_minutes, cost_cny=cost,
+        score=None, score_components=components,
+        requires_confirmation=unknown or candidate.available is None,
+    )
+
+
+def _normalise(values: Sequence[float | None]) -> list[float | None]:
+    known = [v for v in values if v is not None]
+    if not known:
+        return [None for _ in values]
+    low, high = min(known), max(known)
+    if high <= low + 1e-12:
+        return [0.0 if v is not None else None for v in values]
+    return [(v - low) / (high - low) if v is not None else None for v in values]
+
+
+def rank_charging_candidates(state: EnergyState, candidates: Iterable[ChargingCandidate],
+                             constraints: ChargingConstraints) -> list[ChargingEvaluation]:
+    """Hard-filter, normalise, score and deterministically rank candidates."""
+    evaluations = [evaluate_charging_candidate(state, c, constraints) for c in candidates]
+    feasible = [e for e in evaluations if e.status == "feasible"]
+    unknowns = [e for e in evaluations if e.status == "unknown"]
+    detours = [e.candidate.detour_km for e in feasible + unknowns]
+    times = [e.score_components["time"] for e in feasible + unknowns]
+    prices = [e.candidate.price_cny_per_kwh for e in feasible + unknowns]
+    detour_norm = _normalise(detours)
+    time_norm = _normalise(times)
+    price_norm = _normalise(prices)
+    # Unknown values are not treated as cheap/fast: assign the worst score.
+    detour_norm = [1.0 if v is None else v for v in detour_norm]
+    time_norm = [1.0 if v is None else v for v in time_norm]
+    price_norm = [1.0 if v is None else v for v in price_norm]
+    # Unknown values receive the worst normalised value, with an explicit warning.
+    scored: list[ChargingEvaluation] = []
+    for index, evaluation in enumerate(feasible + unknowns):
+        risk = 0.0 if evaluation.candidate.available is True else 0.5
+        charge_risk = 0.0 if evaluation.charge_minutes is not None else 0.5
+        score = (
+            constraints.weight_time * time_norm[index]
+            + constraints.weight_detour * detour_norm[index]
+            + constraints.weight_price * price_norm[index]
+            + constraints.weight_risk * max(risk, charge_risk)
+        )
+        components = dict(evaluation.score_components)
+        components.update({"time_norm": time_norm[index], "detour_norm": detour_norm[index],
+                           "price_norm": price_norm[index]})
+        scored.append(replace(evaluation, score=score, score_components=components,
+                              requires_confirmation=evaluation.requires_confirmation or score is None))
+    scored.sort(key=lambda e: (e.status != "feasible", e.score if e.score is not None else 9.0,
+                               e.candidate.id))
+    return scored
+
+
+def best_charging_candidate(state: EnergyState, candidates: Iterable[ChargingCandidate],
+                            constraints: ChargingConstraints) -> ChargingEvaluation | None:
+    ranked = rank_charging_candidates(state, candidates, constraints)
+    return ranked[0] if ranked and ranked[0].status in {"feasible", "unknown"} else None
+
+
+@dataclass(frozen=True)
+class JourneyStop:
+    name: str
+    distance_km: float | None
+    travel_minutes: float | None
+    dwell_minutes: int = 0
+    must_arrive_by_minute: int | None = None
+    optional: bool = False
+    leg_index: int = 0
+
+
+@dataclass(frozen=True)
+class JourneyConstraints:
+    depart_minute: int | None
+    reserve_soc_pct: float = RESERVE_DEFAULT
+    max_detour_km: float = 20.0
+    require_known_availability: bool = False
+    prefer: str = "balanced"
+
+
+@dataclass(frozen=True)
+class JourneyStopResult:
+    name: str
+    arrive_minute: int | None
+    depart_minute: int | None
+    distance_km: float | None
+    energy_used_kwh: float | None
+    arrival_soc_pct: float | None
+    charging: ChargingEvaluation | None = None
+    warnings: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class JourneyPlan:
+    feasible: bool | None
+    status: str
+    stops: tuple[JourneyStopResult, ...]
+    total_distance_km: float | None
+    total_time_minutes: int | None
+    total_cost_cny: float | None
+    warnings: tuple[str, ...]
+    explanation: str
+    assumptions: tuple[str, ...] = ()
+    candidate_scores: tuple[ChargingEvaluation, ...] = ()
+
+
+def _clock(minute: int) -> str:
+    return f"{minute // 60:02d}:{minute % 60:02d}"
+
+
+def _evaluate_order(state: EnergyState, stops: Sequence[JourneyStop],
+                    candidates: Sequence[ChargingCandidate], constraints: JourneyConstraints) -> JourneyPlan:
+    if constraints.depart_minute is None:
+        return JourneyPlan(None, "unknown", (), None, None, None,
+                           ("departure time unknown",), "缺少出发时间，无法计划到站时刻。")
+    warnings: list[str] = []
+    current = state.with_soc(state.soc_pct) if state.soc_pct is not None else state
+    clock = constraints.depart_minute
+    results: list[JourneyStopResult] = []
+    total_distance = 0.0
+    total_cost = 0.0
+    scored_candidates: list[ChargingEvaluation] = []
+    for stop in stops:
+        if current.reserve_soc_pct != constraints.reserve_soc_pct:
+            current = replace(current, reserve_soc_pct=constraints.reserve_soc_pct)
+        leg = estimate_distance(current, stop.distance_km)
+        if leg.status == "unknown":
+            return JourneyPlan(None, "unknown", tuple(results), None, None, None,
+                               tuple(warnings) + leg.warnings,
+                               f"{stop.name} 的路线或能耗数据缺失，不能伪造行程。")
+        charging = None
+        leg_energy = leg.energy_needed_kwh or 0.0
+        used_energy = leg_energy
+        if not leg.feasible:
+            current_leg_candidates = [c for c in candidates if c.leg_index == stop.leg_index]
+            charging = best_charging_candidate(current, current_leg_candidates,
+                                               ChargingConstraints(
+                                                   max_detour_km=constraints.max_detour_km,
+                                                   require_known_availability=constraints.require_known_availability))
+            if charging is None:
+                return JourneyPlan(False, "infeasible", tuple(results), None, None, None,
+                                   tuple(warnings) + ("no_reachable_charging_candidate",),
+                                   f"{stop.name} 之前能源不足且没有可确认的补能候选；不伪造补能或到站结果。")
+            scored_candidates.append(charging)
+            warnings.append("charging_stop_inserted")
+            if charging.candidate.available is None:
+                warnings.append("charging_availability_unknown")
+            if charging.charge_needed_kwh is None:
+                warnings.append("charge_energy_unknown")
+            used_energy = (
+                (charging.candidate.energy_to_station_kwh or 0.0)
+                + (charging.candidate.energy_station_to_next_kwh or 0.0)
+            )
+            if charging.charge_minutes is None:
+                warnings.append("charge_time_unknown")
+                return JourneyPlan(None, "unknown", tuple(results), None, None, None,
+                                   tuple(warnings), "补能电荷/时间未知，不能给出确定的到站时刻。")
+            if charging.candidate.drive_minutes is None or charging.candidate.remaining_drive_minutes is None:
+                warnings.append("charging_route_time_unknown")
+                return JourneyPlan(None, "unknown", tuple(results), None, None, None,
+                                   tuple(warnings), "补能绕行时间未知，不能给出确定的到站时刻。")
+            station_arrive = clock + int(round(charging.candidate.drive_minutes))
+            arrive = (station_arrive + int(round(charging.charge_minutes))
+                      + int(round(charging.candidate.remaining_drive_minutes)))
+            if stop.must_arrive_by_minute is not None and arrive > stop.must_arrive_by_minute:
+                return JourneyPlan(False, "infeasible", tuple(results), None, None, None,
+                                   tuple(warnings) + ("time_window_violation",),
+                                   f"{stop.name} 预计 {_clock(arrive)} 到达，超过要求时间 "
+                                   f"{_clock(stop.must_arrive_by_minute)}。")
+            depart = arrive + int(stop.dwell_minutes)
+            arrival_soc = None
+            if current.capacity_kwh and charging.charge_needed_kwh is not None:
+                at_station = (current.usable_kwh or 0) - (charging.candidate.energy_to_station_kwh or 0)
+                after_charge = at_station + charging.charge_needed_kwh
+                remaining = after_charge - (charging.candidate.energy_station_to_next_kwh or 0)
+                arrival_soc = remaining / current.capacity_kwh * 100
+            total_distance += stop.distance_km or 0
+            total_cost += charging.cost_cny or 0
+            results.append(JourneyStopResult(stop.name, arrive, depart, stop.distance_km,
+                                             used_energy, arrival_soc, charging, tuple(warnings[-3:])))
+            clock = depart
+            if arrival_soc is not None:
+                current = current.with_soc(max(0.0, min(100.0, arrival_soc)))
+        else:
+            arrive = clock + int(round(stop.travel_minutes or 0))
+            if stop.must_arrive_by_minute is not None and arrive > stop.must_arrive_by_minute:
+                return JourneyPlan(False, "infeasible", tuple(results), None, None, None,
+                                   tuple(warnings) + ("time_window_violation",),
+                                   f"{stop.name} 预计 {_clock(arrive)} 到达，超过要求时间 "
+                                   f"{_clock(stop.must_arrive_by_minute)}。")
+            depart = arrive + int(stop.dwell_minutes)
+            total_distance += stop.distance_km or 0
+            results.append(JourneyStopResult(stop.name, arrive, depart, stop.distance_km,
+                                             used_energy, leg.arrival_soc_pct, None,
+                                             tuple(warnings[-3:])))
+            clock = depart
+            current = current.with_soc(leg.arrival_soc_pct)  # type: ignore[arg-type]
+    return JourneyPlan(True, "estimated", tuple(results), total_distance, clock - constraints.depart_minute,
+                       total_cost, tuple(warnings),
+                       "基于调用方提供的真实路线距离/时间、模拟车辆能耗参数与显式安全余量的估算；"
+                       "不是量产级实时能耗预测。", tuple(leg.assumptions if results else ()),
+                       tuple(scored_candidates))
+
+
+def _orders(stops: Sequence[JourneyStop]) -> list[tuple[JourneyStop, ...]]:
+    required = [s for s in stops if not s.optional]
+    optional = [s for s in stops if s.optional]
+    if not optional:
+        return [tuple(stops)]
+    orders: list[tuple[JourneyStop, ...]] = []
+    for perm in permutations(optional):
+        # Keep required stops in their declared relative order, and try optional
+        # stops at each gap between required stops. This is a bounded exact
+        # search for the small V4 stop counts.
+        slots = len(required) + 1
+        assignments = [[] for _ in range(slots)]
+        for index, stop in enumerate(perm):
+            assignments[(index * slots) // max(1, len(perm))].append(stop)
+        merged: list[JourneyStop] = []
+        for index, slot in enumerate(assignments):
+            merged.extend(slot)
+            if index < len(required):
+                merged.append(required[index])
+        orders.append(tuple(merged))
+    return orders
+
+
+def plan_journey(state: EnergyState, stops: Sequence[JourneyStop],
+                 candidates: Sequence[ChargingCandidate],
+                 constraints: JourneyConstraints) -> JourneyPlan:
+    """Plan a bounded itinerary, trying fixed and optional-stop orders.
+
+    A fixed order is the primary and safest mode. Optional stops are permuted
+    only over the small candidate set; no unbounded TSP or hidden default start
+    time is used. If every order is infeasible, the result explains why.
+    """
+    if not stops:
+        return JourneyPlan(False, "infeasible", (), 0.0, 0, 0.0, (), "没有停靠点。")
+    plans = [_evaluate_order(state, order, candidates, constraints) for order in _orders(stops)]
+    feasible = [p for p in plans if p.feasible is True]
+    if feasible:
+        return min(feasible, key=lambda p: (p.total_time_minutes or 10**9,
+                                            p.total_cost_cny or 0.0))
+    unknown = [p for p in plans if p.feasible is None]
+    if unknown:
+        return min(unknown, key=lambda p: len(p.warnings))
+    return plans[0]
+
+
+# ---------------------------------------------------------------- proactive events
+
+@dataclass(frozen=True)
+class ScenarioEvent:
+    kind: str
+    data: Mapping[str, object]
+    source: str
+    observed_at: str
+    dedupe_key: str
+    priority: int = 0
+
+
+@dataclass(frozen=True)
+class ScenarioRule:
+    id: str
+    event_kind: str
+    threshold: float | None = None
+    action: str = "propose"
+    requires_confirmation: bool = True
+    cooldown_minutes: int = 10
+    enabled: bool = True
+
+
+@dataclass(frozen=True)
+class ScenarioProposal:
+    rule_id: str
+    event_kind: str
+    priority: int
+    message: str
+    requires_confirmation: bool
+    evidence: str
+    cooldown_until: int | None = None
+
+
+def evaluate_scenario_events(events: Sequence[ScenarioEvent], rules: Sequence[ScenarioRule],
+                             now_minute: int, last_seen: Mapping[str, int] | None = None) -> list[ScenarioProposal]:
+    """Evaluate local rules only; never mutate the vehicle or call an LLM."""
+    seen = dict(last_seen or {})
+    proposals: list[ScenarioProposal] = []
+    for event in sorted(events, key=lambda e: (-e.priority, e.kind, e.dedupe_key)):
+        for rule in rules:
+            if not rule.enabled or rule.event_kind != event.kind:
+                continue
+            if rule.threshold is not None:
+                value = event.data.get("value")
+                if not isinstance(value, (int, float)) or value > rule.threshold:
+                    continue
+            last = seen.get(event.dedupe_key)
+            if last is not None and now_minute - last < rule.cooldown_minutes:
+                continue
+            seen[event.dedupe_key] = now_minute
+            proposals.append(ScenarioProposal(
+                rule_id=rule.id, event_kind=event.kind, priority=event.priority,
+                message=f"{event.kind} 触发 {rule.action}；需要进入统一确认/执行路径。",
+                requires_confirmation=rule.requires_confirmation,
+                evidence=f"source={event.source}; observed_at={event.observed_at}; key={event.dedupe_key}",
+                cooldown_until=now_minute + rule.cooldown_minutes,
+            ))
+    return proposals

@@ -1,0 +1,2 @@
+✨ openapi-typescript 7.13.0
+🚀 <临时目录>/openapi.json → ./frontend/src/v3/contracts.ts [315.8ms]

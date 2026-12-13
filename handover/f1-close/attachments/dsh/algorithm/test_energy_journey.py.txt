@@ -1,0 +1,371 @@
+"""Offline deterministic tests for the V4 DriveJourney energy prototype.
+
+Run from the DSH workspace with pytest; this file imports the prototype beside
+it and never calls a provider or writes product state.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from energy_journey import (  # noqa: E402
+    ChargingCandidate,
+    ChargingConstraints,
+    EnergyInputError,
+    EnergyState,
+    JourneyConstraints,
+    JourneyStop,
+    ScenarioEvent,
+    ScenarioRule,
+    dedupe_charging_candidates,
+    estimate_distance,
+    estimate_path,
+    evaluate_charging_candidate,
+    evaluate_scenario_events,
+    plan_journey,
+    range_km,
+    rank_charging_candidates,
+)
+
+
+def state(**overrides):
+    values = dict(capacity_kwh=80.0, soc_pct=80.0, consumption_kwh_per_100km=15.0,
+                  reserve_soc_pct=15.0, temperature_c=None)
+    values.update(overrides)
+    return EnergyState(**values)
+
+
+def candidate(**overrides):
+    values = dict(
+        id="c1", name="候选站", leg_index=0, detour_km=2.0, drive_minutes=5.0,
+        energy_to_station_kwh=10.0, energy_station_to_next_kwh=50.0,
+        available=True, power_kw=50.0, price_cny_per_kwh=1.2, connector="fast",
+        remaining_drive_minutes=60.0,
+    )
+    values.update(overrides)
+    return ChargingCandidate(**values)
+
+
+# ---------------------------------------------------------------- energy model
+
+def test_normal_route_arrival_and_range():
+    estimate = estimate_distance(state(), 200.0)
+    assert estimate.status == "estimated" and estimate.feasible is True
+    assert estimate.energy_needed_kwh == 30.0
+    assert estimate.arrival_soc_pct == 42.5
+    assert estimate.margin_kwh == 22.0
+    assert round(estimate.range_km_before or 0, 3) == 346.667
+
+
+def test_exact_reserve_boundary_is_feasible_with_zero_margin():
+    distance = (80.0 * 0.80 - 80.0 * 0.15) / 15.0 * 100.0  # 346.666...km
+    estimate = estimate_distance(state(), distance)
+    assert estimate.feasible is True
+    assert abs((estimate.margin_kwh or 0)) < 1e-9
+    assert abs((estimate.arrival_soc_pct or 0) - 15.0) < 1e-9
+
+
+def test_below_reserve_is_infeasible_and_not_clamped_to_zero():
+    estimate = estimate_distance(state(), 350.0)
+    assert estimate.feasible is False
+    assert estimate.arrival_soc_pct is not None and estimate.arrival_soc_pct < 15.0
+    assert (estimate.margin_kwh or 0) < 0
+
+
+def test_unknown_capacity_or_route_is_unknown_not_zero():
+    missing_capacity = estimate_distance(state(capacity_kwh=None), 100.0)
+    assert missing_capacity.status == "unknown" and missing_capacity.feasible is None
+    assert missing_capacity.energy_needed_kwh is None
+    missing_route = estimate_distance(state(), None)
+    assert missing_route.status == "unknown" and missing_route.reason == "route_distance_unknown"
+    missing_rate = estimate_distance(state(consumption_kwh_per_100km=None), 100.0)
+    assert missing_rate.status == "unknown"
+
+
+def test_temperature_factor_is_explicit_and_conservative():
+    cold = estimate_distance(state(temperature_c=-5), 200.0)
+    warm = estimate_distance(state(temperature_c=20), 200.0)
+    assert cold.energy_needed_kwh > warm.energy_needed_kwh
+    assert any("temperature correction" in warning for warning in cold.warnings)
+    assert cold.assumptions
+
+
+def test_invalid_values_are_errors_not_unknown():
+    for kwargs in ({"capacity_kwh": 0}, {"soc_pct": -1}, {"soc_pct": 101},
+                   {"consumption_kwh_per_100km": 0}):
+        try:
+            state(**kwargs)
+        except EnergyInputError:
+            pass
+        else:
+            raise AssertionError(f"invalid input accepted: {kwargs}")
+
+
+def test_energy_invariants_over_soc_and_distance_grid():
+    """Deterministic grid test; checks monotonic feasibility and reserve semantics."""
+    for soc in range(0, 101, 10):
+        for distance in range(0, 501, 50):
+            estimate = estimate_distance(state(soc_pct=soc), float(distance))
+            assert estimate.status == "estimated"
+            expected = (80.0 * soc / 100.0 - 15.0 * distance / 100.0) + 1e-9 >= 12.0
+            assert estimate.feasible is expected
+            assert (estimate.energy_needed_kwh or 0) >= 0
+            assert (estimate.arrival_soc_pct is not None)
+
+
+def test_multi_leg_energy_is_cumulative_not_averaged():
+    result = estimate_path(state(), (100.0, 200.0))
+    assert result.status == "estimated" and result.feasible is True
+    assert result.distances_km == (100.0, 200.0)
+    assert result.energy_needed_kwh == 45.0
+    assert result.arrival_soc_pct == 23.75
+    assert result.margin_kwh == 7.0
+    assert result.range_km_before is not None
+
+
+def test_multi_leg_unknown_leg_makes_whole_path_unknown():
+    result = estimate_path(state(), (100.0, None, 50.0))
+    assert result.status == "unknown" and result.feasible is None
+    assert result.reason == "route_leg_unknown"
+    assert result.energy_needed_kwh is None
+
+
+def test_safety_margin_float_boundary_is_deterministic():
+    exact = (80.0 * 0.80 - 80.0 * 0.15) / 15.0 * 100.0
+    just_below = estimate_distance(state(), exact + 1e-7)
+    just_above = estimate_distance(state(), exact - 1e-7)
+    assert just_below.feasible is False
+    assert just_above.feasible is True
+
+
+# ---------------------------------------------------------------- charging
+
+def test_charging_candidate_calculates_charge_need_time_and_cost():
+    # 80% of 80kWh = 64kWh; station at -10 => 54kWh; reserve 12; next route 50
+    # => required 62kWh, charge 8kWh; 50kW => 9.6min; 1.2 CNY/kWh => 9.6 CNY.
+    evaluation = evaluate_charging_candidate(state(), candidate(), ChargingConstraints())
+    assert evaluation.status == "feasible"
+    assert abs((evaluation.charge_needed_kwh or 0) - 8.0) < 1e-9
+    assert abs((evaluation.charge_minutes or 0) - 9.6) < 1e-9
+    assert abs((evaluation.cost_cny or 0) - 9.6) < 1e-9
+    assert evaluation.requires_confirmation is False
+
+
+def test_unknown_availability_never_becomes_available():
+    evaluation = evaluate_charging_candidate(state(), candidate(available=None),
+                                              ChargingConstraints())
+    assert evaluation.status == "unknown"
+    assert "availability_unknown" in evaluation.warnings
+    assert evaluation.requires_confirmation is True
+
+
+def test_unavailable_or_unreachable_or_too_far_candidates_are_rejected():
+    unavailable = evaluate_charging_candidate(state(), candidate(available=False),
+                                               ChargingConstraints())
+    assert unavailable.status == "infeasible" and "station_unavailable" in unavailable.reasons
+    unreachable = evaluate_charging_candidate(state(), candidate(energy_to_station_kwh=60.0),
+                                               ChargingConstraints())
+    assert unreachable.status == "infeasible"
+    assert "cannot_reach_station_with_reserve" in unreachable.reasons
+    too_far = evaluate_charging_candidate(state(), candidate(detour_km=50.0),
+                                           ChargingConstraints(max_detour_km=5.0))
+    assert too_far.status == "infeasible" and "detour_exceeds_limit" in too_far.reasons
+
+
+def test_unknown_price_and_power_are_reported_and_not_assumed_zero():
+    evaluation = evaluate_charging_candidate(
+        state(), candidate(price_cny_per_kwh=None, power_kw=None), ChargingConstraints())
+    assert evaluation.status == "unknown"
+    assert "price_unknown" in evaluation.warnings
+    assert "charge_time_unknown" in evaluation.warnings
+    assert evaluation.cost_cny is None and evaluation.charge_minutes is None
+    strict = evaluate_charging_candidate(
+        state(), candidate(price_cny_per_kwh=None), ChargingConstraints(require_known_price=True))
+    assert strict.status == "infeasible"
+    assert "price_required_but_unknown" in strict.reasons
+
+
+def test_can_reach_station_exact_reserve_and_post_charge_next_leg():
+    # usable 64, reserve 12; energy to station 52 => exactly at reserve.
+    exact = evaluate_charging_candidate(
+        state(), candidate(energy_to_station_kwh=52.0, energy_station_to_next_kwh=10.0),
+        ChargingConstraints())
+    assert exact.status == "feasible"
+    assert exact.arrival_station_soc_pct == 15.0
+    below = evaluate_charging_candidate(
+        state(), candidate(energy_to_station_kwh=52.000001, energy_station_to_next_kwh=10.0),
+        ChargingConstraints())
+    assert below.status == "infeasible"
+    assert "cannot_reach_station_with_reserve" in below.reasons
+    # Charge need after arrival: at station 54; required next 60 + reserve 12 = 72;
+    # need 18kWh; 50kW => 21.6min; target 90% (72/80).
+    post = evaluate_charging_candidate(
+        state(), candidate(energy_to_station_kwh=10.0, energy_station_to_next_kwh=60.0),
+        ChargingConstraints())
+    assert post.status == "feasible"
+    assert abs((post.charge_needed_kwh or 0) - 18.0) < 1e-9
+    assert abs((post.charge_minutes or 0) - 21.6) < 1e-9
+    assert abs((post.target_soc_pct or 0) - 90.0) < 1e-9
+
+
+def test_candidate_de_duplication_keeps_first_candidate():
+    first = candidate(id="same", leg_index=0, detour_km=2.0)
+    duplicate = candidate(id="same", leg_index=0, detour_km=9.0)
+    other_leg = candidate(id="same", leg_index=1, detour_km=9.0)
+    deduped = dedupe_charging_candidates([first, duplicate, other_leg])
+    assert [item.id for item in deduped] == ["same", "same"]
+    assert deduped[0].detour_km == 2.0 and deduped[1].leg_index == 1
+
+
+def test_candidate_ranking_hard_filters_and_deterministic_tie_break():
+    cheap = candidate(id="cheap", detour_km=3.0, price_cny_per_kwh=1.0, drive_minutes=4.0)
+    expensive = candidate(id="expensive", detour_km=1.0, price_cny_per_kwh=2.0, drive_minutes=8.0)
+    unknown = candidate(id="unknown", price_cny_per_kwh=None, available=None)
+    ranked = rank_charging_candidates(state(), [expensive, unknown, cheap], ChargingConstraints())
+    assert ranked
+    assert {item.status for item in ranked} <= {"feasible", "unknown"}
+    assert ranked[-1].candidate.id == "unknown"
+    # Stable ordering with same inputs is required for replay evidence.
+    again = rank_charging_candidates(state(), [expensive, unknown, cheap], ChargingConstraints())
+    assert [item.candidate.id for item in ranked] == [item.candidate.id for item in again]
+
+
+# ---------------------------------------------------------------- journey
+
+def normal_stops():
+    return (
+        JourneyStop("A", 100.0, 120.0, dwell_minutes=30, leg_index=0),
+        JourneyStop("B", 200.0, 240.0, dwell_minutes=30, leg_index=1),
+    )
+
+
+def test_journey_uses_explicit_departure_time_not_fixed_0900():
+    plan = plan_journey(state(), normal_stops(), (), JourneyConstraints(depart_minute=8 * 60))
+    assert plan.feasible is True
+    assert plan.stops[0].arrive_minute == 600  # 10:00
+    assert plan.stops[0].depart_minute == 630
+    assert plan.stops[1].arrive_minute == 870  # 14:30
+    assert plan.total_time_minutes == 900 - 480
+
+
+def test_missing_departure_is_unknown_not_default_0900():
+    plan = plan_journey(state(), normal_stops(), (), JourneyConstraints(depart_minute=None))
+    assert plan.feasible is None and plan.status == "unknown"
+    assert "出发时间" in plan.explanation
+
+
+def test_deadline_conflict_is_explicit_and_no_fake_arrival():
+    stops = (JourneyStop("截止点", 100.0, 120.0, dwell_minutes=0,
+                         must_arrive_by_minute=9 * 60),)
+    plan = plan_journey(state(), stops, (), JourneyConstraints(depart_minute=8 * 60))
+    assert plan.feasible is False
+    assert plan.status == "infeasible"
+    assert "超过要求时间" in plan.explanation
+
+
+def test_deadline_equality_is_accepted():
+    stops = (JourneyStop("截止点", 100.0, 120.0, dwell_minutes=0,
+                         must_arrive_by_minute=10 * 60),)
+    plan = plan_journey(state(), stops, (), JourneyConstraints(depart_minute=8 * 60))
+    assert plan.feasible is True
+    assert plan.stops[0].arrive_minute == 600
+    late = (JourneyStop("截止点", 100.0, 120.0, dwell_minutes=0,
+                        must_arrive_by_minute=10 * 60 - 1),)
+    assert plan_journey(state(), late, (), JourneyConstraints(depart_minute=8 * 60)).feasible is False
+
+
+def test_energy_shortfall_uses_candidate_and_marks_charge():
+    low = state(soc_pct=40.0)  # usable 32, reserve 12; 200km * 15% = 30
+    stops = (JourneyStop("远方", 200.0, 200.0, dwell_minutes=20, leg_index=0),)
+    plan = plan_journey(low, stops, (candidate(leg_index=0),), JourneyConstraints(depart_minute=8 * 60))
+    assert plan.feasible is True
+    assert plan.stops[0].charging is not None
+    assert plan.stops[0].charging.charge_needed_kwh == 40.0
+    assert plan.warnings
+    assert plan.stops[0].arrive_minute is not None
+
+
+def test_energy_shortfall_without_candidate_is_infeasible():
+    low = state(soc_pct=40.0)
+    stops = (JourneyStop("远方", 200.0, 200.0, dwell_minutes=20, leg_index=0),)
+    plan = plan_journey(low, stops, (), JourneyConstraints(depart_minute=8 * 60))
+    assert plan.feasible is False
+    assert "没有可确认的补能候选" in plan.explanation
+
+
+def test_unknown_charging_state_requires_confirmation_not_success_claim():
+    low = state(soc_pct=40.0)
+    stops = (JourneyStop("远方", 200.0, 200.0, dwell_minutes=20, leg_index=0),)
+    unknown = candidate(leg_index=0, available=None)
+    plan = plan_journey(low, stops, (unknown,), JourneyConstraints(depart_minute=8 * 60))
+    assert plan.feasible is True
+    assert plan.stops[0].charging is not None
+    assert plan.stops[0].charging.requires_confirmation is True
+    assert "charging_availability_unknown" in plan.warnings
+
+
+def test_unknown_route_distance_returns_unknown():
+    stops = (JourneyStop("未知", None, 120.0, leg_index=0),)
+    plan = plan_journey(state(), stops, (), JourneyConstraints(depart_minute=8 * 60))
+    assert plan.feasible is None
+    assert plan.status == "unknown"
+
+
+def test_optional_stop_ordering_is_bounded_and_deterministic():
+    stops = (
+        JourneyStop("必到", 50.0, 60.0, dwell_minutes=10, leg_index=0),
+        JourneyStop("可A", 20.0, 20.0, dwell_minutes=5, optional=True, leg_index=1),
+        JourneyStop("可B", 30.0, 30.0, dwell_minutes=5, optional=True, leg_index=2),
+    )
+    first = plan_journey(state(), stops, (), JourneyConstraints(depart_minute=8 * 60))
+    second = plan_journey(state(), stops, (), JourneyConstraints(depart_minute=8 * 60))
+    assert first.feasible is True and second.feasible is True
+    assert [s.name for s in first.stops] == [s.name for s in second.stops]
+
+
+# ---------------------------------------------------------------- proactive events
+
+def test_low_soc_event_proposes_but_does_not_mutate_state():
+    original = state(soc_pct=10.0)
+    event = ScenarioEvent("low_soc", {"value": 10.0}, "simulated_vehicle", "2026-12-13T10:00:00",
+                          "soc-1", priority=5)
+    rule = ScenarioRule("low-soc", "low_soc", threshold=15.0, cooldown_minutes=10)
+    proposals = evaluate_scenario_events([event], [rule], now_minute=600)
+    assert len(proposals) == 1
+    assert proposals[0].requires_confirmation is True
+    assert original.soc_pct == 10.0
+    assert proposals[0].evidence.startswith("source=simulated_vehicle")
+
+
+def test_event_cooldown_and_priority_are_deterministic():
+    event = ScenarioEvent("low_soc", {"value": 8.0}, "simulated_vehicle", "2026-12-13T10:00:00",
+                          "soc-1", priority=5)
+    rule = ScenarioRule("low-soc", "low_soc", threshold=15.0, cooldown_minutes=10)
+    first = evaluate_scenario_events([event], [rule], now_minute=600)
+    repeat = evaluate_scenario_events([event], [rule], now_minute=605, last_seen={"soc-1": 600})
+    later = evaluate_scenario_events([event], [rule], now_minute=611, last_seen={"soc-1": 600})
+    assert len(first) == 1
+    assert repeat == []
+    assert len(later) == 1
+
+
+def test_unknown_or_non_matching_event_does_not_trigger():
+    event = ScenarioEvent("weather_change", {"value": 1.0}, "map", "2026-12-13T10:00:00", "wx-1")
+    plan = evaluate_scenario_events([event], [ScenarioRule("dc", "low_soc", threshold=15)], 600)
+    assert plan == []
+
+
+def test_map_failure_and_route_shortfall_are_separate_candidates():
+    events = [
+        ScenarioEvent("route_energy_shortfall", {"value": 1}, "energy_model", "t", "route-1", priority=10),
+        ScenarioEvent("map_failure", {}, "amap", "t", "map-1", priority=8),
+    ]
+    rules = [
+        ScenarioRule("shortfall", "route_energy_shortfall", threshold=1, cooldown_minutes=5),
+        ScenarioRule("map", "map_failure", cooldown_minutes=5),
+    ]
+    proposals = evaluate_scenario_events(events, rules, 600)
+    assert [p.rule_id for p in proposals] == ["shortfall", "map"]

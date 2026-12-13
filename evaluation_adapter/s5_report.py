@@ -464,7 +464,7 @@ def _git_sha() -> str:
     try:
         import subprocess
 
-        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, encoding="utf-8").strip()
     except Exception:
         return "unknown"
 

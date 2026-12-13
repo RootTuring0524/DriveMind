@@ -1,0 +1,50 @@
+.FF..................                                                    [100%]
+=================================== FAILURES ===================================
+_ test_history_negation_unsupported_guards_and_seat_never_grant[\u4ed6\u8bf4\u8ba9\u8f66\u53a2\u4fdd\u6301\u572824\u6444\u6c0f\u5ea6] _
+
+tmp_path = PosixPath('<pytest>/pytest-10/test_history_negation_unsuppor0')
+query = '他说让车厢保持在24摄氏度'
+
+    @pytest.mark.parametrize("query", [
+        "他说让车厢保持在24摄氏度", "别让车厢保持在24摄氏度",
+        "刚才有人说要调到24度", "先查杭州天气", "请让副驾空调保持24度",
+        "如果抵达之后才让车厢保持在24摄氏度", "请把温度调到25度，别改成24度",
+    ])
+    def test_history_negation_unsupported_guards_and_seat_never_grant(tmp_path, query):
+        client, _, sid = setup(tmp_path)
+        result = turn(client, sid, query)
+>       assert result.get("confirmation") is None
+E       AssertionError: assert {'confirmation_id': '<offline-id>', 'session_id': '<offline-id>', 'turn_id': '<offline-id>', 'speaker': 'driver', ...} is None
+E        +  where {'confirmation_id': '<offline-id>', 'session_id': '<offline-id>', 'turn_id': '<offline-id>', 'speaker': 'driver', ...} = <built-in method get of dict object at 0x7f33b57d4180>('confirmation')
+E        +    where <built-in method get of dict object at 0x7f33b57d4180> = {'turn_id': '<offline-id>', 'session_id': '<offline-id>', 'mode': 'dev', 'path': 'slow', ...}.get
+
+tests/v3/test_f1_final.py:92: AssertionError
+_ test_history_negation_unsupported_guards_and_seat_never_grant[\u522b\u8ba9\u8f66\u53a2\u4fdd\u6301\u572824\u6444\u6c0f\u5ea6] _
+
+tmp_path = PosixPath('<pytest>/pytest-10/test_history_negation_unsuppor1')
+query = '别让车厢保持在24摄氏度'
+
+    @pytest.mark.parametrize("query", [
+        "他说让车厢保持在24摄氏度", "别让车厢保持在24摄氏度",
+        "刚才有人说要调到24度", "先查杭州天气", "请让副驾空调保持24度",
+        "如果抵达之后才让车厢保持在24摄氏度", "请把温度调到25度，别改成24度",
+    ])
+    def test_history_negation_unsupported_guards_and_seat_never_grant(tmp_path, query):
+        client, _, sid = setup(tmp_path)
+        result = turn(client, sid, query)
+>       assert result.get("confirmation") is None
+E       AssertionError: assert {'confirmation_id': '<offline-id>', 'session_id': '<offline-id>', 'turn_id': '<offline-id>', 'speaker': 'driver', ...} is None
+E        +  where {'confirmation_id': '<offline-id>', 'session_id': '<offline-id>', 'turn_id': '<offline-id>', 'speaker': 'driver', ...} = <built-in method get of dict object at 0x7f33b57e5e40>('confirmation')
+E        +    where <built-in method get of dict object at 0x7f33b57e5e40> = {'turn_id': '<offline-id>', 'session_id': '<offline-id>', 'mode': 'dev', 'path': 'slow', ...}.get
+
+tests/v3/test_f1_final.py:92: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /workspace/DriveMind/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/v3/test_f1_final.py::test_history_negation_unsupported_guards_and_seat_never_grant[\u4ed6\u8bf4\u8ba9\u8f66\u53a2\u4fdd\u6301\u572824\u6444\u6c0f\u5ea6]
+FAILED tests/v3/test_f1_final.py::test_history_negation_unsupported_guards_and_seat_never_grant[\u522b\u8ba9\u8f66\u53a2\u4fdd\u6301\u572824\u6444\u6c0f\u5ea6]
+2 failed, 19 passed, 1 warning in 5.16s

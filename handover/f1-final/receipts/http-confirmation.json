@@ -1,0 +1,291 @@
+{
+  "query": "先查杭州天气，另请让车厢保持在24摄氏度",
+  "pending": {
+    "turn_id": "20a10c91-0dda-4910-af35-79801b75ebd8",
+    "session_id": "e30ae085-003d-4fbd-a979-56a631650de6",
+    "mode": "dev",
+    "path": "slow",
+    "status": "partial",
+    "reply": "杭州天气（模拟）：多云，21°C。此操作需要明确确认。待确认：将模拟主驾温度设为 24°C。",
+    "speech": "杭州天气，模拟结果，多云，21度。有些操作未完成。请确认此操作。",
+    "vehicle": {
+      "revision": 0,
+      "temperature_c": 22,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "outcomes": [
+      {
+        "step_id": "weather",
+        "tool": "weather_lookup",
+        "arguments": {
+          "city": "杭州"
+        },
+        "status": "succeeded",
+        "invoked": true,
+        "injected": false,
+        "code": null,
+        "result": {
+          "source": "mock",
+          "title": "杭州天气",
+          "text": "多云，21°C",
+          "weather": "cloudy",
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      },
+      {
+        "step_id": "temperature",
+        "tool": "temperature_set",
+        "arguments": {
+          "value": 24
+        },
+        "status": "skipped",
+        "invoked": false,
+        "injected": false,
+        "code": "confirmation_required",
+        "result": null
+      }
+    ],
+    "actual_calls": [
+      {
+        "step_id": "weather",
+        "tool": "weather_lookup",
+        "arguments": {
+          "city": "杭州"
+        },
+        "status": "succeeded",
+        "invoked": true,
+        "injected": false,
+        "code": null,
+        "result": {
+          "source": "mock",
+          "title": "杭州天气",
+          "text": "多云，21°C",
+          "weather": "cloudy",
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    ],
+    "operations": [],
+    "view": {
+      "view_id": "20a10c91-0dda-4910-af35-79801b75ebd8",
+      "revision": 1,
+      "cards": {
+        "weather": {
+          "source": "mock",
+          "title": "杭州天气",
+          "text": "多云，21°C",
+          "weather": "cloudy",
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    },
+    "ui_target": null,
+    "error": null,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null,
+      "llm_calls": 0,
+      "model_attempts": 1
+    },
+    "latency_ms": 21.668,
+    "confirmation": {
+      "session_id": "e30ae085-003d-4fbd-a979-56a631650de6",
+      "turn_id": "20a10c91-0dda-4910-af35-79801b75ebd8",
+      "speaker": "driver",
+      "step_id": "temperature",
+      "tool": "temperature_set",
+      "target": "driver_temperature",
+      "arguments": {
+        "value": 24
+      },
+      "final_value": 24,
+      "impact": "将模拟主驾温度设为 24°C",
+      "vehicle_revision": 0,
+      "expires_at": "2026-12-13T04:43:06.031548Z",
+      "permission": "explicit_confirmation",
+      "requires": [],
+      "condition": null
+    },
+    "snapshot_cursor": 1
+  },
+  "reconnect_changes": [
+    {
+      "cursor": 1,
+      "kind": "turn"
+    }
+  ],
+  "receipt": {
+    "session_id": "e30ae085-003d-4fbd-a979-56a631650de6",
+    "execution_id": "c2e0a89a-8800-463e-b720-06224d4009d7",
+    "status": "completed",
+    "snapshot_cursor": 2,
+    "vehicle": {
+      "revision": 1,
+      "temperature_c": 24,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "outcomes": [
+      {
+        "step_id": "temperature",
+        "tool": "temperature_set",
+        "arguments": {
+          "value": 24
+        },
+        "status": "succeeded",
+        "invoked": true,
+        "injected": false,
+        "code": null,
+        "result": {
+          "source": "simulator",
+          "title": "空调温度",
+          "text": "主驾温度已设为 24°C",
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    ],
+    "operations": [
+      {
+        "turn_id": "c2e0a89a-8800-463e-b720-06224d4009d7",
+        "step_id": "temperature",
+        "tool": "temperature_set",
+        "speaker": "driver",
+        "before": {
+          "revision": 0,
+          "temperature_c": 22,
+          "volume": 30,
+          "climate": "comfort",
+          "playing": false
+        },
+        "after": {
+          "revision": 1,
+          "temperature_c": 24,
+          "volume": 30,
+          "climate": "comfort",
+          "playing": false
+        }
+      }
+    ],
+    "confirmation": null
+  },
+  "retry_matches": true,
+  "fast": {
+    "turn_id": "667361ab-559e-4228-b4ad-f0e5b69781a2",
+    "session_id": "e30ae085-003d-4fbd-a979-56a631650de6",
+    "mode": "dev",
+    "path": "fast",
+    "status": "success",
+    "reply": "空调温度（模拟车辆）：主驾温度已设为 26°C。",
+    "speech": "空调温度，主驾温度已设为 26度。",
+    "vehicle": {
+      "revision": 2,
+      "temperature_c": 26,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "outcomes": [
+      {
+        "step_id": "s1",
+        "tool": "temperature_set",
+        "arguments": {
+          "delta": 2
+        },
+        "status": "succeeded",
+        "invoked": true,
+        "injected": false,
+        "code": null,
+        "result": {
+          "source": "simulator",
+          "title": "空调温度",
+          "text": "主驾温度已设为 26°C",
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    ],
+    "actual_calls": [
+      {
+        "step_id": "s1",
+        "tool": "temperature_set",
+        "arguments": {
+          "delta": 2
+        },
+        "status": "succeeded",
+        "invoked": true,
+        "injected": false,
+        "code": null,
+        "result": {
+          "source": "simulator",
+          "title": "空调温度",
+          "text": "主驾温度已设为 26°C",
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    ],
+    "operations": [
+      {
+        "turn_id": "667361ab-559e-4228-b4ad-f0e5b69781a2",
+        "step_id": "s1",
+        "tool": "temperature_set",
+        "speaker": "driver",
+        "before": {
+          "revision": 1,
+          "temperature_c": 24,
+          "volume": 30,
+          "climate": "comfort",
+          "playing": false
+        },
+        "after": {
+          "revision": 2,
+          "temperature_c": 26,
+          "volume": 30,
+          "climate": "comfort",
+          "playing": false
+        }
+      }
+    ],
+    "view": {
+      "view_id": "667361ab-559e-4228-b4ad-f0e5b69781a2",
+      "revision": 3,
+      "cards": {
+        "s1": {
+          "source": "simulator",
+          "title": "空调温度",
+          "text": "主驾温度已设为 26°C",
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    },
+    "ui_target": null,
+    "error": null,
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0
+    },
+    "latency_ms": 0.84,
+    "snapshot_cursor": 3
+  }
+}

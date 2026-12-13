@@ -2,16 +2,25 @@
 
 from typing import Literal
 
-from drivemind.contracts import Domain, ToolResult, Wire
+from drivemind.contracts import ControlField, Domain, ToolResult, Wire
 from .registry import Registry, Tool, ToolFailure
 from .state import ToolContext
 
-LABELS = {"temperature_c": "主驾温度", "volume": "音量", "climate": "空调模式", "playing": "模拟播放"}
+LABELS = {
+    "temperature_c": "主驾温度", "volume": "音量", "climate": "空调模式", "playing": "模拟播放",
+    "cabin.passenger_temperature_c": "副驾温度", "cabin.climate_on": "空调开关",
+    "cabin.fan_pct": "空调风量", "cabin.circulation": "空调循环",
+    "cabin.driver_heat_level": "主驾座椅加热", "cabin.passenger_heat_level": "副驾座椅加热",
+    "cabin.driver_vent_level": "主驾座椅通风", "cabin.passenger_vent_level": "副驾座椅通风",
+    "cabin.driver_window_pct": "主驾车窗", "cabin.passenger_window_pct": "副驾车窗",
+    "cabin.rear_left_window_pct": "左后车窗", "cabin.rear_right_window_pct": "右后车窗",
+    "cabin.ambient_light_pct": "氛围灯亮度", "cabin.ambient_color": "氛围灯颜色",
+}
 
 
 class Recovery(Wire):
     action: Literal["undo", "redo"]
-    field: Literal["temperature_c", "volume", "climate", "playing"] | None = None
+    field: ControlField | None = None
 
 
 async def recover(context: ToolContext, args: Recovery) -> ToolResult:
@@ -27,7 +36,7 @@ async def recover(context: ToolContext, args: Recovery) -> ToolResult:
     for index, change in enumerate(operations):
         reversal = reversals.get((change.turn_id, change.step_id))
         for field in fields:
-            if getattr(change.before, field) == getattr(change.after, field):
+            if change.before.control_value(field) == change.after.control_value(field):
                 continue
             if reversal is None:
                 active[field].append(change)
@@ -55,10 +64,10 @@ async def recover(context: ToolContext, args: Recovery) -> ToolResult:
         if stack and stack[-1] == target:
             redo = args.action == "redo"
             expected, desired = (target.before, target.after) if redo else (target.after, target.before)
-            if getattr(expected, field) != getattr(context.vehicle, field):
+            if expected.control_value(field) != context.vehicle.control_value(field):
                 raise ToolFailure("no_recoverable_operation")
-            changes[field] = getattr(desired, field)
-    context.restore_vehicle(target, args.action == "redo", **changes)
+            changes[field] = desired.control_value(field)
+    context.restore_vehicle(target, args.action == "redo", **context.vehicle.control_patch(changes))
     label = "、".join(LABELS[field] for field in changes)
     return ToolResult(source="simulator", title="模拟车控恢复",
                       text=f"已{'重做' if args.action == 'redo' else '撤销'}{label}变更")

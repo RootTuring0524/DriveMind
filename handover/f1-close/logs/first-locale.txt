@@ -1,0 +1,97 @@
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+........................................................................ [ 41%]
+........................................................................ [ 51%]
+........................................................................ [ 61%]
+........................................................................ [ 71%]
+........................................................................ [ 82%]
+...................................F...................F................ [ 92%]
+......................................................                   [100%]
+=================================== FAILURES ===================================
+__________________ test_utf8_journal_and_permission_preflight __________________
+
+tmp_path = PosixPath('<pytest>/pytest-17/test_utf8_journal_and_permissi0')
+
+    def test_utf8_journal_and_permission_preflight(tmp_path):
+        path = tmp_path / "\u9a7e\u9a76\u8231" / "\u8d26\u672c.jsonl"
+>       check_ledger_storage(path)
+
+tests/v3/test_f1_close.py:119:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+drivemind/core/ledger.py:63: in check_ledger_storage
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = PosixPath('<pytest>/pytest-17/test_utf8_journal_and_permissi0/\u9a7e\u9a76\u8231')
+mode = 448, parents = True, exist_ok = True
+
+    def mkdir(self, mode=0o777, parents=False, exist_ok=False):
+        """
+        Create a new directory at this given path.
+        """
+        try:
+>           os.mkdir(self, mode)
+E           UnicodeEncodeError: 'ascii' codec can't encode characters in position 63-65: ordinal not in range(128)
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1311: UnicodeEncodeError
+__________ test_snapshot_cursor_isolation_observation_and_checkpoint ___________
+
+tmp_path = PosixPath('<pytest>/pytest-17/test_snapshot_cursor_isolation0')
+
+    def test_snapshot_cursor_isolation_observation_and_checkpoint(tmp_path):
+        client, runtime, sid = setup(tmp_path, mode=Mode.LIVE)
+        path = f"/api/v4/cockpit/sessions/{sid}/updates"
+        assert client.get(path).json()["snapshot"]["vehicle"]["temperature_c"] == 22
+        assert client.get(path, headers={"X-Scenario-Token": "other"}).status_code == 403
+        assert client.get(path + "?after=0").json()["snapshot"] is None
+
+        now = datetime.now(UTC)
+        rule = {
+            "rule_id": str(uuid4()), "session_id": sid, "owner": "driver",
+            "all_of": [{"kind": "soc_below", "threshold_pct": 35}],
+            "action": {"kind": "set_temperature", "value_c": 21},
+            "expires_at": (now + timedelta(hours=1)).isoformat(),
+        }
+        assert client.post("/api/v4/rules", json=rule).status_code == 200
+        telemetry = {
+            "observed_at": now.isoformat(), "source": "real", "soc_pct": 20, "motion": "parked", "speed_kmh": 0,
+        }
+        event = {"kind": "telemetry", "session_id": sid, "event_id": str(uuid4()), "vehicle_revision": 0,
+                 "sequence": 1, "telemetry": telemetry}
+        assert client.post("/api/v4/events", json=event).status_code == 403
+        result = asyncio.run(runtime.scenarios.observe(ScenarioEvent.model_validate(event)))
+        assert result.vehicle.revision == 0 and result.tasks[0].state == "pending"
+        assert result.traces[-1].source == "provider"
+        updates = client.get(path + "?after=0").json()
+        assert [event["kind"] for event in updates["changes"]] == ["scenario", "scenario"]
+        assert updates["snapshot"]["telemetry"]["sequence"] == 1
+        assert client.get(path + "?after=999").json()["reset"]
+        records = [json.loads(line) for line in runtime.scenarios.journal.path.read_text(encoding="utf-8").splitlines()]
+>       checkpoint = TaskCheckpoint.model_validate({k: v for k, v in records[-1].items() if k != "timestamp"})
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for TaskCheckpoint
+E       process_id
+E         Input should be a valid UUID, invalid character: found `[` at 24 [type=uuid_parsing, input_value='c4260ca7-ec26-41c5-8edd-[\u5df2\u8131\u654f]c', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/uuid_parsing
+
+tests/v3/test_f1_final.py:198: ValidationError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  ./.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/e2e/test_step01_benchmark.py::test_cli_persists_cases_before_and_after_runner_exception
+tests/e2e/test_step01_benchmark.py::test_cli_persists_cases_before_and_after_runner_exception
+  ./benchmark/report.py:12: EncodingWarning: 'encoding' argument not specified.
+    result = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+
+tests/v3/test_backend_s5_metrics.py::test_s5_report_aggregates_suite_and_keeps_unknown_thresholds
+  ./evaluation_adapter/s5_report.py:467: EncodingWarning: 'encoding' argument not specified.
+    return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/v3/test_f1_close.py::test_utf8_journal_and_permission_preflight
+FAILED tests/v3/test_f1_final.py::test_snapshot_cursor_isolation_observation_and_checkpoint
+2 failed, 700 passed, 4 warnings in 50.42s

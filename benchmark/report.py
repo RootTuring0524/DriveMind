@@ -9,7 +9,7 @@ from benchmark.metrics import summarize
 
 def git_output(*args: str) -> str | None:
     try:
-        result = subprocess.run(["git", *args], capture_output=True, text=True, check=False)
+        result = subprocess.run(["git", *args], capture_output=True, encoding="utf-8", check=False)
     except OSError:
         return None
     return result.stdout.strip() if result.returncode == 0 else None

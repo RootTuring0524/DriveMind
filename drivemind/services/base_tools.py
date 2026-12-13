@@ -78,7 +78,7 @@ async def playback(context: ToolContext, args: Music) -> ToolResult:
 async def vehicle_status(context: ToolContext, args: Wire) -> ToolResult:
     vehicle = context.vehicle
     return ToolResult(
-        source="simulator", title="车辆状态",
+        source="simulator", title="车辆状态", temperature_c=vehicle.temperature_c,
         text=f"当前主驾温度 {vehicle.temperature_c}°C，音量 {vehicle.volume}%",
     )
 

@@ -3,9 +3,10 @@
 import asyncio
 import logging
 from urllib.parse import quote, urlsplit
+from uuid import UUID
 
 import httpx
-from fastapi import FastAPI, File, Request, UploadFile
+from fastapi import FastAPI, File, Header, Request, UploadFile
 from fastapi.responses import JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException
@@ -16,6 +17,7 @@ from .config import ROOT, Settings
 from .contracts import MapConfig, Mode, SpeechRequest, SpeechTranscript, SpeechUnavailable, TurnRequest, TurnResult
 from .core.registry import ToolFailure
 from .core.runtime import Runtime
+from .scenario_api import mount_scenarios
 
 NO_STORE = {"Cache-Control": "no-store"}
 MAP_PROXY = "/_AMapService"
@@ -113,8 +115,32 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
     runtime = runtime if runtime is not None else create_runtime(Settings.from_env())
     settings = runtime.settings
     speech = speech if speech is not None else create_speech_adapter(settings)
-    app = FastAPI(title="DriveMind V3", version="3.0.0")
+    if settings.mode == Mode.LIVE and speech is not None:
+        runtime.speech_state("speech_input", "unverified")
+        runtime.speech_state("speech_output", "unverified")
+    app = FastAPI(title="DriveMind Cockpit", version="4.0.0")
     app.add_middleware(SpeechRequests)
+    mount_scenarios(app, runtime.scenarios)
+
+    @app.middleware("http")
+    async def local_control(request: Request, call_next):
+        path = request.url.path
+        scenario = path.startswith("/api/v4/")
+        if not scenario and path.rstrip("/") != "/api/v3/turn":
+            return await call_next(request)
+        if not same_origin(request.headers, request.url.scheme) or (
+            (scenario or "origin" in request.headers) and request.url.hostname not in MAP_HOSTS
+        ):
+            return JSONResponse({"detail": "cross_origin"}, status_code=403)
+        if path.rstrip("/") in {"/api/v4/events", "/api/v4/sessions"} and settings.mode != Mode.DEV:
+            return JSONResponse({"detail": "simulation_disabled"}, status_code=403)
+        if scenario and request.method == "POST":
+            length = request.headers.get("content-length", "")
+            if not length.isdecimal() or len(length) > 5 or int(length) > 16384 or "transfer-encoding" in request.headers:
+                return JSONResponse({"detail": "request_too_large"}, status_code=413)
+        response = await call_next(request)
+        response.headers.update(NO_STORE)
+        return response
 
     @app.exception_handler(413)
     async def audio_limit_exceeded(request: Request, error: HTTPException):
@@ -137,8 +163,11 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
         return payload
 
     @app.post("/api/v3/turn", response_model=TurnResult)
-    async def turn(request: TurnRequest):
-        return await runtime.turn(request)
+    async def turn(request: TurnRequest, x_request_id: UUID | None = Header(default=None),
+                   x_scenario_token: str | None = Header(default=None)):
+        if x_scenario_token is not None or request.session_id in runtime.scenarios.books:
+            runtime.scenarios.authorize(request.session_id, x_scenario_token or "")
+        return await runtime.turn(request, request_id=x_request_id)
 
     js_key = settings.amap_js_key.get_secret_value()
     security_code = settings.amap_js_security_code.get_secret_value()
@@ -202,15 +231,20 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
             async with asyncio.timeout(settings.timeout_s):
                 transcript = (await speech.transcribe(content, media_type)).strip()
             if not transcript:
+                runtime.speech_state("speech_input", "degraded", "service_unavailable")
                 return speech_failure("service_unavailable", 503)
         except (TimeoutError, httpx.TimeoutException):
+            runtime.speech_state("speech_input", "degraded", "service_timeout")
             return speech_failure("service_timeout", 504)
         except ToolFailure as exc:
             if str(exc) == "speech_unsupported_format":
                 return speech_failure("unsupported_format", 415)
+            runtime.speech_state("speech_input", "degraded", "service_unavailable")
             return speech_failure("service_unavailable", 503)
         except Exception:
+            runtime.speech_state("speech_input", "degraded", "service_unavailable")
             return speech_failure("service_unavailable", 503)
+        runtime.speech_state("speech_input", "ready")
         response.headers.update(NO_STORE)
         return SpeechTranscript(transcript=transcript)
 
@@ -226,11 +260,15 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
             async with asyncio.timeout(settings.timeout_s):
                 audio, media_type = await speech.synthesize(request.text)
             if not isinstance(audio, bytes) or not audio or media_type not in AUDIO_TYPES:
+                runtime.speech_state("speech_output", "degraded", "service_unavailable")
                 return speech_failure("service_unavailable", 503)
         except (TimeoutError, httpx.TimeoutException):
+            runtime.speech_state("speech_output", "degraded", "service_timeout")
             return speech_failure("service_timeout", 504)
         except Exception:
+            runtime.speech_state("speech_output", "degraded", "service_unavailable")
             return speech_failure("service_unavailable", 503)
+        runtime.speech_state("speech_output", "ready")
         return Response(content=audio, media_type=media_type, headers=NO_STORE)
 
     dist = ROOT / "frontend" / "dist"

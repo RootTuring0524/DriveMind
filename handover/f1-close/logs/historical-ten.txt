@@ -1,0 +1,10 @@
+{
+  "scope": "offline semantic checks of sanitized extract only; F3 clarification and F5 partial preserved; F10 no write but initial target already equal",
+  "checks": 10,
+  "totals": {
+    "llm_calls": 5,
+    "input_tokens": 7076,
+    "output_tokens": 263
+  },
+  "estimate_cny": 0.01804416
+}

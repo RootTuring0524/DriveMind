@@ -15,7 +15,7 @@ from typing import Literal
 from pydantic import Field
 
 from drivemind.config import Settings
-from drivemind.contracts import Domain, Mode, PlaceItem, Source, ToolResult, Wire
+from drivemind.contracts import Domain, Mode, PlaceItem, Provenance, Source, ToolResult, Wire
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
 
@@ -101,7 +101,7 @@ def _amap_attributes(poi: Poi) -> dict[str, object]:
     return {
         "distance_m": poi.distance_m,
         "rating": poi.rating,
-        "price_cny": poi.cost,
+        "price_cny": None,  # Generic POI cost has no verified tariff unit.
         "typecode": poi.typecode or None,
     }
 
@@ -183,11 +183,16 @@ async def _parking_search(settings: Settings, amap: Amap, args: ParkingQuery) ->
                 crs=poi.location.crs,
                 address=poi.address,
                 attributes=_amap_attributes(poi),
+                provenance=Provenance(kind="real", provider="amap",
+                                      unknowns=('price_cny', 'available_spaces', 'total_spaces', 'open_24h')),
             )
             for poi in pois
         ]
         ordered = sorted_items(items, args.sort_by)
-        return _search_result(limited(ordered, args.limit), source="real")
+        result = _search_result(limited(ordered, args.limit), source="real")
+        if args.sort_by == "price":
+            return result.model_copy(update={"text": result.text + " 高德未返回小时停车费，未按价格排序。"})
+        return result
 
     return await with_amap(settings, amap, real, lambda reason: _mock_search(args, reason))
 

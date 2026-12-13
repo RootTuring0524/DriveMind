@@ -1,0 +1,19 @@
+{
+  "dsh": {
+    "file_count": 32,
+    "verified": 30,
+    "mismatch": [],
+    "unlisted": [
+      "FILE_MANIFEST.txt",
+      "SHA256SUMS.txt"
+    ]
+  },
+  "zcode": {
+    "file_count": 18,
+    "verified": 17,
+    "mismatch": [
+      "manifest.sha256"
+    ],
+    "unlisted": []
+  }
+}

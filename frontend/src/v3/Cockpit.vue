@@ -2,14 +2,14 @@
 /** DriveMind V3 cockpit page. One shared product entry (/api/v3/turn) drives dialogue,
  * vehicle state, cards, map and voice; the UI reports its real view snapshot so the
  * runtime can resolve references, and every failure is surfaced explicitly. */
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { components } from './contracts'
 import DialoguePanel from './components/DialoguePanel.vue'
 import MapPanel from './components/MapPanel.vue'
 import type { BusinessItem, Exchange, MapEntry, Speaker } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
-import { AUDIO_LIMIT_BYTES, fetchHealth, postAsr, postTts, postTurn, RequestError, type HealthInfo } from './services/api'
+import { AUDIO_LIMIT_BYTES, decideTurn, fetchHealth, openCockpit, postAsr, postTts, postTurn, readCockpit, RequestError, type HealthInfo } from './services/api'
 import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
 import { WAV_HEADER_BYTES } from './services/wav'
 
@@ -24,8 +24,29 @@ const busy = ref(false)
 const notice = ref('')
 const selected = ref<string>()
 const last = computed(() => turns.value.at(-1)?.answer)
-const vehicle = computed(() => last.value?.vehicle)
-const view = computed(() => last.value?.view)
+type Snapshot = components['schemas']['CockpitSnapshot']
+type Confirmation = components['schemas']['TurnConfirmation']
+type SessionAccess = { sessionId: string; token: string }
+const access = ref<SessionAccess>()
+const snapshot = ref<Snapshot>()
+const localVehicle = ref<Turn['vehicle']>()
+const localView = ref<Turn['view']>()
+const localPrompt = ref<Confirmation>()
+const cursor = ref(0)
+let boot: Promise<void> | undefined
+let updateTimer: ReturnType<typeof setInterval> | undefined
+let updatePending = false
+let generation = 0
+let disposed = false
+const storageKey = 'drivemind.cockpit.session'
+const decisionIds = new Map<string, { decision: string; id: string }>()
+
+const vehicle = computed(() => localVehicle.value ?? snapshot.value?.vehicle)
+const view = computed(() => localView.value === undefined ? snapshot.value?.view : localView.value)
+const confirmations = computed(() => [
+  ...(localPrompt.value ? [localPrompt.value] : []),
+  ...(snapshot.value?.confirmations ?? []).filter(item => item.confirmation_id !== localPrompt.value?.confirmation_id),
+].filter(item => item.vehicle_revision === vehicle.value?.revision))
 const orders = [
   { value: 'original', label: '原始顺序' },
   { value: 'distance_m', label: '距离由近到远' },
@@ -106,9 +127,13 @@ function toggleSelection(id: string) {
 // ---------------------------------------------------------------- turn flow
 async function send(query: string, via: 'text' | 'voice') {
   if (!query.trim() || busy.value) return
+  busy.value = true
+  await boot
+  generation++
   const speakerAtSubmit = speaker.value
+  const session = access.value
   const request: TurnRequest = {
-    query, session_id: last.value?.session_id, speaker: speakerAtSubmit,
+    query, session_id: session?.sessionId ?? last.value?.session_id, speaker: speakerAtSubmit,
     input_source: via === 'voice' ? 'transcript' : 'text',
   }
   const displayedView = view.value
@@ -119,10 +144,15 @@ async function send(query: string, via: 'text' | 'voice') {
     }
   }
 
-  busy.value = true
   notice.value = ''
+  let refreshSnapshot = false
   try {
-    const answer: Turn = await postTurn(request)
+    const answer: Turn = await postTurn(request, session?.token)
+    refreshSnapshot = answer.snapshot_cursor != null
+    if (answer.snapshot_cursor != null) cursor.value = Math.max(cursor.value, answer.snapshot_cursor)
+    localVehicle.value = answer.vehicle
+    localView.value = answer.view ?? null
+    localPrompt.value = answer.confirmation ?? undefined
     turns.value.push({ query, via, speaker: speakerAtSubmit, answer })
     if (answer.view?.view_id === displayedView?.view_id) {
       selected.value = answer.ui_target?.id ?? selected.value
@@ -138,6 +168,42 @@ async function send(query: string, via: 'text' | 'voice') {
     notice.value = error instanceof RequestError ? error.message : '请求未取得回复，请检查服务连接。'
   } finally {
     busy.value = false
+    if (refreshSnapshot) void syncCockpit(true)
+  }
+}
+
+async function decide(item: Confirmation, decision: 'confirm' | 'reject' | 'cancel') {
+  if (busy.value) return
+  busy.value = true
+  generation++
+  const saved = decisionIds.get(item.confirmation_id)
+  const id = saved?.decision === decision ? saved.id : crypto.randomUUID()
+  decisionIds.set(item.confirmation_id, { decision, id })
+  try {
+    const result = await decideTurn({
+      session_id: item.session_id, confirmation_id: item.confirmation_id, request_id: id, decision,
+    }, access.value?.token)
+    decisionIds.delete(item.confirmation_id)
+    if (!access.value || result.snapshot_cursor >= cursor.value) {
+      localVehicle.value = result.vehicle
+      localPrompt.value = result.confirmation ?? undefined
+    }
+    if (snapshot.value) {
+      snapshot.value = { ...snapshot.value,
+        confirmations: snapshot.value.confirmations.filter(c => c.confirmation_id !== item.confirmation_id),
+      }
+    }
+    cursor.value = Math.max(cursor.value, result.snapshot_cursor)
+    notice.value = {
+      completed: '已执行确认的操作。', failed: '确认的操作未能执行。',
+      cancelled: '已取消该操作。', rejected: '已拒绝该操作。',
+      expired: '确认已过期，请重新提出请求。', stale: '车辆状态已变化，请重新提出请求。',
+    }[result.status]
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '未取得确认回执，请检查连接后重试。'
+  } finally {
+    busy.value = false
+    void syncCockpit(true)
   }
 }
 
@@ -294,12 +360,92 @@ async function recognizeLive() {
   }
 }
 
-// ---------------------------------------------------------------- boot
+// ---------------------------------------------------------------- boot and reconnect
+function useSnapshot(next: Snapshot) {
+  if (view.value?.view_id !== next.view?.view_id) selected.value = undefined
+  snapshot.value = next
+  cursor.value = next.cursor
+  localVehicle.value = undefined
+  localView.value = undefined
+  localPrompt.value = undefined
+  const ids = new Set(next.confirmations.map(item => item.confirmation_id))
+  for (const id of decisionIds.keys()) if (!ids.has(id)) decisionIds.delete(id)
+}
+
+function storeAccess(value?: SessionAccess) {
+  try {
+    if (value) sessionStorage.setItem(storageKey, JSON.stringify(value))
+    else sessionStorage.removeItem(storageKey)
+  } catch { /* The cockpit still works if browser storage is unavailable. */ }
+}
+
+async function initializeCockpit() {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(storageKey) ?? 'null') as SessionAccess | null
+    if (stored?.sessionId && stored.token) {
+      try {
+        const resumed = await readCockpit(stored.sessionId, stored.token)
+        if (disposed) return
+        if (resumed.snapshot) {
+          access.value = stored
+          useSnapshot(resumed.snapshot)
+          return
+        }
+      } catch (error) {
+        if (!(error instanceof RequestError) || error.status !== 403) throw error
+        storeAccess()
+        notice.value = '先前会话已失效，请重新提出需要执行的请求。'
+      }
+    }
+    const opened = await openCockpit()
+    if (disposed) return
+    access.value = { sessionId: opened.snapshot.session_id, token: opened.token }
+    storeAccess(access.value)
+    useSnapshot(opened.snapshot)
+  } catch { /* Retain compatibility with the standalone V3 turn endpoint. */ }
+}
+
+async function syncCockpit(full = false) {
+  const session = access.value
+  if (!session || busy.value || updatePending || disposed) return
+  const started = generation
+  updatePending = true
+  try {
+    const result = await readCockpit(session.sessionId, session.token, full ? undefined : cursor.value)
+    if (!disposed && started === generation && result.snapshot && result.cursor >= cursor.value) {
+      useSnapshot(result.snapshot)
+    }
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 403 && started === generation && !disposed) {
+      access.value = undefined
+      storeAccess()
+      turns.value = []
+      snapshot.value = undefined
+      localVehicle.value = undefined
+      localView.value = undefined
+      localPrompt.value = undefined
+      decisionIds.clear()
+      cursor.value = 0
+      selected.value = undefined
+      notice.value = '会话已失效，请重新提出需要执行的请求。'
+      boot = initializeCockpit()
+    }
+  } finally {
+    updatePending = false
+  }
+}
+
 onMounted(async () => {
+  boot = initializeCockpit()
+  updateTimer = setInterval(() => void syncCockpit(), 2000)
   const health = await fetchHealth()
   mode.value = health.mode ?? undefined
   configured.value = health.configured
   if (!health.reachable) notice.value = '服务暂未连接，请检查启动窗口。'
+})
+onUnmounted(() => {
+  disposed = true
+  clearInterval(updateTimer)
 })
 </script>
 
@@ -330,6 +476,20 @@ onMounted(async () => {
 
       <aside class="side">
         <VehiclePanel :vehicle="vehicle" @send="query => send(query, 'text')" />
+        <section v-for="item in confirmations" :key="item.confirmation_id" class="panel"
+                 :aria-label="'待确认操作 ' + item.tool">
+          <h2>待确认操作</h2>
+          <p>{{ item.impact }} · {{ item.speaker === 'driver' ? '主驾请求' : '副驾请求' }}</p>
+          <p v-if="item.condition">
+            {{ item.condition.city }}的天气结果满足条件（{{ { real: '真实', simulator: '模拟', mock: '模拟', cache: '缓存' }[item.condition.source] }}）：{{ { rain: '下雨', snow: '下雪', clear: '晴', cloudy: '多云', unknown: '未知' }[item.condition.observed_weather] }}。
+          </p>
+          <small>{{ item.tool }} · 截止 {{ new Date(item.expires_at).toLocaleTimeString() }}</small>
+          <div>
+            <button type="button" :disabled="busy" @click="decide(item, 'confirm')">确认执行</button>
+            <button type="button" :disabled="busy" @click="decide(item, 'reject')">拒绝</button>
+            <button type="button" :disabled="busy" @click="decide(item, 'cancel')">取消</button>
+          </div>
+        </section>
         <MapPanel :entries="mapData.entries" :wgs84-count="mapData.wgs84Count" :selected-id="selected"
                   @select="toggleSelection" />
         <section class="panel" aria-labelledby="results-heading">

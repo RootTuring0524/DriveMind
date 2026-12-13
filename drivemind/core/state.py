@@ -2,12 +2,19 @@
 
 import asyncio
 from collections import deque
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, get_args
 from uuid import UUID
 
-from drivemind.contracts import Domain, Operation, ResultView, Vehicle, ViewEntry
+from drivemind.contracts import ControlField, Domain, Operation, ResultView, TurnResult, Vehicle, ViewEntry
+from drivemind.contracts_v4 import JourneyPlan, ServiceStatus, SnapshotChange
 from .memory import MEMORY_LIMIT, MemoryTurn
 
+if TYPE_CHECKING:
+    from .confirmations import Review
+    from drivemind.contracts_v4 import TurnDecisionReceipt
+
+CONTROL_FIELDS = get_args(ControlField)
 
 @dataclass
 class Session:
@@ -19,6 +26,35 @@ class Session:
     recent: deque[MemoryTurn] = field(default_factory=lambda: deque(maxlen=MEMORY_LIMIT))
     view_domains: dict[str, Domain] = field(default_factory=dict)
     reversals: deque[tuple[Operation, Operation, bool]] = field(default_factory=lambda: deque(maxlen=100))
+
+    managed: bool = False
+    receipts: dict[UUID, tuple[bytes, TurnResult]] = field(default_factory=dict, repr=False)
+
+    cursor: int = 0
+    changes: deque[SnapshotChange] = field(default_factory=lambda: deque(maxlen=64))
+    services: ServiceStatus | None = None
+    journey: JourneyPlan | None = None
+    journey_stale: bool = False
+
+    pending: dict[UUID, "Review"] = field(default_factory=dict, repr=False)
+    decisions: dict[UUID, tuple[bytes, "TurnDecisionReceipt"]] = field(default_factory=dict, repr=False)
+
+    def changed(self, kind):
+        self.cursor += 1
+        self.changes.append(SnapshotChange(cursor=self.cursor, kind=kind))
+
+    def draft(self) -> "Session":
+        return replace(self, operations=self.operations.copy(), recent=self.recent.copy(),
+                       reversals=self.reversals.copy(), view_domains=self.view_domains.copy(),
+                       pending=self.pending.copy())
+
+    def commit(self, draft: "Session") -> None:
+        if draft.lock is not self.lock or not self.lock.locked():
+            raise RuntimeError("Session transaction requires the original lock")
+        self.vehicle, self.operations, self.recent = draft.vehicle, draft.operations, draft.recent
+        self.view, self.view_domains = draft.view, draft.view_domains
+        self.reversals, self.revision = draft.reversals, draft.revision
+        self.pending = draft.pending
 
 
 @dataclass
@@ -51,10 +87,19 @@ class ToolContext:
         self.update_vehicle(**changes)
         self._reversal = (original, redo)
 
-    def commit(self) -> None:
+    def commit_to(self, target: Session, fields: tuple[str, ...]) -> None:
+        """Publish only a validated staged change, never the tool's working copy."""
+        if bool(fields) != (self._pending is not None):
+            raise ValueError("Tool violated its write policy")
         if self._pending is not None:
-            self.session.vehicle = self._pending.after
-            self.session.operations.append(self._pending)
+            before, after = self._pending.before, self._pending.after
+            if before != target.vehicle or after.revision != before.revision + 1:
+                raise ValueError("Stale vehicle")
+            if any(before.control_value(field) != after.control_value(field)
+                   for field in CONTROL_FIELDS if field not in fields):
+                raise ValueError("Out-of-scope change")
+            target.vehicle = self._pending.after
+            target.operations.append(self._pending)
             if self._reversal is not None:
                 original, redo = self._reversal
-                self.session.reversals.append((self._pending, original, redo))
+                target.reversals.append((self._pending, original, redo))

@@ -1,0 +1,18 @@
+{
+  "design_cases": 24,
+  "strata": {
+    "A": 8,
+    "B": 8,
+    "C": 8
+  },
+  "synthetic_known_ratio": 0.2,
+  "synthetic_mcnemar_p": 0.0625,
+  "live_experiment_run": false,
+  "integration_runner_supplied": false,
+  "review_notes": [
+    "C01 uses base3 tools; determine capability per case, not per stratum",
+    "Keep unknown usage separate from confirmed zero model calls",
+    "Bootstrap resamples same-case pairs and handles undefined baseline",
+    "Frozen A4 runner is not the expanded protocol"
+  ]
+}

@@ -20,7 +20,7 @@ FIXTURES = Path("contracts/fixtures")
 
 def test_empty_dataset_fails(tmp_path):
     dataset = tmp_path / "empty.jsonl"
-    dataset.write_text("\n")
+    dataset.write_text("\n", encoding="utf-8")
     with pytest.raises(ValueError, match="no evaluation cases"):
         load_dataset(dataset)
 
@@ -28,7 +28,7 @@ def test_empty_dataset_fails(tmp_path):
 @pytest.mark.parametrize("row", ['{"id":', '{"id":"a","id":"b"}', '{"unrecognized":true}'])
 def test_invalid_rows_report_line_number(tmp_path, row):
     dataset = tmp_path / "bad.jsonl"
-    dataset.write_text("\n" + row)
+    dataset.write_text("\n" + row, encoding="utf-8")
     with pytest.raises(ValueError, match=r"bad.jsonl:2:"):
         load_dataset(dataset)
 
@@ -44,8 +44,8 @@ def test_duplicate_cases_fail(tmp_path):
 def test_partial_fixture_detects_wrong_trace_and_state():
     case = next(case for case in load_dataset(DATASET) if case.id == "partial")
     expectation = case.turns[0].expect
-    response = AgentResponse.model_validate_json((FIXTURES / "agent_response_partial.json").read_text())
-    unused_trace = TraceEvent.model_validate_json((FIXTURES / "trace_event.json").read_text())
+    response = AgentResponse.model_validate_json((FIXTURES / "agent_response_partial.json").read_text(encoding="utf-8"))
+    unused_trace = TraceEvent.model_validate_json((FIXTURES / "trace_event.json").read_text(encoding="utf-8"))
     before = VehicleState()
     after = before.model_copy(update={"driver_temperature_c": 26, "media_playing": True, "version": 2})
     actual, failures = evaluate(expectation, response, before, after, [unused_trace])
@@ -73,7 +73,7 @@ def test_real_case_records_actual_state_and_traces():
 def test_failed_attempt_without_result_is_distinct_from_skipped(code):
     case = next(case for case in load_dataset(DATASET) if case.id == "partial")
     original = case.turns[0].expect
-    data = json.loads((FIXTURES / "agent_response_partial.json").read_text())
+    data = json.loads((FIXTURES / "agent_response_partial.json").read_text(encoding="utf-8"))
     error = {"code": code, "message": "Execution cannot be confirmed."}
     data.update(tool_result=None, error=error)
     data["outcomes"][1].update(result=None, error=error)
@@ -119,7 +119,7 @@ def test_invalid_chat_response_keeps_independent_observations(monkeypatch):
 
     @app.post("/api/v1/chat")
     def bad_chat(request: AgentRequest):
-        response = json.loads((FIXTURES / "agent_response_partial.json").read_text())
+        response = json.loads((FIXTURES / "agent_response_partial.json").read_text(encoding="utf-8"))
         events.append(TraceEvent(
             request_id=request.request_id, session_id=request.session_id, stage="request",
             model_name="fixture-mock", mode="mock", duration_ms=1, success=False,

@@ -20,6 +20,7 @@ from drivemind.contracts import (
     ListItem,
     Location,
     PlaceItem,
+    Provenance,
     RouteGeometry,
     RouteItem,
     SeatItem,
@@ -133,11 +134,17 @@ def list_item(*, item_id: str, label: str, source: Source, provider: str, domain
 def place_item(*, item_id: str, label: str, source: Source, provider: str, domain: str,
                longitude: float, latitude: float, crs: str = GCJ02,
                address: str | None = None, attributes: dict[str, object] | None = None,
-               kind: Literal["poi", "dining"] = "poi") -> PlaceItem:
+               kind: Literal["poi", "dining"] = "poi",
+               provenance: Provenance | None = None) -> PlaceItem:
+    fields = _attributes(domain, attributes)
+    if provenance:
+        for key in provenance.unknowns:
+            if attributes and key in attributes and attributes[key] is None:
+                fields[key] = None
     return PlaceItem(
         kind=kind, id=stable_id(item_id), label=label, source=source, provider=stable_id(provider),
         location=location(longitude, latitude, crs), address=address,
-        attributes=_attributes(domain, attributes),
+        attributes=fields, provenance=provenance,
     )
 
 

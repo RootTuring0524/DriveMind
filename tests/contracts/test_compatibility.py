@@ -25,7 +25,7 @@ def test_committed_schemas_match_runtime():
 
 
 def test_openapi_keeps_stable_routes_and_websocket_model():
-    document = json.loads((OUTPUT / "openapi.json").read_text())
+    document = json.loads((OUTPUT / "openapi.json").read_text(encoding="utf-8"))
     assert set(document["paths"]) == {
         "/api/v1/health", "/api/v1/vehicle/state", "/api/v1/chat", "/api/v1/tools", "/api/v1/traces",
     }

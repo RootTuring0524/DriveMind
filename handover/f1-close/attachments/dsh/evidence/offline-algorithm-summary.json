@@ -1,0 +1,276 @@
+{
+  "schema": "drivemind-v4-offline-algorithm-evidence-v2",
+  "generated_at": "2026-12-13T12:40:00+08:00",
+  "paid_calls": 0,
+  "provider_calls": 0,
+  "energy_cases": {
+    "normal_200km": {
+      "status": "estimated",
+      "feasible": true,
+      "distance_km": 200.0,
+      "energy_needed_kwh": 30.0,
+      "arrival_soc_pct": 42.5,
+      "margin_kwh": 22.0,
+      "range_km_before": 346.6666666666667,
+      "warnings": [],
+      "reason": null,
+      "model": "linear_distance_v1",
+      "error_band_pct": 0.18
+    },
+    "exact_reserve": {
+      "status": "estimated",
+      "feasible": true,
+      "distance_km": 346.6666666666667,
+      "energy_needed_kwh": 52.0,
+      "arrival_soc_pct": 15.0,
+      "margin_kwh": 0.0,
+      "range_km_before": 346.6666666666667,
+      "warnings": [],
+      "reason": null,
+      "model": "linear_distance_v1",
+      "error_band_pct": 0.18
+    },
+    "below_reserve": {
+      "status": "estimated",
+      "feasible": false,
+      "distance_km": 350.0,
+      "energy_needed_kwh": 52.5,
+      "arrival_soc_pct": 14.374999999999998,
+      "margin_kwh": -0.5,
+      "range_km_before": 346.6666666666667,
+      "warnings": [],
+      "reason": null,
+      "model": "linear_distance_v1",
+      "error_band_pct": 0.18
+    },
+    "just_below_reserve": {
+      "feasible": false,
+      "margin_kwh": -1.5000004793819244e-08
+    },
+    "just_above_reserve": {
+      "feasible": true,
+      "margin_kwh": 1.5000004793819244e-08
+    },
+    "multi_leg_100_plus_200": {
+      "status": "estimated",
+      "feasible": true,
+      "energy_needed_kwh": 45.0,
+      "arrival_soc_pct": 23.75,
+      "margin_kwh": 7.0
+    },
+    "unknown_capacity": {
+      "status": "unknown",
+      "feasible": null,
+      "distance_km": 100.0,
+      "energy_needed_kwh": null,
+      "arrival_soc_pct": null,
+      "margin_kwh": null,
+      "range_km_before": null,
+      "warnings": [],
+      "reason": "missing_energy_parameters",
+      "model": "linear_distance_v1",
+      "error_band_pct": 0.18
+    },
+    "unknown_route": {
+      "status": "unknown",
+      "feasible": null,
+      "distance_km": null,
+      "energy_needed_kwh": null,
+      "arrival_soc_pct": null,
+      "margin_kwh": null,
+      "range_km_before": null,
+      "warnings": [],
+      "reason": "route_distance_unknown",
+      "model": "linear_distance_v1",
+      "error_band_pct": 0.18
+    }
+  },
+  "charging_cases": {
+    "reach_station_exact_reserve": {
+      "status": "feasible",
+      "arrival_station_soc_pct": 15.0,
+      "charge_needed_kwh": 10.0,
+      "reasons": []
+    },
+    "post_charge_next_leg": {
+      "status": "feasible",
+      "charge_needed_kwh": 18.0,
+      "charge_minutes": 21.599999999999998,
+      "target_soc_pct": 90.0
+    },
+    "deduped_ids": [
+      "same",
+      "same"
+    ]
+  },
+  "candidate_ranking": [
+    {
+      "id": "known-expensive",
+      "status": "feasible",
+      "score": 0.2,
+      "charge_need_kwh": 8.0,
+      "charge_minutes": 4.0,
+      "cost_cny": 16.0,
+      "requires_confirmation": false,
+      "warnings": []
+    },
+    {
+      "id": "known-cheap",
+      "status": "feasible",
+      "score": 0.25,
+      "charge_need_kwh": 8.0,
+      "charge_minutes": 8.0,
+      "cost_cny": 7.2,
+      "requires_confirmation": false,
+      "warnings": []
+    },
+    {
+      "id": "unknown-state",
+      "status": "unknown",
+      "score": 0.3833333333333333,
+      "charge_need_kwh": 8.0,
+      "charge_minutes": null,
+      "cost_cny": null,
+      "requires_confirmation": true,
+      "warnings": [
+        "availability_unknown",
+        "price_unknown",
+        "charge_time_unknown"
+      ]
+    }
+  ],
+  "journey_cases": {
+    "normal": {
+      "feasible": true,
+      "status": "estimated",
+      "total_time_minutes": 420,
+      "arrivals": [
+        {
+          "name": "A",
+          "arrive_minute": 600,
+          "depart_minute": 630,
+          "distance_km": 100.0,
+          "energy_used_kwh": 15.0,
+          "arrival_soc_pct": 61.25000000000001,
+          "charging": null,
+          "warnings": []
+        },
+        {
+          "name": "B",
+          "arrive_minute": 870,
+          "depart_minute": 900,
+          "distance_km": 200.0,
+          "energy_used_kwh": 30.0,
+          "arrival_soc_pct": 23.75000000000001,
+          "charging": null,
+          "warnings": []
+        }
+      ]
+    },
+    "charging_inserted": {
+      "feasible": true,
+      "status": "estimated",
+      "warnings": [
+        "charging_stop_inserted"
+      ],
+      "stops": [
+        {
+          "name": "远方",
+          "arrive_minute": 593,
+          "depart_minute": 613,
+          "distance_km": 200.0,
+          "energy_used_kwh": 60.0,
+          "arrival_soc_pct": 15.0,
+          "charging": {
+            "candidate": {
+              "id": "c1",
+              "name": "候选站",
+              "leg_index": 0,
+              "detour_km": 2.0,
+              "drive_minutes": 5.0,
+              "energy_to_station_kwh": 10.0,
+              "energy_station_to_next_kwh": 50.0,
+              "available": true,
+              "power_kw": 50.0,
+              "price_cny_per_kwh": 1.2,
+              "connector": "fast",
+              "source": "simulated",
+              "observed_at": null,
+              "remaining_drive_minutes": 60.0
+            },
+            "status": "feasible",
+            "reasons": [],
+            "warnings": [],
+            "charge_needed_kwh": 40.0,
+            "arrival_station_soc_pct": 27.500000000000004,
+            "target_soc_pct": 77.5,
+            "charge_minutes": 48.0,
+            "cost_cny": 48.0,
+            "score": 0.0,
+            "score_components": {
+              "time": 60.0,
+              "detour": 2.0,
+              "price": 1.2,
+              "availability": 0.0,
+              "charge_minutes": 48.0,
+              "time_norm": 0.0,
+              "detour_norm": 0.0,
+              "price_norm": 0.0
+            },
+            "requires_confirmation": false
+          },
+          "warnings": [
+            "charging_stop_inserted"
+          ]
+        }
+      ]
+    },
+    "no_candidate": {
+      "feasible": false,
+      "status": "infeasible",
+      "explanation": "远方 之前能源不足且没有可确认的补能候选；不伪造补能或到站结果。"
+    },
+    "time_conflict": {
+      "feasible": false,
+      "status": "infeasible",
+      "explanation": "截止点 预计 10:00 到达，超过要求时间 09:00。"
+    },
+    "deadline_equality": {
+      "feasible": true,
+      "arrive_minute": 600
+    }
+  },
+  "proactive_events": {
+    "proposal_count": 3,
+    "proposals": [
+      {
+        "rule_id": "shortfall",
+        "event_kind": "route_energy_shortfall",
+        "priority": 10,
+        "message": "route_energy_shortfall 触发 propose；需要进入统一确认/执行路径。",
+        "requires_confirmation": true,
+        "evidence": "source=energy_model; observed_at=t; key=route-1",
+        "cooldown_until": 605
+      },
+      {
+        "rule_id": "map",
+        "event_kind": "map_failure",
+        "priority": 8,
+        "message": "map_failure 触发 propose；需要进入统一确认/执行路径。",
+        "requires_confirmation": true,
+        "evidence": "source=amap; observed_at=t; key=map-1",
+        "cooldown_until": 605
+      },
+      {
+        "rule_id": "low-soc",
+        "event_kind": "low_soc",
+        "priority": 5,
+        "message": "low_soc 触发 propose；需要进入统一确认/执行路径。",
+        "requires_confirmation": true,
+        "evidence": "source=simulated_vehicle; observed_at=t; key=soc-1",
+        "cooldown_until": 610
+      }
+    ],
+    "no_vehicle_write": true
+  }
+}
