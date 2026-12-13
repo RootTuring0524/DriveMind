@@ -20,6 +20,7 @@ from drivemind.contracts_v4 import (
     ScenarioRule, ScenarioSnapshot, ScenarioSteps, SetTemperature, SnapshotUpdate, SpeechHealthCondition,
     TaskCheckpoint, TaskCommand, TaskCompletedCondition, TaskFailedCondition, TaskRecord, TaskRecovery, TaskState,
     TimeCondition, WeatherObservedCondition,
+    SimulationDriveRequest, SimulationFaultRequest, SimulationOutcome, SimulationAnomaly,
 )
 from .confirmations import current_reviews, discard_inactive
 from .journey_change import fulfills
@@ -113,6 +114,10 @@ class Book:
     latest: ScenarioEvent | None = None
     traces: deque[ExecutionTrace] = field(default_factory=lambda: deque(maxlen=32))
     notifications: deque[Notification] = field(default_factory=lambda: deque(maxlen=64))
+    # A dev/contest product session receives one deterministic initial simulator
+    # observation so the cockpit has a real (labelled simulator) basis.  The
+    # first client event may replace it without looking like a sequence conflict.
+    seeded: bool = False
 
     def snapshot(self, sid, session):
         return ScenarioSnapshot(session_id=sid, vehicle=session.vehicle, latest=self.latest,
@@ -138,6 +143,7 @@ class ScenarioHub:
         self.books: dict[UUID, Book] = {}
         self.process_id = uuid4()
         self.profiles: dict[UUID, Binding] = {}
+        self.simulators: dict[UUID, object] = {}
         self.clock = lambda: datetime.now(UTC)
         path = runtime.settings.ledger_path
         self.recovery = RecoveryStore(path.with_name(path.name + ".profiles"))
@@ -146,20 +152,37 @@ class ScenarioHub:
     def open(self) -> ScenarioAccess:
         if self.runtime.settings.mode != Mode.DEV:
             raise ScenarioError("simulation_disabled", 403)
-        token, sid, session, book, policies = self._create_session()
+        # The legacy raw session endpoint starts with no observation; product
+        # cockpit sessions get the explicit simulator seed in open_cockpit().
+        token, sid, session, book, policies = self._create_session(seed_telemetry=False)
         return ScenarioAccess(token=token, snapshot=book.snapshot(sid, session), policies=policies)
 
     def open_cockpit(self) -> CockpitAccess:
         token, sid, session, book, policies = self._create_session()
         return CockpitAccess(token=token, snapshot=self._cockpit(sid, session, book), policies=policies)
 
-    def _create_session(self):
+    def _create_session(self, *, seed_telemetry: bool = True):
         if len(self.books) >= 128 or len(self.runtime.sessions) >= 512:
             raise ScenarioError("session_limit", 429)
         sid, token = uuid4(), token_urlsafe(32)
         session = self.runtime.sessions[sid] = Session(managed=True, session_id=sid)
         book = self.books[sid] = Book(sha256(token.encode()).digest())
         session.services = self.runtime.services
+        if seed_telemetry and self.runtime.settings.mode != Mode.LIVE:
+            # Explicitly simulated observation source, never a real sensor.
+            try:
+                from drivemind.services.vehicle_sim import SimulatedVehicle
+                simulator = SimulatedVehicle(motion="parked", speed_kmh=0)
+                self.simulators[sid] = simulator
+                book.latest = simulator.as_event(session_id=sid, sequence=1,
+                                                 vehicle_revision=session.vehicle.revision,
+                                                 now=self.clock())
+                book.seeded = True
+            except Exception:
+                # The product still works without seeded telemetry; every
+                # consumer must handle an unknown observation honestly.
+                self.books[sid] = Book(sha256(token.encode()).digest())
+                book = self.books[sid]
         registry = self.runtime.registry
         return token, sid, session, book, tuple(registry.get(n).policy for n in registry.names())
 
@@ -219,13 +242,158 @@ class ScenarioHub:
             session.business_facts = draft.business_facts
             session.changed("scenario")
 
+    async def _refresh_derived_facts(self, sid: UUID):
+        """Publish source-backed facts when a product task consumes them.
+
+        Facts are not stored merely to create cursor noise: the consumer check
+        keeps the product path efficient and preserves the bounded snapshot
+        contract.  This method never grants a vehicle write.
+        """
+        if sid not in self.books:
+            return
+        book = self.books[sid]
+        if not any(task.state == "active" and any(
+                isinstance(predicate, BusinessCondition) for predicate in task.rule.all_of)
+                   for task in book.tasks.values()):
+            return
+        try:
+            from drivemind.services.business_facts import energy_fact, navigation_fact
+        except ImportError:
+            return
+        for builder in (energy_fact, navigation_fact):
+            try:
+                fact = builder(self, sid)
+                if fact is not None:
+                    await self.publish_fact(fact)
+            except ScenarioError:
+                continue
+            except Exception:
+                LOG.exception("Derived fact publication failed")
+                continue
+
+    def _simulator(self, sid: UUID, book: Book):
+        from drivemind.services.vehicle_sim import SimulatedVehicle
+        latest = book.latest
+        simulator = self.simulators.get(sid)
+        if not isinstance(simulator, SimulatedVehicle):
+            simulator = SimulatedVehicle(motion=None, speed_kmh=None)
+            self.simulators[sid] = simulator
+        if latest is not None:
+            data = latest.telemetry
+            if data.soc_pct is not None:
+                simulator.soc_pct = data.soc_pct
+            if data.capacity_kwh is not None:
+                simulator.capacity_kwh = data.capacity_kwh
+            if data.consumption_kwh_per_100km is not None:
+                simulator.consumption_kwh_per_100km = data.consumption_kwh_per_100km
+            if data.motion is not None:
+                simulator.motion = data.motion
+            if data.speed_kmh is not None:
+                simulator.speed_kmh = data.speed_kmh
+            if data.position is not None:
+                simulator.position = data.position.point
+        return simulator
+
+    def _simulation_anomalies(self, sid: UUID, book: Book):
+        from drivemind.services.vehicle_diagnostics import anomalies_for
+        simulator = self.simulators.get(sid)
+        codes = getattr(simulator, "fault_codes", ())
+        if book.latest is None:
+            return ()
+        return tuple(SimulationAnomaly(
+            code=item.code, severity=item.severity, title=item.title, message=item.message,
+            manual_id=item.manual_id, manual_title=item.manual_title, source=item.source,
+            observed_at=item.observed_at, vehicle_revision=item.vehicle_revision,
+            telemetry_sequence=item.telemetry_sequence,
+        ) for item in anomalies_for(
+            book.latest.telemetry, simulated_codes=codes,
+            vehicle_revision=self.runtime.sessions[sid].vehicle.revision,
+            telemetry_sequence=book.latest.sequence))
+
+    async def simulate_drive(self, command: SimulationDriveRequest, token: str) -> SimulationOutcome:
+        if self.runtime.settings.mode == Mode.LIVE:
+            raise ScenarioError("simulation_disabled", 403)
+        self.authorize(command.session_id, token)
+        session = self.runtime.sessions[command.session_id]
+        if command.session_id not in self.books:
+            raise ScenarioError("access_denied", 403)
+        async with session.lock:
+            book = self.books[command.session_id]
+            latest = book.latest
+            if latest is None:
+                raise ScenarioError("telemetry_unavailable", 422)
+            simulator = self._simulator(command.session_id, book)
+            if command.park:
+                telemetry = simulator.park()
+            else:
+                telemetry = simulator.drive(distance_km=command.distance_km,
+                                            duration_s=command.duration_s,
+                                            destination=command.destination)
+            event = simulator.as_event(
+                session_id=command.session_id, sequence=latest.sequence + 1,
+                vehicle_revision=session.vehicle.revision, now=self.clock())
+            # Keep the simulator observation and telemetry event consistent.
+            event = event.model_copy(update={"telemetry": telemetry})
+        snapshot = await self._dispatch(command.session_id, event, trusted=False)
+        anomalies = self._simulation_anomalies(command.session_id, self.books[command.session_id])
+        await self._refresh_derived_facts(command.session_id)
+        async with session.lock:
+            cockpit = self._cockpit(command.session_id, session, self.books[command.session_id])
+        return SimulationOutcome(snapshot=cockpit, anomalies=anomalies)
+
+    async def simulate_fault(self, command: SimulationFaultRequest, token: str) -> SimulationOutcome:
+        if self.runtime.settings.mode == Mode.LIVE:
+            raise ScenarioError("simulation_disabled", 403)
+        self.authorize(command.session_id, token)
+        session = self.runtime.sessions[command.session_id]
+        async with session.lock:
+            book = self.books.get(command.session_id)
+            if book is None or book.latest is None:
+                raise ScenarioError("telemetry_unavailable", 422)
+            simulator = self._simulator(command.session_id, book)
+            if command.action == "inject":
+                simulator.inject_fault(str(command.code))
+            else:
+                simulator.clear_fault(str(command.code) if command.code is not None else None)
+            snapshot = self._cockpit(command.session_id, session, book)
+            anomalies = self._simulation_anomalies(command.session_id, book)
+        return SimulationOutcome(snapshot=snapshot, anomalies=anomalies)
+
+    def refresh_simulated_after_turn(self, sid: UUID) -> None:
+        """Keep the server-owned simulator observation aligned with a new vehicle revision.
+
+        This is dev/contest-only telemetry refresh.  It preserves the current
+        motion/speed/SOC basis and never upgrades simulated data to real.  The
+        refresh is marked seeded so proactive priority remains conservative until
+        a client/provider observation arrives.
+        """
+        if self.runtime.settings.mode == Mode.LIVE:
+            return
+        book = self.books.get(sid)
+        session = self.runtime.sessions.get(sid)
+        if book is None or session is None or book.latest is None:
+            return
+        if book.latest.vehicle_revision == session.vehicle.revision:
+            return
+        if book.latest.telemetry.source != "simulator":
+            return
+        simulator = self._simulator(sid, book)
+        event = simulator.as_event(session_id=sid, sequence=book.latest.sequence,
+                                   vehicle_revision=session.vehicle.revision, now=self.clock())
+        book.latest = event
+        book.seeded = True
+
     async def set_journey(self, plan: JourneyPlan, *, edit_id: UUID | None = None, resolved: Location | None = None):
         """Publish an algorithm result to the shared session without changing vehicle controls."""
         session = self.runtime.sessions.get(plan.session_id)
         if session is None or plan.session_id not in self.books:
             raise ScenarioError("access_denied", 403)
+        if plan.plan_id in session.cancelled_journeys:
+            raise ScenarioError("journey_cancelled")
         plan = JourneyPlan.model_validate(plan.model_dump())
         async with session.lock:
+            if plan.plan_id in session.cancelled_journeys:
+                raise ScenarioError("journey_cancelled")
             latest = self.books[plan.session_id].latest
             if not self._journey_basis_current(session, latest, plan):
                 raise ScenarioError("stale_state")
@@ -249,6 +417,25 @@ class ScenarioHub:
                 session.journey_edit = None
                 session.journey_stale = False
                 session.changed("journey")
+        await self._refresh_derived_facts(plan.session_id)
+
+    async def cancel_journey(self, command, token: str):
+        """Cancel the current journey and suppress late results for its plan id."""
+        self.authorize(command.session_id, token)
+        self.authorize_actor(command.session_id, "driver")
+        session = self.runtime.sessions.get(command.session_id)
+        if session is None:
+            raise ScenarioError("access_denied", 403)
+        async with session.lock:
+            if session.journey is None or session.journey.plan_id != command.plan_id:
+                raise ScenarioError("journey_stale")
+            session.journey = None
+            session.restored_journey = False
+            session.journey_stale = False
+            session.journey_edit = None
+            session.cancelled_journeys.add(command.plan_id)
+            session.changed("journey")
+            return self._cockpit(command.session_id, session, self.books[command.session_id])
 
     def stage_journey_edit(self, session, edit):
         if edit == session.journey_edit:
@@ -350,7 +537,8 @@ class ScenarioHub:
         async with session.lock:
             if sid in self.profiles:
                 raise ScenarioError("profile_already_bound")
-            if session.revision or session.preferences or session.journey or book.tasks or book.latest:
+            if session.revision or session.preferences or session.journey or book.tasks or (
+                    book.latest and not book.seeded):
                 raise ScenarioError("fresh_session_required")
             now = self.clock()
             # Enrollment authorizes future snapshots; prior private content is excluded.
@@ -371,7 +559,7 @@ class ScenarioHub:
             now = self.clock()
             if archive.mode != self.runtime.settings.mode or not now - PROFILE_AGE <= archive.saved_at <= now:
                 raise RecoveryError("profile_denied")
-            token, sid, session, book, policies = self._create_session()
+            token, sid, session, book, policies = self._create_session(seed_telemetry=False)
             try:
                 claimed = self.recovery.save(key, binding.revision, archive)
             except (OSError, RecoveryError):
@@ -457,7 +645,8 @@ class ScenarioHub:
                 updates["tasks"] = tuple(ArchivedTask(
                     task_id=t.task_id, rule=t.rule, state=t.state, version=t.version, updated_at=t.updated_at)
                     for t in book.tasks.values())
-                if book.latest and (not old.observations or book.latest != old.observations[-1]):
+                if book.latest and not book.seeded and (
+                        not old.observations or book.latest != old.observations[-1]):
                     updates["observations"] = (*old.observations, book.latest)[-8:]
                 trace = book.traces[-1] if book.traces else None
             if session.journey and not session.restored_journey and (
@@ -489,7 +678,10 @@ class ScenarioHub:
             self.authorize_actor(sid, "driver")
         if isinstance(message, ScenarioEvent) and self.runtime.settings.mode != Mode.DEV:
             raise ScenarioError("simulation_disabled", 403)
-        return await self._dispatch(sid, message, trusted=False)
+        result = await self._dispatch(sid, message, trusted=False)
+        if isinstance(message, ScenarioEvent):
+            await self._refresh_derived_facts(sid)
+        return result
 
     async def observe(self, event: ScenarioEvent):
         """Internal source boundary. HTTP clients cannot claim a trusted observation."""
@@ -497,7 +689,9 @@ class ScenarioHub:
             raise ScenarioError("source_denied", 403)
         if event.session_id not in self.books:
             raise ScenarioError("access_denied", 403)
-        return await self._dispatch(event.session_id, event, trusted=True)
+        result = await self._dispatch(event.session_id, event, trusted=True)
+        await self._refresh_derived_facts(event.session_id)
+        return result
 
     async def _dispatch(self, sid, message, *, trusted):
         started = perf_counter()
@@ -585,6 +779,7 @@ class ScenarioHub:
     def close(self, sid):
         self.books.pop(sid, None)
         self.profiles.pop(sid, None)
+        self.simulators.pop(sid, None)
         # A queued caller must never execute against a retired session.
         self.runtime.sessions.pop(sid, None)
 
@@ -704,9 +899,16 @@ class ScenarioHub:
             raise ScenarioError("source_denied", 403)
         if event.vehicle_revision != session.vehicle.revision:
             raise ScenarioError("stale_state")
-        if book.latest and (event.sequence <= book.latest.sequence
-                            or data.observed_at < book.latest.telemetry.observed_at):
+        if book.latest and book.seeded and event.sequence == book.latest.sequence:
+            # Replace the deterministic initial observation with the first real
+            # client/provider observation without creating an out-of-order error.
+            # The seed is a server-side placeholder, not client evidence; the
+            # normal freshness check below still validates the replacement.
+            book.seeded = False
+        elif book.latest and (event.sequence <= book.latest.sequence
+                              or data.observed_at < book.latest.telemetry.observed_at):
             raise ScenarioError("out_of_order")
+        book.seeded = False
         if not data.observed_at <= now < data.observed_at + FRESH:
             raise ScenarioError("stale_telemetry")
         book.latest = event
@@ -891,7 +1093,9 @@ class ScenarioHub:
             if isinstance(action, ReminderAction):
                 expires = min(rule.expires_at, now + timedelta(seconds=rule.cooldown_s))
                 text = self.runtime.redactor.text(action.text)
-                priority = action.priority if data and data.motion == "parked" and fresh_telemetry(event, now) else "low"
+                priority = (action.priority if data and data.motion == "parked"
+                            and fresh_telemetry(event, now) and not getattr(book, "seeded", False)
+                            else "low")
                 recent = next((notice for notice in reversed(book.notifications)
                                if notice.text == text and now < notice.expires_at), None)
                 if not recent:

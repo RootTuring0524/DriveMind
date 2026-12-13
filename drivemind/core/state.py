@@ -42,6 +42,7 @@ class Session:
     journey_stale: bool = False
     restored_journey: bool = False
     journey_edit: JourneyEdit | None = None
+    cancelled_journeys: set[UUID] = field(default_factory=set)
     preferences: dict[str, "Preferences"] = field(default_factory=dict)
     business_facts: dict[str, BusinessFact] = field(default_factory=dict)
     weather: dict[str, tuple[datetime, ToolResult]] = field(default_factory=dict)
@@ -56,7 +57,8 @@ class Session:
     def draft(self) -> "Session":
         return replace(self, operations=self.operations.copy(), recent=self.recent.copy(),
                        reversals=self.reversals.copy(), view_domains=self.view_domains.copy(),
-                       pending=self.pending.copy(), weather=self.weather.copy())
+                       pending=self.pending.copy(), weather=self.weather.copy(),
+                       cancelled_journeys=self.cancelled_journeys.copy())
 
     def commit(self, draft: "Session") -> None:
         if draft.lock is not self.lock or not self.lock.locked():
@@ -65,6 +67,7 @@ class Session:
         self.view, self.view_domains = draft.view, draft.view_domains
         self.reversals, self.revision = draft.reversals, draft.revision
         self.pending, self.journey_edit = draft.pending, draft.journey_edit
+        self.cancelled_journeys = draft.cancelled_journeys
         self.weather = draft.weather
 
 

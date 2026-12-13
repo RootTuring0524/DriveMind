@@ -72,11 +72,13 @@ test('enrolling a session that already carries turns is rejected with the server
   await expect(page.getByTestId('notice')).toContainText('已有数据', { timeout: 10000 })
 })
 
-test('cabin phrase on the real backend gets the honest clarify reply (INT-04 routing gap documented)', async ({ page }) => {
+test('cabin phrase on the real backend executes through the shared safe path', async ({ page }) => {
   await page.goto('/')
+  // The panel sends an absolute, client-clamped temperature (unknown initial
+  // state -> 24 + 1). F4 closeout maps it to WriteAccess/Executor and returns success.
   await page.getByRole('button', { name: '副驾温度升高一度' }).click()
-  await expect(page.getByTestId('turn-status').last()).toContainText('待澄清', { timeout: 10000 })
-  await expect(page.locator('.exchange').last()).toContainText('请明确要操作的功能')
+  await expect(page.locator('.exchange').last()).toContainText('副驾温度 25°C', { timeout: 10000 })
+  await expect(page.getByTestId('turn-status')).toHaveCount(0)
 })
 
 test('cooperative cancellation surfaces the server receipt honestly (INT-06)', async ({ page }) => {

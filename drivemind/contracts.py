@@ -331,7 +331,7 @@ class TurnConfirmation(Wire):
     speaker: Literal["driver", "passenger"]
     step_id: Identifier
     tool: Identifier
-    target: Literal["driver_temperature", "cabin_volume", "cabin_climate", "cabin_media"]
+    target: Literal["driver_temperature", "cabin_volume", "cabin_climate", "cabin_media", "cabin_control"]
     arguments: dict[str, AttributeValue]
     final_value: AttributeValue
     impact: str

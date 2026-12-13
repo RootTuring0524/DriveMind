@@ -21,7 +21,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from drivemind.contracts import ControlField, Domain, Provenance, ToolResult, Wire
+from drivemind.contracts import ControlField, Domain, Provenance, ToolResult, Vehicle, Wire
 from drivemind.contracts_v4 import ActionPolicy
 from drivemind.core.registry import Registry, Tool, ToolFailure, WriteAccess
 from drivemind.core.state import ToolContext
@@ -32,14 +32,22 @@ from drivemind.core.state import ToolContext
 
 class CabinClimate(Wire):
     passenger_temperature_c: int | None = Field(default=None, ge=16, le=30, strict=True)
+    passenger_temperature_delta_c: int | None = Field(default=None, ge=-14, le=14, strict=True)
     climate_on: bool | None = None
     fan_pct: int | None = Field(default=None, ge=0, le=100, strict=True)
+    fan_delta_pct: int | None = Field(default=None, ge=-100, le=100, strict=True)
     circulation: Literal["fresh", "recirculate", "auto"] | None = None
 
     @model_validator(mode="after")
     def one_field(self):
         if not any(value is not None for value in self.model_dump().values()):
             raise ValueError("At least one cabin climate field is required.")
+        if self.passenger_temperature_c is not None and self.passenger_temperature_delta_c is not None:
+            raise ValueError("Use either an absolute or relative passenger temperature.")
+        if self.fan_pct is not None and self.fan_delta_pct is not None:
+            raise ValueError("Use either an absolute or relative fan percentage.")
+        if self.passenger_temperature_delta_c == 0 or self.fan_delta_pct == 0:
+            raise ValueError("A relative adjustment must be non-zero.")
         return self
 
 
@@ -133,6 +141,115 @@ PARKED_ONLY = {
 # the trusted user turn or a separately confirmed parked task is still required.
 SCENARIO_SCOPE = "deny"
 
+CABIN_TOOLS = frozenset({"cabin_climate_set", "seat_comfort_set",
+                         "window_control_set", "ambient_light_set"})
+FIELD_LABELS: dict[str, str] = {
+    "cabin.passenger_temperature_c": "副驾温度", "cabin.climate_on": "空调开关",
+    "cabin.fan_pct": "风量", "cabin.circulation": "循环",
+    "cabin.driver_heat_level": "主驾座椅加热", "cabin.passenger_heat_level": "副驾座椅加热",
+    "cabin.driver_vent_level": "主驾座椅通风", "cabin.passenger_vent_level": "副驾座椅通风",
+    "cabin.driver_window_pct": "主驾车窗", "cabin.passenger_window_pct": "副驾车窗",
+    "cabin.rear_left_window_pct": "左后车窗", "cabin.rear_right_window_pct": "右后车窗",
+    "cabin.ambient_light_pct": "氛围灯亮度", "cabin.ambient_color": "氛围灯颜色",
+}
+
+
+def _cabin(vehicle: Vehicle):
+    return vehicle.cabin
+
+
+def resolved_changes(tool: str, arguments: dict, vehicle: Vehicle) -> dict[ControlField, object]:
+    """Resolve absolute and relative arguments against the latest trusted state.
+
+    Relative changes never treat a missing/unknown current value as zero; they
+    fail with ``unknown_state`` so the Executor does not commit a guessed value.
+    """
+    if tool == "cabin_climate_set":
+        args = CabinClimate.model_validate(arguments)
+        changes: dict[ControlField, object] = {}
+        if args.passenger_temperature_c is not None:
+            changes["cabin.passenger_temperature_c"] = args.passenger_temperature_c
+        if args.passenger_temperature_delta_c is not None:
+            current = _cabin(vehicle).passenger_temperature_c if _cabin(vehicle) else None
+            if current is None:
+                raise ToolFailure("unknown_state")
+            value = current + args.passenger_temperature_delta_c
+            if not 16 <= value <= 30:
+                raise ToolFailure("temperature_out_of_range")
+            changes["cabin.passenger_temperature_c"] = value
+        if args.climate_on is not None:
+            changes["cabin.climate_on"] = args.climate_on
+        if args.fan_pct is not None:
+            changes["cabin.fan_pct"] = args.fan_pct
+        if args.fan_delta_pct is not None:
+            current = _cabin(vehicle).fan_pct if _cabin(vehicle) else None
+            if current is None:
+                raise ToolFailure("unknown_state")
+            value = current + args.fan_delta_pct
+            if not 0 <= value <= 100:
+                raise ToolFailure("fan_out_of_range")
+            changes["cabin.fan_pct"] = value
+        if args.circulation is not None:
+            changes["cabin.circulation"] = args.circulation
+        return changes
+    if tool == "seat_comfort_set":
+        args = SeatComfort.model_validate(arguments)
+        return {f"cabin.{name}": value for name, value in args.model_dump().items()
+                if value is not None}
+    if tool == "window_control_set":
+        args = WindowControl.model_validate(arguments)
+        return {f"cabin.{name}": value for name, value in args.model_dump().items()
+                if value is not None}
+    if tool == "ambient_light_set":
+        args = AmbientLight.model_validate(arguments)
+        return {f"cabin.{name}": value for name, value in args.model_dump().items()
+                if value is not None}
+    raise ToolFailure("unsupported_tool")
+
+
+def impact_text(changes: dict[ControlField, object]) -> str:
+    parts: list[str] = []
+    for field, value in changes.items():
+        label = FIELD_LABELS.get(field, field)
+        if field == "cabin.climate_on":
+            parts.append(f"{label}{'开启' if value else '关闭'}")
+        elif field == "cabin.circulation":
+            parts.append(f"{label}{ {'fresh': '外循环', 'recirculate': '内循环', 'auto': '自动'}.get(str(value), value) }")
+        elif field.endswith("_window_pct"):
+            if value == 0:
+                parts.append(f"{label}关闭")
+            elif value == 100:
+                parts.append(f"{label}全开")
+            else:
+                parts.append(f"{label}开度 {value}%")
+        elif field == "cabin.ambient_light_pct":
+            parts.append(f"{label} {value}%")
+        elif field == "cabin.ambient_color":
+            parts.append(f"{label} {value}")
+        elif field.endswith("_heat_level") or field.endswith("_vent_level"):
+            parts.append(f"{label} {value}档")
+        elif field.endswith("temperature_c"):
+            parts.append(f"{label} {value}°C")
+        elif field.endswith("fan_pct"):
+            parts.append(f"{label} {value}%")
+        else:
+            parts.append(f"{label} {value}")
+    return "；".join(parts)
+
+
+def fast_arguments(tool: str, text: str) -> dict | None:
+    """Parse one complete clause into the tool's arguments, or return None."""
+    parsed = {
+        "cabin_climate_set": fast_cabin_climate,
+        "seat_comfort_set": fast_seat_comfort,
+        "window_control_set": fast_window_control,
+        "ambient_light_set": fast_ambient_light,
+    }.get(tool)
+    if parsed is None:
+        return None
+    model = parsed(text)
+    return model.model_dump(exclude_none=True) if model is not None else None
+
 
 def _fields(values: dict[str, object]) -> tuple[ControlField, ...]:
     return tuple(name for name, value in values.items() if value is not None)  # type: ignore[misc]
@@ -157,54 +274,23 @@ def _apply(context: ToolContext, fields: dict[str, object], title: str, text: st
 
 
 async def cabin_climate(context: ToolContext, args: CabinClimate) -> ToolResult:
-    values = {
-        "cabin.passenger_temperature_c": args.passenger_temperature_c,
-        "cabin.climate_on": args.climate_on,
-        "cabin.fan_pct": args.fan_pct,
-        "cabin.circulation": args.circulation,
-    }
-    parts: list[str] = []
-    if args.passenger_temperature_c is not None:
-        parts.append(f"副驾温度已设为 {args.passenger_temperature_c}°C")
-    if args.climate_on is not None:
-        parts.append("空调已开启" if args.climate_on else "空调已关闭")
-    if args.fan_pct is not None:
-        parts.append(f"风量已设为 {args.fan_pct}%")
-    if args.circulation is not None:
-        parts.append({"fresh": "已切换外循环", "recirculate": "已切换内循环",
-                      "auto": "循环已设为自动"}[args.circulation])
-    return _apply(context, values, "座舱空调", "；".join(parts))
+    values = resolved_changes("cabin_climate_set", args.model_dump(), context.vehicle)
+    return _apply(context, values, "座舱空调", impact_text(values))
 
 
 async def seat_comfort(context: ToolContext, args: SeatComfort) -> ToolResult:
-    values = {f"cabin.{name}": value for name, value in args.model_dump().items()
-              if value is not None}
-    labels = {"driver_heat_level": "主驾加热", "passenger_heat_level": "副驾加热",
-              "driver_vent_level": "主驾通风", "passenger_vent_level": "副驾通风"}
-    parts = [f"{labels[name]}已设为 {value}档" for name, value in args.model_dump().items()
-             if value is not None]
-    return _apply(context, values, "座椅舒适", "；".join(parts))
+    values = resolved_changes("seat_comfort_set", args.model_dump(), context.vehicle)
+    return _apply(context, values, "座椅舒适", impact_text(values))
 
 
 async def window_control(context: ToolContext, args: WindowControl) -> ToolResult:
-    values = {f"cabin.{name}": value for name, value in args.model_dump().items()
-              if value is not None}
-    labels = {"driver_window_pct": "主驾车窗", "passenger_window_pct": "副驾车窗",
-              "rear_left_window_pct": "左后车窗", "rear_right_window_pct": "右后车窗"}
-    parts = [f"{labels[name]}开度 {value}%" for name, value in args.model_dump().items()
-             if value is not None]
-    return _apply(context, values, "车窗", "；".join(parts))
+    values = resolved_changes("window_control_set", args.model_dump(), context.vehicle)
+    return _apply(context, values, "车窗", impact_text(values))
 
 
 async def ambient_light(context: ToolContext, args: AmbientLight) -> ToolResult:
-    values = {f"cabin.{name}": value for name, value in args.model_dump().items()
-              if value is not None}
-    parts: list[str] = []
-    if args.ambient_light_pct is not None:
-        parts.append(f"氛围灯亮度 {args.ambient_light_pct}%")
-    if args.ambient_color is not None:
-        parts.append(f"颜色 {args.ambient_color}")
-    return _apply(context, values, "氛围灯", "；".join(parts))
+    values = resolved_changes("ambient_light_set", args.model_dump(), context.vehicle)
+    return _apply(context, values, "氛围灯", impact_text(values))
 
 
 async def cabin_status(context: ToolContext, args: Wire) -> ToolResult:
@@ -230,15 +316,26 @@ def _norm(text: str) -> str:
 _CN_NUMBER = {"零": 0, "一": 1, "二": 2, "三": 3}
 _TEMP = re.compile(
     r"(?:请)?(?:把|将)?(?:副驾|副驾驶|乘客)(?:的)?(?:空调)?温度"
-    r"(?:调到|调至|设为|设到|调成|设置为|设置到)?(?:到|成)?(\d{2})(?:度|℃)?"
+    r"(?:调到|调至|设为|设到|设定为|设定成|设置成|调成|设置为|设置到)?(?:到|成)?(\d{2})(?:摄氏度|度|℃)?"
+)
+_TEMP_DELTA = re.compile(
+    r"(?:请)?(?:把|将)?(?:副驾|副驾驶|乘客)(?:的)?(?:空调)?温度"
+    r"(调高|升高|提高|加|调低|降低|减|下调)(\d{1,2})(?:度|℃)?"
 )
 _AC = re.compile(r"(?:请)?(?:把|将)?空调(打开|开启|开|关闭|关掉|关)")
 _AC_VERB = re.compile(r"(?:请)?(?:把|将)?(打开|开启|开|关闭|关掉|关)(?:一下)?空调")
 _FAN = re.compile(
-    r"(?:请)?(?:把|将)?(?:空调)?风量(?:调到|调至|设为|设到|调成|设置为|设置到)?"
+    r"(?:请)?(?:把|将)?(?:空调)?风量(?:调到|调至|设为|设到|设定为|设定成|设置成|调成|设置为|设置到)?"
     r"(?:到|成)?(\d{1,3})(?:%|％|percent)?"
 )
-_CIRC = re.compile(r"(?:请)?(?:把|将)?(?:空调)?(?:切换到|调成|设为|打开|开启)?(内循环|外循环|自动循环)")
+_FAN_DELTA = re.compile(
+    r"(?:请)?(?:把|将)?(?:空调)?风量(调高|增大|提高|加|调低|降低|减小|减|下调)"
+    r"(\d{1,3})(?:%|％)?"
+)
+_CIRC = re.compile(r"(?:请)?(?:把|将)?(?:空调)?(?:切换到|切换|调成|调为|设为|打开|开启)?(内循环|外循环|自动循环)")
+_CIRC_LOOP = re.compile(
+    r"(?:请)?(?:把|将)?(?:空调)?循环(?:切换到|切换|调成|调为|设为|设成|打开|开启)?"
+    r"(内循环|外循环|自动)")
 _SEAT = re.compile(
     r"(?:请)?(?:把|将)?(主驾|副驾|主驾驶|副驾驶)(?:的)?(?:座椅)?(加热|通风)"
     r"(?:调到|调至|设为|设到|开到|打开|调成)(?:到)?([0-3一二三])(?:档|级)?"
@@ -258,13 +355,20 @@ _AMBIENT = re.compile(
 )
 _AMBIENT_VERB = re.compile(r"(?:请)?(?:把|将)?(打开|开启|关闭|关掉)(?:氛围灯)")
 _AMBIENT_COLOR = re.compile(
-    r"(?:请)?(?:把|将)?氛围灯(?:颜色)?(?:调成|调至|设为|换成|变成|改成)"
+    r"(?:请)?(?:把|将)?氛围灯(?:颜色)?(?:调成|调至|调为|设为|换成|变成|改成)"
     r"(红|蓝|绿|紫|白|橙|青|粉|黄)(?:色)?"
 )
+# UI preset phrases use product palette values. Keep the generic colour words
+# above stable for direct language, and map the explicit product presets here.
+_AMBIENT_UI_COLOR = re.compile(
+    r"(?:请)?(?:把|将)?氛围灯颜色(?:调为|调成|设为)"
+    r"(暖橙|青绿|冰蓝|暖白|橙色|青绿色|蓝色|白色)")
 _ZONE = {"主驾": "driver", "主驾驶": "driver", "副驾": "passenger", "副驾驶": "passenger",
          "左后": "rear_left", "右后": "rear_right"}
 _COLOR = {"红": "#FF0000", "蓝": "#0000FF", "绿": "#00AA00", "紫": "#8000FF",
           "白": "#FFFFFF", "橙": "#FF8800", "青": "#00AACC", "粉": "#FF66AA", "黄": "#FFD700"}
+_UI_COLOR = {"暖橙": "#FF8C42", "橙色": "#FF8C42", "青绿": "#35D0A5", "青绿色": "#35D0A5",
+             "冰蓝": "#4C9EFF", "蓝色": "#4C9EFF", "暖白": "#F4F8FB", "白色": "#F4F8FB"}
 
 
 def _level(value: str) -> int | None:
@@ -296,15 +400,24 @@ def fast_cabin_climate(text: str):
     text = _norm(text)
     if match := _TEMP.fullmatch(text):
         return CabinClimate(passenger_temperature_c=int(match.group(1)))
+    if match := _TEMP_DELTA.fullmatch(text):
+        sign = -1 if match.group(1) in {"调低", "降低", "减", "下调"} else 1
+        return CabinClimate(passenger_temperature_delta_c=sign * int(match.group(2)))
     if match := _AC.fullmatch(text):
         return CabinClimate(climate_on=match.group(1) in {"打开", "开启", "开"})
     if match := _AC_VERB.fullmatch(text):
         return CabinClimate(climate_on=match.group(1) in {"打开", "开启", "开"})
     if match := _FAN.fullmatch(text):
         return CabinClimate(fan_pct=int(match.group(1)))
+    if match := _FAN_DELTA.fullmatch(text):
+        sign = -1 if match.group(1) in {"调低", "降低", "减小", "减", "下调"} else 1
+        return CabinClimate(fan_delta_pct=sign * int(match.group(2)))
     if match := _CIRC.fullmatch(text):
         return CabinClimate(circulation={"内循环": "recirculate", "外循环": "fresh",
                                           "自动循环": "auto"}[match.group(1)])
+    if match := _CIRC_LOOP.fullmatch(text):
+        return CabinClimate(circulation={"内循环": "recirculate", "外循环": "fresh",
+                                          "自动": "auto"}[match.group(1)])
     return None
 
 
@@ -332,6 +445,8 @@ def fast_ambient_light(text: str):
     text = _norm(text)
     if match := _AMBIENT.fullmatch(text):
         return AmbientLight(ambient_light_pct=int(match.group(1)))
+    if match := _AMBIENT_UI_COLOR.fullmatch(text):
+        return AmbientLight(ambient_color=_UI_COLOR[match.group(1)])
     if match := _AMBIENT_COLOR.fullmatch(text):
         return AmbientLight(ambient_color=_COLOR[match.group(1)])
     if match := _AMBIENT_VERB.fullmatch(text):

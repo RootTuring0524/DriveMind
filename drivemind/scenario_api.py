@@ -9,7 +9,10 @@ from fastapi.responses import JSONResponse
 
 from .contracts import TurnRequest
 from .contracts_v4 import (
-    Actor, JourneyEdit, Notification, NotificationRead, PlannerStatus,
+    Actor, JourneyCancelRequest, JourneyEdit, JourneyPlanOutcome, JourneyPlanRequest,
+    JourneyReplanRequest, JourneyStopIntent,
+    Notification, NotificationRead, PlannerStatus, SimulationDriveRequest,
+    SimulationFaultRequest, SimulationOutcome,
     CockpitAccess, CockpitSnapshot, ScenarioAccess, ScenarioEvent, ScenarioRule, ScenarioSnapshot,
     SnapshotUpdate, TaskCommand, TurnCancelReceipt, TurnCancelRequest, TurnDecision, TurnDecisionReceipt,
 )
@@ -17,9 +20,21 @@ from .core.preferences import PreferenceCommand, Preferences
 from .core.rule_changes import RuleChange
 from .core.profile_store import ProfileCapability, ProfileCreate, ProfileHistory, ProfileRestore
 from .core.scenarios import ScenarioError, ScenarioHub
+from .services.amap import Amap
+from .services.journey_adapter import (
+    JourneyIntent, ResolvedPlace, StopIntent, parse_user_intent, plan_edit, plan_intent,
+    resolver_for, route_source_for,
+)
 from .services.model import DeepSeekPlanner, MockPlanner, ModelGateway
 
 Token = Annotated[str, Header(alias="X-Scenario-Token", max_length=64)]
+
+
+def _journey_sources(hub: ScenarioHub):
+    settings = hub.runtime.settings
+    amap = Amap(settings)
+    live = settings.mode.value == "live"
+    return resolver_for(amap, live=live), route_source_for(amap, live=live)
 
 
 def mount_scenarios(app: FastAPI, hub: ScenarioHub):
@@ -94,7 +109,10 @@ def mount_scenarios(app: FastAPI, hub: ScenarioHub):
                           ) -> TurnDecisionReceipt:
         if token is not None or command.session_id in hub.books:
             hub.authorize(command.session_id, token or "")
-        return await hub.runtime.decide(command)
+        receipt = await hub.runtime.decide(command)
+        if receipt.operations:
+            hub.refresh_simulated_after_turn(command.session_id)
+        return receipt
 
     @router.post("/sessions")
     async def start_session() -> ScenarioAccess:
@@ -108,9 +126,79 @@ def mount_scenarios(app: FastAPI, hub: ScenarioHub):
     async def register_rule(rule: ScenarioRule, token: Token) -> ScenarioSnapshot:
         return await hub.dispatch(rule.session_id, token, rule)
 
+    @router.post("/journeys/plan")
+    async def plan_user_journey(command: JourneyPlanRequest, token: Token) -> JourneyPlanOutcome:
+        hub.authorize(command.session_id, token)
+        destination_query = command.destination_query
+        if destination_query is None and command.destination is None and command.query:
+            parsed = parse_user_intent(command.query, session_id=command.session_id,
+                                       depart_at=command.depart_at, arrive_by=command.arrive_by,
+                                       city=command.city, reserve_pct=command.reserve_pct)
+            if parsed is None:
+                raise ScenarioError("journey_intent_required", 422)
+            destination_query = parsed.destination_query
+        destination = (ResolvedPlace(place_id="client-destination", label="目的地",
+                                     location=command.destination, source="manual")
+                       if command.destination is not None else None)
+        origin = (ResolvedPlace(place_id="client-origin", label="出发地",
+                                location=command.origin, source="manual")
+                  if command.origin is not None else None)
+        stops: list[StopIntent] = []
+        for index, stop in enumerate(command.stops):
+            if stop.location is not None:
+                place = ResolvedPlace(
+                    place_id=stop.place_id or f"client-stop-{index + 1}",
+                    label=stop.place_id or f"停靠点{index + 1}",
+                    location=stop.location, source="manual")
+                stops.append(StopIntent(place=place, stop_id=stop.place_id,
+                                        dwell_s=stop.dwell_s, required=stop.required,
+                                        arrive_by=stop.arrive_by, depart_by=stop.depart_by))
+            elif stop.place_id is not None:
+                raise ScenarioError("journey_stop_location_required", 422)
+            else:
+                stops.append(StopIntent(query=stop.query, dwell_s=stop.dwell_s,
+                                        required=stop.required, arrive_by=stop.arrive_by,
+                                        depart_by=stop.depart_by))
+        intent = JourneyIntent(
+            session_id=command.session_id, origin_query=command.origin_query,
+            destination_query=destination_query, city=command.city, origin=origin,
+            destination=destination, depart_at=command.depart_at,
+            arrive_by=command.arrive_by, stops=tuple(stops),
+            reserve_pct=command.reserve_pct, fixed_order=command.fixed_order)
+        resolver, route_source = _journey_sources(hub)
+        result = await plan_intent(hub, intent, resolver=resolver, route_source=route_source)
+        return JourneyPlanOutcome(
+            status=result.status, explanation=result.explanation, journey=result.plan,
+            candidates=result.candidates, unknowns=result.unknowns)
+
     @router.post("/journeys/change")
     async def change_journey(command: JourneyEdit, token: Token) -> CockpitSnapshot:
-        return await hub.change_journey(command, token)
+        snapshot = await hub.change_journey(command, token)
+        resolver, route_source = _journey_sources(hub)
+        result = await plan_edit(hub, command, resolver=resolver, route_source=route_source)
+        if result.status in {"planned", "infeasible"}:
+            update = await hub.updates(command.session_id, token, None)
+            return update.snapshot or snapshot
+        return snapshot
+
+    @router.post("/journeys/cancel")
+    async def cancel_journey(command: JourneyCancelRequest, token: Token) -> CockpitSnapshot:
+        return await hub.cancel_journey(command, token)
+
+    @router.post("/journeys/replan")
+    async def replan_journey(command: JourneyReplanRequest, token: Token) -> CockpitSnapshot:
+        hub.authorize(command.session_id, token)
+        session = hub.runtime.sessions.get(command.session_id)
+        if session is None or session.journey is None or session.journey.plan_id != command.plan_id:
+            raise ScenarioError("journey_stale")
+        edit = JourneyEdit(
+            session_id=command.session_id, plan_id=command.plan_id,
+            request_id=command.request_id, expected_cursor=command.expected_cursor,
+            arrive_by=session.journey.arrive_by)
+        resolver, route_source = _journey_sources(hub)
+        result = await plan_edit(hub, edit, resolver=resolver, route_source=route_source)
+        update = await hub.updates(command.session_id, token, None)
+        return update.snapshot or hub._cockpit(command.session_id, session, hub.books[command.session_id])
 
     @router.post("/notifications/read")
     async def read_notification(command: NotificationRead, token: Token) -> Notification:
@@ -135,6 +223,14 @@ def mount_scenarios(app: FastAPI, hub: ScenarioHub):
     @router.post("/events")
     async def ingest_event(event: ScenarioEvent, token: Token) -> ScenarioSnapshot:
         return await hub.dispatch(event.session_id, token, event)
+
+    @router.post("/simulation/drive")
+    async def simulation_drive(command: SimulationDriveRequest, token: Token) -> SimulationOutcome:
+        return await hub.simulate_drive(command, token)
+
+    @router.post("/simulation/fault")
+    async def simulation_fault(command: SimulationFaultRequest, token: Token) -> SimulationOutcome:
+        return await hub.simulate_fault(command, token)
 
     @router.post("/commands")
     async def control_task(command: TaskCommand, token: Token) -> ScenarioSnapshot:

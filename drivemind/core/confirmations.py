@@ -28,6 +28,24 @@ class Review:
 def target_value(step: Step, session: "Session"):
     args = step.arguments
     vehicle = session.vehicle
+    # Cabin controls live in the DSH service module; import lazily so the core
+    # does not depend on service assembly at import time.  The same resolver is
+    # used by the handler and by this preview, including relative values.
+    try:
+        from drivemind.services.vehicle_controls import (
+            CABIN_TOOLS, FIELD_LABELS, impact_text, resolved_changes,
+        )
+    except ImportError:
+        CABIN_TOOLS = frozenset()
+    if step.tool in CABIN_TOOLS:
+        try:
+            changes = resolved_changes(step.tool, args, vehicle)
+        except Exception:
+            return None
+        if not changes:
+            return None
+        canonical = ";".join(f"{field}={changes[field]}" for field in sorted(changes))
+        return "cabin_control", canonical, "将模拟座舱设置为：" + impact_text(changes)
     if step.tool == "temperature_set":
         value = args.get("value")
         if value is None:

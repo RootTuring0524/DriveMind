@@ -255,6 +255,10 @@ PROPOSAL_CUES = {
     "volume_adjust": r"(?:音量|声音).*(?:调|降|升|大一点|小一点)|(?:太|有点|有些|很)吵",
     "climate_mode": r"通风|换风|除湿|空调模式|(?:车厢|车内|座舱).*(?:太闷|有点闷)",
     "music_playback": r"(?:音乐|歌曲|歌单|播放).*(?:播|停|继续)|(?:播放|暂停|停掉|继续).*(?:音乐|歌曲|歌单)",
+    "cabin_climate_set": r"(?:副驾|副驾驶|乘客).*(?:温度|空调)|(?:空调|风量|循环)|空调(?:打开|开启|关闭|关掉)",
+    "seat_comfort_set": r"(?:主驾|副驾|主驾驶|副驾驶).*(?:座椅|加热|通风)",
+    "window_control_set": r"(?:主驾|副驾|左后|右后).*车窗|车窗.*(?:打开|关闭|开度)",
+    "ambient_light_set": r"氛围灯",
 }
 UNSUPPORTED_GUARD = re.compile(r"如果|假如|假设|倘若|若|要是|只要|除非|一旦|否则|等到|等.*[后再]|成功后|完成后|之后|以后|当.*时|再说|达到|前提|才能")
 NON_DRIVER_TARGET = re.compile(r"副驾|后排|后座|乘客区|右座")
@@ -263,8 +267,42 @@ NEGATED_PROPOSAL = re.compile(r"(?:^|[，,。；;\s])(?:请)?(?:不要|别|不�
 REQUEST_FOR_CHANGE = re.compile(r"请|帮|弄成|调|设|保持|降低|提高|想要|让|换|开|播放|停止|暂停|继续|冷|热|闷|吵")
 
 
+def _cabin_proposal_matches(query: str, step: Step) -> bool:
+    """Validate a model-proposed cabin step against this turn's exact clauses."""
+    if is_reported_speech(query) or is_withdrawn_directive(query) or REPORTED_PROPOSAL.search(query):
+        return False
+    try:
+        from drivemind.services.vehicle_controls import fast_arguments
+    except ImportError:
+        return False
+    expected = {name: value for name, value in step.arguments.items() if value is not None}
+    parsed: dict[str, object] = {}
+    for raw in action_clauses(query):
+        text = re.sub(r"^(?:先|另|另外|同时|再)\s*", "", clean(raw))
+        if not text:
+            continue
+        if WEATHER.fullmatch(text) or WEATHER_QUESTION.fullmatch(text):
+            continue
+        if "天气" in text and fast_arguments(step.tool, text) is None:
+            # A read-only weather clause may precede the cabin action; it
+            # cannot authorize or alter the write.
+            continue
+        if UNSUPPORTED_GUARD.search(text) or CONDITIONAL_LEAD.match(text) or CONDITION.fullmatch(text):
+            return False
+        if blocked(text) or NEGATED_PROPOSAL.search(text):
+            return False
+        candidate = fast_arguments(step.tool, text)
+        if candidate is None:
+            return False
+        parsed.update(candidate)
+    return bool(parsed) and parsed == expected
+
+
 def may_offer_confirmation(query: str, step: Step, plan: Plan) -> bool:
     """Require present-turn intent and proof of the supported guard, if any."""
+    if step.tool in {"cabin_climate_set", "seat_comfort_set",
+                     "window_control_set", "ambient_light_set"}:
+        return _cabin_proposal_matches(query, step)
     cue = PROPOSAL_CUES.get(step.tool)
     if not cue or is_reported_speech(query) or is_withdrawn_directive(query) or REPORTED_PROPOSAL.search(query):
         return False

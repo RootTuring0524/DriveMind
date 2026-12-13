@@ -178,7 +178,10 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
                    x_scenario_token: str | None = Header(default=None)):
         if x_scenario_token is not None or request.session_id in runtime.scenarios.books:
             runtime.scenarios.authorize(request.session_id, x_scenario_token or "")
-        return await runtime.turn(request, request_id=x_request_id)
+        result = await runtime.turn(request, request_id=x_request_id)
+        if result.operations:
+            runtime.scenarios.refresh_simulated_after_turn(result.session_id)
+        return result
 
     js_key = settings.amap_js_key.get_secret_value()
     security_code = settings.amap_js_security_code.get_secret_value()

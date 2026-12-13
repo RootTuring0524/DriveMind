@@ -1,0 +1,268 @@
+"""F4 closeout product-entry tests for core confirmation, journey and simulation."""
+
+from __future__ import annotations
+
+import asyncio
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from uuid import uuid4
+
+import httpx
+import pytest
+
+from drivemind.api import create_app
+from drivemind.assembly import create_runtime
+from drivemind.config import Settings
+from drivemind.contracts import Plan, Step
+from drivemind.contracts_v4 import SimulationDriveRequest
+from drivemind.core.scenarios import ScenarioError
+
+
+class QueuePlanner:
+    provider = model = "offline-f4-closeout"
+
+    def __init__(self):
+        self.next: Plan | None = None
+
+    async def plan(self, messages, attempt):
+        assert self.next is not None
+        return self.next
+
+
+async def _client(tmp_path: Path):
+    runtime = create_runtime(
+        Settings(ledger_path=tmp_path / "ledger.jsonl", catalog="all10"),
+        planner=QueuePlanner())
+    return runtime, httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=create_app(runtime)), base_url="http://127.0.0.1")
+
+
+async def _session(conn):
+    response = await conn.post("/api/v4/cockpit/sessions")
+    access = response.json()
+    return access["snapshot"]["session_id"], {"X-Scenario-Token": access["token"]}, access
+
+
+async def _turn(conn, sid, headers, query, request_id=None):
+    return await conn.post("/api/v3/turn", headers=headers | {
+        "X-Request-ID": str(request_id or uuid4())},
+        json={"session_id": sid, "query": query})
+
+
+async def _decide(conn, headers, confirmation):
+    return await conn.post("/api/v4/confirmations/decision", headers=headers, json={
+        "session_id": confirmation["session_id"],
+        "confirmation_id": confirmation["confirmation_id"],
+        "request_id": str(uuid4()), "decision": "confirm"})
+
+
+def test_ui_cabin_phrases_are_product_executable(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            for query, field, expected in (
+                ("切换内循环", "circulation", "recirculate"),
+                ("切换外循环", "circulation", "fresh"),
+                ("循环设为自动", "circulation", "auto"),
+                ("氛围灯颜色调为橙色", "ambient_color", "#FF8C42"),
+                ("氛围灯颜色调为青绿色", "ambient_color", "#35D0A5"),
+                ("氛围灯颜色调为蓝色", "ambient_color", "#4C9EFF"),
+                ("主驾车窗调到30%", "driver_window_pct", 30),
+            ):
+                response = await _turn(client, sid, headers, query)
+                assert response.json()["status"] == "success", (query, response.text)
+                assert response.json()["vehicle"]["cabin"][field] == expected
+    asyncio.run(run())
+
+
+def test_slow_cabin_confirmation_and_multi_field(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, access = await _session(client)
+            planner = runtime.planner
+            planner.next = Plan(steps=(Step(id="s1", tool="cabin_climate_set",
+                                            arguments={"passenger_temperature_c": 24}),))
+            first = await _turn(client, sid, headers,
+                                "请把副驾温度设定为24摄氏度，然后查上海天气")
+            body = first.json()
+            assert body["status"] == "clarify" and body["confirmation"]
+            assert body["confirmation"]["target"] == "cabin_control"
+            assert body["confirmation"]["final_value"] == "cabin.passenger_temperature_c=24"
+            receipt = (await _decide(client, headers, body["confirmation"])).json()
+            assert receipt["status"] == "completed"
+            assert receipt["vehicle"]["cabin"]["passenger_temperature_c"] == 24
+
+            planner.next = Plan(steps=(Step(id="s1", tool="cabin_climate_set", arguments={
+                "passenger_temperature_c": 23, "fan_pct": 60}),))
+            multi = await _turn(client, sid, headers,
+                                "请把副驾温度设定为23摄氏度，风量设定为60%，然后查天气")
+            multi_body = multi.json()
+            assert multi_body["status"] == "clarify" and multi_body["confirmation"]
+            receipt = (await _decide(client, headers, multi_body["confirmation"])).json()
+            assert receipt["status"] == "completed"
+            assert receipt["vehicle"]["cabin"]["passenger_temperature_c"] == 23
+            assert receipt["vehicle"]["cabin"]["fan_pct"] == 60
+            assert len(receipt["operations"]) == 1
+    asyncio.run(run())
+
+
+def test_relative_uses_latest_state_and_missing_state_is_unknown(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            unknown = await _turn(client, sid, headers, "副驾温度调高2度")
+            assert unknown.json()["outcomes"][0]["code"] == "unknown_state"
+
+            absolute = await _turn(client, sid, headers, "副驾温度调到24度")
+            assert absolute.json()["status"] == "success"
+            runtime.planner.next = Plan(steps=(Step(id="s1", tool="cabin_climate_set",
+                                                    arguments={"passenger_temperature_delta_c": 2}),))
+            slow = await _turn(client, sid, headers,
+                               "请把副驾温度调高2度，然后查上海天气")
+            body = slow.json()
+            assert body["confirmation"]["final_value"] == "cabin.passenger_temperature_c=26"
+            receipt = (await _decide(client, headers, body["confirmation"])).json()
+            assert receipt["vehicle"]["cabin"]["passenger_temperature_c"] == 26
+    asyncio.run(run())
+
+
+def test_window_requires_fresh_parked_telemetry_and_simulation_drives(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, access = await _session(client)
+            assert access["snapshot"]["telemetry"]["telemetry"]["motion"] == "parked"
+            allowed = await _turn(client, sid, headers, "主驾车窗开到30%")
+            assert allowed.json()["status"] == "success"
+            assert allowed.json()["vehicle"]["cabin"]["driver_window_pct"] == 30
+
+            driving = await client.post("/api/v4/simulation/drive", headers=headers, json={
+                "session_id": sid, "distance_km": 5, "duration_s": 600})
+            assert driving.status_code == 200
+            assert driving.json()["snapshot"]["telemetry"]["telemetry"]["motion"] == "driving"
+            rejected = await _turn(client, sid, headers, "主驾车窗开到20%")
+            assert rejected.json()["outcomes"][0]["code"] == "parked_state_required"
+
+            parked = await client.post("/api/v4/simulation/drive", headers=headers, json={
+                "session_id": sid, "park": True})
+            assert parked.status_code == 200
+            assert parked.json()["snapshot"]["telemetry"]["telemetry"]["motion"] == "parked"
+            allowed_again = await _turn(client, sid, headers, "主驾车窗开到20%")
+            assert allowed_again.json()["status"] == "success"
+            assert allowed_again.json()["vehicle"]["cabin"]["driver_window_pct"] == 20
+    asyncio.run(run())
+
+
+def test_journey_plan_and_edit_api_publish_stable_plan(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            now = datetime.now(UTC)
+            planned = await client.post("/api/v4/journeys/plan", headers=headers, json={
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat()})
+            assert planned.status_code == 200, planned.text
+            result = planned.json()
+            assert result["status"] == "planned" and result["journey"]
+            plan_id = result["journey"]["plan_id"]
+            update = (await client.get(f"/api/v4/cockpit/sessions/{sid}/updates",
+                                       headers=headers)).json()
+            cursor = update["cursor"]
+            changed = await client.post("/api/v4/journeys/change", headers=headers, json={
+                "session_id": sid, "plan_id": plan_id, "request_id": str(uuid4()),
+                "expected_cursor": cursor,
+                "destination": {"longitude": 121.481, "latitude": 31.236, "crs": "gcj02"}})
+            assert changed.status_code == 200, changed.text
+            snapshot = changed.json()
+            assert snapshot["journey"]["plan_id"] == plan_id
+            assert snapshot.get("journey_edit") is None
+            assert snapshot["journey_stale"] is False
+    asyncio.run(run())
+
+
+def test_journey_cancel_and_replan_api(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            now = datetime.now(UTC)
+            planned = (await client.post("/api/v4/journeys/plan", headers=headers, json={
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat()})).json()
+            plan = planned["journey"]
+            old_plan = runtime.sessions[next(key for key in runtime.sessions if str(key) == sid)].journey
+            update = (await client.get(f"/api/v4/cockpit/sessions/{sid}/updates",
+                                       headers=headers)).json()
+            replanned = await client.post("/api/v4/journeys/replan", headers=headers, json={
+                "session_id": sid, "plan_id": plan["plan_id"], "request_id": str(uuid4()),
+                "expected_cursor": update["cursor"]})
+            assert replanned.status_code == 200, replanned.text
+            assert replanned.json()["journey"]["plan_id"] == plan["plan_id"]
+
+            cancelled = await client.post("/api/v4/journeys/cancel", headers=headers, json={
+                "session_id": sid, "plan_id": plan["plan_id"], "request_id": str(uuid4())})
+            assert cancelled.status_code == 200, cancelled.text
+            assert cancelled.json()["journey"] is None
+            with pytest.raises(ScenarioError, match="journey_cancelled"):
+                await runtime.scenarios.set_journey(old_plan)
+    asyncio.run(run())
+
+
+def test_simulation_drive_and_fault_are_source_labelled(tmp_path):
+    async def run():
+        runtime = create_runtime(Settings(ledger_path=tmp_path / "sim.jsonl", catalog="all10"))
+        hub = runtime.scenarios
+        access = hub.open_cockpit()
+        sid = access.snapshot.session_id
+        driven = await hub.simulate_drive(SimulationDriveRequest(
+            session_id=sid, distance_km=100.0, duration_s=3600), access.token)
+        telemetry = driven.snapshot.telemetry.telemetry
+        assert telemetry.source == "simulator"
+        assert telemetry.motion == "driving"
+        assert telemetry.soc_pct == 61.25
+        assert telemetry.provenance.kind == "simulated"
+        faulted = await hub.simulate_fault(
+            __import__("drivemind.contracts_v4", fromlist=["SimulationFaultRequest"]).SimulationFaultRequest(
+                session_id=sid, action="inject", code="tire_pressure_low"), access.token)
+        assert faulted.anomalies[0].code == "tire_pressure_low"
+        assert faulted.anomalies[0].manual_id == "manual-007"
+        cleared = await hub.simulate_fault(
+            __import__("drivemind.contracts_v4", fromlist=["SimulationFaultRequest"]).SimulationFaultRequest(
+                session_id=sid, action="clear", code="tire_pressure_low"), access.token)
+        assert cleared.anomalies == ()
+    asyncio.run(run())
+
+
+def test_derived_facts_are_published_on_journey_and_telemetry(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            preview = await client.post("/api/v4/rules/preview", headers=headers, json={
+                "session_id": sid, "query": "当需要补能时提醒我寻找可用补能站"})
+            assert preview.status_code == 200, preview.text
+            assert (await client.post("/api/v4/rules", headers=headers,
+                                      json=preview.json())).status_code == 200
+            now = datetime.now(UTC)
+            planned = (await client.post("/api/v4/journeys/plan", headers=headers, json={
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat()})).json()
+            assert planned["status"] == "planned"
+            runtime_session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            assert "energy" in runtime_session.business_facts
+            assert "navigation" in runtime_session.business_facts
+            before = runtime_session.business_facts["energy"].telemetry_sequence
+            driven = await client.post("/api/v4/simulation/drive", headers=headers, json={
+                "session_id": sid, "distance_km": 5, "duration_s": 600})
+            assert driven.status_code == 200
+            # A changed telemetry sequence makes the old journey basis stale;
+            # the derived fact must not be republished as if it were current.
+            assert runtime_session.business_facts["energy"].telemetry_sequence == before
+    asyncio.run(run())

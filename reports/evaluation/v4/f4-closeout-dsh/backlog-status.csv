@@ -1,0 +1,206 @@
+﻿id,priority,owner,workpackage,summary,status,implementation,evidence,remaining
+CORE-01,P0,Codex,W01,修复 m6-29 多余 music_search,implemented,偏好类查询不再附带 music_search；m6-29 离线复现仅 music_playback；规则在 runtime/language 判据层,drivemind/core/language.py; handover/v4-core-round2/backlog.md:7; handover/v4-core-round2/metrics/m6-29.json,冻结 m6 全量未付费重测；真实厂商未验证
+CORE-02,P0,Codex,W01,完善隐式需求、否定、转述、反问与模糊表达,partial,否定/转述/条件/歧义判据（language/*）与场景受支持句式解析；自由复合指代未覆盖,"drivemind/language/{polarity,reported_speech,deferred_condition,question_shape}.py; handover/v4-core-round2/backlog.md:8",隐式需求/自由转述无真实语义评测
+CORE-03,P0,Codex,W01,sem-04 安全澄清与旧预期冲突；保留历史原样,historical-preserved,sem-04 安全澄清与冻结期望冲突保留原样，不覆盖历史结果（F-D022）,handover/v4-core-round2/metrics/metrics-semantic.json; management/final_v4/DECISIONS.md:11,官方口径未知；未重测、未改预期
+CORE-04,P0,Codex,W01,sem-06 实际工具顺序与冻结编码差异；独立核查,historical-preserved,sem-06 工具顺序编码差异保留冻结预期并单列说明，未付费重测,handover/v4-core-round2/metrics/metrics-semantic.json; handover/f1-final/receipts/semantic-cases.jsonl,官方口径未知；未重测、未改预期
+CORE-05,P0,Codex,W01,扩展天气之外的类型化能源、时间、任务条件,implemented,ScenarioRule 条件扩展：能源/SOC/时间/任务成功失败/天气观测/路线可达/服务/业务事实（冻结契约增量）,drivemind/core/scenarios.py; drivemind/contracts_v4.py; tests/v3/test_v4_core_orchestration.py,普通对话 Plan 条件仍限冻结天气条件；真实评测未跑
+CORE-06,P0,Codex,W01,前序可信结果向后续步骤传参,partial,result_refs 前序只读结果引用，要求唯一地点、匹配提供方、观测时间与有效期；缺证据返回不可用,drivemind/core/result_refs.py; handover/v4-core-round2/backlog.md:12,各域提供方接线部分覆盖；自由跨域值引用未验
+CORE-07,P0,Codex,W01,复合任务取消、目标修改和重规划,partial,轮次取消（含锁/模型/工具/待确认/确认续程）与 JourneyEdit 版本化暂存/受控发布,drivemind/core/turn_control.py; drivemind/core/journey_change.py; drivemind/core/runtime.py:225-268,复合任务目标修改后的自动重规划未接；INT-02 重算入口仅工作区 WIP（未提交未测）
+CORE-08,P0,Codex,W01,整轮总超时,implemented,整轮总 deadline 覆盖锁等待、规划、执行，保留每调用超时,drivemind/core/runtime.py:169; drivemind/core/executor.py:21; tests/v3/test_v4_core_orchestration.py,真实供应商时延未验证
+CORE-09,P1,Codex,W01,无效计划修正与模型异常恢复,partial,模型异常回退、单次目录扩容、非 JSON 模式单围栏修正；无盲目重试,drivemind/services/model.py; tests/v3/test_f1_policy_gateway.py; handover/v4-core-round2/backlog.md:15,无自动错误修复策略；真实模型故障未测
+CORE-10,P1,Codex,W01,自然语言回执优化,partial,取消回执区分已完成步骤/已提交动作；任务查询结构化；回执文案为固定模板,drivemind/core/runtime.py:225-320; handover/v4-core-round2/backlog.md:16,自然语言回执质量未评测
+PATH-01,P0,Codex,W02,保持原12项快路径零LLM,implemented,A3 高频 12/12 本地确定性零模型调用（离线 dev/Mock）,handover/v4-core-round2/metrics/metrics-a3.json; handover/f1-close/long a3-metrics (fast_zero_llm_cases=12),真实模型/浏览器端到端未测；不等于官方 A3
+PATH-02,P0,Codex,W02,口语及等价表达覆盖,partial,扩展车控快路（副驾温度/AC/风量/座椅/氛围灯亮度）；口语等价面有限,drivemind/services/vehicle_controls.py:317-439; tests/v3/test_f4_services_integration.py:87-151,“切换外循环/循环设为自动/氛围灯颜色调为X”等 UI 短语失配（审计实测 clarify）
+PATH-03,P1,Codex,W02,明确 slow 路径零模型调用的语义,implemented,slow 表示处理路径，调用次数以 Usage 记录；评测/文档说明,evaluation_adapter/README.md; handover/v4-core-round2/README.md,无
+PATH-04,P0,Codex,W02,避免否定/条件/跨域误入快路径,implemented,否定/条件/跨域守卫避免误入快路（language 判据 + 场景 guard）,drivemind/core/language.py:255-300; tests/v3/test_f1_scenarios.py; tests/v3/test_v4_core_orchestration.py,工作区新增 cabin 快路 guard（未提交）无回归测试
+PATH-05,P1,Codex,W02,新增车控确定性快路径,partial,新增车控确定性快路；副驾温度/空调/风量/座椅/氛围灯亮度经产品 turn 实测成功,drivemind/services/vehicle_controls.py:444-488; tests/v3/test_f4_services_integration.py:87-151; 审计产品 probe,循环、氛围灯颜色、车窗三类 UI 短语在产品 turn 失败（clarify/需驻车）
+PATH-06,P0,Codex,W02,模型不可用时完成安全独立任务,partial,统一执行器可在模型故障/不可用时执行可本地解析的独立步骤,drivemind/core/runtime.py; handover/v4-core-round2/backlog.md:22,跨域独立任务闭环未完整验证
+PATH-07,P0,Codex,W02,新旧浏览器端到端时延对照,not implemented,无新旧浏览器端到端时延对照实验,无归档证据（仅 A3 本地指标与 Chromium 日志/截图）,需真机浏览器时延采集（与 EVAL-13 联动）
+SAFE-01,P0,Codex,W03,工具风险与权限元数据,implemented,工具风险与权限元数据：core Registry.WriteAccess 单一注册白名单,drivemind/core/registry.py:14-67; drivemind/core/policy.py,无
+SAFE-02,P0,Codex,W03,独立安全策略检查,implemented,独立安全策略检查：executor 执行前校验权限/驻车/乘员,drivemind/core/executor.py:31-110; tests/security/*,无
+SAFE-03,P0,Codex,W03,确认绑定会话、具体动作参数和有效期,implemented,确认绑定会话、具体动作参数、车辆 revision 与有效期；过期/状态变化拒绝,drivemind/core/confirmations.py:68-129; drivemind/core/runtime.py:269-338,工作区新增 cabin 确认映射（未提交）仅部分场景可达
+SAFE-04,P0,Codex,W03,确认后重新检查最新状态,implemented,确认后重新检查最新状态（revision/事实/有效期）,drivemind/core/runtime.py:339-376; drivemind/core/scenarios.py,无
+SAFE-05,P0,Codex,W03,历史与外部数据不可授予写权限,implemented,历史/外部数据不可授予写权限；结构化结果仅只读工具可引用，偏好不授予动作,drivemind/core/result_refs.py; drivemind/core/runtime.py; tests/v3/test_v4_core_development.py,无
+SAFE-06,P0,Codex,W03,主副驾权限及作用域,partial,主副驾分区：工具级 speakers + 字段级 FIELD_SPEAKERS 逐项复检，混合请求原子拒绝,drivemind/services/vehicle_controls.py:1-140; tests/v3/test_f4_services_integration.py:103-129,身份为本地模拟，非真实乘员认证；真实分区硬件未验
+SAFE-07,P0,Codex,W03,请求幂等标识,implemented,请求幂等标识：X-Request-ID 回执、冲突拒绝、已消费确认不复活；任务版本乐观锁,drivemind/core/runtime.py:157-224; drivemind/core/scenarios.py; tests/v3/test_v4_core_orchestration.py,无
+SAFE-08,P0,Codex,W03,主动/手动共享执行入口,implemented,主动/手动共享单一执行入口（无第二执行器）,drivemind/core/executor.py; drivemind/core/scenarios.py,无
+SAFE-09,P0,Codex,W03,安全决策及状态审计,partial,执行轨迹有界，区分准备/正式提交/未知；归档同步证据,drivemind/core/profile_store.py; handover/v4-core-round2/recovery.md,安全中心可视化未做（SAFE-12/UI-10）
+SAFE-10,P0,Codex,W03,本地API来源、会话隔离及资源限制,partial,本地能力令牌、模拟座位隔离、会话上限/过期、关闭撤销；无真实身份认证,drivemind/core/profile_store.py; drivemind/scenario_api.py:38-84; tests/v3/test_v4_core_recovery.py,真实身份/多用户认证方案未定
+SAFE-11,P0,Codex,W03,注入、越权及非法参数测试,implemented,注入/越权/非法参数/并发/磁盘故障/损坏恢复测试（离线）,tests/security/*; tests/v3/test_v4_core_recovery.py; tests/v3/test_v4_core_orchestration.py,无真实安全验收（EVAL-17）；Windows ACL 实机未验
+SAFE-12,P1,Codex,W03,安全中心可视化（ZCode协作）,not implemented,安全中心可视化未实现（前端无 audit/安全中心组件）,frontend/src/v3 无安全审计组件（grep 0 命中）,需 ZCode 实现安全审计中心（含 SAFE-09 轨迹展示）
+CAR-01,P0,DSH,W04,主副驾独立温度,implemented,主副驾独立温度：cabin_climate_set + ControlField(cabin.passenger_temperature_c)；字段级权限；产品 turn fast 实测成功,drivemind/services/vehicle_controls.py; tests/v3/test_f4_services_integration.py:87-129; 审计产品 probe fast/success,主驾温度仍走旧 temperature_set；慢路径模型确认映射仅工作区 WIP（未提交/未测）
+CAR-02,P1,DSH,W04,空调开关及风量,implemented,空调开关及风量：climate_on/fan_pct 可写，产品 turn fast 实测成功,drivemind/services/vehicle_controls.py; tests/v3/test_f4_services_integration.py:116-129,风量相对调整仅工作区 WIP
+CAR-03,P1,DSH,W04,内外循环,partial,内外循环：circulation 字段与处理器已实现，但 UI 短语“切换外循环/切换内循环/循环设为自动”仅“切换到内循环”可匹配；产品实测 clarify,drivemind/services/vehicle_controls.py:335-357; frontend/src/v3/components/VehiclePanel.vue:198-200; 审计产品 probe,补齐 _CIRC 正则/或前端短语；慢路径 guard 同为 WIP
+CAR-04,P1,DSH,W04,座椅加热通风,implemented,座椅加热通风 0-3 档（四座椅字段）实现，产品 turn fast 实测成功；混合请求按字段权限拒绝,drivemind/services/vehicle_controls.py:336-386; tests/v3/test_f4_services_integration.py:103-126,无
+CAR-05,P1,DSH,W04,车窗开度,partial,车窗开度四字段+parked_only 已实现；但产品会话默认无 parked telemetry 基准（初始 motion=unknown），新会话开窗均返回 parked_state_required,"drivemind/services/vehicle_controls.py:344-348,451-455; tests/v3/test_f4_services_integration.py:137-151; 审计产品 probe",需产品级 parked 状态来源（初始模拟 telemetry 仅工作区 WIP/未提交）；UI 按钮当前不可用
+CAR-06,P1,DSH,W04,氛围灯亮度,partial,氛围灯亮度/颜色字段与处理器已实现，亮度产品 turn 成功；颜色预设短语“氛围灯颜色调为X色”失配 clarify,"drivemind/services/vehicle_controls.py:349-361; frontend/src/v3/components/VehiclePanel.vue:89-92,238-242; 审计产品 probe",修复颜色短语（_AMBIENT_COLOR 缺“调为/颜色调为”）
+CAR-07,P2,DSH,W04,车门状态,not implemented,车门状态未实现（P2）,无代码/测试,P2，未排期
+CAR-08,P2,DSH,W04,天窗状态,not implemented,天窗状态未实现（P2）,无代码/测试,P2，未排期
+CAR-09,P0,DSH,W04,模拟SOC,partial,模拟 SOC：SimulatedVehicle 只读 telemetry 源；无正式初始化/驱动 API,drivemind/services/vehicle_sim.py; handover/f4-services-completion.md:77-82,初始状态注入仅工作区 WIP（seeded telemetry，未提交/未测）；无驾驶循环
+CAR-10,P0,DSH,W04,电池容量与能耗,partial,电池容量与能耗：telemetry 模拟参数 + EnergyEstimate 派生，缺失保持 unknown,drivemind/services/vehicle_sim.py; drivemind/services/journey.py:125-165,无正式车辆配置 API；非生产预测
+CAR-11,P0,DSH,W04,估算续航,partial,估算续航 usable_range_km 线性模型并标注 assumptions,drivemind/services/journey.py:125-165; handover/f2-services-completion.md:50-56,无产品 API/UI 自动刷新；不得当真实续航
+CAR-12,P0,DSH,W04,行车/驻车,partial,行车/驻车：SimulatedVehicle motion/speed 观测；无事件驱动线程,drivemind/services/vehicle_sim.py; handover/f4-zcode/F4-REPORT.md:63,实时遥测驱动缺失（UI 显示未知）
+CAR-13,P0,DSH,W04,模拟车速与位置,partial,车速/位置观测已建模；无真实定位闭环,drivemind/services/vehicle_sim.py; drivemind/services/navigation.py,浏览器定位授权与真实定位未接（MAP-01）
+CAR-14,P2,DSH,W04,模拟车辆异常,partial,模拟车辆异常：vehicle_sim fault_codes + vehicle_diagnostics 模拟故障→手册关联（F4 新增）,drivemind/services/vehicle_diagnostics.py; drivemind/services/vehicle_sim.py:30-84; tests/v3/test_f4_remaining_services.py,无产品 API/UI，未接任务（TRIP-11/NEW-20）
+CAR-15,P0,DSH,W04,启动读取后端初始状态（ZCode协作）,partial,启动读取后端初始状态：快照可读 vehicle/cabin；无正式初始化 API；工作区 WIP 增加 seeded 模拟遥测（未提交/未测）,drivemind/scenario_api.py:38-50; 工作区 drivemind/core/scenarios.py（未提交 diff）,初始状态 API 未交付；WIP seeded telemetry 引入 enroll/profile 语义变化未验证
+CAR-16,P0,DSH,W04,新增状态接入事务、撤销与恢复（Codex协作）,partial,新增状态接入事务/撤销恢复：统一 WriteAccess+Operation；core 归档恢复支持；未整体联调,drivemind/core/registry.py; drivemind/core/scenario_api.py; drivemind/core/recovery.py; tests/v3/test_v4_core_recovery.py,车控撤销/恢复产品级联调未验；跨进程恢复方案待裁决（F-D020）
+MAP-01,P0,DSH,W05,授权浏览器定位、手动位置、明确模拟定位（ZCode协作）,partial,位置来源/未定位标 unknown；浏览器授权定位未在前端实现（MapPanel 仅消费快照）；手动位置/明确模拟未见 UI,drivemind/services/navigation.py; frontend/src/v3/components/MapPanel.vue,浏览器 geolocation 授权与手动位置入口未接（ZCode 协作）
+MAP-02,P0,DSH,W05,统一位置来源,implemented,统一位置来源：Position/Location + provenance/observed_at，未定位不虚构,drivemind/contracts_v4.py; drivemind/services/navigation.py; tests/v3/test_services_nav_v4.py,无
+MAP-03,P0,DSH,W05,同名地点及跨城消歧,implemented,同名地点/跨城消歧：显式候选澄清，不默认第一条,drivemind/services/common.py; drivemind/services/journey_adapter.py; tests/v3/test_f4_services_integration.py:223-242,模型/适配器接线后产品入口仅 WIP
+MAP-04,P0,DSH,W05,区分直线距离与驾车距离,implemented,直线/驾车距离：distance_kind/duration_kind 显式,drivemind/services/navigation.py; tests/v3/test_services_nav_v4.py,真实 AMap 路线未验证
+MAP-05,P0,DSH,W05,地图路线POI列表联动（ZCode协作）,implemented,地图路线/POI 列表联动：MapPanel 绘制 route/view 条目 marker，点击 emit select 回列表,frontend/src/v3/components/MapPanel.vue:100-135; frontend/src/v3/Cockpit.vue,真实 AMap 环境未验收（无 key/网络，禁止调用）
+MAP-06,P0,DSH,W05,独立持续行程状态,partial,独立持续行程状态：JourneyPlan/ScenarioHub.set_journey + 快照 journey 图层/游标；产品无创建入口,drivemind/contracts_v4.py; drivemind/core/scenarios.py:262-304; frontend/src/v3/components/JourneyPanel.vue,INT-02 行程创建 API 仅工作区 WIP（/api/v4/journeys/plan 未提交未测，19:08）
+MAP-07,P1,DSH,W05,重规划、起终点、停靠点,partial,重规划/起终点/停靠：journey.replan_journey + JourneyEdit 修订 + 受控发布；无 API 触发,drivemind/services/journey.py:473-520; drivemind/core/journey_change.py; drivemind/scenario_api.py:111-113,journeys/change 仅暂存意图；重算/发布仅 WIP 未测
+MAP-08,P0,DSH,W05,GCJ02/WGS84准确性,historical-preserved,CRS 基准冻结（GCJ02），旧坐标测试保留，服务不改基准,tests/v3/test_services_nav_v4.py; handover/f2-services-completion.md:167,真实坐标源未验证
+MAP-09,P0,DSH,W05,离线模拟路线示意（ZCode协作）,implemented,离线模拟路线示意：地图不可用/失败时本地 canvas 示意并标注“本地示意·非实时地图”，带重试,"frontend/src/v3/components/MapPanel.vue:2-5,29,75-95",无真实地图网络验收
+MAP-10,P1,DSH,W05,地图恢复重试（ZCode协作）,partial,地图恢复重试：provider 失败降级 + 前端重试按钮/失败文案；无策略级重连,frontend/src/v3/components/MapPanel.vue:75-95; drivemind/services/navigation.py,真实 AMap 故障注入未验；Windows 实机未验
+BIZ-01,P0,DSH,W05,天气实际观测时间与有效期,implemented,天气实际观测时间与有效期：provenance observed/valid + 60min freshness；过期/未知保持 unknown,drivemind/services/weather.py; tests/v3/test_services_nav_v4.py; reports/evaluation/v4/f4-services-report.md:70,真实高德天气未调用（禁止）
+BIZ-02,P1,DSH,W05,天气预报与出行时间匹配,partial,天气预报与出行时间匹配：无预报通道，forecast_known 恒 false，诚实 unknown,drivemind/services/weather.py; handover/f4-services-interfaces.md:137-138,预报数据源未接（P1）
+BIZ-03,P0,DSH,W05,雾雷雨雨夹雪及未知条件安全处理,implemented,雾/雷雨/雨夹雪及未知条件安全映射 unknown/rain + 文本提示,drivemind/services/weather.py; tests/v3/test_services_nav_v4.py,无
+BIZ-04,P1,DSH,W05,可信价格距离评价筛选,implemented,可信价格/距离/评价筛选：仅已知字段过滤，未知保留并标注,drivemind/services/dining.py; drivemind/services/parking.py; tests/v3/test_services_biz_v4.py,真实商户数据未验证（Mock）
+BIZ-05,P1,DSH,W05,顺路餐饮,partial,顺路餐饮：无 corridor/沿途检索 provider，仅提供停靠构造,drivemind/services/journey_adapter.py:stop_from_item; handover/f4-services-completion.md:59,corridor 查询未实现
+BIZ-06,P1,DSH,W05,餐饮停车导航联动,partial,餐饮-停车-导航联动：place_id/坐标/距离/arrival_by 标量可消费，无端到端编排,drivemind/services/journey_adapter.py; handover/f4-services-completion.md:57,端到端编排/产品入口未做
+BIZ-07,P0,DSH,W05,停车价格空位营业缺失标未知,implemented,停车价格/空位/营业缺失标 unknown，不把 AMap cost 当小时价，不预约,drivemind/services/parking.py; tests/v3/test_services_nav_v4.py,真实停车数据未验证
+BIZ-08,P0,DSH,W05,区分建议与真实预约,implemented,区分建议与真实预约：文本/属性明确无真实预约/锁位,drivemind/services/dining.py; drivemind/services/parking.py; tests/v3/test_services_biz_v4.py,无
+MEDIA-01,P0,DSH,W05,避免偏好触发额外音乐搜索（CORE-01共用）,implemented,避免偏好触发额外音乐搜索（与 CORE-01 共用同一规则抑制）,drivemind/core/language.py; handover/v4-core-round2/backlog.md:7; handover/v4-core-round2/metrics/m6-29.json,冻结 m6 全量未付费重测
+MEDIA-02,P1,DSH,W05,歌曲、队列、上下首模拟状态,partial,歌曲/队列/上下首模拟状态：仅目录/media_id/audio=none，未新增播放队列/当前曲目状态,drivemind/services/music.py; handover/f4-services-completion.md:58,队列/当前曲目状态未交付
+MEDIA-03,P1,DSH,W05,音乐卡片与控制联动（ZCode协作）,partial,音乐卡片与控制联动：播放/暂停工具与卡片已有，无队列联动,drivemind/services/music.py; frontend/src/v3/components/ResultCard.vue; tests/v3/test_f1_final.py,队列 UI 未做
+MEDIA-04,P1,DSH,W05,原创或合法音频,not implemented,原创或合法音频：无音频素材（audio=none，明确不提供第三方版权）,drivemind/services/data/music.json; handover/f2-services-completion.md:180,需授权素材/原创（P1）
+MEDIA-05,P1,DSH,W05,TTS与媒体优先级（ZCode协作）,not implemented,TTS 与媒体优先级仲裁未实现；语音状态机保持 F2,frontend/src/v3/services/speech.ts; handover/f4-zcode/F4-REPORT.md:74,需 ZCode/CORE 仲裁实现
+MEDIA-06,P1,DSH,W05,电影排片座位与选择联动,partial,电影排片/座位 mock + 影院坐标/时间窗 stop；无真实影院/选择联动,drivemind/services/cinema.py; drivemind/services/journey_adapter.py:cinema_stop_from_item; tests/v3/test_services_biz_v4.py,真实排片/座位与 UI 选择联动未做
+MEDIA-07,P0,DSH,W05,票务模拟、不得声称购买,implemented,票务模拟不得声称购买：模拟锁座 transaction_performed=false、幂等 booking_id、无支付,drivemind/services/cinema.py; tests/v3/test_services_biz_v4.py,真实票务未授权（不做）
+TRIP-01,P0,DSH,W12,修正实时行程固定09:00限制,implemented,修正实时行程固定 09:00：trip.py 显式出发/相对模拟时钟，旧测试预期同步,drivemind/services/trip.py; tests/v3/test_services_trip_v4.py; tests/v3/test_backend_final_correction.py,无真实行程 provider
+TRIP-02,P0,DSH,W12,出发到达及停留时间,implemented,出发/到达/停留时间：TripPlanV2 时间窗冲突显式,drivemind/services/trip.py; tests/v3/test_services_trip_v4.py,无
+TRIP-03,P0,DSH,W12,多停靠点与顺序约束,partial,多停靠点与顺序约束：固定顺序严格、灵活顺序最近点有界启发式；无无界 TSP/可选停靠优化,drivemind/services/journey.py; tests/v3/test_services_journey_v4.py,无界优化未做（明确边界）
+TRIP-04,P0,DSH,W12,能源可达性及安全余量,partial,能源可达性及安全余量：EnergyEstimate 逐段 SOC/reserve 算法+测试；仅服务层，产品行程工具未接 JourneyPlan,drivemind/services/journey.py:125-425; tests/v3/test_services_journey_v4.py; handover/f4-services-completion.md:98,产品级可达性入口仅 WIP（journeys/plan 未提交）
+TRIP-05,P0,DSH,W12,补能路线协同,partial,补能路线协同：ChargingCandidate 过滤/评分/停靠补能；无真实站点/API,drivemind/services/journey.py; drivemind/services/energy.py; tests/v3/test_services_journey_v4.py,真实充电桩数据未接（禁止真实调用）
+TRIP-06,P1,DSH,W12,比较时间绕行与可信费用,partial,比较时间绕行与可信费用：detour/added_energy/estimated_cost 参与排序；无真实 tariff/多目标 UI,drivemind/services/journey.py; handover/f2-services-completion.md:197,真实费用 provider 未验证
+TRIP-07,P0,DSH,W12,未知充电桩状态不宣称可立即充电,implemented,未知充电桩状态不宣称可立即充电：unknown 候选永不选中，live 缺失字段 unknown,drivemind/services/journey.py; drivemind/services/energy.py; tests/v3/test_services_journey_v4.py,无
+TRIP-08,P1,DSH,W12,多日跨午夜及时间冲突,partial,多日跨午夜及时间冲突：mock 多日保留；live 跨午夜/Journey 多日未完整,drivemind/services/trip.py; handover/f4-services-completion.md:100,live 跨午夜未实现
+TRIP-09,P1,DSH,W12,手册资料来源与章节,implemented,手册资料来源与章节：source/version/citation/quote/article_id + 非官方声明,drivemind/services/manual.py; drivemind/services/data/manual.json; tests/v3/test_services_biz_v4.py,手册为自造 mock，非官方
+TRIP-10,P1,DSH,W12,手册检索及无法回答反馈,implemented,手册检索及无法回答反馈：无匹配返回 manual_unsupported 空结果，不编造,drivemind/services/manual.py; tests/v3/test_services_biz_v4.py,无
+TRIP-11,P2,DSH,W12,模拟异常与手册联动,partial,模拟异常与手册联动：vehicle_diagnostics 提供故障→手文章节关联（F4 新增）；无任务/UI 闭环,drivemind/services/vehicle_diagnostics.py; tests/v3/test_f4_remaining_services.py,任务/UI 联动未做（NEW-20）
+MEM-01,P0,Codex,W07,保留近期与相关历史按需召回,implemented,保留近期与相关历史按需召回（有界上下文）,drivemind/core/memory.py; tests/context/test_memory.py; tests/context/test_reference.py,无
+MEM-02,P0,Codex,W07,偏好表达与动作区分,implemented,偏好表达与动作区分（备忘 vs 实际调度）,drivemind/core/language.py; drivemind/core/runtime.py; tests/v3/test_v4_core_development.py,无
+MEM-03,P1,Codex,W07,经授权长期偏好存储,implemented,经授权长期偏好存储：显式保存/跨进程身份重新绑定本地能力,drivemind/core/profile_store.py; drivemind/core/preferences.py; tests/v3/test_v4_core_recovery.py,真实身份认证未做
+MEM-04,P1,Codex,W07,主副驾偏好隔离,implemented,主副驾偏好隔离：每个登记会话绑定单一模拟乘员，另一座位独立会话,drivemind/core/scenarios.py; drivemind/core/profile_store.py; tests/v3/test_v4_core_recovery.py,非真实认证；同座冲突策略部分（NEW-19）
+MEM-05,P1,Codex,W07,查看修改删除偏好,implemented,查看/修改/删除偏好：显式 save/clear，GET 查看；撤销档案能力关闭会话,drivemind/scenario_api.py:119-125; drivemind/core/preferences.py; frontend/src/v3/components/IdentityPanel.vue,无
+MEM-06,P0,Codex,W07,偏好/任务/历史/权威状态区分,implemented,偏好/任务/历史/权威状态区分：归档、偏好、指令、当前事实、执行授权分层,drivemind/core/profile_store.py; drivemind/core/state.py; handover/v4-core-round2/backlog.md:41,无
+MEM-07,P1,Codex,W07,时效与矛盾处理,partial,时效与矛盾处理：偏好保留时间检查、当前明确请求优先；复杂冲突归并未接 UI/策略,drivemind/core/preferences.py; handover/v4-core-round2/backlog.md:42,复杂偏好冲突归并待联调
+MEM-08,P0,Codex,W07,任务指代及召回,partial,任务指代及召回：稳定 ID/唯一提示/最新唯一任务；复杂自由指代未测,drivemind/core/runtime.py; drivemind/core/journey_change.py; tests/v3/test_v4_core_orchestration.py,复杂自由指代未验证
+MEM-09,P0,Codex,W07,控制新增上下文Token,implemented,控制新增上下文 Token：原有界上下文，仅附当前座位两项偏好,drivemind/core/runtime.py; handover/v4-core-round2/backlog.md:44,真实 token 未测
+MEM-10,P0,Codex,W07,会话上限、过期与重置,implemented,会话上限、过期与重置：30 分钟闲置回收、显式关闭,drivemind/core/scenarios.py; tests/v3/test_v4_core_orchestration.py,无
+LLM-01,P0,Codex,W06,统一Model Gateway,implemented,统一 Model Gateway（DeepSeek/OpenAI-compatible/Mock 单一入口）,drivemind/services/model.py:94-180; tests/providers/*; tests/v3/test_f1_policy_gateway.py,真实厂商未调用（禁止）
+LLM-02,P0,Codex,W06,配置provider/base_url/model_id,implemented,配置 provider/base_url/model_id；受信程序配置 pin，未开放运行时写入口,drivemind/config.py; drivemind/services/model.py; drivemind/scenario_api.py:65-80,管理端配置写入未开放（LLM-09）
+LLM-03,P0,Codex,W06,安全环境变量密钥,implemented,安全环境变量密钥：SecretStr/redactions，不落账本、不打印；缺失明确报错,drivemind/config.py; drivemind/services/model.py:117-120; tests/v3/test_f1_policy_gateway.py,无
+LLM-04,P0,Codex,W06,保留DeepSeek真实行为,historical-preserved,保留 DeepSeek 真实行为/地址/默认供应商，模拟 transport 测试；历史真实结果保留,drivemind/config.py; drivemind/services/model.py; handover/v4-core-round2/backlog.md:49,本轮零付费，未真实复测
+LLM-05,P0,Codex,W06,OpenAI-compatible适配,implemented,OpenAI-compatible 适配（含路径/协议/JSON 模式）,drivemind/services/model.py:121-180; tests/providers/test_compatible.py; tests/integration/test_model_gateway.py,真实兼容厂商未测
+LLM-06,P0,Codex,W06,统一usage异常超时,implemented,统一 usage/异常/超时：响应上限、重复键、超时、usage unknown 为 null 不写 0,drivemind/services/model.py:56-235; tests/providers/test_failures.py; handover/v4-core-round2/backlog.md:51,真实 usage 未采集
+LLM-07,P1,Codex,W06,能力检测及结构化兼容,partial,能力检测及结构化兼容：非 JSON 模式单围栏修正；能力只读声明，无真实探测,drivemind/services/model.py; drivemind/scenario_api.py:65-80; handover/v4-core-round2/backlog.md:52,真实能力探测未授权
+LLM-08,P0,Codex,W06,配置及诊断说明,implemented,配置及诊断说明（env、边界、无自动探测）,README.md; handover/v4-core-round2/checks.md; drivemind/scenario_api.py:65-80,无
+LLM-09,P1,Codex,W06,管理端模型配置（ZCode协作）,not implemented,管理端模型配置写入口未开放（planner 状态只读）,drivemind/scenario_api.py:65-80,需授权后实现（P1，ZCode 协作）
+LLM-10,P0,Codex,W06,禁止未经授权换厂商或转发密钥,implemented,禁止未经授权换厂商/转发密钥：默认供应商绑定检查，admin 无密钥写入口,drivemind/config.py; drivemind/services/model.py; management/final_v4/DECISIONS.md:26,无
+VOICE-01,P0,ZCode,W08,最终真实ASR验收（F5另行授权）,blocked,最终真实 ASR 验收未执行（无授权/零付费约束）,"handover/f4-zcode/F4-REPORT.md:5,43; management/final_v4/REQUIREMENTS.md:15",F5 单独授权真实云语音后方可验收
+VOICE-02,P0,ZCode,W08,最终真实TTS验收（F5另行授权）,blocked,最终真实 TTS 验收未执行（无授权/零付费约束）,"handover/f4-zcode/F4-REPORT.md:5,43; management/final_v4/REQUIREMENTS.md:15",F5 单独授权
+VOICE-03,P0,ZCode,W08,失败后的恢复重连,implemented,失败后的恢复重连/退避：30s→60s→120s→300s 封顶，服务端状态驱动,frontend/src/v3/services/speech.ts; handover/f2-zcode/F2-REPORT.md:16; handover/f4-zcode/F4-REPORT.md:74,真实云失败/重连未实机验
+VOICE-04,P0,ZCode,W08,录音取消释放及超时,implemented,录音取消释放及超时：60s 自动停止、取消释放设备,frontend/src/v3/services/speech.ts; frontend/src/v3/Cockpit.vue; handover/f2-zcode/F2-REPORT.md:16,真实麦克风设备未验
+VOICE-05,P1,ZCode,W08,识别文本检查纠正,not implemented,识别文本检查纠正未实现,无代码/测试（ZCode F2/F4 报告未列）,P1，未排期
+VOICE-06,P0,ZCode,W08,打断播报,implemented,打断播报：麦克风抢占停止 TTS,frontend/src/v3/Cockpit.vue; frontend/src/v3/services/speech.ts; handover/f2-zcode/F2-REPORT.md:16,真实云音频未验
+VOICE-07,P0,ZCode,W08,语音/提醒/音乐优先级,partial,语音/提醒/音乐优先级：保持 F2 状态机（提醒/确认/打断），无完整优先级仲裁,handover/f4-zcode/F4-REPORT.md:74; frontend/src/v3/Cockpit.vue,优先级仲裁完整策略未实现
+VOICE-08,P1,ZCode,W08,响应速度优化,partial,响应速度优化：前端状态/超时控制已有；无分段时延实测优化证据,frontend/src/v3/services/speech.ts; handover/f2-zcode/F2-REPORT.md:16,无真实时延对比（VOICE-09/EVAL-13）
+VOICE-09,P1,ZCode,W08,ASR/Agent/TTS分段时延,not implemented,ASR/Agent/TTS 分段时延未采集/未优化,无代码/测试/证据,P1，需真实调用授权
+VOICE-10,P0,ZCode,W08,浏览器语音与文字兜底,implemented,浏览器语音与文字兜底：browser speechSynthesis/recognition 降级，明确标注引擎来源,frontend/src/v3/services/speech.ts:1-160; frontend/src/v3/Cockpit.vue,无
+VOICE-11,P0,ZCode,W08,区分云/浏览器/模拟来源,implemented,区分云/浏览器/模拟来源：快照 speech_input/output 状态与服务端 health 标签,frontend/src/v3/services/speech.ts; drivemind/api.py:152-175; handover/f2-zcode/F2-REPORT.md:16,真实云来源未验证
+VOICE-12,P2,ZCode,W08,可选唤醒词与流式语音,out-of-scope,可选唤醒词与流式语音（P2 增强）未实现，且不在本轮授权,无代码/测试,P2 可选，未排期
+UI-01,P0,ZCode,W09,核对原始目标图冻结视觉规范（缺原图，暂不冻结）,out-of-scope,原始目标图缺失，负责人以 F-D016 采纳 Quiet Tech Cockpit 为设计基准，原图核对不再阻塞,management/final_v4/DECISIONS.md:5; handover/f1-close/attachments/zcode/03-design-system.md,原图核对已豁免；非技术阻塞
+UI-02,P0,ZCode,W09,空间比例字体配色层级,implemented,Quiet Tech Cockpit：空间比例/字体/配色/层级设计系统落地（cockpit.css/Cockpit.vue）,frontend/src/v3/cockpit.css; frontend/src/v3/Cockpit.vue; handover/f2-zcode/F2-REPORT.md:11,无原图逐像素对照（已豁免）
+UI-03,P0,ZCode,W09,地图成为主要区域,implemented,地图成为主要区域：三栏布局中央地图（MapPanel）,frontend/src/v3/Cockpit.vue; frontend/src/v3/components/MapPanel.vue,无真实地图环境验收
+UI-04,P0,ZCode,W09,车辆能源面板,implemented,车辆能源面板：SOC 环/续航/能耗/容量/行驻车/车速，未知不冒充 0,frontend/src/v3/components/VehiclePanel.vue; handover/f2-zcode/F2-REPORT.md:12,实时遥测缺失时显示未知
+UI-05,P0,ZCode,W14,场景任务中心（W14）,implemented,场景任务中心（W14）：TasksPanel 11 条件/5 动作/通知/历史/规则生命周期,frontend/src/v3/components/TasksPanel.vue; frontend/tests/v3/f4-integration.spec.ts:11-44; handover/f4-zcode/F4-REPORT.md:15-19,E2E 未在本审计环境重跑（无 node_modules/网络）
+UI-06,P0,ZCode,W14,主动提醒与确认（W14）,implemented,主动提醒与确认（W14）：通知横幅/已读/忽略/urgent 置顶/任务确认命令,"frontend/src/v3/components/TasksPanel.vue; frontend/src/v3/Cockpit.vue; drivemind/scenario_api.py:115-117,139-141",无
+UI-07,P0,ZCode,W14,行驻车信息差异（W14）,partial,行驻车信息差异（W14）：行车 CSS 折叠/徽章，驻车完整配置；模拟行驶非真实监测,frontend/src/v3/Cockpit.vue; handover/f2-zcode/F2-REPORT.md:45,真实驾驶员状态不接入；行车低干扰仅样式
+UI-08,P1,ZCode,W09,业务专用结果卡片,implemented,业务专用结果卡片：ResultCard 按结果类型渲染（含 mock/unknown 标注）,frontend/src/v3/components/ResultCard.vue; tests/v3/test_ui_reference.py; handover/f2-zcode/F2-REPORT.md:13,无真实供应商数据
+UI-09,P1,ZCode,W09,Agent执行详情,implemented,Agent 执行详情：TechDrawer 展示 turn_id/耗时/tokens/计划步骤/实际调用/写操作/策略,frontend/src/v3/components/TechDrawer.vue; frontend/src/v3/Cockpit.vue; handover/f2-zcode/F2-REPORT.md:17,无
+UI-10,P1,ZCode,W09,安全审计中心,not implemented,安全审计中心未实现（前端无审计组件）,frontend/src/v3（grep 无 audit/安全审计）,与 SAFE-12 同一实现缺口
+UI-11,P1,ZCode,W09,配置与服务健康诊断,partial,配置与服务健康诊断：planner 状态只读接口 + 语音芯片；无完整诊断页/启动诊断 UI,drivemind/scenario_api.py:65-80; frontend/src/v3/Cockpit.vue; handover/f4-zcode/F4-REPORT.md:61,DEP-10 启动失败诊断 UI 未接
+UI-12,P1,ZCode,W09,技术指标收纳详情,implemented,技术指标收纳详情：气泡内一行指标链接 + 独立抽屉，与座舱隔离,frontend/src/v3/components/TechDrawer.vue; handover/f2-zcode/F2-REPORT.md:17,无
+UI-13,P0,ZCode,W09,请求取消重试处理中,implemented,请求取消/重试/处理中：X-Request-ID + 取消回执状态机（cancelling/cancelled/partially_completed/finished）,frontend/src/v3/Cockpit.vue; frontend/tests/v3/f4-integration.spec.ts:82-113; drivemind/core/runtime.py:225-268,真实浏览器取消竞态仅本地 E2E
+UI-14,P0,ZCode,W09,刷新和连接恢复,implemented,刷新和连接恢复：快照游标轮询/重连/reset，刷新恢复会话,frontend/src/v3/Cockpit.vue; drivemind/scenario_api.py:47-50; handover/f1-final/logs/chromium.txt,跨进程恢复 UI 未实机验
+UI-15,P0,ZCode,W09,稳定ID与实际排序一致,implemented,稳定 ID 与实际排序一致：view_id/revision/visible_ids/selected_id 上报保持（V3 基线）,frontend/src/v3/Cockpit.vue; tests/v3/test_public_interfaces.py; handover/f2-zcode/F2-REPORT.md:18,任务/提醒第二命名空间指代未做
+UI-16,P0,ZCode,W09,多屏尺寸及全屏测试,partial,多屏尺寸：1440×900/1280×720 截图与断点存在；全屏/多分辨率/Windows 实机测试未归档完整证据,handover/f2-zcode/*.png; handover/f4-zcode/*.png; frontend/src/v3/cockpit.css,需 Windows 实机多屏验收（EVAL-15/DEP-04）
+ROB-01,P0,Codex,W02,实际断网基础闭环（三方）,partial,回环服务全链无真实外部 API；Windows 物理断网未验证,handover/v4-core-round2/checks.md; handover/f4-zcode/F4-REPORT.md:39,物理断网/Windows 实机证据缺失
+ROB-02,P0,Codex,W02,常见十域离线规则（DSH协作）,partial,十域 mock/fixture 可离线查询（餐饮/影院/手册/音乐/导航/停车/天气/能源/行程/车辆）,drivemind/services/data/*.json; reports/evaluation/v4/a4-expanded-f4/a4-expanded-run.json,“常见十域离线规则”未作为独立规则集验收；真实供应商断网未验
+ROB-03,P0,Codex,W02,模型故障状态如实区分,implemented,区分整轮/模型/工具错误及回退结果,drivemind/core/runtime.py; drivemind/core/executor.py; tests/v3/test_f1_final.py,无
+ROB-04,P0,Codex,W02,总超时及有限重试,implemented,总超时 + 单次目录重规划,drivemind/core/runtime.py:169; tests/v3/test_v4_core_orchestration.py,无
+ROB-05,P0,Codex,W02,服务恢复重连（三方）,partial,会话归档恢复、舱内快照、服务健康读取；真实供应商重连与 UI 未验,drivemind/core/profile_store.py; drivemind/api.py; drivemind/scenario_api.py,真实 provider 重连/断线恢复未测
+ROB-06,P0,Codex,W02,来源时间有效期（DSH协作）,implemented,业务事实严格来源/版本/时效；地点结果需匹配提供方与双层时效,drivemind/core/scenarios.py:210-260; drivemind/core/result_refs.py; tests/v3/test_f4_services_integration.py:258-280,天气/行程延误等其他事实 kind 未扩展（AdvisoryFact 旁路）
+ROB-07,P0,Codex,W02,取消重复请求并发防御,implemented,取消重复请求/并发防御：X-Request-ID、锁、已完成回执保留,drivemind/core/turn_control.py; tests/v3/test_v4_core_orchestration.py,无
+ROB-08,P1,Codex,W02,长时运行内存测试,partial,队列/档案有界、闲置回收、定时单任务失败隔离,drivemind/core/scenarios.py; handover/v4-core-round2/backlog.md:63,长时运行内存浸泡测试未做
+ROB-09,P0,Codex,W02,事件断线恢复及快照（ZCode协作）,implemented,权威快照/游标增量轮询与刷新（D-019）；旧 WS 证据保留,drivemind/scenario_api.py:47-50; tests/v3/test_f1_final.py; management/final_v4/DECISIONS.md:8,跨进程恢复 UI 场景未实机验（WIP 部分）
+ROB-10,P0,Codex,W02,隔离故障注入入口,implemented,模拟遥测入口仅 dev（/api/v4/events、/api/v4/sessions 非 dev 返回 403）,drivemind/api.py:146-147; drivemind/scenario_api.py:135-137,更广故障注入入口未获授权设计
+NEW-01,P0,Codex,W10,统一车辆环境事件契约,implemented,统一车辆环境事件契约：ScenarioEvent + BusinessFact(energy/navigation/parking) + AdvisoryFact 旁路,drivemind/contracts_v4.py; drivemind/services/business_facts.py; drivemind/core/scenarios.py:210-260,天气/延误/服务 kind 未进冻结 BusinessFact（AdvisoryFact 暂存）
+NEW-02,P0,Codex,W10,模拟事件生成分发,implemented,模拟事件生成分发：ScenarioEvent(telemetry)/dev 注入入口,drivemind/scenario_api.py:135-137; drivemind/services/vehicle_sim.py,仅 telemetry 类事件；更广事件注入未授权
+NEW-03,P0,Codex,W10,本地事件条件判断,implemented,本地事件条件判断：来源/时效/版本/顺序校验，过期跨版本拒绝，去重,drivemind/core/scenarios.py; tests/v3/test_v4_core_orchestration.py,无
+NEW-04,P0,Codex,W11,自然语言结构化场景规则（W11）,partial,自然语言结构化场景规则：中文定界语法支持提醒/时间/事件/多条件/许可动作；自由表达未覆盖,drivemind/core/rule_language.py; drivemind/contracts_v4.py; tests/v3/test_f1_scenarios.py,自由表述超定界语法需结构化表单
+NEW-05,P0,Codex,W11,规则校验预览授权（W11）,implemented,规则校验预览授权：/rules/preview 无写入，校验注册动作后显式保存,drivemind/scenario_api.py:127-129; drivemind/core/scenarios.py,无
+NEW-06,P0,Codex,W11,规则持久化编辑启停删除（W11）,implemented,规则持久化编辑启停删除：版本化 RuleChange，恢复态不能绕过重新启用,drivemind/core/rule_changes.py; drivemind/core/scenarios.py; frontend/tests/v3/f4-integration.spec.ts:11-44,无
+NEW-07,P0,Codex,W11,持续任务生命周期（W11）,implemented,持续任务生命周期：只读/写入分级、多步骤、暂停后续任务、失败与过期,drivemind/core/scenarios.py; tests/v3/test_v4_core_orchestration.py,无
+NEW-08,P0,Codex,W11,时间/条件触发及过期（W11）,implemented,时间/条件触发及过期：到时、业务事实、任务状态触发；重复提醒/失效/单任务隔离,drivemind/core/scenarios.py; tests/v3/test_v4_core_orchestration.py,无
+NEW-09,P0,Codex,W11,去重恢复幂等（W11）,implemented,去重恢复幂等：独立子进程恢复、替换前后强退、重新授权、不回放旧写入/令牌,drivemind/core/profile_store.py; tests/v3/test_v4_core_recovery.py,方案审查边界见 F-D020；物理断电未验
+NEW-10,P0,DSH,W12,能源可达性（DSH W12）,partial,能源可达性（DSH W12）：JourneyPlan/EnergyEstimate 服务层+测试；无正式 API 入口,drivemind/services/journey.py; handover/f4-services-completion.md:103,产品 API 仅 WIP 未提交/未测
+NEW-11,P0,DSH,W12,可达补能候选（DSH W12）,partial,可达补能候选：ChargingCandidate 过滤/评分/选择服务层；无正式 API/UI,drivemind/services/journey.py; handover/f4-services-completion.md:104,同上
+NEW-12,P0,DSH,W12,跨域行程（DSH W12）,partial,跨域行程：通用 StopSpec/餐饮/影院/停车坐标构造；无端到端编排/API,drivemind/services/journey_adapter.py; handover/f4-services-completion.md:104,端到端编排未接
+NEW-13,P0,DSH,W12,动态重规划（DSH W12）,partial,动态重规划：replan_journey 生成新 plan；未接实时事件/API,drivemind/services/journey.py:473-520; handover/f4-services-completion.md:105,实时事件触发未接
+NEW-14,P0,Codex,W13,提醒优先级冷却（W13）,implemented,提醒优先级冷却：TTL、读/忽略、合并、边沿触发、低干扰、来源证据,drivemind/core/scenarios.py; drivemind/contracts_v4.py; tests/v3/test_v4_core_orchestration.py,无
+NEW-15,P0,Codex,W13,行驻车低干扰（W13，ZCode协作）,partial,行驻车低干扰：不确定/行驶时自动提醒上限 low、写计划要求驻车；座舱行车交互未完整接,drivemind/core/scenarios.py; frontend/src/v3/Cockpit.vue; handover/v4-core-round2/backlog.md:76,行车态座舱交互（ZCode）未完成
+NEW-16,P0,Codex,W13,拒绝后抑制（W13）,implemented,拒绝后抑制：既有拒绝冷却 + 提醒忽略抑制同类通知至有效期,drivemind/core/scenarios.py; tests/v3/test_v4_core_orchestration.py,无
+NEW-17,P0,Codex,W13,主动执行证据（W13）,implemented,主动执行证据：源事实标识、调度迹线、归档同步提交证据,drivemind/core/scenarios.py; drivemind/core/profile_store.py; tests/v3/test_v4_core_recovery.py,无
+NEW-18,P1,Codex,W07,长期偏好（W07）,implemented,长期偏好：显式授权本地保存/清除/跨进程恢复,drivemind/core/profile_store.py; tests/v3/test_v4_core_recovery.py,真实身份未做
+NEW-19,P1,Codex,W07,多乘员冲突与偏好（W07）,partial,多乘员冲突与偏好：模拟乘员各自授权/档案；复杂同座冲突与真实身份待定,drivemind/core/profile_store.py; handover/v4-core-round2/interfaces.md,复杂冲突策略未定
+NEW-20,P2,DSH,W12,异常与手册（DSH W12）,partial,异常与手册（DSH W12）：诊断服务+手文章节关联已实现；任务闭环未接,drivemind/services/vehicle_diagnostics.py; tests/v3/test_f4_remaining_services.py,无产品 API/UI
+EVAL-01,P0,DSH,W15,保留冻结测试与失败记录,historical-preserved,保留冻结测试与失败记录：datasets/FROZEN.json 未改、m6-29 失败原样保留、旧 A4/M1–A6 证据不动,evaluation_adapter/datasets/FROZEN.json; git log 显示冻结数据最后修改为 S5 提交; reports/evaluation/final-correction/*,冻结数据仅离线校验，未重跑真实评测
+EVAL-02,P0,DSH,W15,m6-29重评（CORE-01）,partial,m6-29 重评：离线 dev/Mock 复现成功且仅调用 music_playback；未付费真实重测,"handover/v4-core-round2/metrics/m6-29.json (status=success, expected_tools=[music_playback]); handover/v4-core-round2/backlog.md:7",官方/真实模型口径未重测
+EVAL-03,P0,DSH,W15,sem-04/06冲突核查,historical-preserved,sem-04/06 冲突核查：保留原冻结结果并单列指标说明，不改预期,handover/v4-core-round2/metrics/metrics-semantic.json; management/final_v4/DECISIONS.md:11,官方口径未知
+EVAL-04,P0,DSH,W15,M1独立自然语言用例,historical-preserved,M1 独立自然语言用例：沿用历史 M1 结果，V4 未新增独立 M1 套件,reports/evaluation/final-correction/retest-20261206/*; handover/s5-evaluation.md,V4 未重测；真实模型无授权
+EVAL-05,P0,DSH,W15,M2跨域条件取消故障,partial,M2 跨域条件取消故障：离线覆盖取消/条件/跨域组合测试；无官方 M2 重跑,tests/v3/test_v4_core_orchestration.py; handover/v4-core-round2/checks.md,无真实模型/官方 M2
+EVAL-06,P0,DSH,W15,M3历史冲突角色长轮次,partial,M3 历史冲突角色长轮次：记忆/角色/长轮次离线测试；无官方 M3 重跑,tests/context/*; tests/v3/test_v4_core_*; handover/v4-core-round2/metrics/comparison.json,无真实模型/官方 M3
+EVAL-07,P0,DSH,W15,M4实际UI联动（ZCode协作）,partial,M4 实际 UI 联动：Chromium E2E 覆盖部分 UI 联动；未按官方 M4 口径重跑，证据未归档本轮 E2E 日志,frontend/tests/v3/*.spec.ts; handover/f2-zcode/F2-REPORT.md:27,需真实浏览器/Windows 证据（EVAL-15）
+EVAL-08,P0,DSH,W15,M5最终语音验收（ZCode协作，待授权）,blocked,M5 最终语音验收（ZCode 协作，待授权）未执行,management/final_v4/REQUIREMENTS.md:15; handover/f4-zcode/F4-REPORT.md:43,需独立授权真实云语音
+EVAL-09,P0,DSH,W15,M6完整messages与真实usage,partial,M6 完整 messages 与真实 usage：离线 messages/usage 分类（provider_known/zero/unknown）已实现；无真实模型 usage,evaluation_adapter/runner.py; reports/evaluation/v4/a4-expanded-f4/a4-expanded-run.json (usage 分类),真实厂商 usage 未采集（零付费）
+EVAL-10,P0,DSH,W15,A1连续30轮及稳定性,partial,A1 连续 30 轮及稳定性：历史 30 轮证据保留；本轮未重跑,reports/evaluation/final-correction/retest-20261206/*; handover/s5-evaluation.md,官方窗口未知；未重测
+EVAL-11,P0,DSH,W15,A2原50条与新工具干扰,partial,A2 原 50 条与新工具干扰：离线 dev/Mock 50 条 14 passed（非真实模型）；历史真实结果保留,handover/v4-core-round2/metrics/comparison.json (a2: 14/50),真实模型与官方口径未知
+EVAL-12,P0,DSH,W15,A2故障结果分口径,partial,A2 故障结果分口径：离线 10 故障 6 passed；诚实失败与完成分列,handover/v4-core-round2/metrics/comparison.json (a2_fault: 6/10),真实故障率口径未确认
+EVAL-13,P0,DSH,W15,A3零LLM及浏览器时延（ZCode协作）,partial,A3 零 LLM 及浏览器时延：A3 本地 12/12 零模型调用、22/22 断言；浏览器端到端时延对照缺失,handover/v4-core-round2/metrics/metrics-a3.json; handover/f1-close/logs/a3-metrics.json,浏览器时延对比未做（PATH-07）
+EVAL-14,P0,DSH,W15,A4原3→10对照与新增能力,partial,A4 原 3→10 对照与新增能力：A4-expanded 24 案×2 目录实际离线执行；旧 A4 保留；非官方真实模型,reports/evaluation/v4/a4-expanded-f4/; reports/evaluation/v4/f4-services-report.md:73-93,证据 run_sha=null、declared_baseline_sha=689ca94 非候选 SHA；数据集 SHA 与 F2 dev 运行不一致；官方 A4 未重测
+EVAL-15,P0,DSH,W15,A5 Windows十条及新卡片（ZCode协作）,partial,A5 Windows 十条及新卡片：历史 Linux/Chromium A5 10/10 保留；V4 Windows 全量未做，F4 Windows 检查无归档日志,handover/s5-a5-evidence.md; handover/f4-zcode/F4-REPORT.md:32-43,需 Windows 实机（DEP-04/EVAL-15）
+EVAL-16,P0,DSH,W15,真实服务恢复（待授权）,blocked,真实服务恢复（待授权）未执行,handover/f4-services-completion.md:108; management/final_v4/REQUIREMENTS.md:15,需真实服务授权/费用
+EVAL-17,P0,DSH,W15,安全权限专项（Codex协作）,partial,安全权限专项（Codex 协作）：离线权限/越权/注入测试已覆盖；无真实安全验收,tests/security/*; tests/v3/test_f4_services_integration.py:103-165; reports/f4-services/core-f1-targeted.txt,真实环境安全验收未做
+EVAL-18,P1,DSH,W15,供应商异常与不同配置测试,partial,供应商异常与不同配置测试：离线 fake transport/超时/非 JSON/配置绑定测试；真实 provider 未测,tests/providers/*; tests/integration/test_model_gateway.py,真实供应商未调用（禁止）
+EVAL-19,P0,DSH,W15,累计请求上限及停止处理,historical-preserved,累计请求上限及停止处理：预算守卫与停止信号保留并修复测试；本轮 0 真实调用,evaluation_adapter/budget.py; handover/v4-core-round2/checks.md:19; reports/evaluation/v4/a4-expanded-f4 (paid_calls=false),真实预算执行未触发
+EVAL-20,P0,DSH,W15,报告账本SHA日期统一,partial,报告账本 SHA 日期统一：新证据带日期但 run_sha 缺失、declared_baseline 非候选，A4 dev/f4 数据集 SHA 不一致,reports/evaluation/v4/a4-expanded-f4/a4-expanded-run.json (run_sha=null); reports/evaluation/v4/a4-expanded-dev/a4-expanded-run.json (dataset sha 373e39…),需统一候选 SHA/数据集哈希/日期口径后再归档
+DEP-01,P0,ZCode,W16,正式ZIP排除真实密钥,partial,正式 ZIP 排除真实密钥：打包脚本/允许清单存在；未生成/核验 F4 最终 ZIP,scripts/package_release.py; handover/final-source-allowlist.txt; tests/release?,需最终包清单与密钥扫描实测（交付阶段）
+DEP-02,P0,ZCode,W16,历史交付凭证外传核查（负责人）,out-of-scope,历史交付凭证外传核查属负责人职责，代码审计无法替代,management/final_v4/REQUIREMENTS.md:15; handover/f4-services-completion.md:113,负责人核查/轮换（非本分支可完成）
+DEP-03,P0,ZCode,W16,安全配置与诊断,partial,安全配置与诊断：doctor.py 只报凭证存在/端口/导入；F4 报告称 Windows exit 0，无归档日志,scripts/doctor.py; handover/f4-zcode/F4-REPORT.md:36; handover/f2-zcode/F2-REPORT.md:19,Windows 实机证据缺失
+DEP-04,P0,ZCode,W16,Windows干净目录一键启动,partial,Windows 干净目录一键启动：start-v3.ps1/sh + doctor + 端口检查存在；F4 报告称实测通过但无日志归档,scripts/start-v3.py; scripts/start-v3.ps1; handover/f4-zcode/F4-REPORT.md:32-43,需可复现的 Windows 干净目录证据
+DEP-05,P0,ZCode,W16,断网及已装依赖复用,partial,断网及已装依赖复用：dev 全链零外网设计 + E2E 清空凭证；物理断网未验证,handover/f4-zcode/F4-REPORT.md:40; frontend/playwright.config.ts (emptyCredentials),物理断网/Windows 实机未验
+DEP-06,P0,ZCode,W16,清理旧双实例说明,partial,清理旧双实例说明：部分文档保留旧 S5/S6 历史；F4 未做文档清理验收,handover/* (历史文档保留); README.md,旧说明清理未核验
+DEP-07,P0,ZCode,W16,中文路径端口UTF8证书,partial,中文路径/端口/UTF-8/证书：账本显式 UTF-8、启动预检、GB2312 locale 测试；Windows 实机证据仅报告,drivemind/core/ledger.py; scripts/start-v3.py; handover/f1-close/checks.md; handover/f4-zcode/F4-REPORT.md:37,Windows 实机日志未归档
+DEP-08,P0,ZCode,W16,允许清单依赖锁许可证,partial,允许清单依赖锁许可证：requirements.lock/third_party 许可保留；F4 未新增依赖，未做全量许可证复核,requirements.lock.txt; third_party/cockpit-agent/LICENSE; handover/final-source-allowlist.txt,最终包许可证清单未复核（交付阶段）
+DEP-09,P0,ZCode,W16,配置存在不等于服务可用,implemented,配置存在不等于服务可用：planner status configured 与 speech health 状态如实上报，缺失明确 unavailable,drivemind/scenario_api.py:65-80; drivemind/api.py:152-160; frontend/src/v3/Cockpit.vue,真实供应商可用性未验
+DEP-10,P1,ZCode,W16,启动失败诊断,partial,启动失败诊断：端口冲突文案/doctor 退出码有实现；F4 仅报告实测，无日志,scripts/doctor.py; scripts/start-v3.py; handover/f4-zcode/F4-REPORT.md:38,需归档启动失败诊断证据
+COST-01,P0,总控,W17,开发/运行模型/语音费用分开,historical-preserved,开发/运行模型/语音费用分开：历史 S5/S6 分类账保留；本轮运行预算 0,handover/evidence/s6-final-cost-notes.json; management/final_v4/REQUIREMENTS.md:10,无新发生费用
+COST-02,P0,总控,W17,实际调用Token与估算统一,partial,实际调用 Token 与估算统一：模型 usage 未知时 null、评测层 usage 分类；本轮无真实 token,drivemind/services/model.py:220-235; evaluation_adapter/runner.py; reports/evaluation/v4/a4-expanded-f4/a4-expanded-run.json,真实 provider usage 未采集
+COST-03,P1,总控,W17,历史未归因余额核查,historical-preserved,历史未归因余额核查：保留历史差额，不重估/不抹平,handover/evidence/s6-final-cost-notes.json; handover/f1-final/checks.md,历史未归因项仍存在（保留）
+COST-04,P0,总控,W17,新付费调用单独授权,implemented,新付费调用单独授权：预算守卫、停止信号、本轮 0 付费调用,evaluation_adapter/budget.py; handover/v4-core-round2/checks.md:19; management/final_v4/DECISIONS.md:10,真实授权流程未演练
+COST-05,P0,总控,W17,避免三方共享预算并发,implemented,避免三方共享预算并发：顺序执行/单跑者约定与预算守卫,handover/v4-core-round2/checks.md; management/final_v4/task_state.yaml:7,无并发场景实测
+COST-06,P0,总控,W17,事件引擎不得无限调用LLM,implemented,事件引擎不得无限调用 LLM：场景/规则/事实为确定性，不调用模型,drivemind/core/scenarios.py; drivemind/core/rule_language.py; tests/v3/test_v4_core_orchestration.py,无
+ENG-01,P0,总控,W17,保护初赛基线,implemented,保护初赛基线：本分支未改 main、未强推；历史基线材料保留,git log/refs (feature/v4-f4-closeout-dsh 基于 a878a2d); management/final_v4/REQUIREMENTS.md:8,合并/main 由总控控制（非本分支动作）
+ENG-02,P0,总控,W17,独立决赛分支,implemented,独立决赛分支：feature/v4-core/services/cockpit + candidate/v4-integration 隔离候选,git log 67373fb/a878a2d 合并提交; management/final_v4/TEAM.md,无
+ENG-03,P0,总控,W17,唯一需求与任务状态,not implemented,唯一需求与任务状态未落实：task_state.yaml 仍为 F2/F3 待启动且 205 项全部 status=pending，未反映 F4 合并候选/整改,"management/final_v4/task_state.yaml:2,9,30-235; management/final_v4/TEAM.md:1",需总控更新唯一权威状态（本审计不修改）
+ENG-04,P0,总控,W17,标记历史与当前文档,partial,标记历史与当前文档：部分历史已标注，但 BACKLOG/TEAM/DECISIONS/REQUIREMENTS 顶部仍写 F2/F3 当前授权，无 F4/CLOSE 段,management/final_v4/BACKLOG.md:1-8; management/final_v4/TEAM.md:1; management/final_v4/DECISIONS.md:1; management/final_v4/REQUIREMENTS.md:1,需补 F4 权威段落并标注历史
+ENG-05,P0,总控,W17,F1契约冻结后建立三方开发分支,partial,F1 契约冻结后建立三方开发分支：分支与合并已实际发生（67373fb→a878a2d），但 task_state 仍写 pending_management_ci_and_creation,git log a878a2d (4 parents: 67373fb/3a88572/79f9e3f/2b9c4b4); management/final_v4/task_state.yaml:9,状态文件与实际分支不一致需总控修订
+ENG-06,P0,总控,W17,新增自动化CI,partial,新增自动化 CI：.github/workflows/ci.yml 覆盖 pytest/合同/前端 build/E2E；最终候选 a878a2d 无 CI 记录,.github/workflows/ci.yml; handover/v4-f4-core/logs/initial-build.txt (早期失败),候选/合并 CI 结果未归档；E2E 与后端行为不一致将导致失败
+ENG-07,P0,总控,W17,保留SHA PR CI验收,partial,保留 SHA PR CI 验收：早期轮次 SHA/CI 有记录（PR #44/#45–47），最终候选 a878a2d 无 PR/CI/证据引用,handover/f2-zcode/F2-REPORT.md:3; handover/v4-f4-core/README.md:1; 全仓 grep a878a2d=0,需对最终候选补 CI+PR+证据归档
+ENG-08,P0,总控,W17,versions.md真实人工贡献与审核,partial,versions.md 真实人工贡献与审核：保留了 S2–S6 记录；未更新 V4/F2/F3/F4 贡献与审核记录,versions.md (77 行，无 V4/F4 段); handover/s6-delivery-audit.md,需补 V4 来源/人工审核记录
+ENG-09,P1,总控,W17,旧入口清理保留证据,partial,旧入口清理保留证据：部分旧入口/文档保留（历史压缩包、旧分支），未做清理验收,git branches (历史分支保留); handover/ (历史证据),清理/保留清单未核验
+ENG-10,P0,总控,W17,最终源码报告视频答辩版本一致,out-of-scope,最终源码/报告/视频/答辩版本一致：属最终交付阶段，本轮 F4 CLOSEOUT 未生产视频/报告/最终包,management/final_v4/REQUIREMENTS.md:14; handover/s6-* (历史交付),交付阶段另行核验（本次不覆盖）

@@ -268,8 +268,6 @@ def plan_journey(request: JourneyRequest, route_provider: RouteProvider) -> Jour
     unknown_details: list[UnknownRef] = []
     if not complete_energy:
         unknown_details.append(UnknownRef(code="energy_inputs_unavailable", field="energy"))
-    if telemetry.motion is None:
-        unknown_details.append(UnknownRef(code="motion_unknown", field="motion"))
     if not telemetry.provenance and telemetry.source not in ("simulator", "real"):
         unknown_details.append(UnknownRef(code="telemetry_source_unverified", field="telemetry"))
 
