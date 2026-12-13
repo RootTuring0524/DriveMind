@@ -1,0 +1,22 @@
+[
+  {
+    "file": "DriveMind-V4-源码-安全.zip",
+    "bytes": 1178285,
+    "sha256": "7fe9643d1c5219b4816be9cf60738c0dce2e51c161b2d3212fde47aefe5aee0d",
+    "entries": 489,
+    "env_entries": [],
+    "forbidden_entries": [],
+    "crc_ok": true
+  },
+  {
+    "file": "DriveMind-V4-评委预配置.zip",
+    "bytes": 1178845,
+    "sha256": "1545942a62228e2c1ef81b172fa83171ce551971d43a4801520434d4021086a1",
+    "entries": 490,
+    "env_entries": [
+      "DriveMind-V4/.env"
+    ],
+    "forbidden_entries": [],
+    "crc_ok": true
+  }
+]

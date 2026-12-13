@@ -1,0 +1,717 @@
+[
+  {
+    "query": "查一下上海天气",
+    "http": 200,
+    "status": "success",
+    "path": "slow",
+    "error": null,
+    "reply": "上海天气：小雨，10°C。",
+    "usage": {
+      "input_tokens": 699,
+      "output_tokens": 25,
+      "llm_calls": 1,
+      "model_attempts": 1
+    },
+    "latency_ms": 4234.564,
+    "session_id": "ec75451d-e5ab-4ab7-8843-91f44808c0e8",
+    "actual_calls": [
+      {
+        "tool": "weather_lookup",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "outcomes": [
+      {
+        "tool": "weather_lookup",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "vehicle": {
+      "revision": 0,
+      "temperature_c": 22,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "view": {
+      "view_id": "9ac04f7b-5a59-499e-9cdb-09d28b8e50c7",
+      "revision": 1,
+      "cards": {
+        "weather_shanghai": {
+          "source": "real",
+          "title": "上海天气",
+          "text": "小雨，10°C",
+          "provenance": {
+            "kind": "real",
+            "provider": "amap",
+            "observed_at": "2026-12-13T22:01:22+08:00",
+            "valid_until": "2026-12-13T23:01:22+08:00",
+            "degraded": false,
+            "unknowns": [
+              "forecast"
+            ]
+          },
+          "weather": "rain",
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    }
+  },
+  {
+    "query": "导航到上海外滩",
+    "http": 200,
+    "status": "success",
+    "path": "slow",
+    "error": null,
+    "reply": "导航路线（服务部分降级）：真实模式需要明确出发地（或用户提供的位置）；当前没有可靠实时定位，未生成导航路线。。",
+    "usage": {
+      "input_tokens": 1024,
+      "output_tokens": 34,
+      "llm_calls": 1,
+      "model_attempts": 1
+    },
+    "latency_ms": 3025.645,
+    "session_id": "3bb76f14-50af-455b-9cb7-2924b15d069c",
+    "actual_calls": [
+      {
+        "tool": "navigation_route",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "outcomes": [
+      {
+        "tool": "navigation_route",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "vehicle": {
+      "revision": 0,
+      "temperature_c": 22,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "view": {
+      "view_id": "c1aab70c-8c98-40de-8670-b9299004563e",
+      "revision": 1,
+      "cards": {
+        "route": {
+          "source": "real",
+          "title": "导航路线",
+          "text": "真实模式需要明确出发地（或用户提供的位置）；当前没有可靠实时定位，未生成导航路线。",
+          "provenance": {
+            "kind": "real",
+            "provider": null,
+            "observed_at": null,
+            "valid_until": null,
+            "degraded": true,
+            "unknowns": [
+              "live_location",
+              "origin",
+              "route"
+            ]
+          },
+          "weather": null,
+          "degraded": true,
+          "detail": "origin_required",
+          "data": null
+        }
+      }
+    }
+  },
+  {
+    "query": "推荐上海的餐厅",
+    "http": 200,
+    "status": "success",
+    "path": "slow",
+    "error": null,
+    "reply": "餐厅：为你找到5家餐厅（高德地图实时数据）：克比叔叔印度餐厅KebabsontheGrille人民广场店（人均约127元，评分4.5，距离未知）、耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)（人均约85元，评分4.6，距离未知）、肯德基(和平店)（人均约30元，评分4.4，距离未知）、很久以前羊肉串(南京路第一百货店)（人均约94元，评分4.7，距离未知）、巴奴毛肚火锅(上海人广来福士店)（人均约165元，评分4.6，距离未知）。未由高德返回的字段按未知处理。开门状态、排队与真实预订均未知，本结果不构成预订。。",
+    "usage": {
+      "input_tokens": 1039,
+      "output_tokens": 32,
+      "llm_calls": 1,
+      "model_attempts": 1
+    },
+    "latency_ms": 4122.647,
+    "session_id": "04724095-0ca0-4d70-8a66-1c5e7ef7db07",
+    "actual_calls": [
+      {
+        "tool": "dining_search",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "outcomes": [
+      {
+        "tool": "dining_search",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "vehicle": {
+      "revision": 0,
+      "temperature_c": 22,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "view": {
+      "view_id": "b12b28bb-6365-451b-91d3-f535fe547f26",
+      "revision": 1,
+      "cards": {
+        "step1": {
+          "source": "real",
+          "title": "餐厅",
+          "text": "为你找到5家餐厅（高德地图实时数据）：克比叔叔印度餐厅KebabsontheGrille人民广场店（人均约127元，评分4.5，距离未知）、耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)（人均约85元，评分4.6，距离未知）、肯德基(和平店)（人均约30元，评分4.4，距离未知）、很久以前羊肉串(南京路第一百货店)（人均约94元，评分4.7，距离未知）、巴奴毛肚火锅(上海人广来福士店)（人均约165元，评分4.6，距离未知）。未由高德返回的字段按未知处理。开门状态、排队与真实预订均未知，本结果不构成预订。",
+          "provenance": {
+            "kind": "real",
+            "provider": "amap",
+            "observed_at": "2026-12-13T14:17:06.876138Z",
+            "valid_until": "2026-12-13T14:22:06.876138Z",
+            "degraded": false,
+            "unknowns": []
+          },
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": {
+            "items": [
+              {
+                "id": "amap-b00156e5to",
+                "label": "克比叔叔印度餐厅KebabsontheGrille人民广场店",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:06.876138Z",
+                  "valid_until": "2026-12-13T14:22:06.876138Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.5,
+                  "price_cny": 127.0,
+                  "typecode": "050209",
+                  "city": "上海",
+                  "place_id": "amap-b00156e5to",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.470474,
+                  "latitude": 31.229229,
+                  "crs": "gcj02"
+                },
+                "address": "黄陂北路227号中区广场103单元"
+              },
+              {
+                "id": "amap-b0fff004gy",
+                "label": "耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:06.876138Z",
+                  "valid_until": "2026-12-13T14:22:06.876138Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.6,
+                  "price_cny": 85.0,
+                  "typecode": "050121",
+                  "city": "上海",
+                  "place_id": "amap-b0fff004gy",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.475438,
+                  "latitude": 31.23402,
+                  "crs": "gcj02"
+                },
+                "address": "南京东路829号上海世茂广场L5层L502"
+              },
+              {
+                "id": "amap-b0ffjbc1us",
+                "label": "肯德基(和平店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:06.876138Z",
+                  "valid_until": "2026-12-13T14:22:06.876138Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.4,
+                  "price_cny": 30.0,
+                  "typecode": "050301",
+                  "city": "上海",
+                  "place_id": "amap-b0ffjbc1us",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.476255,
+                  "latitude": 31.232901,
+                  "crs": "gcj02"
+                },
+                "address": "西藏中路290号"
+              },
+              {
+                "id": "amap-b0fflfpzv5",
+                "label": "很久以前羊肉串(南京路第一百货店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:06.876138Z",
+                  "valid_until": "2026-12-13T14:22:06.876138Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.7,
+                  "price_cny": 94.0,
+                  "typecode": "050118",
+                  "city": "上海",
+                  "place_id": "amap-b0fflfpzv5",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.474373,
+                  "latitude": 31.235746,
+                  "crs": "gcj02"
+                },
+                "address": "南京东路830号第一百货商业中心B馆6楼"
+              },
+              {
+                "id": "amap-b0g257x85e",
+                "label": "巴奴毛肚火锅(上海人广来福士店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:06.876138Z",
+                  "valid_until": "2026-12-13T14:22:06.876138Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.6,
+                  "price_cny": 165.0,
+                  "typecode": "050117",
+                  "city": "上海",
+                  "place_id": "amap-b0g257x85e",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.47715,
+                  "latitude": 31.232142,
+                  "crs": "gcj02"
+                },
+                "address": "西藏中路268号裙楼06-01B06-02室"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  {
+    "query": "把主驾空调调到24度",
+    "http": 200,
+    "status": "success",
+    "path": "fast",
+    "error": null,
+    "reply": "空调温度（模拟车辆）：主驾温度已设为 24°C。",
+    "usage": {
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "llm_calls": 0,
+      "model_attempts": 0
+    },
+    "latency_ms": 0.875,
+    "session_id": "1a80242c-6f08-477a-90de-887cba757b6a",
+    "actual_calls": [
+      {
+        "tool": "temperature_set",
+        "status": "succeeded",
+        "source": "simulator",
+        "code": null
+      }
+    ],
+    "outcomes": [
+      {
+        "tool": "temperature_set",
+        "status": "succeeded",
+        "source": "simulator",
+        "code": null
+      }
+    ],
+    "vehicle": {
+      "revision": 1,
+      "temperature_c": 24,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "view": {
+      "view_id": "84c4650c-734b-4e16-807a-ae8997d0f7a1",
+      "revision": 1,
+      "cards": {
+        "s1": {
+          "source": "simulator",
+          "title": "空调温度",
+          "text": "主驾温度已设为 24°C",
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": null
+        }
+      }
+    }
+  },
+  {
+    "query": "先查上海天气，然后推荐附近适合下雨天的餐厅",
+    "http": 200,
+    "status": "success",
+    "path": "slow",
+    "error": null,
+    "reply": "上海天气：小雨，10°C。餐厅：为你找到5家餐厅（高德地图实时数据）：The Captain 船长餐厅酒吧（人均约160元，评分4.7，距离未知）、贯贯吉·清真餐厅(浙江中路店)（人均约105元，评分4.8，距离未知）、耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)（人均约85元，评分4.6，距离未知）、转角老弄堂餐厅(淮海路店)（人均约102元，评分4.6，距离未知）、上海滩餐厅(BFC外滩金融中心店)（人均约551元，评分4.6，距离未知）。未由高德返回的字段按未知处理。开门状态、排队与真实预订均未知，本结果不构成预订。。",
+    "usage": {
+      "input_tokens": 1116,
+      "output_tokens": 105,
+      "llm_calls": 1,
+      "model_attempts": 1
+    },
+    "latency_ms": 6983.811,
+    "session_id": "49e9cb3f-d2ee-423b-a0fa-4404044bf55d",
+    "actual_calls": [
+      {
+        "tool": "weather_lookup",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      },
+      {
+        "tool": "dining_search",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "outcomes": [
+      {
+        "tool": "weather_lookup",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      },
+      {
+        "tool": "dining_search",
+        "status": "succeeded",
+        "source": "real",
+        "code": null
+      }
+    ],
+    "vehicle": {
+      "revision": 0,
+      "temperature_c": 22,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "view": {
+      "view_id": "b40f8313-0efe-4510-a4a2-32e7b71dd476",
+      "revision": 1,
+      "cards": {
+        "weather_sh": {
+          "source": "real",
+          "title": "上海天气",
+          "text": "小雨，10°C",
+          "provenance": {
+            "kind": "real",
+            "provider": "amap",
+            "observed_at": "2026-12-13T22:01:22+08:00",
+            "valid_until": "2026-12-13T23:01:22+08:00",
+            "degraded": false,
+            "unknowns": [
+              "forecast"
+            ]
+          },
+          "weather": "rain",
+          "degraded": false,
+          "detail": null,
+          "data": null
+        },
+        "dining_rain": {
+          "source": "real",
+          "title": "餐厅",
+          "text": "为你找到5家餐厅（高德地图实时数据）：The Captain 船长餐厅酒吧（人均约160元，评分4.7，距离未知）、贯贯吉·清真餐厅(浙江中路店)（人均约105元，评分4.8，距离未知）、耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)（人均约85元，评分4.6，距离未知）、转角老弄堂餐厅(淮海路店)（人均约102元，评分4.6，距离未知）、上海滩餐厅(BFC外滩金融中心店)（人均约551元，评分4.6，距离未知）。未由高德返回的字段按未知处理。开门状态、排队与真实预订均未知，本结果不构成预订。",
+          "provenance": {
+            "kind": "real",
+            "provider": "amap",
+            "observed_at": "2026-12-13T14:17:13.719708Z",
+            "valid_until": "2026-12-13T14:22:13.719708Z",
+            "degraded": false,
+            "unknowns": []
+          },
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": {
+            "items": [
+              {
+                "id": "amap-b00155lm11",
+                "label": "The Captain 船长餐厅酒吧",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:13.719708Z",
+                  "valid_until": "2026-12-13T14:22:13.719708Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.7,
+                  "price_cny": 160.0,
+                  "typecode": "080304",
+                  "city": "上海",
+                  "place_id": "amap-b00155lm11",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.489435,
+                  "latitude": 31.235321,
+                  "crs": "gcj02"
+                },
+                "address": "福州路37号6楼"
+              },
+              {
+                "id": "amap-b00156fmdd",
+                "label": "贯贯吉·清真餐厅(浙江中路店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:13.719708Z",
+                  "valid_until": "2026-12-13T14:22:13.719708Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.8,
+                  "price_cny": 105.0,
+                  "typecode": "050121",
+                  "city": "上海",
+                  "place_id": "amap-b00156fmdd",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.480628,
+                  "latitude": 31.231455,
+                  "crs": "gcj02"
+                },
+                "address": "浙江中路70-2号"
+              },
+              {
+                "id": "amap-b0fff004gy",
+                "label": "耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:13.719708Z",
+                  "valid_until": "2026-12-13T14:22:13.719708Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.6,
+                  "price_cny": 85.0,
+                  "typecode": "050121",
+                  "city": "上海",
+                  "place_id": "amap-b0fff004gy",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.475438,
+                  "latitude": 31.23402,
+                  "crs": "gcj02"
+                },
+                "address": "南京东路829号上海世茂广场L5层L502"
+              },
+              {
+                "id": "amap-b0fffed1ss",
+                "label": "转角老弄堂餐厅(淮海路店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:13.719708Z",
+                  "valid_until": "2026-12-13T14:22:13.719708Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.6,
+                  "price_cny": 102.0,
+                  "typecode": "050100",
+                  "city": "上海",
+                  "place_id": "amap-b0fffed1ss",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.46353,
+                  "latitude": 31.221201,
+                  "crs": "gcj02"
+                },
+                "address": "瑞金一路139号2楼(长乐路新锦江对面)"
+              },
+              {
+                "id": "amap-b0ffiycs2n",
+                "label": "上海滩餐厅(BFC外滩金融中心店)",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-13T14:17:13.719708Z",
+                  "valid_until": "2026-12-13T14:22:13.719708Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "open_hours",
+                    "queue_wait_min",
+                    "reservation_availability",
+                    "distance_m"
+                  ]
+                },
+                "attributes": {
+                  "domain": "dining",
+                  "rating": 4.6,
+                  "price_cny": 551.0,
+                  "typecode": "050106",
+                  "city": "上海",
+                  "place_id": "amap-b0ffiycs2n",
+                  "price_scope": "average_spend_cny",
+                  "distance_kind": "provider_reported",
+                  "reservation_status": "not_supported"
+                },
+                "kind": "dining",
+                "location": {
+                  "longitude": 121.497657,
+                  "latitude": 31.227219,
+                  "crs": "gcj02"
+                },
+                "address": "山东二路600号BFC外滩金融中心N3栋5F层"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+]

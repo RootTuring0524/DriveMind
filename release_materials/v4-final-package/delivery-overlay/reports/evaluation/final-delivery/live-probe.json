@@ -1,0 +1,273 @@
+{
+  "generated_at": "2026-12-13T14:15:03.422261+00:00",
+  "internal_only": true,
+  "authorised_budget": {
+    "configured": {
+      "mode": "live",
+      "catalog": "all10",
+      "deepseek_model": "deepseek-flash",
+      "asr_model": "paraformer-realtime-v2",
+      "tts_model": "cosyvoice-v3-flash",
+      "tts_voice": "longxiaochun_v3",
+      "amap_web_key": "configured",
+      "dashscope_key": "configured",
+      "deepseek_key": "configured"
+    },
+    "estimate": {
+      "deepseek_cny": 0.0511,
+      "cosyvoice_cny": 0.03,
+      "paraformer_cny": 0.0144,
+      "amap_cny": 0.0,
+      "total_cny": 0.0955,
+      "assumptions": {
+        "deepseek_peak_input_cny_per_m": 2.22,
+        "deepseek_peak_output_cny_per_m": 8.88,
+        "cosyvoice_cny_per_character": 0.0001,
+        "paraformer_cny_per_second": 0.00024,
+        "amap_free_quota_assumed": true
+      }
+    },
+    "budget_cny": 100.0,
+    "shared_pool_note": "project-wide 20 CNY S4 probe pool; this probe uses only a small slice"
+  },
+  "environment": {
+    "ssl_cert_file_configured": false,
+    "probe_timeout_s": 60.0,
+    "note": "This Windows host uses a TLS-intercepting local proxy for foreign endpoints (e.g. api.deepseek.com). Live runs need an exported system CA bundle via SSL_CERT_FILE / equivalent trusted-CA configuration; TLS verification is never disabled and proxy environment variables are never bypassed. S4 coordination: the core provides a configurable live execution cap (default 60 s), dev stays 8 s and contest is configured independently; DSH internal AMap/weather budgets now scale at 0.8x the configured deadline with no fixed internal cap. Historical probe evidence was recorded before this change and is preserved unchanged.",
+    "amap_ipv4_pinning": "conditional: real client only, no proxy env, IPv4 available"
+  },
+  "request_counts": {
+    "amap_http_requests": 8,
+    "amap_request_kinds": [
+      "geo",
+      "weatherInfo",
+      "geo",
+      "weatherInfo",
+      "text",
+      "text",
+      "text",
+      "driving"
+    ],
+    "deepseek_http_requests": 1,
+    "bailian_tts_requests": 1,
+    "bailian_asr_requests": 1
+  },
+  "steps": [
+    {
+      "step": "deepseek_planner_turn",
+      "ok": true,
+      "query": "查一下上海天气",
+      "path": "slow",
+      "status": "success",
+      "error": null,
+      "tools": [
+        "weather_lookup"
+      ],
+      "latency_ms": 8836.742,
+      "outbound_requests": 1,
+      "model_attempts": 1,
+      "models": [
+        "deepseek-flash"
+      ],
+      "usage": {
+        "prompt_tokens": 699,
+        "completion_tokens": 25,
+        "total_tokens": 724
+      },
+      "messages_evidence": true,
+      "reply": "上海天气：小雨，10°C。"
+    },
+    {
+      "step": "amap_weather",
+      "tool": "weather_lookup",
+      "status": "succeeded",
+      "code": null,
+      "source": "real",
+      "degraded": false,
+      "detail": null,
+      "latency_ms": 3902.917,
+      "text": "小雨，10°C"
+    },
+    {
+      "step": "amap_dining_poi",
+      "tool": "dining_search",
+      "status": "succeeded",
+      "code": null,
+      "source": "real",
+      "degraded": false,
+      "detail": null,
+      "latency_ms": 3411.42,
+      "text": "为你找到3家餐厅（高德地图实时数据）：克比叔叔印度餐厅KebabsontheGrille人民广场店（人均约127元，评分4.5，距离未知）、耶里夏丽.新疆菜.景观餐厅(人民广场世茂店)（人均约85元，评分4.6，距离未知）、肯德基(和平店)（人均约30元，评分4.4，距离未知）。未由高德返回的字段按未知处理。开门状态、排队与真实预订均未知，本结果不构成预订。",
+      "item_count": 3,
+      "item_kinds": [
+        "dining"
+      ],
+      "attribute_keys": [
+        "city",
+        "distance_kind",
+        "domain",
+        "place_id",
+        "price_cny",
+        "price_scope",
+        "rating",
+        "reservation_status",
+        "typecode"
+      ]
+    },
+    {
+      "step": "amap_fuel_poi",
+      "tool": "energy_fuel_search",
+      "status": "succeeded",
+      "code": null,
+      "source": "real",
+      "degraded": false,
+      "detail": null,
+      "latency_ms": 3032.283,
+      "text": "找到 3 个加油站（高德地图实时数据）：中国石化第七加油站、中国石化晋元加油站、中国石化成都路加油站。高德未返回实时油价与枪位状态，均按未知处理。",
+      "item_count": 3,
+      "item_kinds": [
+        "poi"
+      ],
+      "attribute_keys": [
+        "category",
+        "domain",
+        "rating",
+        "typecode"
+      ]
+    },
+    {
+      "step": "amap_driving_route_adapter",
+      "status": "succeeded",
+      "source": "real",
+      "degraded": false,
+      "detail": null,
+      "latency_ms": 6021.975,
+      "destination_label": "外滩",
+      "origin_note": "simulated city-centre fixture origin, not a live position",
+      "route": {
+        "crs": "gcj02",
+        "distance_m": 10055,
+        "duration_s": 2943,
+        "points": 283
+      }
+    },
+    {
+      "step": "bailian_speech",
+      "tts": {
+        "ok": true,
+        "text": "你好，请帮我打开空调。",
+        "request_count": 1,
+        "audio_bytes": 81324,
+        "media_type": "audio/wav",
+        "usage": {
+          "model": "cosyvoice-v3-flash",
+          "task_id": "bbe72c49-a725-4b25-8deb-3e2b969b582f",
+          "voice": "longxiaochun_v3",
+          "characters": 20,
+          "audio_bytes": 81324,
+          "container_normalized": true
+        },
+        "characters": 20,
+        "usage_missing": false,
+        "estimate_basis": "provider_characters",
+        "wav": {
+          "valid": true,
+          "rate": 16000,
+          "pcm_bytes": 81280
+        },
+        "latency_ms": 2678.485,
+        "estimated_cny": 0.002,
+        "actual_bill_status": "pending_console_verification"
+      },
+      "asr": {
+        "ok": true,
+        "request_count": 1,
+        "transcript": "你好，请帮我打开空调。",
+        "usage": {
+          "model": "paraformer-realtime-v2",
+          "task_id": "4182b9b5-b980-4a68-841b-e9d457e0651c",
+          "audio_seconds_sent": 2.54,
+          "billable_duration_s": null
+        },
+        "billable_duration_s": null,
+        "audio_seconds_sent": 2.54,
+        "usage_missing": true,
+        "estimate_seconds": 2.54,
+        "estimate_basis": "audio_seconds_sent (provider billing duration unknown)",
+        "estimated_cny": 0.00061,
+        "free_quota_assumption": {
+          "model": "paraformer-realtime-v2",
+          "region": "cn-beijing",
+          "free_seconds_per_month": 36000,
+          "note": "free quota is assumed, not verified; the provider console remains authoritative"
+        },
+        "latency_ms": 2976.759,
+        "actual_bill_status": "pending_console_verification"
+      },
+      "ok": true
+    }
+  ],
+  "billing": {
+    "model": "pay-as-you-go list prices from official pages, verified 2026-12-05",
+    "deepseek_pricing_source": "https://api-docs.deepseek.com/quick_start/pricing",
+    "dashscope_pricing_source": "https://help.aliyun.com/zh/model-studio/model-pricing",
+    "amap_free_quota_note": "AMap Web service calls stay inside the free daily quota assumption; verify on console",
+    "actual_bill_requires_provider_console": true,
+    "actual_bill_status": "pending_console_verification"
+  },
+  "totals": {
+    "llm_calls": 1,
+    "deepseek_cny": 0.001774,
+    "cosyvoice_cny": 0.002,
+    "paraformer_cny": 0.00061,
+    "amap_cny": null,
+    "estimated_cost_cny": 0.004384,
+    "estimated_cost_complete": false,
+    "estimate_components": {
+      "deepseek": {
+        "cny": 0.001774,
+        "basis": "provider_tokens_x_official_list_price"
+      },
+      "cosyvoice": {
+        "cny": 0.002,
+        "basis": "provider_characters"
+      },
+      "paraformer": {
+        "cny": 0.00061,
+        "basis": "audio_seconds_sent (provider billing duration unknown)"
+      },
+      "amap": {
+        "cny": 0.0,
+        "basis": "free_quota_assumption"
+      }
+    },
+    "estimate_notes": [
+      "missing provider usage stays unknown (null); it is never converted to a zero fee",
+      "Paraformer estimate uses provider billable duration when available, otherwise the independently recorded audio_seconds_sent and is labelled as such",
+      "AMap calls are assumed to stay inside the free daily quota; this is an assumption, not a bill",
+      "actual invoices must be verified on the provider console"
+    ],
+    "free_quota_assumptions": {
+      "paraformer": {
+        "model": "paraformer-realtime-v2",
+        "region": "cn-beijing",
+        "free_seconds_per_month": 36000,
+        "assumed_not_verified": true
+      },
+      "amap": {
+        "free_daily_quota_assumed": true,
+        "assumed_not_verified": true
+      }
+    },
+    "actual_bill_status": "pending_console_verification",
+    "authorised_probe_budget_cny": 100.0,
+    "within_budget": true,
+    "note": "estimated from provider usage fields and official list prices; the provider console is the bill of record"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "note": "official scoring thresholds are not published; this probe does not score"
+  }
+}

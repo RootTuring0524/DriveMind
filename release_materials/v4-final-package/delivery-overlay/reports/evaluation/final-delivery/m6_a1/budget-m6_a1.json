@@ -1,0 +1,63 @@
+{
+  "preflight_estimate": {
+    "cases": 40,
+    "attempts_per_case_upper": 2,
+    "calls_upper": 80,
+    "input_tokens_per_call_upper": 12000,
+    "output_tokens_per_call_upper": 750,
+    "cost_per_call_upper_cny": 0.0333,
+    "cost_upper_cny": 2.664,
+    "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+    "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+    "budget_snapshot_before": {
+      "cap_cny": 100.0,
+      "spent_cny": 0.0,
+      "reserved_cny": 0.0,
+      "remaining_cny": 100.0,
+      "requests": 0,
+      "max_requests": 300,
+      "calls": 0,
+      "unknown_usage_calls": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 0,
+      "created_at": "2026-12-13T14:19:29.718715+00:00",
+      "updated_at": "2026-12-13T14:19:29.719704+00:00",
+      "suites": {}
+    }
+  },
+  "snapshot_after": {
+    "cap_cny": 100.0,
+    "spent_cny": 0.14396034,
+    "reserved_cny": 0.0,
+    "remaining_cny": 99.85603966,
+    "requests": 28,
+    "max_requests": 300,
+    "calls": 28,
+    "unknown_usage_calls": 0,
+    "input_tokens": 60171,
+    "output_tokens": 1169,
+    "cache_hit_tokens": 10752,
+    "cache_miss_tokens": 49419,
+    "created_at": "2026-12-13T14:19:29.718715+00:00",
+    "updated_at": "2026-12-13T14:21:11.954667+00:00",
+    "suites": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.14396034,
+        "unknown_usage_calls": 0,
+        "input_tokens": 60171,
+        "output_tokens": 1169,
+        "cache_hit_tokens": 10752,
+        "cache_miss_tokens": 49419,
+        "budget_tripped": false,
+        "trip_reason": null
+      }
+    }
+  },
+  "trips": [],
+  "ledger": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\budget-ledger.json"
+}

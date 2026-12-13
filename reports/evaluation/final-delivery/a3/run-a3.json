@@ -1,0 +1,586 @@
+{
+  "suite": "a3",
+  "title": "A3 快路径时延/账本/衔接",
+  "detail": "快路径时延与零 LLM 调用可度量；记忆衔接探针需真实模型。",
+  "status": "measured",
+  "measured": true,
+  "planner": "live_model",
+  "run_mode": "contest",
+  "requested_mode": "contest",
+  "catalogs": [
+    "all10"
+  ],
+  "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+  "paid_calls_authorised": true,
+  "cases": 22,
+  "cases_available": 22,
+  "case_limit": null,
+  "case_ids_filter": null,
+  "cases_evaluated": 22,
+  "cases_skipped": 0,
+  "skipped_by_budget": [],
+  "cases_passed": 22,
+  "case_pass_rate": 1.0,
+  "mock_mode_case_pass_rate": 1.0,
+  "metrics": {
+    "fast_cases": 12,
+    "fast_case_details": [
+      {
+        "id": "a3-01",
+        "latency_ms": 2.869,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-02",
+        "latency_ms": 1.07,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-03",
+        "latency_ms": 1.045,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-04",
+        "latency_ms": 1.816,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-05",
+        "latency_ms": 1.65,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-06",
+        "latency_ms": 1.041,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-07",
+        "latency_ms": 0.624,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-08",
+        "latency_ms": 0.944,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-09",
+        "latency_ms": 1.189,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-10",
+        "latency_ms": 0.829,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-11",
+        "latency_ms": 0.877,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      },
+      {
+        "id": "a3-12",
+        "latency_ms": 0.671,
+        "ok": true,
+        "path": "fast",
+        "llm_calls": 0,
+        "failures": []
+      }
+    ],
+    "fast_expectation_pass_rate": 1.0,
+    "fast_cases_failed": [],
+    "fast_zero_llm_cases": 12,
+    "fast_zero_llm_rate": 1.0,
+    "fast_latency_samples": 12,
+    "latency_ms": {
+      "samples": 12,
+      "mean": 1.219,
+      "p50": 1.043,
+      "p95": 2.2898499999999995,
+      "max": 2.869,
+      "note": "失败用例不排除；数值取自同一运行时 TurnResult.latency_ms。"
+    },
+    "ledger_messages_evidence": 1,
+    "continuity_probes": 10,
+    "probe_count_expected": 10,
+    "continuity_accuracy": 1.0,
+    "continuity_denominator": 10,
+    "probes_failed": [],
+    "probe_details": [
+      {
+        "id": "a3-13",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "杭州天气（模拟）：多云，21°C。模拟音乐（模拟）：已启动模拟播放。",
+        "expected": {
+          "tools": [
+            "weather_lookup",
+            "music_playback"
+          ],
+          "status": [
+            "success"
+          ],
+          "vehicle": {
+            "playing": true
+          },
+          "reply_contains": [
+            "21"
+          ]
+        },
+        "llm_calls": 1,
+        "latency_ms": 4156.017
+      },
+      {
+        "id": "a3-14",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "杭州天气（模拟）：多云，21°C。",
+        "expected": {
+          "tools": [
+            "weather_lookup"
+          ],
+          "status": [
+            "success"
+          ],
+          "reply_contains": [
+            "21"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.729
+      },
+      {
+        "id": "a3-15",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "车辆状态（模拟车辆）：当前主驾温度 23°C；音量 35%。。",
+        "expected": {
+          "tools": [
+            "vehicle_status"
+          ],
+          "status": [
+            "success"
+          ],
+          "reply_contains": [
+            "23"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.43
+      },
+      {
+        "id": "a3-16",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "空调温度（模拟车辆）：主驾温度已设为 25°C。",
+        "expected": {
+          "tools": [
+            "temperature_set"
+          ],
+          "status": [
+            "success"
+          ],
+          "path": [
+            "fast"
+          ],
+          "vehicle": {
+            "temperature_c": 25
+          },
+          "reply_contains": [
+            "25"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.822
+      },
+      {
+        "id": "a3-17",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "车辆状态（模拟车辆）：当前主驾温度 25°C；音量 35%。。",
+        "expected": {
+          "tools": [
+            "vehicle_status"
+          ],
+          "status": [
+            "success"
+          ],
+          "reply_contains": [
+            "25"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.405
+      },
+      {
+        "id": "a3-18",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "空调温度（模拟车辆）：主驾温度已设为 27°C。",
+        "expected": {
+          "tools": [
+            "temperature_set"
+          ],
+          "status": [
+            "success"
+          ],
+          "path": [
+            "fast"
+          ],
+          "vehicle": {
+            "temperature_c": 27
+          },
+          "reply_contains": [
+            "27"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.851
+      },
+      {
+        "id": "a3-19",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "模拟车控恢复（模拟车辆）：已撤销主驾温度变更。",
+        "expected": {
+          "tools": [
+            "vehicle_recovery"
+          ],
+          "status": [
+            "success"
+          ],
+          "vehicle": {
+            "temperature_c": 25
+          },
+          "reply_contains": [
+            "撤销"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.839
+      },
+      {
+        "id": "a3-20",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "模拟车控恢复（模拟车辆）：已重做主驾温度变更。",
+        "expected": {
+          "tools": [
+            "vehicle_recovery"
+          ],
+          "status": [
+            "success"
+          ],
+          "vehicle": {
+            "temperature_c": 27
+          },
+          "reply_contains": [
+            "重做"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.806
+      },
+      {
+        "id": "a3-21",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "车辆状态（模拟车辆）：当前主驾温度 27°C；音量 35%。。",
+        "expected": {
+          "tools": [
+            [
+              "vehicle_status"
+            ]
+          ],
+          "status": [
+            "success"
+          ],
+          "reply_contains": [
+            "27"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.463
+      },
+      {
+        "id": "a3-22",
+        "ok": true,
+        "status": "success",
+        "failures": [],
+        "reply": "上次查的是杭州的天气，当时结果是多云，21°C。",
+        "expected": {
+          "status": [
+            "success"
+          ],
+          "reply_contains": [
+            "杭州"
+          ]
+        },
+        "llm_calls": 0,
+        "latency_ms": 0.494
+      }
+    ],
+    "dataset_freeze_warning": null,
+    "measured": true,
+    "continuity_measured": true,
+    "internal_note": "时延取自同一运行时 TurnResult.latency_ms；official T 阈值未公布；本机数值非官方。"
+  },
+  "ledgers": {
+    "all10": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\a3\\ledger-a3-all10.jsonl"
+  },
+  "settings": {
+    "run_mode": "contest",
+    "catalog": "all10",
+    "timeout_s": 8.0,
+    "deepseek_model": "deepseek-flash",
+    "deepseek_thinking": false,
+    "timeout_source": "DRIVEMIND_CONTEST_TIMEOUT_S / MODE_TIMEOUTS"
+  },
+  "budget": {
+    "preflight_estimate": {
+      "cases": 22,
+      "attempts_per_case_upper": 2,
+      "calls_upper": 44,
+      "input_tokens_per_call_upper": 12000,
+      "output_tokens_per_call_upper": 750,
+      "cost_per_call_upper_cny": 0.0333,
+      "cost_upper_cny": 1.4652,
+      "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+      "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+      "budget_snapshot_before": {
+        "cap_cny": 100.0,
+        "spent_cny": 0.4111884,
+        "reserved_cny": 0.0,
+        "remaining_cny": 99.5888116,
+        "requests": 92,
+        "max_requests": 500,
+        "calls": 92,
+        "unknown_usage_calls": 0,
+        "input_tokens": 168884,
+        "output_tokens": 4084,
+        "cache_hit_tokens": 43776,
+        "cache_miss_tokens": 125108,
+        "created_at": "2026-12-13T14:19:29.718715+00:00",
+        "updated_at": "2026-12-13T14:32:59.672763+00:00",
+        "suites": {
+          "m6_a1": {
+            "requests": 28,
+            "calls": 28,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.14396034,
+            "unknown_usage_calls": 0,
+            "input_tokens": 60171,
+            "output_tokens": 1169,
+            "cache_hit_tokens": 10752,
+            "cache_miss_tokens": 49419,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "a2": {
+            "requests": 45,
+            "calls": 45,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.18298572,
+            "unknown_usage_calls": 0,
+            "input_tokens": 74802,
+            "output_tokens": 1906,
+            "cache_hit_tokens": 17280,
+            "cache_miss_tokens": 57522,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "a4": {
+            "requests": 12,
+            "calls": 12,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.0515928,
+            "unknown_usage_calls": 0,
+            "input_tokens": 20744,
+            "output_tokens": 624,
+            "cache_hit_tokens": 13056,
+            "cache_miss_tokens": 7688,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "semantic": {
+            "requests": 1,
+            "calls": 1,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.00553446,
+            "unknown_usage_calls": 0,
+            "input_tokens": 2213,
+            "output_tokens": 70,
+            "cache_hit_tokens": 384,
+            "cache_miss_tokens": 1829,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "a2_fault": {
+            "requests": 6,
+            "calls": 6,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.02711508,
+            "unknown_usage_calls": 0,
+            "input_tokens": 10954,
+            "output_tokens": 315,
+            "cache_hit_tokens": 2304,
+            "cache_miss_tokens": 8650,
+            "budget_tripped": false,
+            "trip_reason": null
+          }
+        }
+      }
+    },
+    "snapshot_after": {
+      "cap_cny": 100.0,
+      "spent_cny": 0.4142631,
+      "reserved_cny": 0.0,
+      "remaining_cny": 99.5857369,
+      "requests": 93,
+      "max_requests": 500,
+      "calls": 93,
+      "unknown_usage_calls": 0,
+      "input_tokens": 170105,
+      "output_tokens": 4125,
+      "cache_hit_tokens": 44160,
+      "cache_miss_tokens": 125945,
+      "created_at": "2026-12-13T14:19:29.718715+00:00",
+      "updated_at": "2026-12-13T14:33:03.915208+00:00",
+      "suites": {
+        "m6_a1": {
+          "requests": 28,
+          "calls": 28,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.14396034,
+          "unknown_usage_calls": 0,
+          "input_tokens": 60171,
+          "output_tokens": 1169,
+          "cache_hit_tokens": 10752,
+          "cache_miss_tokens": 49419,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2": {
+          "requests": 45,
+          "calls": 45,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.18298572,
+          "unknown_usage_calls": 0,
+          "input_tokens": 74802,
+          "output_tokens": 1906,
+          "cache_hit_tokens": 17280,
+          "cache_miss_tokens": 57522,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a4": {
+          "requests": 12,
+          "calls": 12,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.0515928,
+          "unknown_usage_calls": 0,
+          "input_tokens": 20744,
+          "output_tokens": 624,
+          "cache_hit_tokens": 13056,
+          "cache_miss_tokens": 7688,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "semantic": {
+          "requests": 1,
+          "calls": 1,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.00553446,
+          "unknown_usage_calls": 0,
+          "input_tokens": 2213,
+          "output_tokens": 70,
+          "cache_hit_tokens": 384,
+          "cache_miss_tokens": 1829,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2_fault": {
+          "requests": 6,
+          "calls": 6,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.02711508,
+          "unknown_usage_calls": 0,
+          "input_tokens": 10954,
+          "output_tokens": 315,
+          "cache_hit_tokens": 2304,
+          "cache_miss_tokens": 8650,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a3": {
+          "requests": 1,
+          "calls": 1,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.0030747,
+          "unknown_usage_calls": 0,
+          "input_tokens": 1221,
+          "output_tokens": 41,
+          "cache_hit_tokens": 384,
+          "cache_miss_tokens": 837,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    },
+    "trips": [],
+    "ledger": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\budget-ledger.json"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null,
+    "official_scoring": false
+  },
+  "internal_only": true,
+  "generated_at": "2026-12-13T14:33:03.993539+00:00"
+}

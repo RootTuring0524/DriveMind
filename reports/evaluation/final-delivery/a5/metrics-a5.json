@@ -1,0 +1,8 @@
+{
+  "cases": 10,
+  "ui_resolution_accuracy": 1.0,
+  "zero_llm_cases": 9,
+  "component_mode": true,
+  "evidence_role": "auxiliary_component_only",
+  "internal_note": "组件级测量：脚本化 seed 结果视图后，仅测本地 UI 指代解析；不代表端到端模型指代，真实浏览器端到端由 ZCode 负责。"
+}

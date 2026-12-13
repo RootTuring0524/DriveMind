@@ -1,0 +1,26 @@
+﻿[
+    {
+        "suite":  "m6_a1",
+        "exit":  0,
+        "out":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\m6_a1",
+        "log":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\m6_a1.log"
+    },
+    {
+        "suite":  "a2",
+        "exit":  0,
+        "out":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\a2",
+        "log":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\a2.log"
+    },
+    {
+        "suite":  "a4",
+        "exit":  0,
+        "out":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\a4",
+        "log":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\a4.log"
+    },
+    {
+        "suite":  "semantic",
+        "exit":  0,
+        "out":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\semantic",
+        "log":  "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\semantic.log"
+    }
+]

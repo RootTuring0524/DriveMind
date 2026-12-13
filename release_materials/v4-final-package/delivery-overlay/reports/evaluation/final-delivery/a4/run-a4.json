@@ -1,0 +1,282 @@
+{
+  "suite": "a4",
+  "title": "A4 3→10 域同组对照",
+  "detail": "同一组指令分别在 base3/all10 运行，比较真实 usage 与选择正确率；无真实模型时只给 payload 估算。",
+  "status": "measured",
+  "measured": true,
+  "planner": "live_model",
+  "run_mode": "contest",
+  "requested_mode": "contest",
+  "catalogs": [
+    "base3",
+    "all10"
+  ],
+  "reason": "explicitly authorised paid calls with configured credentials and budget guard",
+  "paid_calls_authorised": true,
+  "cases": 10,
+  "cases_available": 10,
+  "case_limit": null,
+  "case_ids_filter": null,
+  "cases_evaluated": 10,
+  "cases_skipped": 0,
+  "skipped_by_budget": [],
+  "cases_passed": 8,
+  "case_pass_rate": 0.8,
+  "mock_mode_case_pass_rate": 0.8,
+  "metrics": {
+    "measured": true,
+    "base3": {
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_skipped": 0,
+      "tool_selection_accuracy": 0.8,
+      "tool_selection_correct": 8,
+      "tool_selection_denominator": 10,
+      "tool_selection_position_accuracy": 0.8824,
+      "task_completion_rate": 0.8,
+      "task_completion_correct": 8,
+      "provider_input_tokens": {
+        "samples": 6,
+        "mean": 1355.333,
+        "median": 1397.5,
+        "min": 973,
+        "max": 1570,
+        "known_rounds": 10,
+        "unknown_rounds": [],
+        "zero_call_rounds": [
+          "a4-01",
+          "a4-02",
+          "a4-03",
+          "a4-04"
+        ]
+      },
+      "payload_chars": {
+        "mean": 2857.9
+      },
+      "payload_token_estimate": 714.5,
+      "llm_calls": 6
+    },
+    "all10": {
+      "cases": 10,
+      "cases_evaluated": 10,
+      "cases_skipped": 0,
+      "tool_selection_accuracy": 0.8,
+      "tool_selection_correct": 8,
+      "tool_selection_denominator": 10,
+      "tool_selection_position_accuracy": 0.8824,
+      "task_completion_rate": 0.8,
+      "task_completion_correct": 8,
+      "provider_input_tokens": {
+        "samples": 6,
+        "mean": 2102.0,
+        "median": 2293.5,
+        "min": 973,
+        "max": 2466,
+        "known_rounds": 10,
+        "unknown_rounds": [],
+        "zero_call_rounds": [
+          "a4-01",
+          "a4-02",
+          "a4-03",
+          "a4-04"
+        ]
+      },
+      "payload_chars": {
+        "mean": 4787.4
+      },
+      "payload_token_estimate": 1196.8,
+      "llm_calls": 6
+    },
+    "same_initial_state": true,
+    "state_isolation_note": "每条用例 reset=true，两个目录各自新建 runtime/session；同一 case id 使用相同查询与初始车辆状态，只有 catalog（base3/all10）不同。",
+    "payload_increase_ratio": 0.6751,
+    "paired_comparison": {
+      "paired_ids": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04",
+        "a4-05",
+        "a4-06",
+        "a4-07",
+        "a4-08",
+        "a4-09",
+        "a4-10"
+      ],
+      "paired_cases": 10,
+      "paired_usage_known": 10,
+      "paired_usage_known_ids": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04",
+        "a4-05",
+        "a4-06",
+        "a4-07",
+        "a4-08",
+        "a4-09",
+        "a4-10"
+      ],
+      "unknown_pairs": [],
+      "zero_token_pairs": [
+        "a4-01",
+        "a4-02",
+        "a4-03",
+        "a4-04"
+      ],
+      "formula": "paired comparison uses only case ids where both catalogs returned integer input_tokens",
+      "base3_input_tokens_mean_paired": 813.2,
+      "all10_input_tokens_mean_paired": 1261.2,
+      "input_token_delta_mean_paired": 448.0,
+      "input_token_increase_ratio_paired": 0.5509
+    },
+    "accuracy_comparison": {
+      "tool_selection_base3": 0.8,
+      "tool_selection_all10": 0.8,
+      "tool_selection_absolute_delta": 0.0,
+      "tool_selection_relative_delta": 0.0,
+      "task_completion_base3": 0.8,
+      "task_completion_all10": 0.8,
+      "task_completion_absolute_delta": 0.0,
+      "task_completion_relative_delta": 0.0
+    },
+    "internal_note": "同一组 10 条指令、各自 reset 的相同初始状态；base3 与 all10 分别运行。无真实模型时只报告 messages payload 字符数及 chars/4 估算（不是供应商 usage）；真实 token 增幅按配对 case id 计算，配对不可用的样本单列 unknown，未返回 usage 不当 0。"
+  },
+  "ledgers": {
+    "base3": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\a4\\ledger-a4-base3.jsonl",
+    "all10": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\a4\\ledger-a4-all10.jsonl"
+  },
+  "settings": {
+    "run_mode": "contest",
+    "catalog": "all10",
+    "timeout_s": 8.0,
+    "deepseek_model": "deepseek-flash",
+    "deepseek_thinking": false,
+    "timeout_source": "DRIVEMIND_CONTEST_TIMEOUT_S / MODE_TIMEOUTS"
+  },
+  "budget": {
+    "preflight_estimate": {
+      "cases": 10,
+      "attempts_per_case_upper": 2,
+      "calls_upper": 20,
+      "input_tokens_per_call_upper": 12000,
+      "output_tokens_per_call_upper": 750,
+      "cost_per_call_upper_cny": 0.0333,
+      "cost_upper_cny": 0.666,
+      "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+      "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+      "budget_snapshot_before": {
+        "cap_cny": 100.0,
+        "spent_cny": 0.32694606,
+        "reserved_cny": 0.0,
+        "remaining_cny": 99.67305394,
+        "requests": 73,
+        "max_requests": 300,
+        "calls": 73,
+        "unknown_usage_calls": 0,
+        "input_tokens": 134973,
+        "output_tokens": 3075,
+        "cache_hit_tokens": 28032,
+        "cache_miss_tokens": 106941,
+        "created_at": "2026-12-13T14:19:29.718715+00:00",
+        "updated_at": "2026-12-13T14:23:38.374651+00:00",
+        "suites": {
+          "m6_a1": {
+            "requests": 28,
+            "calls": 28,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.14396034,
+            "unknown_usage_calls": 0,
+            "input_tokens": 60171,
+            "output_tokens": 1169,
+            "cache_hit_tokens": 10752,
+            "cache_miss_tokens": 49419,
+            "budget_tripped": false,
+            "trip_reason": null
+          },
+          "a2": {
+            "requests": 45,
+            "calls": 45,
+            "reserved_cny": 0.0,
+            "spent_cny": 0.18298572,
+            "unknown_usage_calls": 0,
+            "input_tokens": 74802,
+            "output_tokens": 1906,
+            "cache_hit_tokens": 17280,
+            "cache_miss_tokens": 57522,
+            "budget_tripped": false,
+            "trip_reason": null
+          }
+        }
+      }
+    },
+    "snapshot_after": {
+      "cap_cny": 100.0,
+      "spent_cny": 0.37853886,
+      "reserved_cny": 0.0,
+      "remaining_cny": 99.62146114,
+      "requests": 85,
+      "max_requests": 300,
+      "calls": 85,
+      "unknown_usage_calls": 0,
+      "input_tokens": 155717,
+      "output_tokens": 3699,
+      "cache_hit_tokens": 41088,
+      "cache_miss_tokens": 114629,
+      "created_at": "2026-12-13T14:19:29.718715+00:00",
+      "updated_at": "2026-12-13T14:24:23.161765+00:00",
+      "suites": {
+        "m6_a1": {
+          "requests": 28,
+          "calls": 28,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.14396034,
+          "unknown_usage_calls": 0,
+          "input_tokens": 60171,
+          "output_tokens": 1169,
+          "cache_hit_tokens": 10752,
+          "cache_miss_tokens": 49419,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2": {
+          "requests": 45,
+          "calls": 45,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.18298572,
+          "unknown_usage_calls": 0,
+          "input_tokens": 74802,
+          "output_tokens": 1906,
+          "cache_hit_tokens": 17280,
+          "cache_miss_tokens": 57522,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a4": {
+          "requests": 12,
+          "calls": 12,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.0515928,
+          "unknown_usage_calls": 0,
+          "input_tokens": 20744,
+          "output_tokens": 624,
+          "cache_hit_tokens": 13056,
+          "cache_miss_tokens": 7688,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    },
+    "trips": [],
+    "ledger": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\budget-ledger.json"
+  },
+  "unknowns": {
+    "T0": null,
+    "T": null,
+    "T2": null,
+    "official_protocol": null,
+    "official_scoring": false
+  },
+  "internal_only": true,
+  "generated_at": "2026-12-13T14:24:23.182330+00:00"
+}

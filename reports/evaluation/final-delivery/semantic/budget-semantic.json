@@ -1,0 +1,142 @@
+{
+  "preflight_estimate": {
+    "cases": 6,
+    "attempts_per_case_upper": 2,
+    "calls_upper": 12,
+    "input_tokens_per_call_upper": 12000,
+    "output_tokens_per_call_upper": 750,
+    "cost_per_call_upper_cny": 0.0333,
+    "cost_upper_cny": 0.3996,
+    "pricing_source": "https://api-docs.deepseek.com/quick_start/pricing (verified 2026-12-06)",
+    "note": "offline worst-case estimate: full list-price peak input/output, one replan per case; not measured usage and not an invoice. Real per-request reservation uses the actual serialised messages length.",
+    "budget_snapshot_before": {
+      "cap_cny": 100.0,
+      "spent_cny": 0.37853886,
+      "reserved_cny": 0.0,
+      "remaining_cny": 99.62146114,
+      "requests": 85,
+      "max_requests": 300,
+      "calls": 85,
+      "unknown_usage_calls": 0,
+      "input_tokens": 155717,
+      "output_tokens": 3699,
+      "cache_hit_tokens": 41088,
+      "cache_miss_tokens": 114629,
+      "created_at": "2026-12-13T14:19:29.718715+00:00",
+      "updated_at": "2026-12-13T14:24:26.064798+00:00",
+      "suites": {
+        "m6_a1": {
+          "requests": 28,
+          "calls": 28,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.14396034,
+          "unknown_usage_calls": 0,
+          "input_tokens": 60171,
+          "output_tokens": 1169,
+          "cache_hit_tokens": 10752,
+          "cache_miss_tokens": 49419,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a2": {
+          "requests": 45,
+          "calls": 45,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.18298572,
+          "unknown_usage_calls": 0,
+          "input_tokens": 74802,
+          "output_tokens": 1906,
+          "cache_hit_tokens": 17280,
+          "cache_miss_tokens": 57522,
+          "budget_tripped": false,
+          "trip_reason": null
+        },
+        "a4": {
+          "requests": 12,
+          "calls": 12,
+          "reserved_cny": 0.0,
+          "spent_cny": 0.0515928,
+          "unknown_usage_calls": 0,
+          "input_tokens": 20744,
+          "output_tokens": 624,
+          "cache_hit_tokens": 13056,
+          "cache_miss_tokens": 7688,
+          "budget_tripped": false,
+          "trip_reason": null
+        }
+      }
+    }
+  },
+  "snapshot_after": {
+    "cap_cny": 100.0,
+    "spent_cny": 0.38407332,
+    "reserved_cny": 0.0,
+    "remaining_cny": 99.61592668,
+    "requests": 86,
+    "max_requests": 300,
+    "calls": 86,
+    "unknown_usage_calls": 0,
+    "input_tokens": 157930,
+    "output_tokens": 3769,
+    "cache_hit_tokens": 41472,
+    "cache_miss_tokens": 116458,
+    "created_at": "2026-12-13T14:19:29.718715+00:00",
+    "updated_at": "2026-12-13T14:24:30.123696+00:00",
+    "suites": {
+      "m6_a1": {
+        "requests": 28,
+        "calls": 28,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.14396034,
+        "unknown_usage_calls": 0,
+        "input_tokens": 60171,
+        "output_tokens": 1169,
+        "cache_hit_tokens": 10752,
+        "cache_miss_tokens": 49419,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a2": {
+        "requests": 45,
+        "calls": 45,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.18298572,
+        "unknown_usage_calls": 0,
+        "input_tokens": 74802,
+        "output_tokens": 1906,
+        "cache_hit_tokens": 17280,
+        "cache_miss_tokens": 57522,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "a4": {
+        "requests": 12,
+        "calls": 12,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.0515928,
+        "unknown_usage_calls": 0,
+        "input_tokens": 20744,
+        "output_tokens": 624,
+        "cache_hit_tokens": 13056,
+        "cache_miss_tokens": 7688,
+        "budget_tripped": false,
+        "trip_reason": null
+      },
+      "semantic": {
+        "requests": 1,
+        "calls": 1,
+        "reserved_cny": 0.0,
+        "spent_cny": 0.00553446,
+        "unknown_usage_calls": 0,
+        "input_tokens": 2213,
+        "output_tokens": 70,
+        "cache_hit_tokens": 384,
+        "cache_miss_tokens": 1829,
+        "budget_tripped": false,
+        "trip_reason": null
+      }
+    }
+  },
+  "trips": [],
+  "ledger": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f5-tmp\\eval-real\\budget-ledger.json"
+}
