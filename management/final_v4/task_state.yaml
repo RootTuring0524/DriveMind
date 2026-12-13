@@ -1,0 +1,228 @@
+schema_version: 1
+stage: F1
+f0_scope: approved
+contract_status: draft
+product_base: e19aeb0bd088c17b5ded6de7d6e859c25617cbb9
+integration_branch: integration/v4-final
+runtime_api_budget_cny: 0
+deadline_beijing: '2026-12-13 19:00'
+formal_feature_branches: not_created
+f1:
+  codex: authorized_local_candidate
+  dsh: authorized_preparation_only
+  zcode: authorized_preparation_only
+  independent_review: pending
+  candidate_ci: pending
+  integration_ci: pending
+  freeze: pending
+blockers:
+  original_ui_image: missing
+  official_thresholds_and_protocol: unknown
+  real_api_acceptance: not_authorized
+  final_round_online_permission: unknown
+backlog:
+  CORE-01: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-02: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-03: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-04: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-05: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-06: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-07: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-08: {priority: P0, owner: Codex, package: W01, status: pending}
+  CORE-09: {priority: P1, owner: Codex, package: W01, status: pending}
+  CORE-10: {priority: P1, owner: Codex, package: W01, status: pending}
+  PATH-01: {priority: P0, owner: Codex, package: W02, status: pending}
+  PATH-02: {priority: P0, owner: Codex, package: W02, status: pending}
+  PATH-03: {priority: P1, owner: Codex, package: W02, status: pending}
+  PATH-04: {priority: P0, owner: Codex, package: W02, status: pending}
+  PATH-05: {priority: P1, owner: Codex, package: W02, status: pending}
+  PATH-06: {priority: P0, owner: Codex, package: W02, status: pending}
+  PATH-07: {priority: P0, owner: Codex, package: W02, status: pending}
+  SAFE-01: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-02: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-03: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-04: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-05: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-06: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-07: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-08: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-09: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-10: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-11: {priority: P0, owner: Codex, package: W03, status: pending}
+  SAFE-12: {priority: P1, owner: Codex, package: W03, status: pending}
+  CAR-01: {priority: P0, owner: DSH, package: W04, status: pending}
+  CAR-02: {priority: P1, owner: DSH, package: W04, status: pending}
+  CAR-03: {priority: P1, owner: DSH, package: W04, status: pending}
+  CAR-04: {priority: P1, owner: DSH, package: W04, status: pending}
+  CAR-05: {priority: P1, owner: DSH, package: W04, status: pending}
+  CAR-06: {priority: P1, owner: DSH, package: W04, status: pending}
+  CAR-07: {priority: P2, owner: DSH, package: W04, status: pending}
+  CAR-08: {priority: P2, owner: DSH, package: W04, status: pending}
+  CAR-09: {priority: P0, owner: DSH, package: W04, status: pending}
+  CAR-10: {priority: P0, owner: DSH, package: W04, status: pending}
+  CAR-11: {priority: P0, owner: DSH, package: W04, status: pending}
+  CAR-12: {priority: P0, owner: DSH, package: W04, status: pending}
+  CAR-13: {priority: P0, owner: DSH, package: W04, status: pending}
+  CAR-14: {priority: P2, owner: DSH, package: W04, status: pending}
+  CAR-15: {priority: P0, owner: DSH, package: W04, status: pending}
+  CAR-16: {priority: P0, owner: DSH, package: W04, status: pending}
+  MAP-01: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-02: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-03: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-04: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-05: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-06: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-07: {priority: P1, owner: DSH, package: W05, status: pending}
+  MAP-08: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-09: {priority: P0, owner: DSH, package: W05, status: pending}
+  MAP-10: {priority: P1, owner: DSH, package: W05, status: pending}
+  BIZ-01: {priority: P0, owner: DSH, package: W05, status: pending}
+  BIZ-02: {priority: P1, owner: DSH, package: W05, status: pending}
+  BIZ-03: {priority: P0, owner: DSH, package: W05, status: pending}
+  BIZ-04: {priority: P1, owner: DSH, package: W05, status: pending}
+  BIZ-05: {priority: P1, owner: DSH, package: W05, status: pending}
+  BIZ-06: {priority: P1, owner: DSH, package: W05, status: pending}
+  BIZ-07: {priority: P0, owner: DSH, package: W05, status: pending}
+  BIZ-08: {priority: P0, owner: DSH, package: W05, status: pending}
+  MEDIA-01: {priority: P0, owner: DSH, package: W05, status: pending}
+  MEDIA-02: {priority: P1, owner: DSH, package: W05, status: pending}
+  MEDIA-03: {priority: P1, owner: DSH, package: W05, status: pending}
+  MEDIA-04: {priority: P1, owner: DSH, package: W05, status: pending}
+  MEDIA-05: {priority: P1, owner: DSH, package: W05, status: pending}
+  MEDIA-06: {priority: P1, owner: DSH, package: W05, status: pending}
+  MEDIA-07: {priority: P0, owner: DSH, package: W05, status: pending}
+  TRIP-01: {priority: P0, owner: DSH, package: W12, status: pending}
+  TRIP-02: {priority: P0, owner: DSH, package: W12, status: pending}
+  TRIP-03: {priority: P0, owner: DSH, package: W12, status: pending}
+  TRIP-04: {priority: P0, owner: DSH, package: W12, status: pending}
+  TRIP-05: {priority: P0, owner: DSH, package: W12, status: pending}
+  TRIP-06: {priority: P1, owner: DSH, package: W12, status: pending}
+  TRIP-07: {priority: P0, owner: DSH, package: W12, status: pending}
+  TRIP-08: {priority: P1, owner: DSH, package: W12, status: pending}
+  TRIP-09: {priority: P1, owner: DSH, package: W12, status: pending}
+  TRIP-10: {priority: P1, owner: DSH, package: W12, status: pending}
+  TRIP-11: {priority: P2, owner: DSH, package: W12, status: pending}
+  MEM-01: {priority: P0, owner: Codex, package: W07, status: pending}
+  MEM-02: {priority: P0, owner: Codex, package: W07, status: pending}
+  MEM-03: {priority: P1, owner: Codex, package: W07, status: pending}
+  MEM-04: {priority: P1, owner: Codex, package: W07, status: pending}
+  MEM-05: {priority: P1, owner: Codex, package: W07, status: pending}
+  MEM-06: {priority: P0, owner: Codex, package: W07, status: pending}
+  MEM-07: {priority: P1, owner: Codex, package: W07, status: pending}
+  MEM-08: {priority: P0, owner: Codex, package: W07, status: pending}
+  MEM-09: {priority: P0, owner: Codex, package: W07, status: pending}
+  MEM-10: {priority: P0, owner: Codex, package: W07, status: pending}
+  LLM-01: {priority: P0, owner: Codex, package: W06, status: pending}
+  LLM-02: {priority: P0, owner: Codex, package: W06, status: pending}
+  LLM-03: {priority: P0, owner: Codex, package: W06, status: pending}
+  LLM-04: {priority: P0, owner: Codex, package: W06, status: pending}
+  LLM-05: {priority: P0, owner: Codex, package: W06, status: pending}
+  LLM-06: {priority: P0, owner: Codex, package: W06, status: pending}
+  LLM-07: {priority: P1, owner: Codex, package: W06, status: pending}
+  LLM-08: {priority: P0, owner: Codex, package: W06, status: pending}
+  LLM-09: {priority: P1, owner: Codex, package: W06, status: pending}
+  LLM-10: {priority: P0, owner: Codex, package: W06, status: pending}
+  VOICE-01: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-02: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-03: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-04: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-05: {priority: P1, owner: ZCode, package: W08, status: pending}
+  VOICE-06: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-07: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-08: {priority: P1, owner: ZCode, package: W08, status: pending}
+  VOICE-09: {priority: P1, owner: ZCode, package: W08, status: pending}
+  VOICE-10: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-11: {priority: P0, owner: ZCode, package: W08, status: pending}
+  VOICE-12: {priority: P2, owner: ZCode, package: W08, status: pending}
+  UI-01: {priority: P0, owner: ZCode, package: W09, status: pending}
+  UI-02: {priority: P0, owner: ZCode, package: W09, status: pending}
+  UI-03: {priority: P0, owner: ZCode, package: W09, status: pending}
+  UI-04: {priority: P0, owner: ZCode, package: W09, status: pending}
+  UI-05: {priority: P0, owner: ZCode, package: W14, status: pending}
+  UI-06: {priority: P0, owner: ZCode, package: W14, status: pending}
+  UI-07: {priority: P0, owner: ZCode, package: W14, status: pending}
+  UI-08: {priority: P1, owner: ZCode, package: W09, status: pending}
+  UI-09: {priority: P1, owner: ZCode, package: W09, status: pending}
+  UI-10: {priority: P1, owner: ZCode, package: W09, status: pending}
+  UI-11: {priority: P1, owner: ZCode, package: W09, status: pending}
+  UI-12: {priority: P1, owner: ZCode, package: W09, status: pending}
+  UI-13: {priority: P0, owner: ZCode, package: W09, status: pending}
+  UI-14: {priority: P0, owner: ZCode, package: W09, status: pending}
+  UI-15: {priority: P0, owner: ZCode, package: W09, status: pending}
+  UI-16: {priority: P0, owner: ZCode, package: W09, status: pending}
+  ROB-01: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-02: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-03: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-04: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-05: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-06: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-07: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-08: {priority: P1, owner: Codex, package: W02, status: pending}
+  ROB-09: {priority: P0, owner: Codex, package: W02, status: pending}
+  ROB-10: {priority: P0, owner: Codex, package: W02, status: pending}
+  NEW-01: {priority: P0, owner: Codex, package: W10, status: pending}
+  NEW-02: {priority: P0, owner: Codex, package: W10, status: pending}
+  NEW-03: {priority: P0, owner: Codex, package: W10, status: pending}
+  NEW-04: {priority: P0, owner: Codex, package: W11, status: pending}
+  NEW-05: {priority: P0, owner: Codex, package: W11, status: pending}
+  NEW-06: {priority: P0, owner: Codex, package: W11, status: pending}
+  NEW-07: {priority: P0, owner: Codex, package: W11, status: pending}
+  NEW-08: {priority: P0, owner: Codex, package: W11, status: pending}
+  NEW-09: {priority: P0, owner: Codex, package: W11, status: pending}
+  NEW-10: {priority: P0, owner: DSH, package: W12, status: pending}
+  NEW-11: {priority: P0, owner: DSH, package: W12, status: pending}
+  NEW-12: {priority: P0, owner: DSH, package: W12, status: pending}
+  NEW-13: {priority: P0, owner: DSH, package: W12, status: pending}
+  NEW-14: {priority: P0, owner: Codex, package: W13, status: pending}
+  NEW-15: {priority: P0, owner: Codex, package: W13, status: pending}
+  NEW-16: {priority: P0, owner: Codex, package: W13, status: pending}
+  NEW-17: {priority: P0, owner: Codex, package: W13, status: pending}
+  NEW-18: {priority: P1, owner: Codex, package: W07, status: pending}
+  NEW-19: {priority: P1, owner: Codex, package: W07, status: pending}
+  NEW-20: {priority: P2, owner: DSH, package: W12, status: pending}
+  EVAL-01: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-02: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-03: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-04: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-05: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-06: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-07: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-08: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-09: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-10: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-11: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-12: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-13: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-14: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-15: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-16: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-17: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-18: {priority: P1, owner: DSH, package: W15, status: pending}
+  EVAL-19: {priority: P0, owner: DSH, package: W15, status: pending}
+  EVAL-20: {priority: P0, owner: DSH, package: W15, status: pending}
+  DEP-01: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-02: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-03: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-04: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-05: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-06: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-07: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-08: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-09: {priority: P0, owner: ZCode, package: W16, status: pending}
+  DEP-10: {priority: P1, owner: ZCode, package: W16, status: pending}
+  COST-01: {priority: P0, owner: controller, package: W17, status: pending}
+  COST-02: {priority: P0, owner: controller, package: W17, status: pending}
+  COST-03: {priority: P1, owner: controller, package: W17, status: pending}
+  COST-04: {priority: P0, owner: controller, package: W17, status: pending}
+  COST-05: {priority: P0, owner: controller, package: W17, status: pending}
+  COST-06: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-01: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-02: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-03: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-04: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-05: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-06: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-07: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-08: {priority: P0, owner: controller, package: W17, status: pending}
+  ENG-09: {priority: P1, owner: controller, package: W17, status: pending}
+  ENG-10: {priority: P0, owner: controller, package: W17, status: pending}
