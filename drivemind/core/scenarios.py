@@ -129,10 +129,26 @@ class ScenarioHub:
         registry = self.runtime.registry
         return token, sid, session, book, tuple(registry.get(n).policy for n in registry.names())
 
+    def _journey_stale(self, session, latest):
+        if session.journey is None:
+            return False
+        return not self._journey_basis_current(session, latest, session.journey)
+
+    def _journey_basis_current(self, session, latest, plan):
+        if latest is None or latest.vehicle_revision != session.vehicle.revision:
+            return False
+        data = latest.telemetry
+        now = self.clock()
+        if not data.observed_at <= now < data.observed_at + FRESH:
+            return False
+        if data.provenance and (data.provenance.degraded or (
+                data.provenance.valid_until and now >= data.provenance.valid_until)):
+            return False
+        return (plan.vehicle_revision, plan.telemetry_sequence) == (session.vehicle.revision, latest.sequence)
+
     def _cockpit(self, sid, session, book):
         journey = session.journey
-        stale = journey is not None and (book.latest is None or
-                 (journey.vehicle_revision, journey.telemetry_sequence) != (session.vehicle.revision, book.latest.sequence))
+        stale = self._journey_stale(session, book.latest)
         return CockpitSnapshot(session_id=sid, cursor=session.cursor, mode=self.runtime.settings.mode,
                                vehicle=session.vehicle, telemetry=book.latest, view=session.view, journey=journey, journey_stale=stale,
                                tasks=tuple(book.tasks.values()),
@@ -147,11 +163,18 @@ class ScenarioHub:
         plan = JourneyPlan.model_validate(plan.model_dump())
         async with session.lock:
             latest = self.books[plan.session_id].latest
-            if (latest is None or self.clock() >= latest.telemetry.observed_at + FRESH
-                    or (plan.vehicle_revision, plan.telemetry_sequence) != (session.vehicle.revision, latest.sequence)):
+            if not self._journey_basis_current(session, latest, plan):
                 raise ScenarioError("stale_state")
+            if plan.energy:
+                for field, value in (("capacity_kwh", plan.energy.capacity_kwh),
+                                     ("initial_soc_pct", plan.energy.initial_soc_pct),
+                                     ("consumption_kwh_per_100km", plan.energy.consumption_kwh_per_100km)):
+                    observed = "soc_pct" if field == "initial_soc_pct" else field
+                    if value is not None and getattr(latest.telemetry, observed) != value:
+                        raise ScenarioError("energy_basis_mismatch")
             if session.journey != plan:
                 session.journey = plan
+                session.journey_stale = False
                 session.changed("journey")
 
     async def updates(self, sid: UUID, token: str, after: int | None) -> SnapshotUpdate:
@@ -159,6 +182,10 @@ class ScenarioHub:
         session = self.runtime.sessions[sid]
         async with session.lock:
             book = self._expire(sid, session, self.books[sid])
+            stale = self._journey_stale(session, book.latest)
+            if stale != session.journey_stale:
+                session.journey_stale = stale
+                session.changed("journey")
             before = len(session.pending)
             discard_inactive(session, self.clock())
             if len(session.pending) != before:

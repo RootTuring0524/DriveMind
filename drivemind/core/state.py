@@ -34,6 +34,7 @@ class Session:
     changes: deque[SnapshotChange] = field(default_factory=lambda: deque(maxlen=64))
     services: ServiceStatus | None = None
     journey: JourneyPlan | None = None
+    journey_stale: bool = False
 
     pending: dict[UUID, "Review"] = field(default_factory=dict, repr=False)
     decisions: dict[UUID, tuple[bytes, "TurnDecisionReceipt"]] = field(default_factory=dict, repr=False)

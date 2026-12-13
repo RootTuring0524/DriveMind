@@ -194,10 +194,10 @@ def test_snapshot_cursor_isolation_observation_and_checkpoint(tmp_path):
     assert [event["kind"] for event in updates["changes"]] == ["scenario", "scenario"]
     assert updates["snapshot"]["telemetry"]["sequence"] == 1
     assert client.get(path + "?after=999").json()["reset"]
-    records = [json.loads(line) for line in runtime.scenarios.journal.path.read_text().splitlines()]
+    records = [json.loads(line) for line in runtime.scenarios.journal.path.read_text(encoding="utf-8").splitlines()]
     checkpoint = TaskCheckpoint.model_validate({k: v for k, v in records[-1].items() if k != "timestamp"})
     assert checkpoint.latest.sequence == 1 and checkpoint.digest_sha256
-    assert client.headers["X-Scenario-Token"] not in runtime.scenarios.journal.path.read_text()
+    assert client.headers["X-Scenario-Token"] not in runtime.scenarios.journal.path.read_text(encoding="utf-8")
     restarted = create_runtime(runtime.settings)
     with pytest.raises(ScenarioError, match="access_denied"):
         asyncio.run(restarted.scenarios.updates(UUID(sid), client.headers["X-Scenario-Token"], after=0))
@@ -263,10 +263,10 @@ def test_reconnect_reset_and_turn_journal_torn_tail(tmp_path):
         session.changed("turn")
     page = client.get(path + "?after=0").json()
     assert page["reset"] and page["changes"] == [] and page["snapshot"]["cursor"] == 65
-    runtime.confirmation_ledger.path.write_text('{"incomplete":')
+    runtime.confirmation_ledger.path.write_text('{"incomplete":', encoding="utf-8")
     item = turn(client, sid)["confirmation"]
     assert client.post("/api/v4/confirmations/decision", json=decision(item)).json()["status"] == "completed"
-    torn, completed = runtime.confirmation_ledger.path.read_text().splitlines()
+    torn, completed = runtime.confirmation_ledger.path.read_text(encoding="utf-8").splitlines()
     assert torn == '{"incomplete":'
     assert json.loads(completed)["receipt"]["vehicle"]["revision"] == 1
 

@@ -1,0 +1,97 @@
+{
+  "candidate_root": "<本机目录>\\Desktop\\drivemind\\v4-candidate-audit",
+  "probe_mode": "imports-only / zero network",
+  "vehicle_fields": [
+    "climate",
+    "playing",
+    "revision",
+    "temperature_c",
+    "volume"
+  ],
+  "vehicle_telemetry_fields": [
+    "capacity_kwh",
+    "consumption_kwh_per_100km",
+    "motion",
+    "observed_at",
+    "position",
+    "soc_pct",
+    "source",
+    "speed_kmh"
+  ],
+  "energy_fields_only_in_telemetry": [
+    "capacity_kwh",
+    "consumption_kwh_per_100km",
+    "motion",
+    "observed_at",
+    "position",
+    "soc_pct",
+    "source",
+    "speed_kmh"
+  ],
+  "journey_stop_fields": [
+    "arrive_by",
+    "charging",
+    "dwell_s",
+    "location",
+    "place_id"
+  ],
+  "journey_candidate_fields": [
+    "estimated_kwh",
+    "remaining_pct",
+    "route",
+    "unknowns",
+    "via",
+    "violations"
+  ],
+  "journey_plan_fields": [
+    "arrive_by",
+    "candidates",
+    "depart_at",
+    "plan_id",
+    "required_stops",
+    "reserve_pct",
+    "selected_id",
+    "session_id",
+    "telemetry_sequence",
+    "vehicle_revision"
+  ],
+  "journey_stop_has_station_power_price_detour": false,
+  "journey_candidate_has_per_leg_energy": false,
+  "journey_plan_has_explanation": false,
+  "probes": {
+    "required_order_ab": {
+      "accepted": true,
+      "error": null
+    },
+    "required_order_ba": {
+      "accepted": false,
+      "error": "ValidationError",
+      "detail": "  Value error, Required order or deadline violated [type=value_error, input_value={'plan_id': UUID('940e06b...,), 'selected_id': 'r1'}, input_type=dict]"
+    },
+    "per_stop_deadline_past_total_ok": {
+      "accepted": true,
+      "error": null
+    },
+    "charging_unknown_without_unknowns": {
+      "accepted": true,
+      "error": null
+    },
+    "candidate_unknowns_nonempty": {
+      "accepted": false,
+      "error": "ValidationError",
+      "detail": "  Value error, Unverified route or insufficient reserve [type=value_error, input_value={'plan_id': UUID('07bea2a...,), 'selected_id': 'r1'}, input_type=dict]"
+    },
+    "candidate_known_energy": {
+      "accepted": true,
+      "error": null
+    }
+  },
+  "observed_contract_gaps": [
+    "Vehicle remains V3 four-field state; energy fields exist only in VehicleTelemetry",
+    "JourneyStop has no station id/power/price/detour/availability fields",
+    "JourneyCandidate has one RouteItem and aggregate energy, no per-leg energy/route list",
+    "JourneyPlan has no explicit explanation field for no-solution cases",
+    "per-stop arrive_by is accepted even when it is before departure (probe)",
+    "charging=unknown does not automatically make the candidate infeasible (probe)"
+  ]
+}

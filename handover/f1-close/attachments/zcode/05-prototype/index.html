@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DriveMind V4 座舱 — F1 设计原型(模拟数据)</title>
+<style>
+/* ============================================================
+   DriveMind V4 Cockpit — F1 本地设计原型
+   零网络依赖;全部数据为显式标注的模拟样本;不可逆冻结前仅为研究草稿
+   Token 对应 03-design-system.md v0.1
+   ============================================================ */
+:root {
+  color-scheme: dark;
+  --bg: #0A0F16;
+  --panel: #121A24;
+  --panel-float: #1A2430;
+  --line: #223041;
+  --line-hover: #2E4156;
+  --ink: #E9F1F8;
+  --ink-2: #9FB2C1;
+  --ink-3: #5C6F80;
+  --brand: #35D0A5;
+  --brand-dim: rgba(53, 208, 165, .12);
+  --info: #4C9EFF;
+  --warn: #F5A65B;
+  --warn-amber: #E8C35A;
+  --danger: #E5484D;
+  --num: #F4F8FB;
+  --r-panel: 16px; --r-card: 12px; --r-ctl: 10px;
+  font: 14px/1.5 "MiSans VF", "HarmonyOS Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  color: var(--ink);
+}
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--bg); overflow: hidden; }
+button, input, select { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: #16202C; border-radius: var(--r-ctl); cursor: pointer; }
+button:hover { border-color: var(--line-hover); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* ---------- 状态点 ---------- */
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; vertical-align: 1px; }
+.dot.real { background: var(--brand); } .dot.sim { background: var(--warn); }
+.dot.est { background: var(--info); }  .dot.unknown { background: var(--ink-3); }
+.dot.degraded { background: var(--warn-amber); }
+
+/* ---------- 骨架 ---------- */
+#cockpit { display: grid; grid-template-rows: 56px 1fr 96px; height: 100vh;
+  grid-template-columns: 320px 1fr 400px; grid-template-areas: "top top top" "left mid right" "dock dock dock"; }
+#cockpit.driving { font-size: 16px; }
+#cockpit.driving .collapse-on-drive { display: none; }
+#cockpit.driving { grid-template-columns: 280px 1fr 340px; }
+
+/* ---------- TopBar ---------- */
+#topbar { grid-area: top; display: flex; align-items: center; gap: 16px; padding: 0 20px;
+  border-bottom: 1px solid var(--line); background: #0C121B; }
+.brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; }
+.brand .mark { width: 30px; height: 30px; border-radius: 9px; background: var(--brand); color: #09261E;
+  display: grid; place-items: center; font-weight: 800; }
+.chip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; color: var(--ink-2); white-space: nowrap; }
+.chip.warn { color: var(--warn); border-color: #55452C; }
+.chip.ok { color: var(--brand); }
+#drive-chip { color: var(--warn); border-color: #55452C; font-weight: 600; }
+.top-mid { flex: 1; display: flex; justify-content: center; align-items: baseline; gap: 14px; }
+#clock { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; }
+#speed { font-size: 24px; font-weight: 600; color: var(--num); font-variant-numeric: tabular-nums; display: none; }
+#cockpit.driving #speed { display: inline; }
+#speed small { font-size: 12px; color: var(--ink-3); font-weight: 400; }
+
+/* ---------- 面板通用 ---------- */
+.panel { background: var(--panel); border-radius: var(--r-panel); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.panel h2 { font-size: 15px; font-weight: 600; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; }
+.panel-head small { color: var(--ink-3); font-size: 12px; }
+#col-left { grid-area: left; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; }
+#col-right { grid-area: right; padding: 12px; display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; }
+
+/* ---------- 车辆中心 ---------- */
+#vehicle-hero { display: flex; align-items: center; gap: 16px; }
+.soc-ring { --p: 68; width: 108px; height: 108px; border-radius: 50%;
+  background: conic-gradient(var(--brand) calc(var(--p) * 1%), #1B2836 0);
+  display: grid; place-items: center; position: relative; flex: none; }
+.soc-ring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--panel); }
+.soc-ring .val { position: relative; text-align: center; }
+.soc-ring b { font-size: 28px; color: var(--num); font-variant-numeric: tabular-nums; }
+.soc-ring span { display: block; font-size: 11px; color: var(--ink-2); }
+.hero-stats { display: grid; gap: 8px; font-size: 13px; }
+.hero-stats .big { font-size: 22px; font-weight: 600; color: var(--num); font-variant-numeric: tabular-nums; }
+.hero-stats .big small { font-size: 12px; color: var(--ink-3); font-weight: 400; margin-left: 3px; }
+.ctrl-block { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 10px; overflow-y: auto; }
+.ctrl-row { display: flex; align-items: center; gap: 8px; }
+.ctrl-row .lbl { width: 44px; color: var(--ink-2); font-size: 13px; flex: none; }
+.zone-box { flex: 1; display: flex; align-items: center; justify-content: space-between;
+  background: #0F1822; border: 1px solid var(--line); border-radius: var(--r-card); padding: 8px 12px; }
+.zone-box b { font-size: 20px; color: var(--num); font-variant-numeric: tabular-nums; }
+.zone-box small { color: var(--ink-3); display: block; }
+.tbtn { width: 34px; height: 34px; text-align: center; font-size: 15px; flex: none; }
+.seg { display: flex; gap: 4px; flex: 1; }
+.seg i { flex: 1; height: 8px; border-radius: 4px; background: #1B2836; }
+.seg i.on { background: var(--brand); }
+.pill-btn { padding: 6px 12px; font-size: 12.5px; }
+.pill-btn.on { background: var(--brand-dim); border-color: var(--brand); color: var(--brand); }
+.lock-note { font-size: 12px; color: var(--ink-3); display: flex; align-items: center; gap: 6px; }
+
+/* ---------- 地图中心 ---------- */
+#col-mid { grid-area: mid; padding: 12px; min-width: 0; }
+#map-panel { position: relative; height: 100%; padding: 0; overflow: hidden; }
+#map-canvas { position: absolute; inset: 0; }
+#map-canvas canvas { width: 100%; height: 100%; display: block; }
+.map-badge { position: absolute; top: 12px; left: 12px; z-index: 3; }
+.map-badge .chip { background: rgba(10, 15, 22, .8); }
+.map-tools { position: absolute; top: 12px; right: 12px; z-index: 3; display: flex; flex-direction: column; gap: 8px; }
+.tool-btn { width: 40px; height: 40px; display: grid; place-items: center; font-size: 17px;
+  background: rgba(12, 18, 27, .9); }
+#route-bar { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 3;
+  background: rgba(18, 26, 36, .94); border: 1px solid var(--line); border-radius: var(--r-card);
+  padding: 12px 16px; display: flex; align-items: center; gap: 18px; }
+#route-bar .rb-item b { display: block; font-size: 17px; color: var(--num); font-variant-numeric: tabular-nums; }
+#route-bar .rb-item small { color: var(--ink-3); font-size: 11.5px; }
+#route-bar .grow { flex: 1; }
+#route-bar .btn-go { background: var(--brand); color: #09261E; border-color: var(--brand);
+  font-weight: 700; padding: 9px 16px; font-size: 13.5px; }
+#offline-banner { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 3;
+  background: rgba(90, 66, 20, .9); border: 1px solid #55452C; color: var(--warn);
+  border-radius: 999px; padding: 5px 14px; font-size: 12.5px; display: none; }
+#map-panel.offline #offline-banner { display: block; }
+
+/* ---------- 右栏:页签 ---------- */
+#right-tabs { display: flex; gap: 6px; }
+.tab { flex: 1; padding: 8px 0; text-align: center; font-size: 13px; border-radius: var(--r-ctl); border: 1px solid transparent; color: var(--ink-2); background: transparent; }
+.tab.active { background: var(--panel); border-color: var(--line); color: var(--ink); }
+.tabpage { display: none; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+.tabpage.active { display: flex; }
+#notif-host { display: flex; flex-direction: column; gap: 8px; }
+
+/* 对话 */
+#thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 2px; }
+.msg { max-width: 88%; border-radius: var(--r-card); padding: 9px 12px; }
+.msg.user { align-self: flex-end; background: #1E3A35; border: 1px solid #2C524B; }
+.msg.bot { align-self: flex-start; background: var(--panel-float); border: 1px solid var(--line); }
+.msg .who { font-size: 11px; color: var(--ink-3); margin-bottom: 3px; }
+.bcard { margin-top: 8px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.bcard .bh { display: flex; justify-content: space-between; padding: 7px 10px; background: #0F1822; font-size: 12px; }
+.bcard .bh b { font-size: 12.5px; }
+.bcard .bi { display: flex; justify-content: space-between; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 13px; cursor: pointer; }
+.bcard .bi:first-of-type { border-top: 0; }
+.bcard .bi.sel, .bcard .bi:hover { background: var(--brand-dim); }
+.bcard .bi small { color: var(--ink-2); font-size: 12px; }
+.detail-link { font-size: 12px; color: var(--info); background: none; border: none; padding: 2px 0; text-decoration: underline; text-underline-offset: 3px; }
+.working { display: flex; gap: 8px; align-items: center; color: var(--ink-2); font-size: 13px; }
+.working .step { color: var(--ink-3); } .working .step.cur { color: var(--brand); }
+
+/* 任务 */
+.tgroup { display: grid; gap: 8px; }
+.tgroup > h3 { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+.tcard { background: var(--panel-float); border: 1px solid var(--line); border-radius: var(--r-card); padding: 10px 12px; display: grid; gap: 6px; }
+.tcard .th { display: flex; justify-content: space-between; align-items: center; }
+.tcard .th b { font-size: 13.5px; }
+.tstate { font-size: 11px; border-radius: 999px; padding: 2px 9px; }
+.tstate.active { background: var(--brand-dim); color: var(--brand); }
+.tstate.pending { background: rgba(76, 158, 255, .14); color: var(--info); }
+.tstate.running { background: rgba(76, 158, 255, .14); color: var(--info); }
+.tstate.confirm { background: rgba(245, 206, 148, .16); color: var(--warn); }
+.tstate.done { background: #16202C; color: var(--ink-3); }
+.tcard small { color: var(--ink-2); font-size: 12px; }
+.tcard .rops { display: flex; gap: 6px; }
+.tcard .rops button { padding: 4px 10px; font-size: 12px; }
+.switch { width: 34px; height: 19px; border-radius: 999px; background: #1B2836; border: 1px solid var(--line); position: relative; }
+.switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--ink-3); }
+.switch.on { background: var(--brand-dim); border-color: var(--brand); }
+.switch.on::after { left: 17px; background: var(--brand); }
+
+/* 确认卡 */
+.confirm-card { border: 1px solid var(--warn); border-radius: var(--r-card); padding: 12px; background: rgba(245, 166, 91, .07); display: grid; gap: 8px; }
+.confirm-card .ch { display: flex; justify-content: space-between; font-size: 13px; }
+.confirm-card .risk { color: var(--warn); font-size: 11px; border: 1px solid #55452C; padding: 1px 8px; border-radius: 999px; }
+.confirm-card .cd { font-size: 12.5px; color: var(--ink-2); }
+.confirm-card .rops { display: flex; gap: 8px; }
+.confirm-card .primary { background: var(--brand); color: #09261E; border-color: var(--brand); font-weight: 600; padding: 7px 14px; }
+.confirm-card .ghost { padding: 7px 14px; }
+
+/* 行程页签 */
+.stops { display: grid; gap: 6px; }
+.stop { display: flex; gap: 10px; align-items: center; background: var(--panel-float); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
+.stop .n { width: 22px; height: 22px; border-radius: 50%; background: #1B2836; display: grid; place-items: center; font-size: 11.5px; color: var(--ink-2); flex: none; }
+.stop.charge .n { background: var(--brand-dim); color: var(--brand); }
+.stop small { color: var(--ink-3); margin-left: auto; font-size: 11.5px; text-align: right; }
+
+/* ---------- Dock ---------- */
+#dock { grid-area: dock; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+  border-top: 1px solid var(--line); background: #0C121B; }
+#mic { width: 72px; height: 72px; border-radius: 50%; background: var(--panel-float);
+  border: 1px solid var(--line); font-size: 26px; display: grid; place-items: center; flex: none; }
+#mic.rec { border-color: var(--danger); background: #3D1F24; animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .55; } }
+#composer { flex: 1; display: flex; gap: 10px; }
+#query { flex: 1; background: #0F1822; border: 1px solid var(--line); border-radius: 12px; padding: 0 16px; height: 48px; }
+#send { height: 48px; padding: 0 22px; background: var(--brand); color: #09261E; border-color: var(--brand); font-weight: 700; }
+.dock-quick { display: flex; gap: 8px; flex: none; }
+.dock-quick button { height: 44px; padding: 0 14px; display: flex; gap: 6px; align-items: center; font-size: 13px; }
+
+/* ---------- 浮层:提醒横幅 ---------- */
+.banner { display: flex; align-items: center; gap: 10px; background: var(--panel-float);
+  border: 1px solid var(--line); border-left: 3px solid var(--warn); border-radius: var(--r-card);
+  padding: 10px 14px; font-size: 13px; animation: rise .24s ease; }
+.banner.critical { border-left-color: var(--danger); }
+.banner .btitle { font-weight: 600; }
+.banner .rops { margin-left: auto; display: flex; gap: 6px; }
+.banner .rops button { padding: 4px 10px; font-size: 12px; }
+@keyframes rise { from { opacity: 0; transform: translateY(-6px); } }
+
+/* ---------- 抽屉:技术详情 ---------- */
+#drawer-mask { position: fixed; inset: 0; background: rgba(4, 8, 12, .6); display: none; z-index: 40; }
+#drawer { position: fixed; right: 0; top: 0; bottom: 0; width: 480px; background: #0E1620;
+  border-left: 1px solid var(--line); z-index: 41; padding: 20px; display: none; flex-direction: column; gap: 12px; overflow-y: auto; }
+body.drawer-open #drawer, body.drawer-open #drawer-mask { display: flex; }
+#drawer h3 { font-size: 16px; }
+#drawer table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+#drawer td { border-bottom: 1px solid var(--line); padding: 7px 6px; }
+#drawer td:first-child { color: var(--ink-3); width: 42%; }
+#drawer pre { background: #0A0F16; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 11.5px; color: var(--ink-2); overflow-x: auto; }
+#drawer-close { position: absolute; top: 16px; right: 16px; width: 32px; height: 32px; }
+
+/* toast */
+#toast { position: fixed; bottom: 116px; left: 50%; transform: translateX(-50%); z-index: 50;
+  background: var(--panel-float); border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px; font-size: 13px; display: none; }
+
+@media (max-width: 1360px) {
+  #cockpit { grid-template-columns: 280px 1fr 360px; }
+}
+</style>
+</head>
+<body>
+<div id="cockpit">
+  <!-- ============ TopBar ============ -->
+  <header id="topbar">
+    <div class="brand"><span class="mark">D</span>DriveMind <span style="font-weight:400;font-size:13px;color:var(--ink-2)">座舱助手</span></div>
+    <span id="drive-chip" class="chip">● 模拟行驶</span>
+    <span id="speed">42 <small>km/h</small></span>
+    <div class="top-mid">
+      <span id="clock">10:24</span>
+      <span class="chip" id="mode-chip">本地离线 · dev</span>
+    </div>
+    <span class="chip ok" id="conn-chip">● 服务已连接</span>
+    <span class="chip" id="asr-chip">语音识别 ● 云端</span>
+    <span class="chip" id="tts-chip">播报 ● 云端</span>
+    <span class="chip warn" id="map-chip">地图 ● 本地示意</span>
+    <button class="chip" id="open-drawer" style="cursor:pointer">技术详情</button>
+    <button class="chip" id="drive-toggle" style="cursor:pointer">切换 驻车/行驶</button>
+  </header>
+
+  <!-- ============ 左:车辆中心 ============ -->
+  <aside id="col-left">
+    <section class="panel" style="flex:1">
+      <div class="panel-head"><h2>车辆 · 能源</h2><small><span class="dot sim"></span>车辆仿真 · 版本 12</small></div>
+      <div id="vehicle-hero">
+        <div class="soc-ring" style="--p:68"><div class="val"><b>68</b><span>% SOC</span></div></div>
+        <div class="hero-stats">
+          <div><span class="big" id="range">412<small>km · 估算</small></span></div>
+          <div style="color:var(--ink-2)">能耗 14.2 <span style="color:var(--ink-3)">kWh/100km</span></div>
+          <div style="color:var(--ink-2)">电池 78.4 kWh <span style="color:var(--ink-3)">· 磷酸铁锂</span></div>
+          <div><span class="dot sim"></span><span style="font-size:12px">模拟数据,非真实车辆</span></div>
+        </div>
+      </div>
+      <div class="ctrl-block">
+        <div class="ctrl-row"><span class="lbl">空调</span>
+          <div class="zone-box"><span><small>主驾</small><b>24°</b></span>
+            <span><button class="tbtn" onclick="bumpTemp('drv',-1)">−</button><button class="tbtn" onclick="bumpTemp('drv',1)">＋</button></span></div>
+          <div class="zone-box collapse-on-drive"><span><small>副驾</small><b>22°</b></span>
+            <span><button class="tbtn" onclick="bumpTemp('pas',-1)">−</button><button class="tbtn" onclick="bumpTemp('pas',1)">＋</button></span></div>
+        </div>
+        <div class="ctrl-row"><span class="lbl">风量</span>
+          <div class="seg" id="fan-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+          <button class="pill-btn" onclick="toast('已发送:AC 关(需确认)')">AC ⏻</button>
+        </div>
+        <div class="ctrl-row collapse-on-drive"><span class="lbl">座椅</span>
+          <button class="pill-btn on">主驾加热 ×3</button><button class="pill-btn">通风 ×0</button><button class="pill-btn">副驾…</button>
+        </div>
+        <div class="ctrl-row collapse-on-drive"><span class="lbl">车窗</span>
+          <button class="pill-btn">四门 12% · 8% · 0% · 0%</button><button class="pill-btn">氛围灯 40%</button>
+        </div>
+        <div class="ctrl-row"><span class="lbl">媒体</span>
+          <button class="pill-btn on">⏸ 暂停</button>
+          <span style="flex:1;font-size:13px;color:var(--ink-2)"><span class="dot sim"></span>《城市晨光》· 模拟音乐</span>
+        </div>
+        <div class="ctrl-row"><span class="lbl">音量</span>
+          <div class="seg" id="vol-seg"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        </div>
+        <div id="drive-lock" class="lock-note" style="display:none">🔒 模拟行驶中:座椅/车窗/氛围灯控制已锁定(可在驻车后调整)</div>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============ 中:地图 / 出行 ============ -->
+  <main id="col-mid">
+    <section class="panel" id="map-panel">
+      <div id="map-canvas"><canvas id="sketch"></canvas></div>
+      <div class="map-badge"><span class="chip"><span class="dot degraded"></span>本地示意 · 非实时地图(离线降级)</span></div>
+      <div class="map-tools">
+        <button class="tool-btn" title="定位">⌖</button>
+        <button class="tool-btn" title="图层">▢</button>
+        <button class="tool-btn" title="重新加载地图" onclick="toast('地图重载:已尝试 1 次(模拟)')">↻</button>
+      </div>
+      <div id="offline-banner">离线模式:显示本地示意路线,实时地图恢复后自动切换</div>
+      <div id="route-bar">
+        <div class="rb-item"><b>8.4 km</b><small>总里程</small></div>
+        <div class="rb-item"><b>19 分钟</b><small>预计用时</small></div>
+        <div class="rb-item"><b>10:43</b><small>到达时间</small></div>
+        <div class="rb-item"><b style="color:var(--info)">61%</b><small><span class="dot est"></span>到达 SOC 估算</small></div>
+        <div class="grow"></div>
+        <button class="chip" onclick="toast('途经点:彩虹充电站 · 预计 +9 分钟')">⚡ 充电站 1</button>
+        <button class="btn-go" onclick="toast('已开始导航(模拟)')">开始导航</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ 右:助手与任务中心 ============ -->
+  <aside id="col-right">
+    <div id="right-tabs">
+      <button class="tab active" data-tab="chat">助手</button>
+      <button class="tab" data-tab="tasks">任务</button>
+      <button class="tab" data-tab="journey">行程</button>
+    </div>
+
+    <!-- 提醒横幅挂载点 -->
+    <div id="notif-host"></div>
+
+    <!-- 对话页签 -->
+    <section class="tabpage active" id="tab-chat">
+      <div id="thread">
+        <div class="msg user"><div class="who">主驾</div>帮我规划去彩虹充电站的路线,顺便看看路上有没有吃饭的地方</div>
+        <div class="msg bot"><div class="who">DriveMind</div>
+          已规划路线并找到 3 家沿途餐厅,第 1 家评分最高。
+          <div class="bcard">
+            <div class="bh"><b>路线 · 8.4 km / 19 分钟</b><span><span class="dot real"></span>实时服务</span></div>
+            <div class="bi sel" onclick="toast('已在地图高亮')"><span>北京南站 → 天安门</span><small>19 分钟</small></div>
+            <div class="bi" onclick="toast('已加入途经点(模拟)')"><span>bx 面馆 · 评分 4.6 · +350m</span><small>顺路 · 停车</small></div>
+            <div class="bi" onclick="toast('已加入途经点(模拟)')"><span>南山咖啡 · 评分 4.4 · +520m</span><small>顺路</small></div>
+          </div>
+          <button class="detail-link" onclick="openDrawer()">执行详情 · 2 次工具调用 · 352 ms</button>
+        </div>
+        <div class="msg bot"><div class="who">DriveMind · 待确认</div>
+          <div class="confirm-card">
+            <div class="ch"><span>开启座椅加热并调高空调?</span><span class="risk">中等风险</span></div>
+            <div class="cd">动作:座椅主驾加热 ×2 · 空调主驾 24°C<br>有效期至 10:26 · 取消或忽略将自动过期</div>
+            <div class="rops"><button class="primary" onclick="resolveConfirm(this,'已确认执行(模拟)')">确认</button>
+              <button class="ghost" onclick="resolveConfirm(this,'已取消,本次不执行')">取消</button>
+              <button class="ghost" onclick="resolveConfirm(this,'已拒绝,同类提醒将暂缓')">拒绝</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="working" id="working" style="display:none"><span class="step cur">正在解析…</span><span class="step">规划</span><span class="step">执行</span></div>
+    </section>
+
+    <!-- 任务页签 -->
+    <section class="tabpage" id="tab-tasks">
+      <div class="tgroup">
+        <h3>待确认</h3>
+        <div class="tcard"><div class="th"><b>低电量主动寻找充电站</b><span class="tstate confirm">待确认</span></div>
+          <small>电量 < 20% 时触发 · 来自场景「通勤补能」</small>
+          <div class="rops"><button onclick="toast('已确认,正在执行(模拟)')">确认</button><button onclick="toast('已拒绝,本次不再提醒')">拒绝</button></div></div>
+      </div>
+      <div class="tgroup">
+        <h3>场景(已启用)</h3>
+        <div class="tcard"><div class="th"><b>通勤补能</b><span class="switch on" onclick="this.classList.toggle('on')"></span></div>
+          <small>工作日 07:30 · 电量 < 30% → 推荐沿途充电站(冷却 30 分钟)</small></div>
+        <div class="tcard"><div class="th"><b>雨天除湿</b><span class="switch on" onclick="this.classList.toggle('on')"></span></div>
+          <small>天气 = 中雨以上 → 开启除湿模式 · 已触发 2 次</small></div>
+      </div>
+      <div class="tgroup">
+        <h3>任务</h3>
+        <div class="tcard"><div class="th"><b>下班接娃 + 顺路充电</b><span class="tstate pending">等待触发</span></div>
+          <small>今天 17:30 触发 · 倒计时 7 小时 06 分</small></div>
+        <div class="tcard"><div class="th"><b>周末去郊野公园</b><span class="tstate active">已启用</span></div>
+          <small>多停靠 2 处 · 补能 1 站 · 预计到达 SOC 61%</small></div>
+        <div class="tcard"><div class="th"><b>早晨除雾</b><span class="tstate done">已完成</span></div>
+          <small>今晨 07:32 执行成功 · 耗时 1.2s</small></div>
+      </div>
+      <div class="tgroup collapse-on-drive">
+        <h3>提醒记录</h3>
+        <div class="tcard"><div class="th"><b>洗车提醒</b><span class="tstate done">已拒绝</span></div>
+          <small>12-11 拒绝 · 7 天内不再提醒(可恢复)</small></div>
+      </div>
+    </section>
+
+    <!-- 行程页签 -->
+    <section class="tabpage" id="tab-journey">
+      <div class="tcard"><div class="th"><b>今日行程 · 去天安门</b><span class="tstate active">进行中</span></div>
+        <small>创建于 10:18 · 路线来自实时服务 · 修改将重新规划</small></div>
+      <div class="tgroup"><h3>停靠点</h3>
+        <div class="stops">
+          <div class="stop charge"><span class="n">⚡</span>彩虹充电站<small><span class="dot est"></span>到达 SOC 46% · 快充 22 分钟 · 价格未知</small></div>
+          <div class="stop"><span class="n">2</span>bx 面馆<small>停留 40 分钟</small></div>
+          <div class="stop"><span class="n">3</span>天安门<small><span class="dot est"></span>到达 SOC 61%</small></div>
+        </div></div>
+      <div class="tcard"><div class="th"><b>能源约束</b><span class="tstate active">满足</span></div>
+        <small>最低到达 SOC 20% · 安全余量 15% · 全程估算(非保证)</small></div>
+      <div style="display:flex;gap:8px">
+        <button class="pill-btn" onclick="toast('已暂停行程(模拟)')">暂停</button>
+        <button class="pill-btn" onclick="toast('修改目的地后重新规划(模拟)')">修改</button>
+        <button class="pill-btn" style="color:var(--danger);border-color:#5A2A2E" onclick="toast('已取消行程(模拟)')">取消行程</button>
+      </div>
+    </section>
+  </aside>
+
+  <!-- ============ Dock ============ -->
+  <footer id="dock">
+    <button id="mic" title="点击说话" onclick="micToggle()">🎙</button>
+    <form id="composer" onsubmit="return sendMsg(event)">
+      <input id="query" placeholder="输入指令,或点击麦克风说话…" autocomplete="off">
+      <button id="send" type="submit">发送</button>
+    </form>
+    <div class="dock-quick">
+      <button onclick="sendQuick('把空调调到24度')">❄ 空调</button>
+      <button onclick="sendQuick('导航去公司')">🧭 导航</button>
+      <button onclick="sendQuick('播放音乐')">♪ 音乐</button>
+      <button onclick="sendQuick('创建一个下雨自动除湿的场景')">⚙ 场景</button>
+    </div>
+  </footer>
+</div>
+
+<!-- 技术详情抽屉 -->
+<div id="drawer-mask" onclick="closeDrawer()"></div>
+<aside id="drawer">
+  <button id="drawer-close" onclick="closeDrawer()">✕</button>
+  <h3>执行详情(评委/诊断视图)</h3>
+  <p style="font-size:12.5px;color:var(--ink-2)">turn_id 7f3a…c2 · 会话 5b9e…41 · 模式 dev · 路径 slow</p>
+  <table>
+    <tr><td>工具调用</td><td>route_plan(122ms) · dining_search(88ms)</td></tr>
+    <tr><td>模型调用</td><td>1 次 · 输入 1014 tok · 输出 33 tok</td></tr>
+    <tr><td>分段耗时</td><td>ASR — · Agent 210ms · TTS —</td></tr>
+    <tr><td>安全策略</td><td>无拒绝 · 无降权</td></tr>
+    <tr><td>数据来源</td><td>路线:实时服务 · 餐厅:实时服务</td></tr>
+    <tr><td>账本</td><td>.drivemind/ledger.jsonl · 行 1042</td></tr>
+  </table>
+  <pre>{
+  "outcomes": [ { "tool": "route_plan", "status": "success", … } ],
+  "actual_calls": […], "usage": {…}, "latency_ms": 352
+}</pre>
+  <p style="font-size:12px;color:var(--ink-3)">本抽屉与座舱主界面完全隔离,不干扰正常使用。</p>
+</aside>
+
+<div id="toast"></div>
+
+<script>
+/* ============ 全部为模拟交互:不发起任何网络请求 ============ */
+const $ = s => document.querySelector(s);
+function toast(t) { const el = $('#toast'); el.textContent = t; el.style.display = 'block';
+  clearTimeout(el._t); el._t = setTimeout(() => el.style.display = 'none', 2200); }
+
+/* 行驻车切换 */
+let driving = true;
+function renderDrive() {
+  $('#cockpit').classList.toggle('driving', driving);
+  $('#drive-chip').textContent = driving ? '● 模拟行驶' : '● 驻车';
+  $('#drive-chip').style.color = driving ? 'var(--warn)' : 'var(--brand)';
+  $('#drive-chip').style.borderColor = driving ? '#55452C' : '#2C524B';
+  $('#drive-lock').style.display = driving ? 'flex' : 'none';
+  drawSketch();
+}
+$('#drive-toggle').onclick = () => { driving = !driving; renderDrive(); };
+
+/* 温度(纯前端演示) */
+const temp = { drv: 24, pas: 22 };
+function bumpTemp(zone, d) { temp[zone] = Math.min(30, Math.max(16, temp[zone] + d));
+  const box = zone === 'drv' ? 0 : 1;
+  document.querySelectorAll('.zone-box b')[box].textContent = temp[zone] + '°';
+  toast(`车控指令已发送:空调${zone==='drv'?'主驾':'副驾'} ${temp[zone]}°(模拟,幂等 request_id 已注入)`); }
+
+/* 页签 */
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('.tabpage').forEach(p => p.classList.toggle('active', p.id === 'tab-' + b.dataset.tab));
+});
+
+/* 对话 */
+function sendMsg(e) { e.preventDefault();
+  const q = $('#query').value.trim(); if (!q) return false;
+  pushMsg('user', '主驾', q); $('#query').value = '';
+  const w = $('#working'); w.style.display = 'flex';
+  setTimeout(() => { w.style.display = 'none';
+    pushMsg('bot', 'DriveMind', `收到(原型演示):「${q}」将在正式版经统一 Runtime 执行,此处仅演示交互形态。`);
+    $('#thread').scrollTop = 1e9; }, 700);
+  return false; }
+function sendQuick(q) { $('#query').value = q; sendMsg(new Event('x')); }
+function pushMsg(role, who, text) {
+  const div = document.createElement('div'); div.className = 'msg ' + role;
+  div.innerHTML = `<div class="who"></div><span></span>`;
+  div.querySelector('.who').textContent = who; div.querySelector('span').textContent = text;
+  $('#thread').appendChild(div); $('#thread').scrollTop = 1e9; }
+
+/* 提醒横幅示例(主动提醒 UI-06) */
+function banner(critical) {
+  const div = document.createElement('div'); div.className = 'banner' + (critical ? ' critical' : '');
+  div.innerHTML = `<span class="btitle"></span><span style="color:var(--ink-2);font-size:12.5px"></span>
+    <div class="rops"><button>处理</button><button>稍后</button></div>`;
+  div.querySelector('.btitle').textContent = critical ? '电量预计不足以到达目的地' : '前方 2 公里有雨天';
+  div.querySelectorAll('span')[1].textContent = critical ? '预计到达 SOC 12% < 安全余量 20%(估算)' : '30 分钟后开始,建议开启除湿';
+  div.querySelector('.rops button').onclick = () => { div.remove(); toast(critical ? '已加入充电站(模拟)' : '已开启除湿(模拟)'); };
+  div.querySelectorAll('.rops button')[1].onclick = () => div.remove();
+  $('#notif-host').appendChild(div);
+}
+setTimeout(() => banner(false), 1200);
+
+/* 确认卡 */
+function resolveConfirm(btn, msg) { btn.closest('.confirm-card').style.opacity = .45;
+  btn.closest('.msg').querySelectorAll('button').forEach(b => b.disabled = true); toast(msg); }
+
+/* 麦克风 */
+function micToggle() { const m = $('#mic'); m.classList.toggle('rec');
+  toast(m.classList.contains('rec') ? '录音中…(原型,不采集真实音频)' : '结束并识别(原型)'); }
+
+/* 抽屉 */
+function openDrawer() { document.body.classList.add('drawer-open'); }
+function closeDrawer() { document.body.classList.remove('drawer-open'); }
+$('#open-drawer').onclick = openDrawer;
+
+/* 本地示意路线(canvas,零外部依赖) */
+function drawSketch() {
+  const c = $('#sketch'), dpr = window.devicePixelRatio || 1;
+  const w = c.clientWidth, h = c.clientHeight; if (!w) return;
+  c.width = w * dpr; c.height = h * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  g.fillStyle = '#0D141D'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#16202B'; g.lineWidth = 1;
+  for (let x = 0; x < w; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); }
+  for (let y = 0; y < h; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.strokeStyle = '#1E2836'; g.lineWidth = 5;
+  g.beginPath(); g.moveTo(w*.1, h*.85); g.bezierCurveTo(w*.3, h*.6, w*.45, h*.75, w*.6, h*.5); g.stroke();
+  g.strokeStyle = '#35D0A5'; g.lineWidth = 4; g.setLineDash([]);
+  g.beginPath(); g.moveTo(w*.1, h*.85); g.bezierCurveTo(w*.3, h*.6, w*.45, h*.75, w*.6, h*.5); g.lineTo(w*.82, h*.28); g.stroke();
+  const pin = (x, y, color, label) => { g.fillStyle = color; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill();
+    g.fillStyle = '#9FB2C1'; g.font = '11px sans-serif'; g.fillText(label, x + 10, y + 4); };
+  pin(w*.1, h*.85, '#4C9EFF', '起点');
+  pin(w*.6, h*.5, '#35D0A5', '⚡ 充电站(模拟)');
+  pin(w*.82, h*.28, '#F5A65B', '目的地');
+  g.fillStyle = '#5C6F80'; g.font = '11px sans-serif';
+  g.fillText('示意图:真实地图未配置时由后端 offline_sketch 驱动', 16, h - 16);
+}
+window.addEventListener('resize', drawSketch);
+renderDrive();
+$('#thread').scrollTop = 1e9;
+</script>
+</body>
+</html>

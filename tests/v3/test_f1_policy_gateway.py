@@ -70,7 +70,7 @@ def test_compatible_gateway_usage_redaction_no_switch(settings, monkeypatch):
     turn = asyncio.run(runtime.turn(TurnRequest(query="查天气 synthetic-compatible synthetic-original")))
     assert len(seen) == turn.usage.llm_calls == 1 and turn.usage.input_tokens == 32
     assert turn.usage.output_tokens is None
-    record = settings.ledger_path.read_text()
+    record = settings.ledger_path.read_text(encoding="utf-8")
     assert "synthetic-" not in record and json.loads(record)["model_attempts"][0]["http_status"] == 200
 
 

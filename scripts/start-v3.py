@@ -94,6 +94,13 @@ def main() -> int:
         prepare(args.install)
         # Set only mode/catalog. Provider credentials and options retain normal .env precedence.
         env = os.environ | {"DRIVEMIND_MODE": args.mode, "DRIVEMIND_CATALOG": "all10"}
+        subprocess.run(
+            [str(PYTHON), "-c",
+             "from drivemind.config import Settings; "
+             "from drivemind.core.ledger import check_ledger_storage; "
+             "check_ledger_storage(Settings.from_env().ledger_path)"],
+            cwd=ROOT, env=env, check=True,
+        )
         isolation = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if WINDOWS else {"start_new_session": True}
         worker = subprocess.Popen(
             [str(PYTHON), "-m", "uvicorn", "drivemind.api:create_app", "--factory",

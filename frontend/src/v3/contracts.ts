@@ -344,6 +344,38 @@ export interface components {
             /** Ambient Color */
             ambient_color?: string | null;
         };
+        /** ChargingCandidate */
+        ChargingCandidate: {
+            /** Station Id */
+            station_id: string;
+            /**
+             * Availability
+             * @enum {string}
+             */
+            availability: "available" | "unavailable" | "unknown";
+            provenance: components["schemas"]["Provenance"];
+            /** Available Ports */
+            available_ports?: number | null;
+            /** Power Kw */
+            power_kw?: number | null;
+            /** Tariff Cny Per Kwh */
+            tariff_cny_per_kwh?: number | null;
+            /** Connector */
+            connector?: string | null;
+            /** Detour M */
+            detour_m?: number | null;
+            /** Added Energy Kwh */
+            added_energy_kwh?: number | null;
+            /** Charge S */
+            charge_s?: number | null;
+            /** Estimated Cost Cny */
+            estimated_cost_cny?: number | null;
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: string[];
+        };
         /** CockpitAccess */
         CockpitAccess: {
             /** Token */
@@ -507,6 +539,45 @@ export interface components {
             violations: string[];
             /** Unknowns */
             unknowns: string[];
+            /**
+             * Legs
+             * @default []
+             */
+            legs: components["schemas"]["JourneyLeg"][];
+            /** Status */
+            status?: ("verified" | "conditional" | "unknown" | "infeasible") | null;
+            /**
+             * Unknown Details
+             * @default []
+             */
+            unknown_details: components["schemas"]["UnknownRef"][];
+            /** Explanation */
+            explanation?: string | null;
+        };
+        /** JourneyLeg */
+        JourneyLeg: {
+            /** Leg Id */
+            leg_id: string;
+            /** From Stop Id */
+            from_stop_id?: string | null;
+            /** To Stop Id */
+            to_stop_id?: string | null;
+            route: components["schemas"]["RouteItem"];
+            /** Depart At */
+            depart_at?: string | null;
+            /** Arrive At */
+            arrive_at?: string | null;
+            /** Departure Soc Pct */
+            departure_soc_pct?: number | null;
+            /** Arrival Soc Pct */
+            arrival_soc_pct?: number | null;
+            /** Estimated Kwh */
+            estimated_kwh?: number | null;
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: string[];
         };
         /** JourneyPlan */
         JourneyPlan: {
@@ -543,6 +614,21 @@ export interface components {
             /** Selected Id */
             selected_id?: string | null;
             energy?: components["schemas"]["EnergyEstimate"] | null;
+            /**
+             * Stops
+             * @default []
+             */
+            stops: components["schemas"]["JourneyStop"][];
+            /**
+             * Stop Order
+             * @default fixed
+             * @enum {string}
+             */
+            stop_order: "fixed" | "flexible";
+            /** Earliest Depart At */
+            earliest_depart_at?: string | null;
+            /** Latest Depart At */
+            latest_depart_at?: string | null;
         };
         /** JourneyStop */
         JourneyStop: {
@@ -556,6 +642,13 @@ export interface components {
             /** Arrive By */
             arrive_by?: string | null;
             charging_provenance?: components["schemas"]["Provenance"] | null;
+            /** Stop Id */
+            stop_id?: string | null;
+            /** Required */
+            required?: boolean | null;
+            /** Depart By */
+            depart_by?: string | null;
+            charge?: components["schemas"]["ChargingCandidate"] | null;
         };
         /** ListItem */
         ListItem: {
@@ -1306,6 +1399,19 @@ export interface components {
             confirmation?: components["schemas"]["TurnConfirmation"] | null;
             /** Snapshot Cursor */
             snapshot_cursor?: number | null;
+        };
+        /** UnknownRef */
+        UnknownRef: {
+            /** Code */
+            code: string;
+            /** Field */
+            field: string;
+            /** Provider */
+            provider?: string | null;
+            /** Stop Id */
+            stop_id?: string | null;
+            /** Leg Id */
+            leg_id?: string | null;
         };
         /** Usage */
         Usage: {

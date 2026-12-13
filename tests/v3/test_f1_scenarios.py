@@ -93,7 +93,7 @@ def test_confirmation_receipt_and_v3_undo(api):
     result = api.http.post("/api/v3/turn", json=body).json()
     assert result["vehicle"]["temperature_c"] == 22 and result["vehicle"]["revision"] == 2
     assert result["path"] == "fast" and result["usage"]["llm_calls"] == 0
-    log = api.hub.journal.path.read_text()
+    log = api.hub.journal.path.read_text(encoding="utf-8")
     assert api.token not in log
     assert sum(len(json.loads(row)["trace"]["operations"]) for row in log.splitlines()) == 1
 
@@ -230,7 +230,7 @@ def test_retry_turn_across_sources(api):
     assert api.http.post("/api/v3/turn", json=body, headers=headers).json() == first
     assert api.http.post("/api/v3/turn", json=dict(body, query="再低两度"), headers=headers).status_code == 409
     assert api.snapshot()["vehicle"]["revision"] == 1
-    assert len(api.runtime.ledger.path.read_text().splitlines()) == 1
+    assert len(api.runtime.ledger.path.read_text(encoding="utf-8").splitlines()) == 1
 
 
 def test_cancelled_handler_has_no_commit(api, monkeypatch):

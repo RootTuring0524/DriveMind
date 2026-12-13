@@ -1,4 +1,6 @@
 """F1 additive public contracts. V3 Vehicle and business items remain canonical."""
+from datetime import UTC, timedelta
+from math import isclose
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 from uuid import UUID
@@ -213,6 +215,66 @@ class EnergyEstimate(Wire):
         return self
 
 
+class UnknownRef(Wire):
+    code: Identifier
+    field: Identifier
+    provider: Identifier | None = None
+    stop_id: Identifier | None = None
+    leg_id: Identifier | None = None
+
+
+class ChargingCandidate(Wire):
+    station_id: Identifier
+    availability: Literal["available", "unavailable", "unknown"]
+    provenance: Provenance
+    available_ports: Revision | None = None
+    power_kw: float | None = Field(default=None, gt=0, le=2000, strict=True)
+    tariff_cny_per_kwh: float | None = Field(default=None, ge=0, allow_inf_nan=False, strict=True)
+    connector: Identifier | None = None
+    detour_m: Revision | None = None
+    added_energy_kwh: Annotated[Energy, Field(gt=0)] | None = None
+    charge_s: Annotated[Revision, Field(gt=0)] | None = None
+    estimated_cost_cny: float | None = Field(default=None, ge=0, allow_inf_nan=False, strict=True)
+    assumptions: tuple[Identifier, ...] = Field(default=(), max_length=16)
+
+    @model_validator(mode="after")
+    def consistent(self):
+        if self.available_ports == 0 and self.availability == "available":
+            raise ValueError("No ports available")
+        if self.added_energy_kwh is not None and self.charge_s is not None and self.power_kw is not None:
+            if self.added_energy_kwh > self.power_kw * self.charge_s / 3600 + 1e-6:
+                raise ValueError("Charging energy exceeds the available power budget")
+        if self.estimated_cost_cny is not None and (self.tariff_cny_per_kwh is None or self.added_energy_kwh is None):
+            raise ValueError("Estimated cost requires tariff and energy")
+        return self
+
+    def usable_at(self, arrival, departure) -> bool:
+        provenance = self.provenance
+        return bool(
+            self.availability == "available"
+            and self.available_ports is not None and self.available_ports > 0
+            and None not in (self.power_kw, self.tariff_cny_per_kwh, self.added_energy_kwh, self.charge_s)
+            and self.connector and self.assumptions and not provenance.degraded and not provenance.unknowns
+            and provenance.kind in {"real", "simulated"}
+            and provenance.observed_at is not None and provenance.observed_at <= arrival
+            and provenance.valid_until is not None and departure <= provenance.valid_until
+        )
+
+
+class JourneyLeg(Wire):
+    leg_id: Identifier
+    # Null endpoints are the plan origin/destination, or the associated stop instance.
+    from_stop_id: Identifier | None = None
+    to_stop_id: Identifier | None = None
+    route: RouteItem
+    depart_at: AwareDatetime | None = None
+    arrive_at: AwareDatetime | None = None
+    departure_soc_pct: Percent | None = None
+    arrival_soc_pct: Percent | None = None
+    estimated_kwh: Energy | None = None
+    assumptions: tuple[Identifier, ...] = Field(default=(), max_length=16)
+
+
 class JourneyStop(Wire):
     place_id: Identifier
     location: Position
@@ -220,9 +282,17 @@ class JourneyStop(Wire):
     charging: Literal["available", "unavailable", "unknown"] | None = None
     arrive_by: AwareDatetime | None = None
     charging_provenance: Provenance | None = None
+    stop_id: Identifier | None = None
+    required: StrictBool | None = None
+    depart_by: AwareDatetime | None = None
+    charge: ChargingCandidate | None = None
 
     @model_validator(mode="after")
     def charging_evidence(self):
+        if self.arrive_by and self.depart_by and self.arrive_by > self.depart_by:
+            raise ValueError("Stop arrival deadline follows departure deadline")
+        if self.charge is not None and self.charging not in (None, self.charge.availability):
+            raise ValueError("Conflicting charging availability")
         if self.charging in {"available", "unavailable"}:
             if (not self.charging_provenance or self.charging_provenance.kind not in {"real", "simulated"}
                     or self.charging_provenance.degraded or self.charging_provenance.unknowns
@@ -239,9 +309,16 @@ class JourneyCandidate(Wire):
     violations: tuple[Identifier, ...] = Field(max_length=16)
     unknowns: tuple[Identifier, ...] = Field(max_length=16)
 
+    legs: tuple[JourneyLeg, ...] = Field(default=(), max_length=13)
+    status: Literal["verified", "conditional", "unknown", "infeasible"] | None = None
+    unknown_details: tuple[UnknownRef, ...] = Field(default=(), max_length=32)
+    explanation: str | None = Field(default=None, max_length=2000)
+
     @property
     def feasible(self) -> bool:
-        return not (self.violations or self.unknowns) and self.remaining_pct is not None and self.estimated_kwh is not None
+        return (self.status in (None, "verified") and not (self.violations or self.unknowns or self.unknown_details)
+                and self.remaining_pct is not None and self.estimated_kwh is not None
+                and (not self.via or bool(self.legs)))
 
 
 class JourneyPlan(Wire):
@@ -257,6 +334,11 @@ class JourneyPlan(Wire):
     selected_id: Identifier | None = None
     energy: EnergyEstimate | None = None
 
+    stops: tuple[JourneyStop, ...] = Field(default=(), max_length=12)
+    stop_order: Literal["fixed", "flexible"] = "fixed"
+    earliest_depart_at: AwareDatetime | None = None
+    latest_depart_at: AwareDatetime | None = None
+
     @model_validator(mode="after")
     def check_selection(self):
         if self.energy and (self.energy.vehicle_revision, self.energy.telemetry_sequence, self.energy.reserve_pct) != (
@@ -264,21 +346,119 @@ class JourneyPlan(Wire):
         ):
             raise ValueError("Energy estimate must match journey basis")
         routes = {c.route.id: c for c in self.candidates}
-        if self.depart_at >= self.arrive_by or len(routes) != len(self.candidates):
+        if (self.depart_at >= self.arrive_by or len(routes) != len(self.candidates)
+                or (self.earliest_depart_at and self.depart_at < self.earliest_depart_at)
+                or (self.latest_depart_at and self.depart_at > self.latest_depart_at)):
             raise ValueError("Invalid journey window or duplicate route")
-        if self.selected_id is not None:
-            c = routes.get(self.selected_id)
-            if not c or not c.feasible or c.remaining_pct < self.reserve_pct:
-                raise ValueError("Unverified route or insufficient reserve")
-            if any(s.charging is not None and (
-                s.charging != "available" or s.charging_provenance.valid_until <= self.depart_at
-            ) for s in c.via):
-                raise ValueError("Selected charging stop requires valid availability at departure")
-            stops = iter(s.place_id for s in c.via)
-            seconds = c.route.duration_s + sum(s.dwell_s for s in c.via)
-            if any(place not in stops for place in self.required_stops) or seconds > (self.arrive_by - self.depart_at).total_seconds():
-                raise ValueError("Required order or deadline violated")
+        declared = {s.stop_id: s for s in self.stops}
+        required = set(self.required_stops)
+        if len(required) != len(self.required_stops):
+            raise ValueError("Required stops must be unique")
+        if self.stops and (None in declared or len(declared) != len(self.stops)
+                           or any(s.required is None for s in self.stops)
+                           or required != {s.stop_id for s in self.stops if s.required}):
+            raise ValueError("Declare unique stop instances and consistent required flags")
+        for stop in self.stops:
+            self._check_stop_window(stop)
+        for candidate in self.candidates:
+            for stop in candidate.via:
+                self._check_stop_window(stop)
+            if candidate.status == "verified" or self.selected_id == candidate.route.id:
+                self._verify_candidate(candidate, declared)
+        if self.selected_id is not None and self.selected_id not in routes:
+            raise ValueError("Selected route does not exist")
         return self
+
+    def _check_stop_window(self, stop: JourneyStop):
+        if any(t is not None and t < self.depart_at for t in (stop.arrive_by, stop.depart_by)):
+            raise ValueError("Stop deadline precedes journey departure")
+
+    def _verify_candidate(self, candidate: JourneyCandidate, declared: dict):
+        if not candidate.feasible or candidate.remaining_pct + 1e-6 < self.reserve_pct:
+            raise ValueError("Unverified route or insufficient reserve")
+        via = candidate.via
+        identifiers = [stop.stop_id if declared else stop.place_id for stop in via]
+        if len(set(identifiers)) != len(identifiers):
+            raise ValueError("Duplicate stop instance")
+        if declared and any(declared.get(stop.stop_id) != stop for stop in via):
+            raise ValueError("Route stop must match its declaration")
+        required = set(self.required_stops)
+        visited = tuple(stop_id for stop_id in identifiers if stop_id in required)
+        if set(visited) != required or (self.stop_order == "fixed" and visited != self.required_stops):
+            raise ValueError("Required stop or order violated")
+        if candidate.legs:
+            self._verify_legs(candidate, identifiers)
+        elif via or declared or candidate.status == "verified":
+            raise ValueError("Segment evidence required for stops or verified status")
+        elif candidate.route.duration_s > (self.arrive_by.astimezone(UTC) - self.depart_at.astimezone(UTC)).total_seconds():
+            raise ValueError("Journey deadline violated")
+
+    def _verify_legs(self, candidate: JourneyCandidate, identifiers: list):
+        legs = candidate.legs
+        waypoints = [None, *identifiers, None]
+        if (len({leg.leg_id for leg in legs}) != len(legs)
+                or [(leg.from_stop_id, leg.to_stop_id) for leg in legs] != list(zip(waypoints, waypoints[1:]))):
+            raise ValueError("Segments must follow unique stop instances in route order")
+        energy = self.energy
+        if (energy is None or energy.capacity_kwh is None or energy.initial_soc_pct is None
+                or energy.provenance.kind != "estimated" or energy.provenance.degraded or energy.provenance.unknowns):
+            raise ValueError("Verified segments require an energy basis")
+
+        clock = self.depart_at.astimezone(UTC)
+        soc = energy.initial_soc_pct
+        used = 0.0
+
+        def advance(seconds: int):
+            nonlocal clock
+            if seconds > (self.arrive_by.astimezone(UTC) - clock).total_seconds():
+                raise ValueError("Journey deadline violated")
+            clock += timedelta(seconds=seconds)
+
+        for index, leg in enumerate(legs):
+            if None in (leg.departure_soc_pct, leg.arrival_soc_pct, leg.estimated_kwh) or not leg.assumptions:
+                raise ValueError("Incomplete segment energy evidence")
+            expected = soc - 100 * leg.estimated_kwh / energy.capacity_kwh
+            if (not isclose(leg.departure_soc_pct, soc, abs_tol=1e-6)
+                    or not isclose(leg.arrival_soc_pct, expected, abs_tol=1e-6)
+                    or leg.arrival_soc_pct + 1e-6 < self.reserve_pct):
+                raise ValueError("Segment is inconsistent or fails arrival reserve before charging")
+            soc = leg.arrival_soc_pct
+            used += leg.estimated_kwh
+            if leg.route.provenance:
+                provenance = leg.route.provenance
+                if (provenance.degraded or provenance.unknowns
+                        or (provenance.valid_until and clock >= provenance.valid_until)):
+                    raise ValueError("Unusable segment route evidence")
+            if leg.depart_at is not None and leg.depart_at != clock:
+                raise ValueError("Segment departure does not match the schedule")
+            advance(leg.route.duration_s)
+            if leg.arrive_at is not None and leg.arrive_at != clock:
+                raise ValueError("Segment arrival does not match the schedule")
+            if index == len(candidate.via):
+                continue
+            stop = candidate.via[index]
+            if stop.arrive_by is not None and clock > stop.arrive_by:
+                raise ValueError("Stop arrival deadline violated")
+            arrival = clock
+            if stop.charge or stop.charging:
+                charge = stop.charge
+                if not charge or charge.charge_s is None:
+                    raise ValueError("Missing charging evidence")
+                advance(charge.charge_s)
+                if not charge.usable_at(arrival, clock):
+                    raise ValueError("Charging availability, tariff or power is unverified at stop")
+                soc += 100 * charge.added_energy_kwh / energy.capacity_kwh
+                if soc > 100 + 1e-6:
+                    raise ValueError("Charging exceeds battery capacity")
+            advance(stop.dwell_s)
+            if stop.depart_by is not None and clock > stop.depart_by:
+                raise ValueError("Stop departure deadline violated")
+        if (clock > self.arrive_by
+                or sum(leg.route.duration_s for leg in legs) != candidate.route.duration_s
+                or sum(leg.route.distance_m for leg in legs) != candidate.route.distance_m
+                or not isclose(used, candidate.estimated_kwh, abs_tol=1e-6)
+                or not isclose(soc, candidate.remaining_pct, abs_tol=1e-6)):
+            raise ValueError("Journey time, route totals or energy do not match verified segments")
 
 
 class ProviderConfig(Wire):
