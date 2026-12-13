@@ -106,6 +106,58 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v4/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Preferences */
+        get: operations["preferences_api_v4_preferences_get"];
+        put?: never;
+        /** Save Preferences */
+        post: operations["save_preferences_api_v4_preferences_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/rules/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_api_v4_rules_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/rules/change": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Change Rule */
+        post: operations["change_rule_api_v4_rules_change_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v4/events": {
         parameters: {
             query?: never;
@@ -554,6 +606,19 @@ export interface components {
             /** Explanation */
             explanation?: string | null;
         };
+        /** JourneyCondition */
+        JourneyCondition: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "journey_ready";
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+        };
         /** JourneyLeg */
         JourneyLeg: {
             /** Leg Id */
@@ -840,6 +905,32 @@ export interface components {
             /** Accuracy M */
             accuracy_m?: number | null;
         };
+        /** PreferenceCommand */
+        PreferenceCommand: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Speaker
+             * @enum {string}
+             */
+            speaker: "driver" | "passenger";
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "save" | "clear";
+            values?: components["schemas"]["Preferences"] | null;
+        };
+        /** Preferences */
+        Preferences: {
+            /** Music Genre */
+            music_genre?: string | null;
+            /** Comfort Temperature C */
+            comfort_temperature_c?: number | null;
+        };
         /** Provenance */
         Provenance: {
             /**
@@ -917,6 +1008,32 @@ export interface components {
             /** Duration S */
             duration_s: number;
         };
+        /** RuleChange */
+        RuleChange: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
+            /** Version */
+            version: number;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "replace" | "delete";
+            replacement?: components["schemas"]["ScenarioRule"] | null;
+        };
         /** ScenarioAccess */
         ScenarioAccess: {
             /** Token */
@@ -966,7 +1083,7 @@ export interface components {
              */
             owner: "driver" | "passenger";
             /** All Of */
-            all_of: (components["schemas"]["EnergyCondition"] | components["schemas"]["MotionCondition"] | components["schemas"]["TimeCondition"])[];
+            all_of: (components["schemas"]["EnergyCondition"] | components["schemas"]["MotionCondition"] | components["schemas"]["TimeCondition"] | components["schemas"]["WeatherObservedCondition"] | components["schemas"]["JourneyCondition"] | components["schemas"]["TaskCompletedCondition"] | components["schemas"]["SpeechHealthCondition"])[];
             /** Action */
             action: components["schemas"]["SetTemperature"] | components["schemas"]["AdjustTemperature"];
             /**
@@ -1082,6 +1199,24 @@ export interface components {
             changes: components["schemas"]["SnapshotChange"][];
             snapshot: components["schemas"]["CockpitSnapshot"] | null;
         };
+        /** SpeechHealthCondition */
+        SpeechHealthCondition: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "speech_health";
+            /**
+             * Channel
+             * @enum {string}
+             */
+            channel: "speech_input" | "speech_output";
+            /**
+             * Equals
+             * @enum {string}
+             */
+            equals: "ready" | "degraded";
+        };
         /** SpeechRequest */
         SpeechRequest: {
             /** Text */
@@ -1150,6 +1285,19 @@ export interface components {
             decision: "confirm" | "reject" | "pause" | "resume" | "cancel";
             /** Confirmation Id */
             confirmation_id?: string | null;
+        };
+        /** TaskCompletedCondition */
+        TaskCompletedCondition: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "task_completed";
+            /**
+             * Task Id
+             * Format: uuid
+             */
+            task_id: string;
         };
         /** TaskRecord */
         TaskRecord: {
@@ -1526,6 +1674,21 @@ export interface components {
             /** Revision */
             revision: number;
         };
+        /** WeatherObservedCondition */
+        WeatherObservedCondition: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "weather_observed";
+            /** City */
+            city: string;
+            /**
+             * Equals
+             * @enum {string}
+             */
+            equals: "rain" | "clear" | "cloudy" | "snow";
+        };
         /** ProviderConfig */
         ProviderConfig: {
             /** Provider */
@@ -1759,6 +1922,145 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ScenarioRule"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preferences_api_v4_preferences_get: {
+        parameters: {
+            query: {
+                session_id: string;
+                speaker: "driver" | "passenger";
+            };
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_preferences_api_v4_preferences_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferenceCommand"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Preferences"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_v4_rules_preview_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScenarioRule"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_rule_api_v4_rules_change_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleChange"];
             };
         };
         responses: {

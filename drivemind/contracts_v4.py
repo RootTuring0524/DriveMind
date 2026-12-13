@@ -81,7 +81,33 @@ class TimeCondition(Wire):
         return self
 
 
-Predicate = Annotated[EnergyCondition | MotionCondition | TimeCondition, Field(discriminator="kind")]
+class WeatherObservedCondition(Wire):
+    kind: Literal["weather_observed"]
+    city: str = Field(min_length=1, max_length=30)
+    equals: Literal["rain", "clear", "cloudy", "snow"]
+
+
+class JourneyCondition(Wire):
+    kind: Literal["journey_ready"]
+    plan_id: UUID
+
+
+class TaskCompletedCondition(Wire):
+    kind: Literal["task_completed"]
+    task_id: UUID
+
+
+class SpeechHealthCondition(Wire):
+    kind: Literal["speech_health"]
+    channel: Literal["speech_input", "speech_output"]
+    equals: Literal["ready", "degraded"]
+
+
+Predicate = Annotated[
+    EnergyCondition | MotionCondition | TimeCondition | WeatherObservedCondition |
+    JourneyCondition | TaskCompletedCondition | SpeechHealthCondition,
+    Field(discriminator="kind"),
+]
 
 
 class SetTemperature(Wire):

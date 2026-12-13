@@ -1,0 +1,2 @@
+[blocked] semantic: cases=6 passed=3 rate=None planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+report: <output>/semantic/report.md | <output>/semantic/report.json

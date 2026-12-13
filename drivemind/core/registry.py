@@ -2,10 +2,20 @@
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from typing import Literal
+
+from drivemind.contracts_v4 import ActionPolicy
 
 from drivemind.contracts import BASE_DOMAINS, Domain, ToolResult, Wire
 from .state import ToolContext
-from .policy import policy_for
+from .policy import WRITES, policy_for
+
+
+@dataclass(frozen=True)
+class WriteAccess:
+    policy: ActionPolicy
+    speakers: frozenset[Literal["driver", "passenger"]]
+    parked_only: bool = True
 
 
 @dataclass(frozen=True)
@@ -16,9 +26,11 @@ class Tool:
     parameters: type[Wire]
     run: Callable[[ToolContext, Wire], Awaitable[ToolResult]]
 
+    write_access: WriteAccess | None = None
+
     @property
     def policy(self):
-        return policy_for(self.name)
+        return self.write_access.policy if self.write_access else policy_for(self.name)
 
     def schema(self) -> dict:
         return {
@@ -39,6 +51,13 @@ class Registry:
     def register(self, tool: Tool) -> None:
         if tool.name in self._tools:
             raise ValueError(f"Duplicate tool registration: {tool.name}")
+        if access := tool.write_access:
+            policy = access.policy
+            if (tool.name in WRITES or policy.tool != tool.name or policy.permission != "explicit_request"
+                    or policy.risk != "simulated_write" or not policy.fields
+                    or policy.scenario != "deny" or not access.speakers
+                    or not access.speakers <= {"driver", "passenger"}):
+                raise ValueError("Invalid extension write policy")
         self._tools[tool.name] = tool
 
     def get(self, name: str) -> Tool | None:

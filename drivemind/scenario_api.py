@@ -5,10 +5,14 @@ from uuid import UUID
 from fastapi import APIRouter, FastAPI, Header, Query, Request
 from fastapi.responses import JSONResponse
 
+from .contracts import TurnRequest
 from .contracts_v4 import (
+    Actor,
     CockpitAccess, ScenarioAccess, ScenarioEvent, ScenarioRule, ScenarioSnapshot,
     SnapshotUpdate, TaskCommand, TurnDecision, TurnDecisionReceipt,
 )
+from .core.preferences import PreferenceCommand, Preferences
+from .core.rule_changes import RuleChange
 from .core.scenarios import ScenarioError, ScenarioHub
 
 Token = Annotated[str, Header(alias="X-Scenario-Token", max_length=64)]
@@ -49,6 +53,22 @@ def mount_scenarios(app: FastAPI, hub: ScenarioHub):
     @router.post("/rules")
     async def register_rule(rule: ScenarioRule, token: Token) -> ScenarioSnapshot:
         return await hub.dispatch(rule.session_id, token, rule)
+
+    @router.get("/preferences")
+    async def preferences(session_id: UUID, speaker: Actor, token: Token) -> Preferences:
+        return await hub.preferences(session_id, token, speaker)
+
+    @router.post("/preferences")
+    async def save_preferences(command: PreferenceCommand, token: Token) -> Preferences:
+        return await hub.preferences(command.session_id, token, command.speaker, command)
+
+    @router.post("/rules/preview")
+    async def preview(request: TurnRequest, token: Token) -> ScenarioRule:
+        return hub.preview(request.session_id, token, request.query, request.speaker)
+
+    @router.post("/rules/change")
+    async def change_rule(command: RuleChange, token: Token) -> ScenarioSnapshot:
+        return await hub.dispatch(command.session_id, token, command)
 
     @router.post("/events")
     async def ingest_event(event: ScenarioEvent, token: Token) -> ScenarioSnapshot:

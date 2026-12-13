@@ -2,6 +2,7 @@
 
 import asyncio
 import re
+from contextlib import asynccontextmanager
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
@@ -24,7 +25,7 @@ from .language import (
 from .ledger import Ledger, Redactor
 from .memory import previous_weather, recall, remember, speaker_filter
 from .registry import Registry
-from .routing import select_domains
+from .routing import PREFERENCE_NOTE, select_domains
 from .state import Session
 from .scenarios import ScenarioError, ScenarioHub
 from .ui import ATTRIBUTE_QUESTION, INSPECT, REFERENCE, planning_view, resolve_reference, visible_entries
@@ -37,12 +38,15 @@ MESSAGES = {
     "condition_false": "条件未满足",
     "condition_unknown": "天气条件无法核实",
     "dependency_failed": "前置步骤未完成",
+    "result_reference_unavailable": "未能确定唯一且有效的前置地点，请选择地点",
     "tool_unavailable": "该工具未启用",
     "invalid_arguments": "参数不在支持范围内",
     "temperature_out_of_bounds": "温度必须在16至30度之间",
     "weather_unavailable": "该城市暂无可用天气",
     "tool_failure": "工具故障",
     "tool_timeout": "工具响应超时",
+    "turn_timeout": "本轮处理时间已到",
+    "parked_state_required": "需要已核验的驻车状态",
     "permission_denied": "请明确操作、参数和条件后再试",
     "confirmation_required": "此操作需要明确确认",
     "awaiting_confirmation": "后续步骤正在等待确认",
@@ -79,6 +83,34 @@ DEGRADED = {
 }
 
 
+@asynccontextmanager
+async def admit_turn(lock: asyncio.Lock, deadline: float):
+    try:
+        async with asyncio.timeout_at(deadline):
+            await lock.acquire()
+    except TimeoutError:
+        raise ScenarioError("turn_timeout", 504) from None
+    try:
+        yield
+    finally:
+        lock.release()
+
+
+def preference_only_search(query: str, target: ViewEntry | None) -> bool:
+    if target is not None:
+        return False
+    clauses = [clean(clause) for clause in action_clauses(query)]
+    if not any(PREFERENCE_NOTE.fullmatch(clause) for clause in clauses):
+        return False
+    # Only suppress clear note/play combinations. An unfamiliar independent
+    # clause may be a real search request and must remain available to planning.
+    return all(PREFERENCE_NOTE.fullmatch(clause) or (
+        (plan := local_plan(clause)).steps and
+        all(step.tool in {"music_playback", "temperature_set", "volume_set", "climate_mode",
+                          "vehicle_status", "weather_lookup"} for step in plan.steps)
+    ) for clause in clauses)
+
+
 class Runtime:
     def __init__(self, settings: Settings, registry: Registry, *, planner: Planner | None = None):
         self.settings = settings
@@ -86,7 +118,7 @@ class Runtime:
         self.redactor = Redactor(settings.redactions() + extra)
         self.ledger = Ledger(settings.ledger_path, self.redactor)
         self.registry = registry
-        self.executor = Executor(self.registry, settings.timeout_s)
+        self.executor = Executor(self.registry, settings.timeout_s, parked=self.parked)
         self.planner = planner if planner is not None else (
             MockPlanner() if settings.mode == Mode.DEV else DeepSeekPlanner(settings)
         )
@@ -96,6 +128,9 @@ class Runtime:
         self.confirmation_ledger = Ledger(path.with_name(path.name + ".confirmations.jsonl"), self.redactor)
         unavailable = ServiceHealth(state="unavailable", reason="not_configured")
         self.services = ServiceStatus(speech_input=unavailable, speech_output=unavailable)
+
+    def parked(self, session: Session) -> bool:
+        return self.scenarios.parked(session)
 
     def speech_state(self, channel, state, reason=None):
         self.services = self.services.model_copy(update={
@@ -110,9 +145,10 @@ class Runtime:
                 raise ScenarioError("session_required")
             if len(self.sessions) >= 512:
                 raise ScenarioError("session_limit", 429)
-            self.sessions[session_id] = Session(managed=True)
+            self.sessions[session_id] = Session(managed=True, session_id=session_id)
         session = self.sessions[session_id]
-        async with session.lock:
+        deadline = asyncio.get_running_loop().time() + self.settings.turn_timeout_s
+        async with admit_turn(session.lock, deadline):
             if request_id is not None:
                 payload = request.model_dump_json() + (fault.model_dump_json() if fault else "")
                 digest = sha256(payload.encode()).digest()
@@ -124,7 +160,7 @@ class Runtime:
                 if len(session.receipts) >= 128:
                     raise ScenarioError("history_limit", 429)
             draft = session.draft()
-            result = await self._turn(session_id, draft, request, fault, request_id)
+            result = await self._turn(session_id, draft, request, fault, request_id, deadline)
             session.commit(draft)
             session.changed("turn")
             if request_id is not None:
@@ -198,6 +234,7 @@ class Runtime:
         )
         confirmation = proposal.remember(resumed)
         new = tuple(item for item in resumed if item.step_id not in saved)
+        self.record_weather(session, new)
         operations = tuple(op for op in session.operations if op.turn_id == execution_id)
         cards = {item.step_id: item.result for item in new if item.result is not None}
         if operations or cards:
@@ -215,7 +252,7 @@ class Runtime:
         return new, confirmation, "completed" if confirmed.status == "succeeded" else "failed"
 
     async def _turn(self, session_id: UUID, session: Session, request: TurnRequest,
-                    fault: Fault | None, request_id: UUID | None) -> TurnResult:
+                    fault: Fault | None, request_id: UUID | None, deadline: float) -> TurnResult:
         started = perf_counter()
         turn_id = uuid4()
         query = self.redactor.text(request.query)
@@ -252,12 +289,12 @@ class Runtime:
             if path != "ui" or ui is not None:
                 path = "slow"
                 try:
-                    plan = await self.plan(session, query, request.speaker, target, ui, fault, attempts)
+                    plan = await self.plan(session, query, request.speaker, target, ui, fault, attempts, deadline)
                 except ModelFailure as exc:
                     error = str(exc)
                     if self.settings.mode == Mode.LIVE and ui is None and not memory_reference:
-                        supported = local_plan(query) if len(action_clauses(query)) == 1 else Plan()
-                        if len(supported.steps) == 1:
+                        supported = local_plan(query) if fault is None or len(action_clauses(query)) == 1 else Plan()
+                        if supported.steps:
                             path, plan = "fallback", supported
 
         # Only deterministic parsing of this turn may authorize planner writes.
@@ -268,8 +305,19 @@ class Runtime:
             if self.settings.mode != Mode.CONTEST:
                 proposal = Proposal(request.model_copy(update={"query": query, "session_id": session_id}),
                                     plan, session, turn_id, datetime.now(UTC) + timedelta(seconds=30), fault, target)
-        outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault,
-                                               grant=grant, ui_target=target, propose=proposal)
+        original_proposal = None
+        if preference_only_search(query, target) and any(step.tool == "music_search" for step in plan.steps):
+            deterministic = local_plan(query)
+            if deterministic.steps:
+                original_proposal = plan
+                plan = deterministic
+                grant = deterministic
+                proposal = None
+        outcomes = await self.executor.execute(
+            plan, session, turn_id, request.speaker, fault, grant=grant, ui_target=target,
+            propose=proposal, deadline=deadline,
+        )
+        self.record_weather(session, outcomes)
         confirmation = proposal.remember(outcomes) if proposal else None
         status, reply, speech = describe(outcomes, error, self.redactor.text(plan.message) if plan.message else None,
                                          answered=plan.message_kind == "answer")
@@ -310,10 +358,23 @@ class Runtime:
             "query": query, "speaker": request.speaker, "input_source": request.input_source,
             "ui": request.ui.model_dump(mode="json") if request.ui else None,
             "fault": fault.model_dump(mode="json") if fault else None,
+            **({"planner_proposal": original_proposal.model_dump(mode="json")} if original_proposal else {}),
             "plan": plan.model_dump(mode="json"), "model_attempts": [asdict(item) for item in attempts],
             **result.model_dump(mode="json", exclude={"confirmation": {"confirmation_id"}}),
         })
         return result
+
+    def record_weather(self, session: Session, outcomes: tuple[Outcome, ...]):
+        for item in outcomes:
+            city = item.arguments.get("city")
+            if item.tool != "weather_lookup" or not isinstance(city, str) or item.status == "skipped":
+                continue
+            city = city.strip().removesuffix("市")
+            session.weather.pop(city, None)
+            if item.status == "succeeded" and item.result:
+                session.weather[city] = self.scenarios.clock(), item.result
+            if len(session.weather) > 16:
+                del session.weather[next(iter(session.weather))]
 
     def context_plan(self, session: Session, request: TurnRequest, query: str) -> Plan | None:
         text = clean(query)
@@ -361,7 +422,7 @@ class Runtime:
         return None
 
     async def plan(self, session: Session, query: str, speaker: str, target: ViewEntry | None,
-                   ui: dict | None, fault: Fault | None, attempts: list[Attempt]) -> Plan:
+                   ui: dict | None, fault: Fault | None, attempts: list[Attempt], deadline: float) -> Plan:
         recent, older = recall(session.recent, query, speaker)
         ui_domain = session.view_domains.get(target.id.split(".", 1)[0]) if target else None
         domains = select_domains(query, clauses=action_clauses(query), ui_domain=ui_domain)
@@ -381,6 +442,8 @@ class Runtime:
             "query": query, "speaker": speaker, "recent_turns": recent, "recalled_turns": older,
             "vehicle": session.vehicle.model_dump(mode="json"), "ui": ui,
         }
+        if preferences := session.preferences.get(speaker):
+            payload["occupant_preferences"] = preferences.model_dump(exclude_none=True)
         if self.settings.mode == Mode.CONTEST and (domains is None or domains & LOCATION_DOMAINS):
             payload["current_location"] = {"city": mock_current_city(), "source": "mock", "label": "模拟当前位置"}
         if self.settings.mode == Mode.DEV and target is None and WEATHER_FOLLOWUP.fullmatch(clean(query)):
@@ -388,10 +451,13 @@ class Runtime:
             payload["weather_history_city"] = fact["city"] if fact is not None else None
 
         async def request(tool_domains: set[Domain] | None) -> Plan:
+            remaining = deadline - asyncio.get_running_loop().time()
+            if remaining <= 0:
+                raise ModelFailure("turn_timeout")
             messages = model_messages(self.redactor.data(payload | {"tools": self.registry.schemas(tool_domains)}))
             attempt = Attempt(self.planner.provider, self.planner.model, messages)
             attempts.append(attempt)
-            return await run_planner(self.planner, attempt, fault, self.settings.timeout_s)
+            return await run_planner(self.planner, attempt, fault, min(self.settings.timeout_s, remaining))
 
         plan = await request(domains)
         if names != all_tools and any(step.tool in all_tools and step.tool not in names for step in plan.steps):

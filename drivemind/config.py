@@ -37,12 +37,17 @@ class Settings:
     tts_voice: str = ""
     timeout_s: float | None = None
     deepseek_thinking: bool = False
+    turn_timeout_s: float | None = None
 
     def __post_init__(self) -> None:
         timeout = MODE_TIMEOUTS[self.mode] if self.timeout_s is None else self.timeout_s
         if not isfinite(timeout) or timeout <= 0:
             raise ValueError("The mode timeout must be a finite positive number of seconds.")
         object.__setattr__(self, "timeout_s", timeout)
+        total = timeout * 2 if self.turn_timeout_s is None else self.turn_timeout_s
+        if not isfinite(total) or total <= 0:
+            raise ValueError("The turn timeout must be a finite positive number of seconds.")
+        object.__setattr__(self, "turn_timeout_s", total)
 
     @classmethod
     def from_env(cls, mode: Mode | None = None) -> "Settings":
@@ -55,8 +60,9 @@ class Settings:
         timeout_var = f"DRIVEMIND_{mode.value.upper()}_TIMEOUT_S"
         try:
             timeout = float(os.getenv(timeout_var, str(MODE_TIMEOUTS[mode])))
+            total = float(os.getenv(f"DRIVEMIND_{mode.value.upper()}_TURN_TIMEOUT_S", str(timeout * 2)))
         except ValueError:
-            raise ValueError(f"{timeout_var} must be a number of seconds.") from None
+            raise ValueError("Mode and turn timeouts must be numbers of seconds.") from None
         thinking = os.getenv("DEEPSEEK_THINKING", "disabled").strip().lower()
         if thinking not in {"enabled", "disabled"}:
             raise ValueError("DEEPSEEK_THINKING must be enabled or disabled.")
@@ -81,6 +87,7 @@ class Settings:
             tts_model=os.getenv("DASHSCOPE_TTS_MODEL", "").strip(),
             tts_voice=os.getenv("DASHSCOPE_TTS_VOICE", "").strip(),
             timeout_s=timeout,
+            turn_timeout_s=total,
             deepseek_thinking=thinking == "enabled",
         )
 

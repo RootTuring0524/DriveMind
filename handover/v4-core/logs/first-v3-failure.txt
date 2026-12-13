@@ -1,0 +1,45 @@
+........................................................................ [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+.....................F.................................................. [ 84%]
+........................................................................ [ 98%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+_______ test_music_preference_and_compound_requests_keep_needed_schemas ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-19/test_music_preference_and_comp0')
+
+    def test_music_preference_and_compound_requests_keep_needed_schemas(tmp_path):
+        planner = RecordingPlanner()
+        runtime = make_runtime(tmp_path, planner=planner)
+
+        async def scenario():
+            await runtime.turn(TurnRequest(query="记住我喜欢古典作品，然后播放音乐"))
+            await runtime.turn(TurnRequest(query="我偏好摇滚乐，然后查北京天气并播放音乐"))
+            await runtime.turn(TurnRequest(query="查北京天气，然后看看下一步怎么办"))
+
+        asyncio.run(scenario())
+>       assert {tool["domain"] for tool in planner.payloads[0]["tools"]} == {"music"}
+E       AssertionError: assert {'cinema', 'd...igation', ...} == {'music'}
+E
+E         Extra items in the left set:
+E         'cinema'
+E         'manual'
+E         'navigation'
+E         'energy'
+E         'parking'...
+E
+E         ...Full output truncated, use '-vv' to show
+
+tests/v3/test_core_s5_context.py:40: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/v3/test_core_s5_context.py::test_music_preference_and_compound_requests_keep_needed_schemas
+1 failed, 512 passed, 1 warning in 29.95s
