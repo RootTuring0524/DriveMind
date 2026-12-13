@@ -1,0 +1,2 @@
+✨ openapi-typescript 7.13.0
+🚀 <generated>/openapi.json → <generated>/contracts.ts [529ms]

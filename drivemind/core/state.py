@@ -3,15 +3,18 @@
 import asyncio
 from collections import deque
 from dataclasses import dataclass, field, replace
+from datetime import datetime
 from typing import TYPE_CHECKING, get_args
+from time import monotonic
 from uuid import UUID
 
-from drivemind.contracts import ControlField, Domain, Operation, ResultView, TurnResult, Vehicle, ViewEntry
-from drivemind.contracts_v4 import JourneyPlan, ServiceStatus, SnapshotChange
+from drivemind.contracts import ControlField, Domain, Operation, ResultView, ToolResult, TurnResult, Vehicle, ViewEntry
+from drivemind.contracts_v4 import BusinessFact, JourneyEdit, JourneyPlan, ServiceStatus, SnapshotChange
 from .memory import MEMORY_LIMIT, MemoryTurn
 
 if TYPE_CHECKING:
     from .confirmations import Review
+    from .preferences import Preferences
     from drivemind.contracts_v4 import TurnDecisionReceipt
 
 CONTROL_FIELDS = get_args(ControlField)
@@ -27,7 +30,9 @@ class Session:
     view_domains: dict[str, Domain] = field(default_factory=dict)
     reversals: deque[tuple[Operation, Operation, bool]] = field(default_factory=lambda: deque(maxlen=100))
 
+    last_activity: float = field(default_factory=monotonic)
     managed: bool = False
+    session_id: UUID | None = None
     receipts: dict[UUID, tuple[bytes, TurnResult]] = field(default_factory=dict, repr=False)
 
     cursor: int = 0
@@ -35,6 +40,11 @@ class Session:
     services: ServiceStatus | None = None
     journey: JourneyPlan | None = None
     journey_stale: bool = False
+    restored_journey: bool = False
+    journey_edit: JourneyEdit | None = None
+    preferences: dict[str, "Preferences"] = field(default_factory=dict)
+    business_facts: dict[str, BusinessFact] = field(default_factory=dict)
+    weather: dict[str, tuple[datetime, ToolResult]] = field(default_factory=dict)
 
     pending: dict[UUID, "Review"] = field(default_factory=dict, repr=False)
     decisions: dict[UUID, tuple[bytes, "TurnDecisionReceipt"]] = field(default_factory=dict, repr=False)
@@ -46,7 +56,7 @@ class Session:
     def draft(self) -> "Session":
         return replace(self, operations=self.operations.copy(), recent=self.recent.copy(),
                        reversals=self.reversals.copy(), view_domains=self.view_domains.copy(),
-                       pending=self.pending.copy())
+                       pending=self.pending.copy(), weather=self.weather.copy())
 
     def commit(self, draft: "Session") -> None:
         if draft.lock is not self.lock or not self.lock.locked():
@@ -54,7 +64,8 @@ class Session:
         self.vehicle, self.operations, self.recent = draft.vehicle, draft.operations, draft.recent
         self.view, self.view_domains = draft.view, draft.view_domains
         self.reversals, self.revision = draft.reversals, draft.revision
-        self.pending = draft.pending
+        self.pending, self.journey_edit = draft.pending, draft.journey_edit
+        self.weather = draft.weather
 
 
 @dataclass

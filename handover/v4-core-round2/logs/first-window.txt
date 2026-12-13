@@ -1,0 +1,87 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 49%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 88%]
+........................................................................ [ 98%]
+.F...........                                                            [100%]
+=================================== FAILURES ===================================
+_______________ test_reminder_without_telemetry_and_read_cursor ________________
+
+tmp_path = PosixPath('<temporary>/test_reminder_without_telemetr0')
+
+    def test_reminder_without_telemetry_and_read_cursor(tmp_path):
+        async def run():
+            runtime = setup_runtime(tmp_path)
+            now = datetime.now(UTC)
+            runtime.scenarios.clock = lambda: now
+            async with client(runtime) as conn:
+                sid, headers = await new_session(conn)
+                for _ in range(2):
+                    preview = await conn.post("/api/v4/rules/preview", headers=headers, json={
+                        "session_id": sid,
+                        "query": f"当从 {now - timedelta(minutes=1):%Y-%m-%dT%H:%M:%S%z} 到 "
+                                 f"{now + timedelta(minutes=5):%Y-%m-%dT%H:%M:%S%z} 时提醒我准备出发"})
+                    assert preview.status_code == 200, preview.text
+                    assert (await conn.post("/api/v4/rules", headers=headers, json=preview.json())).status_code == 200
+                session_id = next(iter(runtime.sessions))
+                await runtime.scenarios.tick(session_id)
+                url = f"/api/v4/cockpit/sessions/{sid}/updates"
+                update = (await conn.get(url, headers=headers)).json()
+                snapshot = update["snapshot"]
+                assert len(snapshot["notifications"]) == 1
+                assert [task["state"] for task in snapshot["tasks"]] == ["completed", "completed"]
+                assert snapshot["notifications"][0]["priority"] == "low"
+                notification_id = snapshot["notifications"][0]["notification_id"]
+                assert (await conn.post("/api/v4/notifications/read", headers=headers, json={
+                    "session_id": sid, "notification_id": notification_id})).json()["read_at"]
+                changes = (await conn.get(url, headers=headers, params={"after": update["cursor"]})).json()
+                assert changes["snapshot"]["notifications"][0]["read_at"]
+                result = await send_turn(conn, sid, headers, uuid4(), "查询任务 " + snapshot["tasks"][0]["task_id"])
+                assert "已完成" in result.json()["reply"]
+                assert not result.json()["actual_calls"]
+>       asyncio.run(run())
+
+tests/v3/test_v4_core_orchestration.py:169:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    async def run():
+        runtime = setup_runtime(tmp_path)
+        now = datetime.now(UTC)
+        runtime.scenarios.clock = lambda: now
+        async with client(runtime) as conn:
+            sid, headers = await new_session(conn)
+            for _ in range(2):
+                preview = await conn.post("/api/v4/rules/preview", headers=headers, json={
+                    "session_id": sid,
+                    "query": f"当从 {now - timedelta(minutes=1):%Y-%m-%dT%H:%M:%S%z} 到 "
+                             f"{now + timedelta(minutes=5):%Y-%m-%dT%H:%M:%S%z} 时提醒我准备出发"})
+>               assert preview.status_code == 200, preview.text
+E               AssertionError: {"detail":"rule_preview_unsupported"}
+E               assert 422 == 200
+E                +  where 422 = <Response [422 Unprocessable Entity]>.status_code
+
+tests/v3/test_v4_core_orchestration.py:151: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/v3/test_v4_core_orchestration.py::test_reminder_without_telemetry_and_read_cursor
+1 failed, 732 passed, 1 warning in 60.43s (0:01:00)

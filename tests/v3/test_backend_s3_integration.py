@@ -27,6 +27,7 @@ EXTENSION_TOOLS = {
     "parking_search", "parking_detail",
     "trip_plan",
     "manual_search", "manual_read",
+    "cabin_climate_set", "seat_comfort_set", "window_control_set", "ambient_light_set", "cabin_status",
 }
 
 
@@ -57,7 +58,7 @@ def test_public_extension_hook_registers_seven_domains_without_core_changes(sett
     }
     base = runtime_for(Settings(catalog="base3", ledger_path=settings.ledger_path))
     assert registry_tool_names(base.registry) == BASE_TOOLS
-    assert len(EXTENSION_TOOLS) == 17
+    assert len(EXTENSION_TOOLS) == 22
 
 
 def test_registered_tool_schemas_are_serialisable_and_concise(settings):

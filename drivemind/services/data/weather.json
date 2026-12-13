@@ -55,13 +55,13 @@
     "temperature": 19
   },
   "天津": {
-    "condition": "clear",
-    "description": "晴",
+    "condition": "unknown",
+    "description": "雾",
     "temperature": 10
   },
   "青岛": {
-    "condition": "cloudy",
-    "description": "多云",
+    "condition": "unknown",
+    "description": "雨夹雪",
     "temperature": 14
   },
   "厦门": {

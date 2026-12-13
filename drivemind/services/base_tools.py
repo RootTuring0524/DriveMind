@@ -1,10 +1,11 @@
 """Baseline vehicle, weather and music tool registrations."""
 
+from datetime import UTC, datetime
 from typing import Literal
 
 from pydantic import Field, model_validator
 
-from drivemind.contracts import Domain, ToolResult, Wire
+from drivemind.contracts import Domain, Provenance, ToolResult, Wire
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
 from .music import register_music_tools
@@ -77,9 +78,27 @@ async def playback(context: ToolContext, args: Music) -> ToolResult:
 
 async def vehicle_status(context: ToolContext, args: Wire) -> ToolResult:
     vehicle = context.vehicle
+    parts = [f"当前主驾温度 {vehicle.temperature_c}°C", f"音量 {vehicle.volume}%"]
+    cabin = vehicle.cabin
+    if cabin is not None:
+        values = cabin.model_dump(exclude_none=True)
+        labels = {
+            "passenger_temperature_c": "副驾温度", "climate_on": "空调开关",
+            "fan_pct": "风量", "circulation": "循环", "driver_heat_level": "主驾加热",
+            "passenger_heat_level": "副驾加热", "driver_vent_level": "主驾通风",
+            "passenger_vent_level": "副驾通风", "driver_window_pct": "主驾车窗",
+            "passenger_window_pct": "副驾车窗", "rear_left_window_pct": "左后车窗",
+            "rear_right_window_pct": "右后车窗", "ambient_light_pct": "氛围灯亮度",
+            "ambient_color": "氛围灯颜色",
+        }
+        rendered = [f"{labels.get(name, name)} {value}" for name, value in values.items()]
+        if rendered:
+            parts.append("座舱状态：" + "，".join(rendered))
     return ToolResult(
         source="simulator", title="车辆状态", temperature_c=vehicle.temperature_c,
-        text=f"当前主驾温度 {vehicle.temperature_c}°C，音量 {vehicle.volume}%",
+        provenance=Provenance(kind="simulated", provider="simulator",
+                              observed_at=datetime.now(UTC)),
+        text="；".join(parts) + "。",
     )
 
 

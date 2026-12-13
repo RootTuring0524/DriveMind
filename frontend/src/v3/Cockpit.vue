@@ -1,20 +1,29 @@
 <script setup lang="ts">
-/** DriveMind V3 cockpit page. One shared product entry (/api/v3/turn) drives dialogue,
- * vehicle state, cards, map and voice; the UI reports its real view snapshot so the
+/** DriveMind V4 cockpit. One shared product entry (/api/v3/turn) drives dialogue,
+ * vehicle state, cards, map and voice; the authoritative cockpit state (vehicle
+ * telemetry, journey, tasks, confirmations, speech services) comes from the V4
+ * snapshot + cursor polling loop. The UI reports its real view snapshot so the
  * runtime can resolve references, and every failure is surfaced explicitly. */
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { components } from './contracts'
 import DialoguePanel from './components/DialoguePanel.vue'
+import JourneyPanel from './components/JourneyPanel.vue'
 import MapPanel from './components/MapPanel.vue'
+import TasksPanel from './components/TasksPanel.vue'
+import TechDrawer from './components/TechDrawer.vue'
 import type { BusinessItem, Exchange, MapEntry, Speaker } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
-import { AUDIO_LIMIT_BYTES, decideTurn, fetchHealth, openCockpit, postAsr, postTts, postTurn, readCockpit, RequestError, type HealthInfo } from './services/api'
+import { AUDIO_LIMIT_BYTES, decideTurn, fetchHealth, openCockpit, postAsr, postTaskCommand, postTts, postTurn, readCockpit, RequestError, type HealthInfo } from './services/api'
 import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
 import { WAV_HEADER_BYTES } from './services/wav'
 
 type Turn = components['schemas']['TurnResult']
 type TurnRequest = components['schemas']['TurnRequest']
+type Snapshot = components['schemas']['CockpitSnapshot']
+type Confirmation = components['schemas']['TurnConfirmation']
+type Task = components['schemas']['TaskRecord']
+type SessionAccess = { sessionId: string; token: string; policies: components['schemas']['ActionPolicy'][] }
 
 const mode = ref<Turn['mode']>()
 const configured = ref<HealthInfo['configured']>()
@@ -24,9 +33,6 @@ const busy = ref(false)
 const notice = ref('')
 const selected = ref<string>()
 const last = computed(() => turns.value.at(-1)?.answer)
-type Snapshot = components['schemas']['CockpitSnapshot']
-type Confirmation = components['schemas']['TurnConfirmation']
-type SessionAccess = { sessionId: string; token: string }
 const access = ref<SessionAccess>()
 const snapshot = ref<Snapshot>()
 const localVehicle = ref<Turn['vehicle']>()
@@ -43,10 +49,26 @@ const decisionIds = new Map<string, { decision: string; id: string }>()
 
 const vehicle = computed(() => localVehicle.value ?? snapshot.value?.vehicle)
 const view = computed(() => localView.value === undefined ? snapshot.value?.view : localView.value)
+const telemetry = computed(() => snapshot.value?.telemetry?.telemetry ?? null)
+const journey = computed(() => snapshot.value?.journey ?? null)
+const journeyStale = computed(() => snapshot.value?.journey_stale ?? false)
+const driving = computed(() => telemetry.value?.motion === 'driving')
 const confirmations = computed(() => [
   ...(localPrompt.value ? [localPrompt.value] : []),
   ...(snapshot.value?.confirmations ?? []).filter(item => item.confirmation_id !== localPrompt.value?.confirmation_id),
 ].filter(item => item.vehicle_revision === vehicle.value?.revision))
+const tasks = computed(() => snapshot.value?.tasks ?? [])
+/** Active task notifications become cockpit banners; expired ones disappear. */
+const notifications = computed(() => {
+  const now = Date.now()
+  return tasks.value
+    .filter(task => task.notification && new Date(task.notification.expires_at).getTime() > now)
+    .map(task => task.notification!)
+})
+
+const effectiveAsr = computed(() => snapshot.value?.services.speech_input.state ?? 'unverified')
+const effectiveTts = computed(() => snapshot.value?.services.speech_output.state ?? 'unverified')
+
 const orders = [
   { value: 'original', label: '原始顺序' },
   { value: 'distance_m', label: '距离由近到远' },
@@ -124,6 +146,51 @@ function toggleSelection(id: string) {
   selected.value = selected.value === id ? undefined : id
 }
 
+// ---------------------------------------------------------------- tabs & dock
+const activeTab = ref<'chat' | 'tasks' | 'journey'>('chat')
+const pendingTask = ref<string | null>(null)
+const toastText = ref('')
+let toastTimer: ReturnType<typeof setTimeout> | undefined
+function toast(text: string) {
+  toastText.value = text
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => { toastText.value = '' }, 2600)
+}
+const clock = ref(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))
+let clockTimer: ReturnType<typeof setInterval> | undefined
+
+async function runTaskCommand(task: Task, decision: 'confirm' | 'reject' | 'pause' | 'resume' | 'cancel', confirmationId?: string) {
+  const session = access.value
+  if (!session) {
+    notice.value = '座舱会话未建立,暂不能操作任务。'
+    return
+  }
+  pendingTask.value = task.task_id
+  try {
+    await postTaskCommand({
+      session_id: session.sessionId, task_id: task.task_id, version: task.version,
+      request_id: crypto.randomUUID(), decision,
+      confirmation_id: confirmationId ?? null,
+    }, session.token)
+    toast({
+      confirm: '已确认,任务由服务端执行。', reject: '已拒绝该任务动作。',
+      pause: '任务已暂停。', resume: '任务已恢复。', cancel: '任务已取消。',
+    }[decision])
+    await syncCockpit(true)
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 409) {
+      notice.value = '任务状态已变化(版本冲突),请以最新列表为准重试。'
+    } else if (error instanceof RequestError && error.status === 404) {
+      notice.value = '任务不存在或已被清理,请刷新确认。'
+    } else {
+      notice.value = error instanceof RequestError ? error.message : '任务指令未取得回执,请检查连接。'
+    }
+    await syncCockpit(true)
+  } finally {
+    pendingTask.value = null
+  }
+}
+
 // ---------------------------------------------------------------- turn flow
 async function send(query: string, via: 'text' | 'voice') {
   if (!query.trim() || busy.value) return
@@ -138,9 +205,12 @@ async function send(query: string, via: 'text' | 'voice') {
   }
   const displayedView = view.value
   if (displayedView) {
+    // Selected journey markers are a local highlight only — they are not view
+    // reference targets and must not be reported as selected_id.
+    const reported = selected.value && visibleIds.value.includes(selected.value) ? selected.value : undefined
     request.ui = {
       view_id: displayedView.view_id, revision: displayedView.revision,
-      visible_ids: visibleIds.value, selected_id: selected.value,
+      visible_ids: visibleIds.value, selected_id: reported,
     }
   }
 
@@ -161,11 +231,11 @@ async function send(query: string, via: 'text' | 'voice') {
       order.value = 'original'
     }
     if (answer.status === 'failed') {
-      notice.value = `本轮执行失败${answer.error ? '：' + answer.error : ''}，已如实反馈，请重试或换个说法。`
+      notice.value = `本轮执行失败${answer.error ? ':' + answer.error : ''},已如实反馈,请重试或换个说法。`
     }
     if (autoSpeak.value) speak(answer.speech)
   } catch (error) {
-    notice.value = error instanceof RequestError ? error.message : '请求未取得回复，请检查服务连接。'
+    notice.value = error instanceof RequestError ? error.message : '请求未取得回复,请检查服务连接。'
   } finally {
     busy.value = false
     if (refreshSnapshot) void syncCockpit(true)
@@ -197,10 +267,10 @@ async function decide(item: Confirmation, decision: 'confirm' | 'reject' | 'canc
     notice.value = {
       completed: '已执行确认的操作。', failed: '确认的操作未能执行。',
       cancelled: '已取消该操作。', rejected: '已拒绝该操作。',
-      expired: '确认已过期，请重新提出请求。', stale: '车辆状态已变化，请重新提出请求。',
+      expired: '确认已过期,请重新提出请求。', stale: '车辆状态已变化,请重新提出请求。',
     }[result.status]
   } catch (error) {
-    notice.value = error instanceof RequestError ? error.message : '未取得确认回执，请检查连接后重试。'
+    notice.value = error instanceof RequestError ? error.message : '未取得确认回执,请检查连接后重试。'
   } finally {
     busy.value = false
     void syncCockpit(true)
@@ -210,22 +280,27 @@ async function decide(item: Confirmation, decision: 'confirm' | 'reject' | 'canc
 // ---------------------------------------------------------------- speech output
 const speaking = ref(false)
 const autoSpeak = ref(false)
-const ttsCloudDown = ref(false)
 let audio: HTMLAudioElement | null = null
 let audioUrl: string | null = null
 let ttsController: AbortController | null = null
+/** Transient backoff after a cloud failure. The authoritative state is the snapshot's
+ * services.speech_output — this only gates *when* we are allowed to retry. */
+const ttsRetryAt = ref(0)
+const ttsFailures = ref(0)
 
 async function speak(text: string) {
   stopSpeaking()
   if (!text.trim()) return
   speaking.value = true
-  if (!ttsCloudDown.value) {
+  const cloudUsable = Date.now() >= ttsRetryAt.value
+  if (cloudUsable) {
     const controller = new AbortController()
     ttsController = controller
     const blob = await postTts(text, controller.signal)
     if (controller.signal.aborted || ttsController !== controller) return
     ttsController = null
     if (blob) {
+      ttsFailures.value = 0
       audioUrl = URL.createObjectURL(blob)
       const playingAudio = new Audio(audioUrl)
       audio = playingAudio
@@ -240,13 +315,14 @@ async function speak(text: string) {
         resetSpeaking()
       }
     } else {
-      ttsCloudDown.value = true
+      ttsFailures.value += 1
+      ttsRetryAt.value = Date.now() + Math.min(300_000, 30_000 * 2 ** (ttsFailures.value - 1))
     }
   }
   if (browserTtsAvailable) {
     browserSpeak(text, () => resetSpeaking())
   } else {
-    notice.value = '云端播报不可用且浏览器不支持语音合成，本轮仅保留文字。'
+    notice.value = '云端播报不可用且浏览器不支持语音合成,本轮仅保留文字。'
     speaking.value = false
   }
 }
@@ -274,17 +350,39 @@ const recording = ref(false)
 const recognizing = ref(false)
 const startingMic = ref(false)
 const micReady = ref(typeof navigator.mediaDevices?.getUserMedia === 'function' || browserAsrAvailable)
-const asrCloudDown = ref(false)
+const recSeconds = ref(0)
 let recorder: Recorder | null = null
+let recTimer: ReturnType<typeof setInterval> | undefined
+const RECORDING_LIMIT_S = 60
+const asrRetryAt = ref(0)
+const asrFailures = ref(0)
+
+/** Cloud attempts are gated only by the local failure backoff — the snapshot's
+ * service state labels what the user sees and resets recovery (VOICE-03), but a
+ * dev substitute or a recovered provider must always get one honest attempt. */
+const cloudAsrAllowed = computed(() => Date.now() >= asrRetryAt.value)
+
+const asrChip = computed(() => {
+  if (asrFailures.value > 0 && Date.now() < asrRetryAt.value) return { label: '语音识别：浏览器引擎（非本地）', cls: 'amber' }
+  if (effectiveAsr.value === 'unavailable') return { label: '语音识别 ● 云端未配置', cls: 'warn' }
+  if (effectiveAsr.value === 'degraded') return { label: '语音识别 ● 云端（降级恢复中）', cls: 'amber' }
+  if (effectiveAsr.value === 'unverified') return { label: '语音识别 ● 云端（未验证）', cls: 'warn' }
+  return { label: '语音识别 ● 云端', cls: 'ok' }
+})
+const ttsChip = computed(() => {
+  if (ttsFailures.value > 0 && Date.now() < ttsRetryAt.value) return { label: '播报：浏览器', cls: 'amber' }
+  if (effectiveTts.value === 'unavailable') return { label: '播报 ● 云端未配置', cls: 'warn' }
+  if (effectiveTts.value === 'degraded') return { label: '播报 ● 云端（降级恢复中）', cls: 'amber' }
+  if (effectiveTts.value === 'unverified') return { label: '播报 ● 云端（未验证）', cls: 'warn' }
+  return { label: '播报 ● 云端', cls: 'ok' }
+})
 
 function micClick() {
   if (startingMic.value || recognizing.value || busy.value) return
+  // Barge-in: the microphone preempts any ongoing playback (VOICE-06).
+  if (speaking.value) stopSpeaking()
   if (recording.value) {
     finishRecording()
-    return
-  }
-  if (browserAsrAvailable && asrCloudDown.value) {
-    void recognizeLive()
     return
   }
   notice.value = ''
@@ -295,20 +393,32 @@ async function startRecording() {
   startingMic.value = true
   try {
     recorder = await createRecorder()
-    if (recorder) recording.value = true
-    else if (browserAsrAvailable) await recognizeLive()
-    else notice.value = '麦克风不可用，请使用文字输入。'
+    if (recorder) {
+      recording.value = true
+      recSeconds.value = 0
+      recTimer = setInterval(() => {
+        recSeconds.value += 1
+        if (recSeconds.value >= RECORDING_LIMIT_S) finishRecording()
+      }, 1000)
+    } else if (browserAsrAvailable) await recognizeLive()
+    else notice.value = '麦克风不可用,请使用文字输入。'
   } finally {
     startingMic.value = false
   }
 }
 
+function stopRecTimer() {
+  clearInterval(recTimer)
+  recTimer = undefined
+}
+
 function finishRecording() {
   if (!recorder) return
+  stopRecTimer()
   recognizing.value = true
   const pending = recorder.stop().then(result => recognizeFile(result)).catch(() => {
     recognizing.value = false
-    notice.value = '录音处理失败，请重新录音或使用文字输入。'
+    notice.value = '录音处理失败,请重新录音或使用文字输入。'
   })
   recording.value = false
   recorder = null
@@ -317,33 +427,42 @@ function finishRecording() {
 
 function cancelRecording() {
   // Cancel discards the capture and releases the device without uploading anything.
+  stopRecTimer()
   recorder?.cancel()
   recording.value = false
   recorder = null
   recognizing.value = false
+  recSeconds.value = 0
 }
 
 async function recognizeFile(result: { blob: Blob } | null) {
   recognizing.value = true
   try {
     if (!result || result.blob.size <= WAV_HEADER_BYTES) {
-      notice.value = '未能录到声音，请再试一次或使用文字输入。'
+      notice.value = '未能录到声音,请再试一次或使用文字输入。'
       return
     }
     if (result.blob.size > AUDIO_LIMIT_BYTES) {
-      notice.value = '录音超过 5MB 上限，请缩短后重试或使用文字输入。'
+      notice.value = '录音超过 5MB 上限,请缩短后重试或使用文字输入。'
       return
     }
-    const outcome = asrCloudDown.value ? { status: 'missing' as const, reason: '' } : await postAsr(result.blob)
+    const cloudAllowed = cloudAsrAllowed.value
+    const outcome = cloudAllowed
+      ? await postAsr(result.blob)
+      : { status: 'missing' as const, reason: '云端退避中' }
     if (outcome.status === 'ok') {
+      asrFailures.value = 0
+      asrRetryAt.value = 0
       await send(outcome.transcript, 'voice')
       return
     }
-    if (outcome.status === 'unavailable') {
-      notice.value = `云端识别不可用（${outcome.reason}），`
-      notice.value += browserAsrAvailable ? '改用浏览器识别，请再次点击麦克风说话。' : '请使用文字输入。'
+    if (outcome.status === 'unavailable' || outcome.status === 'missing') {
+      asrFailures.value += 1
+      asrRetryAt.value = Date.now() + Math.min(300_000, 30_000 * 2 ** (asrFailures.value - 1))
+      notice.value = `云端识别暂不可用(${outcome.reason}),已切换浏览器引擎识别,请再次点击麦克风说话。`
+      if (browserAsrAvailable) await recognizeLive()
+      else notice.value += '浏览器引擎也不可用,请使用文字输入。'
     }
-    asrCloudDown.value = true
   } finally {
     recognizing.value = false
   }
@@ -354,7 +473,7 @@ async function recognizeLive() {
   try {
     const result = await browserRecognize()
     if (result?.transcript) await send(result.transcript, 'voice')
-    else notice.value = '未能识别到内容，请再试一次或使用文字输入。'
+    else notice.value = '未能识别到内容,请再试一次或使用文字输入。'
   } finally {
     recognizing.value = false
   }
@@ -370,6 +489,16 @@ function useSnapshot(next: Snapshot) {
   localPrompt.value = undefined
   const ids = new Set(next.confirmations.map(item => item.confirmation_id))
   for (const id of decisionIds.keys()) if (!ids.has(id)) decisionIds.delete(id)
+  // Server-observed speech health overrides the local backoff so a recovered cloud
+  // service is retried immediately (the F1 latch defect fix).
+  if (next.services.speech_input.state === 'ready') {
+    asrFailures.value = 0
+    asrRetryAt.value = 0
+  }
+  if (next.services.speech_output.state === 'ready') {
+    ttsFailures.value = 0
+    ttsRetryAt.value = 0
+  }
 }
 
 function storeAccess(value?: SessionAccess) {
@@ -394,12 +523,12 @@ async function initializeCockpit() {
       } catch (error) {
         if (!(error instanceof RequestError) || error.status !== 403) throw error
         storeAccess()
-        notice.value = '先前会话已失效，请重新提出需要执行的请求。'
+        notice.value = '先前会话已失效,请重新提出需要执行的请求。'
       }
     }
     const opened = await openCockpit()
     if (disposed) return
-    access.value = { sessionId: opened.snapshot.session_id, token: opened.token }
+    access.value = { sessionId: opened.snapshot.session_id, token: opened.token, policies: opened.policies }
     storeAccess(access.value)
     useSnapshot(opened.snapshot)
   } catch { /* Retain compatibility with the standalone V3 turn endpoint. */ }
@@ -407,7 +536,7 @@ async function initializeCockpit() {
 
 async function syncCockpit(full = false) {
   const session = access.value
-  if (!session || busy.value || updatePending || disposed) return
+  if (!session || updatePending || disposed) return
   const started = generation
   updatePending = true
   try {
@@ -427,7 +556,7 @@ async function syncCockpit(full = false) {
       decisionIds.clear()
       cursor.value = 0
       selected.value = undefined
-      notice.value = '会话已失效，请重新提出需要执行的请求。'
+      notice.value = '会话已失效,请重新提出需要执行的请求。'
       boot = initializeCockpit()
     }
   } finally {
@@ -438,63 +567,97 @@ async function syncCockpit(full = false) {
 onMounted(async () => {
   boot = initializeCockpit()
   updateTimer = setInterval(() => void syncCockpit(), 2000)
+  clockTimer = setInterval(() => { clock.value = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, 15_000)
   const health = await fetchHealth()
   mode.value = health.mode ?? undefined
   configured.value = health.configured
-  if (!health.reachable) notice.value = '服务暂未连接，请检查启动窗口。'
+  if (!health.reachable) notice.value = '服务暂未连接,请检查启动窗口。'
 })
 onUnmounted(() => {
   disposed = true
   clearInterval(updateTimer)
+  clearInterval(clockTimer)
+  stopRecTimer()
 })
+
+// ---------------------------------------------------------------- tech drawer
+const drawerOpen = ref(false)
+const policies = computed(() => access.value?.policies ?? [])
 </script>
 
 <template>
-  <div class="cockpit">
+  <div class="cockpit" :class="{ driving }">
     <header class="topbar">
-      <div class="brand"><span class="mark" aria-hidden="true">D</span><h1>DriveMind <span>座舱助手</span></h1></div>
-      <div class="topbar-status">
-        <span v-if="asrCloudDown && browserAsrAvailable" class="chip warn">语音识别：浏览器</span>
-        <span v-else-if="asrCloudDown" class="chip warn">语音识别不可用</span>
-        <span v-if="ttsCloudDown" class="chip warn">{{ browserTtsAvailable ? '播报：浏览器' : '语音播报不可用' }}</span>
-        <span v-if="mapData.wgs84Count > 0" class="chip">WGS84×{{ mapData.wgs84Count }}</span>
-        <span class="mode" data-testid="mode">{{ mode ? { dev: '本地离线 · dev', live: '联网服务 · live', contest: '赛事评测 · Mock' }[mode] : '连接未确认' }}</span>
+      <div class="brand"><span class="mark" aria-hidden="true">D</span><h1>DriveMind <small>座舱助手</small></h1></div>
+      <span class="chip amber" data-testid="drive-chip">● {{ driving ? '模拟行驶' : '驻车' }}<template v-if="driving && telemetry?.speed_kmh != null"> · {{ telemetry.speed_kmh }} km/h</template></span>
+      <div class="top-mid">
+        <span class="clock">{{ clock }}</span>
+        <span class="chip" data-testid="mode">{{ mode ? { dev: '本地离线 · dev', live: '联网服务 · live', contest: '赛事评测 · Mock' }[mode] : '连接未确认' }}</span>
       </div>
+      <span class="chip" :class="asrChip.cls" data-testid="asr-state"><span class="dot" aria-hidden="true"></span>{{ asrChip.label }}</span>
+      <span class="chip" :class="ttsChip.cls" data-testid="tts-state"><span class="dot" aria-hidden="true"></span>{{ ttsChip.label }}</span>
+      <span v-if="mapData.wgs84Count > 0" class="chip">WGS84×{{ mapData.wgs84Count }}</span>
+      <button type="button" class="chip" data-testid="tech-open" @click="drawerOpen = true">技术详情</button>
     </header>
 
     <p v-if="mode && mode !== 'dev' && configured && !configured.model" class="notice setup-notice" role="status">
-      DeepSeek 未配置，请检查本地 .env 中的模型 ID 和 API Key。
+      DeepSeek 未配置,请检查本地 .env 中的模型 ID 和 API Key。
     </p>
     <p v-if="mode === 'live' && configured && (!configured.map || !configured.location || !configured.speech)"
        class="notice setup-notice" role="status">部分地图、位置服务或云语音未配置。</p>
 
-    <main class="workspace">
-      <DialoguePanel class="dialogue" :turns="turns" :busy="busy" :notice="notice" :speaking="speaking"
-                     v-model:auto-speak="autoSpeak" v-model:speaker="speaker"
-                     :recording="recording" :recognizing="recognizing || startingMic" :mic-ready="micReady"
-                     @submit="send" @mic="micClick" @mic-cancel="cancelRecording" @replay="speak" @stop="stopSpeaking" />
+    <aside class="col-left">
+      <VehiclePanel :vehicle="vehicle" :telemetry="telemetry" :energy="journey?.energy ?? null"
+                    :driving="driving" :pending="busy ? 'busy' : null"
+                    @send="query => send(query, 'text')" />
+    </aside>
 
-      <aside class="side">
-        <VehiclePanel :vehicle="vehicle" @send="query => send(query, 'text')" />
-        <section v-for="item in confirmations" :key="item.confirmation_id" class="panel"
-                 :aria-label="'待确认操作 ' + item.tool">
-          <h2>待确认操作</h2>
-          <p>{{ item.impact }} · {{ item.speaker === 'driver' ? '主驾请求' : '副驾请求' }}</p>
-          <p v-if="item.condition">
-            {{ item.condition.city }}的天气结果满足条件（{{ { real: '真实', simulator: '模拟', mock: '模拟', cache: '缓存' }[item.condition.source] }}）：{{ { rain: '下雨', snow: '下雪', clear: '晴', cloudy: '多云', unknown: '未知' }[item.condition.observed_weather] }}。
-          </p>
-          <small>{{ item.tool }} · 截止 {{ new Date(item.expires_at).toLocaleTimeString() }}</small>
-          <div>
-            <button type="button" :disabled="busy" @click="decide(item, 'confirm')">确认执行</button>
-            <button type="button" :disabled="busy" @click="decide(item, 'reject')">拒绝</button>
-            <button type="button" :disabled="busy" @click="decide(item, 'cancel')">取消</button>
-          </div>
-        </section>
-        <MapPanel :entries="mapData.entries" :wgs84-count="mapData.wgs84Count" :selected-id="selected"
-                  @select="toggleSelection" />
-        <section class="panel" aria-labelledby="results-heading">
+    <section class="col-mid" aria-label="地图与出行">
+      <MapPanel :entries="mapData.entries" :wgs84-count="mapData.wgs84Count" :selected-id="selected"
+                :journey="journey" :journey-stale="journeyStale"
+                @select="toggleSelection" />
+    </section>
+
+    <aside class="col-right">
+      <div v-for="item in confirmations" :key="item.confirmation_id" class="confirm-card"
+           :aria-label="'待确认操作 ' + item.tool" data-testid="confirmation-card">
+        <div class="ch"><b>{{ item.impact }}</b><span class="risk">需确认</span></div>
+        <div class="cd">{{ item.speaker === 'driver' ? '主驾' : '副驾' }}请求 · {{ item.tool }}
+          <template v-if="item.condition"> · 条件依据:{{ item.condition.city }}{{ { rain: '下雨', snow: '下雪', clear: '晴', cloudy: '多云', unknown: '天气未知' }[item.condition.observed_weather] }}({{ { real: '真实', simulator: '模拟', mock: '模拟', cache: '缓存' }[item.condition.source] }})</template>
+        </div>
+        <small class="cd">截止 {{ new Date(item.expires_at).toLocaleTimeString() }} · 过期自动失效,不会默认执行</small>
+        <div class="rops">
+          <button type="button" class="primary" :disabled="busy" data-testid="confirm-yes" @click="decide(item, 'confirm')">确认执行</button>
+          <button type="button" class="ghost" :disabled="busy" data-testid="confirm-reject" @click="decide(item, 'reject')">拒绝</button>
+          <button type="button" class="ghost" :disabled="busy" data-testid="confirm-cancel" @click="decide(item, 'cancel')">取消</button>
+        </div>
+      </div>
+
+      <div v-for="notif in notifications" :key="notif.notification_id" class="banner"
+           :class="{ urgent: notif.priority === 'urgent' }" data-testid="notification-banner">
+        <span class="btitle"><span class="dot degraded" aria-hidden="true"></span>{{ notif.text }}</span>
+        <small>{{ notif.priority === 'urgent' ? '紧急' : notif.priority === 'normal' ? '提醒' : '低优先' }}</small>
+      </div>
+
+      <nav class="right-tabs" aria-label="座舱页签">
+        <button type="button" class="tab" :class="{ active: activeTab === 'chat' }" data-testid="tab-chat"
+                @click="activeTab = 'chat'">助手</button>
+        <button type="button" class="tab" :class="{ active: activeTab === 'tasks' }" data-testid="tab-tasks"
+                @click="activeTab = 'tasks'">任务<span v-if="tasks.some(t => t.state === 'pending')" class="badge-count">待确认</span></button>
+        <button type="button" class="tab" :class="{ active: activeTab === 'journey' }" data-testid="tab-journey"
+                @click="activeTab = 'journey'">行程</button>
+      </nav>
+
+      <section v-show="activeTab === 'chat'" class="tabpage active" style="display:flex">
+        <DialoguePanel :turns="turns" :busy="busy" :notice="notice" :speaking="speaking"
+                       v-model:auto-speak="autoSpeak" v-model:speaker="speaker"
+                       :recording="recording" :recognizing="recognizing || startingMic" :mic-ready="micReady"
+                       :rec-seconds="recSeconds" :recording-limit="RECORDING_LIMIT_S"
+                       @submit="send" @mic="micClick" @mic-cancel="cancelRecording" @replay="speak" @stop="stopSpeaking"
+                       @tech="drawerOpen = true" />
+        <section class="results-block" aria-labelledby="results-heading">
           <div class="panel-heading">
-            <h2 id="results-heading">本轮结果</h2>
+            <h2 id="results-heading" style="font-size:13px">本轮结果</h2>
             <small v-if="cards.length > 0">点击条目可作为“这个/第 N 个”指代目标</small>
           </div>
           <label v-if="availableOrders.length > 1" class="result-order">
@@ -507,7 +670,31 @@ onUnmounted(() => {
           <ResultCard v-for="[id, result] in cards" :key="id" :card-id="id" :result="result" :selected-id="selected"
                       @select="toggleSelection" />
         </section>
-      </aside>
-    </main>
+      </section>
+
+      <section v-show="activeTab === 'tasks'" class="tabpage" :class="{ active: activeTab === 'tasks' }" style="display:flex">
+        <TasksPanel :tasks="tasks" :busy="busy || pendingTask !== null" @command="runTaskCommand" />
+      </section>
+
+      <section v-show="activeTab === 'journey'" class="tabpage" :class="{ active: activeTab === 'journey' }" style="display:flex">
+        <JourneyPanel :journey="journey" :stale="journeyStale" />
+      </section>
+    </aside>
+
+    <footer class="dock">
+      <div class="dock-quick collapse-on-drive" aria-label="快捷操作">
+        <button type="button" @click="send('把主驾温度调到24度', 'text')">❄ 空调</button>
+        <button type="button" @click="send('查询上海天气', 'text')">☁ 天气</button>
+        <button type="button" @click="send('播放音乐', 'text')">♪ 音乐</button>
+        <button type="button" @click="send('下雨的话打开除湿', 'text')">⚙ 场景</button>
+      </div>
+      <div class="top-mid" style="flex:1;justify-content:flex-start">
+        <span class="chip" v-if="journey">持续行程进行中 · 独立于对话结果</span>
+        <span class="chip warn" v-if="journeyStale">行程基线过期</span>
+      </div>
+    </footer>
+
+    <TechDrawer :turns="turns" :policies="policies" :open="drawerOpen" @close="drawerOpen = false" />
+    <p v-if="toastText" class="toast" data-testid="toast">{{ toastText }}</p>
   </div>
 </template>

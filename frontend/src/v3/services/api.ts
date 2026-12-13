@@ -194,3 +194,18 @@ export async function decideTurn(decision: TurnDecision, token?: string):
   if (!response.ok) await parseError(response)
   return await response.json()
 }
+
+export type TaskCommand = components['schemas']['TaskCommand']
+
+/** Scenario task decisions (pause/resume/cancel/confirm). The server version counter
+ * makes stale commands 409; request_id gives end-to-end idempotency per the contract. */
+export async function postTaskCommand(command: TaskCommand, token: string):
+  Promise<components['schemas']['ScenarioSnapshot']> {
+  const response = await fetch('/api/v4/commands', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(35000),
+    headers: { 'Content-Type': 'application/json', 'X-Scenario-Token': token },
+    body: JSON.stringify(command),
+  })
+  if (!response.ok) await parseError(response)
+  return await response.json()
+}
