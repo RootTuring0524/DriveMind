@@ -1,42 +1,56 @@
-import argparse
-import asyncio
+"""Environment self-check for the Windows one-click launcher (DEP-03/DEP-10).
+
+Runs fully offline: it reports interpreter/runtime versions and whether model
+credentials are present (never their values). Real provider connectivity probes
+are billable and stay behind the leader's separate acceptance authorization, so
+this script never sends one.
+"""
 import shutil
 import subprocess
 import sys
-from importlib.metadata import version
+from pathlib import Path
 
-import httpx
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    # Allow direct execution (`.venv\Scripts\python scripts\doctor.py`) without
+    # requiring PYTHONPATH to be preconfigured on Windows.
+    sys.path.insert(0, str(ROOT))
 
-from backend.providers.config import ModelConfig
-from backend.providers.errors import ModelError
-from backend.providers.factory import create_gateway
+from drivemind.config import Settings  # noqa: E402  (path bootstrap first)
+
+REQUIRED_PYTHON = (3, 12)
+REQUIRED_NODE = "v24."
 
 
-async def probe(config: ModelConfig) -> None:
-    async with httpx.AsyncClient(follow_redirects=False) as client:
-        model = await create_gateway(config, client).check_connectivity()
-    print(f"Model probe passed ({model.mode}).")
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--check-model", action="store_true", help="Send a synthetic connectivity request to the configured model.")
-    args = parser.parse_args()
+def main() -> int:
     node = shutil.which("node")
     if not node:
-        raise SystemExit("Node.js 24 was not found.")
+        print("FAIL Node.js was not found on PATH.")
+        return 1
     node_version = subprocess.check_output([node, "--version"], text=True).strip()
-    print(f"Python {sys.version.split()[0]}, Node.js {node_version}, FastAPI {version('fastapi')}")
-    if sys.version_info[:2] != (3, 12) or not node_version.startswith("v24."):
-        raise SystemExit("DriveMind requires Python 3.12 and Node.js 24.")
+    fastapi_version = _installed_version("fastapi")
+    print(f"Python {sys.version.split()[0]}, Node.js {node_version}, FastAPI {fastapi_version}")
+    if sys.version_info[:2] != REQUIRED_PYTHON or not node_version.startswith(REQUIRED_NODE):
+        print(f"FAIL DriveMind requires Python {REQUIRED_PYTHON[0]}.{REQUIRED_PYTHON[1]} and Node.js {REQUIRED_NODE}x.")
+        return 1
+
+    settings = Settings.from_env()
+    print(f"运行模式 mode={settings.mode.value}")
+    # Presence only — never read or print key material.
+    import os
+    has_key = bool(os.getenv("DEEPSEEK_API_KEY"))
+    print(f"模型凭证 DEEPSEEK_API_KEY {'已配置' if has_key else '未配置'}（存在不代表服务可用）")
+    print("真实模型连通性探测需要单独授权，本检查不发起任何外部请求。")
+    return 0
+
+
+def _installed_version(name: str) -> str:
+    from importlib.metadata import PackageNotFoundError, version
     try:
-        config = ModelConfig.from_environment()
-        print(f"Configured model mode: {config.mode}")
-        if args.check_model:
-            asyncio.run(probe(config))
-    except (ValueError, ModelError) as error:
-        raise SystemExit(str(error)) from None
+        return version(name)
+    except PackageNotFoundError:
+        return "未安装"
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
