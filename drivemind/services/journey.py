@@ -165,10 +165,12 @@ def build_energy_estimate(request: JourneyRequest) -> EnergyEstimate:
 
 def _combine_routes(routes: Sequence[RouteItem], *, now: datetime) -> RouteItem:
     points: list[Location] = []
+    crs = routes[0].geometry.crs
     for route in routes:
         for point in route.geometry.points:
-            if not points or points[-1] != point:
-                points.append(point)
+            location = Location(longitude=point.longitude, latitude=point.latitude, crs=crs)
+            if not points or points[-1] != location:
+                points.append(location)
     if len(points) < 2:
         raise JourneyInputError("aggregate route has fewer than two points")
     sources = {route.source for route in routes}
@@ -177,7 +179,7 @@ def _combine_routes(routes: Sequence[RouteItem], *, now: datetime) -> RouteItem:
     return RouteItem(
         kind="route", id=stable_id("journey", routes[0].id, "aggregate", len(routes)),
         label="DriveJourney", source=source, provider=provider,
-        geometry=RouteGeometry(crs=points[0].crs, points=tuple(points)),
+        geometry=RouteGeometry(crs=crs, points=tuple(points)),
         distance_m=sum(route.distance_m for route in routes),
         duration_s=sum(route.duration_s for route in routes),
         provenance=_provenance(kind="simulated" if source == "mock" else "real",
@@ -188,13 +190,15 @@ def _combine_routes(routes: Sequence[RouteItem], *, now: datetime) -> RouteItem:
 
 def _best_charge(candidates: Sequence[ChargingCandidate], *, arrival: datetime,
                  departure: datetime) -> ChargingCandidate | None:
-    """Filter by hard availability/evidence, then prefer lower detour/added energy."""
+    """Filter by hard availability/evidence, then prefer a defensible trade-off."""
     usable = [candidate for candidate in candidates
               if candidate.availability == "available" and candidate.usable_at(arrival, departure)]
     if not usable:
         return None
     return min(usable, key=lambda candidate: (
         candidate.detour_m if candidate.detour_m is not None else 10**9,
+        candidate.estimated_cost_cny if candidate.estimated_cost_cny is not None else 10**9,
+        candidate.charge_s if candidate.charge_s is not None else 10**9,
         candidate.added_energy_kwh if candidate.added_energy_kwh is not None else 10**9,
         candidate.station_id,
     ))
@@ -323,26 +327,34 @@ def plan_journey(request: JourneyRequest, route_provider: RouteProvider) -> Jour
             violation_codes.append("stop_arrival_deadline")
             explanations.append(f"{spec.label}到达时间晚于要求。")
         if complete_energy and spec.charges:
-            # Only a candidate with usable evidence can be selected. Unknown
-            # candidates are recorded as conditional/unknown, never as verified.
-            usable = _best_charge(spec.charges, arrival=clock,
-                                  departure=clock + timedelta(seconds=spec.dwell_s))
-            if usable is None:
-                unknown_details.extend(
-                    UnknownRef(code="charging_unverified", field="charging", stop_id=spec.stop_id)
-                    for _ in [0]
-                )
-                if arrival_soc is not None and arrival_soc + 1e-6 < request.reserve_pct:
+            # Charge only when the remaining legs would otherwise violate the
+            # reserve. A station on the route is not a reason to stop by itself.
+            remaining_energy = 0.0
+            if soc is not None and telemetry.capacity_kwh and telemetry.consumption_kwh_per_100km:
+                factor = _energy_factor(request.temperature_c)
+                remaining_energy = sum(
+                    route.distance_m / 1000.0 * telemetry.consumption_kwh_per_100km / 100.0 * factor
+                    for route in routes[index + 1:])
+            needs_charge = (soc is not None and telemetry.capacity_kwh is not None
+                            and _soc_after(soc, remaining_energy, telemetry.capacity_kwh)
+                            < request.reserve_pct)
+            if needs_charge:
+                usable = _best_charge(spec.charges, arrival=clock,
+                                      departure=clock + timedelta(seconds=spec.dwell_s))
+                if usable is None:
+                    unknown_details.extend(
+                        UnknownRef(code="charging_unverified", field="charging", stop_id=spec.stop_id)
+                        for _ in [0]
+                    )
                     violation_codes.append("no_usable_charging")
-                    explanations.append(f"{spec.label}没有可验证的补能候选。")
-            else:
-                stops_with_charge[spec.stop_id] = usable
-                stops[index] = stops[index].model_copy(update={
-                    "charging": usable.availability, "charge": usable,
-                    "charging_provenance": usable.provenance,
-                })
-                clock = clock + timedelta(seconds=usable.charge_s or 0)
-                if complete_energy:
+                    explanations.append(f"{spec.label}需要补能，但没有可验证的补能候选。")
+                else:
+                    stops_with_charge[spec.stop_id] = usable
+                    stops[index] = stops[index].model_copy(update={
+                        "charging": usable.availability, "charge": usable,
+                        "charging_provenance": usable.provenance,
+                    })
+                    clock = clock + timedelta(seconds=usable.charge_s or 0)
                     assert usable.added_energy_kwh is not None
                     soc = (soc or 0.0) + 100.0 * usable.added_energy_kwh / telemetry.capacity_kwh
                     if soc > 100 + 1e-6:
