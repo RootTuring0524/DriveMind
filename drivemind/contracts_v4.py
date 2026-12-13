@@ -450,8 +450,9 @@ class JourneyPlan(Wire):
     energy: EnergyEstimate | None = None
     # Monotonic session lifecycle generation.  Cancelling a journey advances the
     # session epoch so a late plan created before cancellation can never publish,
-    # even after the bounded cancelled-id tombstone is evicted.
-    lifecycle_epoch: Revision = 0
+    # even after the bounded cancelled-id tombstone is evicted.  Optional for old
+    # clients/plans; None is interpreted as generation 0 by the runtime.
+    lifecycle_epoch: Revision | None = None
 
     stops: tuple[JourneyStop, ...] = Field(default=(), max_length=12)
     stop_order: Literal["fixed", "flexible"] = "fixed"

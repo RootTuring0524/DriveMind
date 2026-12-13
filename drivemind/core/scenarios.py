@@ -463,11 +463,13 @@ class ScenarioHub:
         session = self.runtime.sessions.get(plan.session_id)
         if session is None or plan.session_id not in self.books:
             raise ScenarioError("access_denied", 403)
-        if plan.plan_id in session.cancelled_journeys or plan.lifecycle_epoch != session.journey_epoch:
+        if (plan.plan_id in session.cancelled_journeys
+                or (plan.lifecycle_epoch or 0) != session.journey_epoch):
             raise ScenarioError("journey_cancelled")
         plan = JourneyPlan.model_validate(plan.model_dump())
         async with session.lock:
-            if plan.plan_id in session.cancelled_journeys or plan.lifecycle_epoch != session.journey_epoch:
+            if (plan.plan_id in session.cancelled_journeys
+                    or (plan.lifecycle_epoch or 0) != session.journey_epoch):
                 raise ScenarioError("journey_cancelled")
             latest = self.books[plan.session_id].latest
             if not self._journey_basis_current(session, latest, plan):

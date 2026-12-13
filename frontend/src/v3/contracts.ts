@@ -1143,11 +1143,8 @@ export interface components {
             /** Selected Id */
             selected_id?: string | null;
             energy?: components["schemas"]["EnergyEstimate"] | null;
-            /**
-             * Lifecycle Epoch
-             * @default 0
-             */
-            lifecycle_epoch: number;
+            /** Lifecycle Epoch */
+            lifecycle_epoch?: number | null;
             /**
              * Stops
              * @default []
