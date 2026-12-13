@@ -217,6 +217,42 @@ class JourneyAdapterResult:
 
 JOURNEY_QUERY = re.compile(
     r"^(?:请)?(?:带我|导航到|导航去|开车去|去|到|前往)(.+?)(?:[，,。；;]|$)")
+TURN_TRIP_QUERY = re.compile(
+    r"^(?:请|帮我)?(?:规划|安排|计划|做)(?:一下|一个)?(?:去|到|前往)"
+    r"(?P<destination>[^，,。；;]{1,40}?)(?:的)?(?:行程|路线|出行)(?:吧)?$")
+TURN_TRIP_MARKERS = ("行程", "补能", "续航", "电量", "到达时间", "停靠", "沿途", "安排去", "规划去")
+
+
+def parse_turn_journey(query: str, *, session_id: UUID, now: datetime,
+                       city: str | None = None) -> JourneyIntent | None:
+    """Parse a *comprehensive* journey request from the normal assistant entry.
+
+    Simple navigation ("导航到...") deliberately falls through to the normal
+    navigation planner.  Questions, negations, conditions and compound actions
+    also fall through rather than being guessed into a journey plan.
+    """
+    text = "".join(str(query).split())
+    if not text or text.endswith(("？", "?")):
+        return None
+    if any(marker in text for marker in ("不", "别", "取消", "如果", "然后", "再查", "顺便")):
+        return None
+    if not any(marker in text for marker in TURN_TRIP_MARKERS):
+        return None
+    match = TURN_TRIP_QUERY.fullmatch(text)
+    if match is None:
+        # A natural "帮我安排一下去X的行程" variant; keep the destination clause explicit.
+        match = re.fullmatch(r"^(?:请|帮我)?(?:安排|规划|计划)(?:一下)?去(?P<destination>[^，,。；;]{1,40}?)的?(?:行程|路线|出行)(?:吧)?$", text)
+    if match is None:
+        return None
+    destination = match.group("destination").strip("，,。；; ")
+    if not destination or len(destination) > 40:
+        return None
+    return JourneyIntent(
+        session_id=session_id, origin_query=None, destination_query=destination,
+        depart_at=now + timedelta(minutes=1),
+        arrive_by=now + timedelta(hours=2),
+        city=city, reserve_pct=15.0,
+    )
 
 
 def parse_user_intent(query: str, *, session_id: UUID, depart_at: datetime,
@@ -411,11 +447,14 @@ async def _fetch_routes(origin: Location, targets: Sequence[Location],
 async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
                       resolver: PlaceResolver | None = None,
                       route_source: RouteSource | None = None,
-                      publish: bool = True) -> JourneyAdapterResult:
+                      publish: bool = True,
+                      lifecycle_epoch: int | None = None) -> JourneyAdapterResult:
     """Resolve, plan and (optionally) publish one user journey intent.
 
     ``publish=False`` is for previews and tests only; production callers publish
-    through the same function so plan/edit identity remains atomic.
+    through the same function so plan/edit identity remains atomic.  The
+    lifecycle epoch is captured *before* any asynchronous route/place call so a
+    cancellation that happens while a route is in flight cannot be bypassed.
     """
     session, latest, error = _latest_basis(hub, intent.session_id)
     if error:
@@ -423,6 +462,7 @@ async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
                                     "没有与当前车辆版本匹配的新鲜遥测，不能规划行程。" if error == "telemetry_stale"
                                     else "尚无遥测，不能规划行程。")
     assert session is not None and latest is not None
+    epoch = session.journey_epoch if lifecycle_epoch is None else lifecycle_epoch
     live = hub.runtime.settings.mode == Mode.LIVE
     resolver = resolver or FixturePlaceResolver()
     route_source = route_source or MockRouteSource()
@@ -469,10 +509,17 @@ async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
         except StopIteration:
             return None
 
-    result = plan_journey(request, next_route)
+    try:
+        result = plan_journey(request, next_route)
+    except ValueError as exc:
+        # A frozen-contract evidence mismatch must become an honest unknown,
+        # never an HTTP 500 or a fabricated verified plan.
+        return JourneyAdapterResult("unknown", f"路线逐段证据无法通过校验：{exc}")
     plan = result.plan
     if plan is not None and intent.plan_id is not None:
         plan = plan.model_copy(update={"plan_id": intent.plan_id})
+    if plan is not None:
+        plan = plan.model_copy(update={"lifecycle_epoch": epoch})
     if plan is not None and publish:
         try:
             await hub.set_journey(plan)
@@ -506,6 +553,7 @@ async def plan_edit(hub: ScenarioHub, edit: JourneyEdit, *,
     old = session.journey
     if old is None or old.plan_id != edit.plan_id:
         return JourneyAdapterResult("conflict", "当前行程已变化，修订不能应用。")
+    epoch = session.journey_epoch
     live = hub.runtime.settings.mode == Mode.LIVE
     resolver = resolver or FixturePlaceResolver()
     route_source = route_source or MockRouteSource()
@@ -542,10 +590,12 @@ async def plan_edit(hub: ScenarioHub, edit: JourneyEdit, *,
         selected = next((candidate for candidate in old.candidates
                          if candidate.route.id == old.selected_id), None)
         geometry = selected.route.geometry if selected else old.candidates[0].route.geometry
+        last = geometry.points[-1]
         resolved_destination = ResolvedPlace(
-            place_id=stable_id("edit-destination", geometry.points[-1].longitude,
-                               geometry.points[-1].latitude),
-            label="当前目的地", location=geometry.points[-1], source="manual")
+            place_id=stable_id("edit-destination", last.longitude, last.latitude),
+            label="当前目的地",
+            location=Location(longitude=last.longitude, latitude=last.latitude, crs=geometry.crs),
+            source="manual")
 
     if edit.stops is not None:
         stop_specs: list[StopIntent] = []
@@ -580,10 +630,10 @@ async def plan_edit(hub: ScenarioHub, edit: JourneyEdit, *,
         fixed_order=old.stop_order == "fixed", plan_id=old.plan_id,
     )
     result = await plan_intent(hub, intent, resolver=resolver, route_source=route_source,
-                               publish=False)
+                               publish=False, lifecycle_epoch=epoch)
     if result.plan is None:
         return result
-    if publish:
+    if publish and result.status == "planned":
         try:
             await hub.set_journey(result.plan, edit_id=edit.request_id,
                                   resolved=resolved_destination.location if resolved_destination else None)

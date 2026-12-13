@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field, StrictBool, model_validator
 
-from .contracts import ControlField, Identifier, Location, Operation, Outcome, Plan, Provenance, Step, ResultView, RouteItem, TurnConfirmation, Usage, Vehicle, Wire
+from .contracts import ControlField, Identifier, Location, Operation, Outcome, PlaceItem, Plan, Provenance, Step, ResultView, RouteItem, TurnConfirmation, Usage, Vehicle, Wire
 
 Revision = Annotated[int, Field(strict=True, ge=0, le=9007199254740991)]
 Percent = Annotated[float, Field(strict=True, ge=0, le=100)]
@@ -448,6 +448,11 @@ class JourneyPlan(Wire):
     candidates: tuple[JourneyCandidate, ...] = Field(max_length=8)
     selected_id: Identifier | None = None
     energy: EnergyEstimate | None = None
+    # Monotonic session lifecycle generation.  Cancelling a journey advances the
+    # session epoch so a late plan created before cancellation can never publish,
+    # even after the bounded cancelled-id tombstone is evicted.  Optional for old
+    # clients/plans; None is interpreted as generation 0 by the runtime.
+    lifecycle_epoch: Revision | None = None
 
     stops: tuple[JourneyStop, ...] = Field(default=(), max_length=12)
     stop_order: Literal["fixed", "flexible"] = "fixed"
@@ -693,6 +698,124 @@ class JourneyEdit(Wire):
         return self
 
 
+class JourneyStopIntent(Wire):
+    """Client intent for one intermediate stop; coordinates remain server-resolved.
+
+    ``stop_id`` is the instance identity (a place may be visited more than once).
+    ``place_id`` is the place identity and may be shared by several instances.
+    """
+
+    stop_id: Identifier | None = None
+    query: str | None = Field(default=None, min_length=1, max_length=120)
+    place_id: Identifier | None = None
+    location: Location | None = None
+    dwell_s: Revision = 0
+    required: StrictBool = True
+    arrive_by: AwareDatetime | None = None
+    depart_by: AwareDatetime | None = None
+
+    @model_validator(mode="after")
+    def has_target(self):
+        if self.query is None and self.location is None and self.place_id is None:
+            raise ValueError("A stop needs query, place_id or location")
+        if self.arrive_by and self.depart_by and self.arrive_by > self.depart_by:
+            raise ValueError("Stop arrival deadline follows departure deadline")
+        return self
+
+
+class JourneyPlanRequest(Wire):
+    session_id: UUID
+    query: str | None = Field(default=None, min_length=1, max_length=200)
+    destination_query: str | None = Field(default=None, min_length=1, max_length=120)
+    destination: Location | None = None
+    origin_query: str | None = Field(default=None, min_length=1, max_length=120)
+    origin: Location | None = None
+    city: str | None = Field(default=None, min_length=1, max_length=30)
+    depart_at: AwareDatetime
+    arrive_by: AwareDatetime
+    stops: tuple[JourneyStopIntent, ...] = Field(default=(), max_length=12)
+    reserve_pct: Percent = 15.0
+    fixed_order: StrictBool = True
+
+    @model_validator(mode="after")
+    def has_destination(self):
+        if self.query is None and self.destination_query is None and self.destination is None:
+            raise ValueError("A journey needs a destination")
+        if self.destination is not None and self.destination_query is not None:
+            raise ValueError("Use either destination or destination_query")
+        if self.depart_at >= self.arrive_by:
+            raise ValueError("depart_at must precede arrive_by")
+        explicit = [stop.stop_id for stop in self.stops if stop.stop_id is not None]
+        if len(set(explicit)) != len(explicit):
+            raise ValueError("Duplicate stop instance")
+        return self
+
+
+class JourneyPlanOutcome(Wire):
+    status: Literal["planned", "needs_clarification", "unknown", "infeasible", "stale", "conflict"]
+    explanation: str
+    journey: JourneyPlan | None = None
+    candidates: tuple[PlaceItem, ...] = ()
+    unknowns: tuple[Identifier, ...] = ()
+
+
+class JourneyFailure(Wire):
+    """Explicit non-success response for journey change/replan endpoints."""
+
+    status: Literal["failed", "conflict", "stale", "cancelled", "needs_clarification",
+                    "unknown", "infeasible"]
+    explanation: str
+    plan_id: UUID | None = None
+    journey: JourneyPlan | None = None
+    candidates: tuple[PlaceItem, ...] = ()
+
+
+class JourneyCancelRequest(Wire):
+    session_id: UUID
+    plan_id: UUID
+    request_id: UUID
+
+
+class JourneyReplanRequest(Wire):
+    session_id: UUID
+    plan_id: UUID
+    request_id: UUID
+    expected_cursor: Annotated[int, Field(ge=0, le=9007199254740991, strict=True)]
+
+
+class SimulationDriveRequest(Wire):
+    session_id: UUID
+    distance_km: Annotated[float, Field(strict=True, ge=0, le=2000, allow_inf_nan=False)] = 0.0
+    duration_s: Annotated[int, Field(strict=True, ge=30, le=86400)] = 600
+    destination: Location | None = None
+    park: StrictBool = False
+
+
+class SimulationFaultRequest(Wire):
+    session_id: UUID
+    action: Literal["inject", "clear"]
+    code: Identifier | None = None
+
+    @model_validator(mode="after")
+    def code_required(self):
+        if self.action == "inject" and self.code is None:
+            raise ValueError("Fault injection requires a code")
+        return self
+
+
+class SimulationAnomaly(Wire):
+    code: Identifier
+    severity: Literal["normal", "urgent"]
+    title: str
+    message: str
+    manual_id: Identifier | None = None
+    manual_title: str | None = None
+    source: Literal["simulator"]
+    observed_at: AwareDatetime
+    vehicle_revision: Revision
+    telemetry_sequence: Revision
+
+
 class CockpitSnapshot(Wire):
     session_id: UUID
     cursor: Revision
@@ -713,6 +836,11 @@ class CockpitAccess(Wire):
     token: str
     snapshot: CockpitSnapshot
     policies: tuple[ActionPolicy, ...]
+
+
+class SimulationOutcome(Wire):
+    snapshot: CockpitSnapshot
+    anomalies: tuple[SimulationAnomaly, ...] = ()
 
 
 class SnapshotUpdate(Wire):

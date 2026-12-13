@@ -1143,6 +1143,8 @@ export interface components {
             /** Selected Id */
             selected_id?: string | null;
             energy?: components["schemas"]["EnergyEstimate"] | null;
+            /** Lifecycle Epoch */
+            lifecycle_epoch?: number | null;
             /**
              * Stops
              * @default []
@@ -1266,8 +1268,13 @@ export interface components {
         /**
          * JourneyStopIntent
          * @description Client intent for one intermediate stop; coordinates remain server-resolved.
+         *
+         *     ``stop_id`` is the instance identity (a place may be visited more than once).
+         *     ``place_id`` is the place identity and may be shared by several instances.
          */
         JourneyStopIntent: {
+            /** Stop Id */
+            stop_id?: string | null;
             /** Query */
             query?: string | null;
             /** Place Id */
@@ -2582,6 +2589,31 @@ export interface components {
              * @enum {string}
              */
             equals: "rain" | "clear" | "cloudy" | "snow";
+        };
+        /**
+         * JourneyFailure
+         * @description Explicit non-success response for journey change/replan endpoints.
+         */
+        JourneyFailure: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "failed" | "conflict" | "stale" | "cancelled" | "needs_clarification" | "unknown" | "infeasible";
+            /** Explanation */
+            explanation: string;
+            /**
+             * Plan Id
+             * @default null
+             */
+            plan_id: string | null;
+            /** @default null */
+            journey: components["schemas"]["JourneyPlan"] | null;
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: components["schemas"]["PlaceItem"][];
         };
         /** ProviderConfig */
         ProviderConfig: {

@@ -1,0 +1,18 @@
+{
+  "purpose": "Bind A4-expanded offline evidence to the executed source tree without altering frozen evaluation data",
+  "code_commit": "0bf944d59b8054c40299e59c6e55a56d6e30be68",
+  "branch": "feature/v4-f4-closeout-dsh",
+  "pr": 51,
+  "run_sha_note": "a4_expanded.py reports run_sha=null by design; this manifest records the actual source commit used by this run",
+  "network_calls": 0,
+  "paid_calls": false,
+  "official_scoring": false,
+  "evidence_class": "offline_deterministic_component_not_official",
+  "files": [
+    {"file": "a4-expanded-cases.jsonl", "sha256": "8527c4390c873ed62ee1ef73733bf33c85002b4be4d3911394c2540286ef6b7a", "bytes": 111538},
+    {"file": "a4-expanded-run.json", "sha256": "0aa0bbc1b5c1e6323e2123d8c6021517c338011fd12e3cc68b91eebd2902554c", "bytes": 185180},
+    {"file": "ledger-a4-expanded-ablation-manual_search.jsonl", "sha256": "406cbea140a802dafd6bc6b0065c2b107ed9451da58ec98860747c6972817e86", "bytes": 4792},
+    {"file": "ledger-a4-expanded-all10.jsonl", "sha256": "39bc3e7b8d6e55c94985ce6a75be023992035e03241db14d669a2b15366a961a", "bytes": 494000},
+    {"file": "ledger-a4-expanded-base3.jsonl", "sha256": "b2eb1d9df739caa8f5c6b210e6832737b794137cdf08a9f22e118721299c9da9", "bytes": 53888}
+  ]
+}
