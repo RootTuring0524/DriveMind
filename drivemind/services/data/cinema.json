@@ -1,4 +1,12 @@
 {
+  "catalog": {
+    "name": "DriveMind 自造模拟影院与排片",
+    "version": "w05-mock-1",
+    "observed_at": "2026-12-13T00:00:00+08:00",
+    "valid_until": "2027-01-12T00:00:00+08:00",
+    "license": "self-authored-mock-no-third-party",
+    "transaction": "simulated-no-real-booking"
+  },
   "movies": [
     {"id": "movie-001", "title": "星际邮差", "genre": "科幻", "duration_min": 118, "rating": 8.6, "city": "上海"},
     {"id": "movie-002", "title": "夏日回声", "genre": "剧情", "duration_min": 105, "rating": 8.9, "city": "上海"},
@@ -9,12 +17,18 @@
     {"id": "movie-007", "title": "慢火", "genre": "治愈", "duration_min": 102, "rating": 8.5, "city": "成都"}
   ],
   "cinemas": [
-    {"id": "cinema-sh-01", "name": "星河影城·静安店", "city": "上海", "address": "静安区星河路18号"},
-    {"id": "cinema-sh-02", "name": "云幕影城·浦东店", "city": "上海", "address": "浦东新区云幕路66号"},
-    {"id": "cinema-bj-01", "name": "星轨影城·朝阳店", "city": "北京", "address": "朝阳区星轨路9号"},
-    {"id": "cinema-hz-01", "name": "湖畔影城·西湖店", "city": "杭州", "address": "西湖区湖畔路27号"},
-    {"id": "cinema-gz-01", "name": "花城影城·天河店", "city": "广州", "address": "天河区花城路128号"},
-    {"id": "cinema-cd-01", "name": "锦江影城·春熙店", "city": "成都", "address": "锦江区锦江路45号"}
+    {"id": "cinema-sh-01", "name": "星河影城·静安店", "city": "上海", "address": "静安区星河路18号",
+     "longitude": 121.4478, "latitude": 31.2291},
+    {"id": "cinema-sh-02", "name": "云幕影城·浦东店", "city": "上海", "address": "浦东新区云幕路66号",
+     "longitude": 121.5237, "latitude": 31.2365},
+    {"id": "cinema-bj-01", "name": "星轨影城·朝阳店", "city": "北京", "address": "朝阳区星轨路9号",
+     "longitude": 116.4750, "latitude": 39.9300},
+    {"id": "cinema-hz-01", "name": "湖畔影城·西湖店", "city": "杭州", "address": "西湖区湖畔路27号",
+     "longitude": 120.1300, "latitude": 30.2600},
+    {"id": "cinema-gz-01", "name": "花城影城·天河店", "city": "广州", "address": "天河区花城路128号",
+     "longitude": 113.3270, "latitude": 23.1210},
+    {"id": "cinema-cd-01", "name": "锦江影城·春熙店", "city": "成都", "address": "锦江区锦江路45号",
+     "longitude": 104.0790, "latitude": 30.6550}
   ],
   "showtimes": [
     {"id": "show-001", "movie_id": "movie-001", "cinema_id": "cinema-sh-01", "cinema": "星河影城·静安店",

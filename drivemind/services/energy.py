@@ -11,12 +11,14 @@ local fixture. No tool mutates the simulated vehicle or performs a purchase.
 
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Literal
 
 from pydantic import Field
 
 from drivemind.config import Settings
 from drivemind.contracts import Domain, Mode, PlaceItem, Provenance, Source, ToolResult, Wire
+from drivemind.contracts_v4 import ChargingCandidate
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
 
@@ -53,6 +55,75 @@ DETAIL_LABELS = {
     "typecode": "类型编码",
 }
 CONNECTOR_NAMES = {"fast": "快充", "slow": "慢充"}
+# Deterministic simulated observation time keeps repeat mock runs byte-stable.
+SIMULATED_OBSERVED_AT = datetime(2026, 12, 13, 0, 0, tzinfo=UTC)
+LIVE_CHARGING_UNKNOWNS = (
+    "price_cny", "available_chargers", "fast_chargers", "slow_chargers",
+    "charging_power_kw", "connector_types", "hours",
+)
+
+
+def _provenance(source: Source, *, observed_at: datetime | None = None,
+                valid_for: timedelta = timedelta(minutes=10),
+                unknowns: tuple[str, ...] = (), degraded: bool = False) -> Provenance:
+    if source == "mock":
+        return Provenance(kind="simulated", provider=PROVIDER, observed_at=observed_at,
+                          valid_until=(observed_at + valid_for) if observed_at else None,
+                          unknowns=unknowns, degraded=degraded)
+    if source == "real":
+        return Provenance(kind="real", provider="amap", observed_at=observed_at,
+                          valid_until=(observed_at + valid_for) if observed_at else None,
+                          unknowns=unknowns, degraded=degraded)
+    if source == "cache":
+        return Provenance(kind="cached", provider="amap", observed_at=observed_at,
+                          valid_until=(observed_at + valid_for) if observed_at else None,
+                          unknowns=unknowns, degraded=degraded)
+    return Provenance(kind="simulated", provider=PROVIDER, observed_at=observed_at,
+                      unknowns=unknowns, degraded=degraded)
+
+
+def charging_candidate_from_place(
+    item: PlaceItem,
+    *,
+    added_energy_kwh: float | None = None,
+    charge_s: int | None = None,
+    detour_m: int | None = None,
+    connector: str | None = None,
+    observed_at: datetime | None = None,
+) -> ChargingCandidate:
+    """Adapt a station POI to ChargingCandidate without inventing provider data.
+
+    Mock fields stay simulated; real AMap results keep availability/ports/power/
+    tariff/connector unknown, and generic AMap cost is never used as a tariff.
+    """
+    observed = observed_at or datetime.now(UTC)
+    attributes = item.attributes
+    if item.source == "mock":
+        availability = "available" if int(attributes.get("available_chargers") or 0) > 0 else "unknown"
+        ports = attributes.get("available_chargers")
+        price = attributes.get("price_cny")
+        tariff = float(price) if type(price) in (int, float) and price >= 0 else None
+        connector_value = connector
+        provenance = _provenance("mock", observed_at=SIMULATED_OBSERVED_AT)
+        assumptions = ("simulated_station_state",)
+    else:
+        availability = "unknown"
+        ports = None
+        tariff = None
+        connector_value = None
+        provenance = _provenance("real", observed_at=observed,
+                                 unknowns=("availability", "available_ports", "power_kw",
+                                           "tariff_cny_per_kwh", "connector"))
+        assumptions = ("provider_does_not_return_charging_state",)
+    estimated_cost = (added_energy_kwh * tariff
+                      if added_energy_kwh is not None and tariff is not None else None)
+    return ChargingCandidate(
+        station_id=item.id, availability=availability, provenance=provenance,
+        available_ports=ports if type(ports) is int else None,
+        power_kw=None, tariff_cny_per_kwh=tariff, connector=connector_value,
+        detour_m=detour_m, added_energy_kwh=added_energy_kwh, charge_s=charge_s,
+        estimated_cost_cny=estimated_cost, assumptions=assumptions,
+    )
 
 
 class EnergyQuery(Wire):
@@ -191,6 +262,7 @@ def _mock_charging(args: EnergyQuery, reason: str | None) -> ToolResult:
                 latitude=float(row["latitude"]),
                 address=str(row.get("address") or "") or None,
                 attributes=_fixture_attributes(row),
+                provenance=_provenance("mock", observed_at=SIMULATED_OBSERVED_AT),
             ))
         return rows
 
@@ -224,8 +296,8 @@ async def _energy_charging(settings: Settings, amap: Amap, args: EnergyQuery) ->
                 crs=poi.location.crs,
                 address=poi.address,
                 attributes=_amap_attributes(poi),
-                provenance=Provenance(kind="real", provider="amap",
-                                      unknowns=('price_cny', 'available_chargers', 'fast_chargers', 'slow_chargers', 'charging_power_kw', 'connector_types')),
+                provenance=_provenance("real", observed_at=datetime.now(UTC),
+                                       unknowns=LIVE_CHARGING_UNKNOWNS),
             )
             for poi in pois
         ]
@@ -347,6 +419,7 @@ def _fuel_item(row: dict) -> PlaceItem:
         latitude=float(row["latitude"]),
         address=str(row.get("address") or "") or None,
         attributes=_fuel_fixture_attributes(row),
+        provenance=_provenance("mock", observed_at=SIMULATED_OBSERVED_AT),
     )
 
 
@@ -374,6 +447,8 @@ def _amap_fuel_item(poi: Poi) -> PlaceItem:
         crs=poi.location.crs,
         address=poi.address,
         attributes=_amap_fuel_attributes(poi),
+        provenance=_provenance("real", observed_at=datetime.now(UTC),
+                               unknowns=("price_cny", "fuel_types", "hours")),
     )
 
 

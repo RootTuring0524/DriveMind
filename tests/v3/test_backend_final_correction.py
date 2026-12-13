@@ -211,7 +211,7 @@ def test_live_trip_plans_real_places_and_routes_with_computed_estimates(settings
     routes = [item for item in found if item.kind == "route"]
     assert len(places) == 1 and len(routes) == 1
     assert places[0].source == "real" and places[0].label == "外滩"
-    assert places[0].attributes["arrive_time_estimate"] == "09:12"
+    assert places[0].attributes["arrive_time_estimate"] == "00:12"  # relative clock; no fixed 09:00
     assert places[0].attributes["stay_min_estimate"] == 90
     assert routes[0].source == "real" and routes[0].distance_m == 2600
     assert routes[0].duration_s == 720
