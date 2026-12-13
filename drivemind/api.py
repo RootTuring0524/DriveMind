@@ -3,6 +3,7 @@
 import asyncio
 from contextlib import asynccontextmanager, suppress
 import logging
+from datetime import UTC, datetime
 from urllib.parse import quote, urlsplit
 from uuid import UUID
 
@@ -18,6 +19,7 @@ from .config import ROOT, Settings
 from .contracts import MapConfig, Mode, SpeechRequest, SpeechTranscript, SpeechUnavailable, TurnRequest, TurnResult
 from .core.registry import ToolFailure
 from .core.runtime import Runtime
+from .services.journey_adapter import parse_turn_journey
 from .scenario_api import mount_scenarios
 
 NO_STORE = {"Cache-Control": "no-store"}
@@ -178,9 +180,33 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
                    x_scenario_token: str | None = Header(default=None)):
         if x_scenario_token is not None or request.session_id in runtime.scenarios.books:
             runtime.scenarios.authorize(request.session_id, x_scenario_token or "")
+        if request.session_id is not None and request.session_id in runtime.scenarios.books:
+            journey_intent = parse_turn_journey(
+                request.query, session_id=request.session_id, now=datetime.now(UTC))
+            if journey_intent is not None:
+                result = await runtime.scenarios.journey_turn(
+                    request, journey_intent, request_id=x_request_id)
+                if result is not None:
+                    return result
         result = await runtime.turn(request, request_id=x_request_id)
         if result.operations:
             runtime.scenarios.refresh_simulated_after_turn(result.session_id)
+        # A normal parking search result is a real product fact source.  Publish
+        # only provider/result evidence that actually carries availability.
+        if result.view is not None:
+            from .services.business_facts import parking_fact
+            for card in result.view.cards.values():
+                if card.data is None:
+                    continue
+                for item in card.data.items:
+                    if getattr(item, "attributes", {}).get("domain") != "parking":
+                        continue
+                    try:
+                        fact = parking_fact(runtime.scenarios, result.session_id, item)
+                        if fact is not None:
+                            await runtime.scenarios.publish_fact(fact)
+                    except Exception:
+                        logging.getLogger(__name__).debug("parking fact not publishable", exc_info=True)
         return result
 
     js_key = settings.amap_js_key.get_secret_value()

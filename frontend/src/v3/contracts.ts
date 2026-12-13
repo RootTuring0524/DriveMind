@@ -1144,6 +1144,11 @@ export interface components {
             selected_id?: string | null;
             energy?: components["schemas"]["EnergyEstimate"] | null;
             /**
+             * Lifecycle Epoch
+             * @default 0
+             */
+            lifecycle_epoch: number;
+            /**
              * Stops
              * @default []
              */
@@ -1266,8 +1271,13 @@ export interface components {
         /**
          * JourneyStopIntent
          * @description Client intent for one intermediate stop; coordinates remain server-resolved.
+         *
+         *     ``stop_id`` is the instance identity (a place may be visited more than once).
+         *     ``place_id`` is the place identity and may be shared by several instances.
          */
         JourneyStopIntent: {
+            /** Stop Id */
+            stop_id?: string | null;
             /** Query */
             query?: string | null;
             /** Place Id */

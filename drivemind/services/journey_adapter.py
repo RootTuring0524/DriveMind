@@ -217,6 +217,42 @@ class JourneyAdapterResult:
 
 JOURNEY_QUERY = re.compile(
     r"^(?:请)?(?:带我|导航到|导航去|开车去|去|到|前往)(.+?)(?:[，,。；;]|$)")
+TURN_TRIP_QUERY = re.compile(
+    r"^(?:请|帮我)?(?:规划|安排|计划|做)(?:一下|一个)?(?:去|到|前往)"
+    r"(?P<destination>[^，,。；;]{1,40}?)(?:的)?(?:行程|路线|出行)(?:吧)?$")
+TURN_TRIP_MARKERS = ("行程", "补能", "续航", "电量", "到达时间", "停靠", "沿途", "安排去", "规划去")
+
+
+def parse_turn_journey(query: str, *, session_id: UUID, now: datetime,
+                       city: str | None = None) -> JourneyIntent | None:
+    """Parse a *comprehensive* journey request from the normal assistant entry.
+
+    Simple navigation ("导航到...") deliberately falls through to the normal
+    navigation planner.  Questions, negations, conditions and compound actions
+    also fall through rather than being guessed into a journey plan.
+    """
+    text = "".join(str(query).split())
+    if not text or text.endswith(("？", "?")):
+        return None
+    if any(marker in text for marker in ("不", "别", "取消", "如果", "然后", "再查", "顺便")):
+        return None
+    if not any(marker in text for marker in TURN_TRIP_MARKERS):
+        return None
+    match = TURN_TRIP_QUERY.fullmatch(text)
+    if match is None:
+        # A natural "帮我安排一下去X的行程" variant; keep the destination clause explicit.
+        match = re.fullmatch(r"^(?:请|帮我)?(?:安排|规划|计划)(?:一下)?去(?P<destination>[^，,。；;]{1,40}?)的?(?:行程|路线|出行)(?:吧)?$", text)
+    if match is None:
+        return None
+    destination = match.group("destination").strip("，,。；; ")
+    if not destination or len(destination) > 40:
+        return None
+    return JourneyIntent(
+        session_id=session_id, origin_query=None, destination_query=destination,
+        depart_at=now + timedelta(minutes=1),
+        arrive_by=now + timedelta(hours=2),
+        city=city, reserve_pct=15.0,
+    )
 
 
 def parse_user_intent(query: str, *, session_id: UUID, depart_at: datetime,
@@ -478,6 +514,8 @@ async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
     plan = result.plan
     if plan is not None and intent.plan_id is not None:
         plan = plan.model_copy(update={"plan_id": intent.plan_id})
+    if plan is not None:
+        plan = plan.model_copy(update={"lifecycle_epoch": session.journey_epoch})
     if plan is not None and publish:
         try:
             await hub.set_journey(plan)

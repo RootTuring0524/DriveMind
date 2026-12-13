@@ -38,8 +38,13 @@ def target_value(step: Step, session: "Session"):
     except ImportError:
         CABIN_TOOLS = frozenset()
     if step.tool in CABIN_TOOLS:
+        from drivemind.core.registry import ToolFailure
         try:
             changes = resolved_changes(step.tool, args, vehicle)
+        except ToolFailure:
+            # A relative command with an unknown current value must be surfaced
+            # explicitly, never converted into a guessed absolute target.
+            raise
         except Exception:
             return None
         if not changes:
@@ -78,7 +83,13 @@ class Proposal:
     def __call__(self, step: Step, prior: dict[str, Outcome]) -> str:
         if not may_offer_confirmation(self.request.query, step, self.plan):
             return "permission_denied"
-        effect = target_value(step, self.session)
+        try:
+            effect = target_value(step, self.session)
+        except Exception as exc:
+            code = getattr(exc, "code", None) or str(exc)
+            if code in {"unknown_state", "temperature_out_of_range", "fan_out_of_range"}:
+                return code
+            return "invalid_arguments"
         if not effect:
             return "invalid_arguments"
         target, value, impact = effect

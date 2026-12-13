@@ -159,7 +159,12 @@ def parking_fact(hub: ScenarioHub, session_id: UUID,
     provenance = item.provenance
     if provenance is None or provenance.kind not in {"real", "simulated"}:
         return None
-    if provenance.degraded or provenance.unknowns:
+    # A mock parking result explicitly labels availability as a simulated
+    # snapshot while still listing live-only unknowns.  Keep that honest: the
+    # fact itself stays simulated and never claims live availability.
+    simulated_snapshot = (item.source == "mock"
+                          and item.attributes.get("availability_kind") == "simulated_snapshot")
+    if provenance.degraded or (provenance.unknowns and not simulated_snapshot):
         return None
     if provenance.observed_at is None or provenance.valid_until is None:
         return None
@@ -171,7 +176,13 @@ def parking_fact(hub: ScenarioHub, session_id: UUID,
         # never infer availability from a generic POI or a stale snapshot.
         return None
     state = "available" if available > 0 else "unavailable"
-    return _fact("parking", state, session, latest, provenance)
+    # The frozen BusinessFact validator cannot carry field-level unknowns.  For
+    # an explicitly simulated snapshot, availability is known *as simulated*;
+    # the live-only unknowns from the raw item are not part of this simulated
+    # fact.  The provenance kind/provider still say simulated, never real.
+    fact_evidence = (provenance.model_copy(update={"unknowns": ()})
+                     if simulated_snapshot else provenance)
+    return _fact("parking", state, session, latest, fact_evidence)
 
 
 async def publish_energy_fact(hub: ScenarioHub, session_id: UUID) -> BusinessFact | None:

@@ -42,7 +42,15 @@ class Session:
     journey_stale: bool = False
     restored_journey: bool = False
     journey_edit: JourneyEdit | None = None
-    cancelled_journeys: set[UUID] = field(default_factory=set)
+    # Bounded tombstones plus a monotonic lifecycle epoch.  Even after a very
+    # old tombstone is evicted, a plan built before cancellation still fails the
+    # epoch check in ScenarioHub.set_journey.
+    journey_epoch: int = 0
+    cancelled_journeys: deque[UUID] = field(default_factory=lambda: deque(maxlen=64))
+    cancel_receipts: dict[UUID, tuple[bytes, object]] = field(default_factory=dict, repr=False)
+    journey_turn_lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
+    journey_turn_receipts: dict[UUID, tuple[bytes, object]] = field(default_factory=dict, repr=False)
+    simulation_lock: asyncio.Lock = field(default_factory=asyncio.Lock, repr=False)
     preferences: dict[str, "Preferences"] = field(default_factory=dict)
     business_facts: dict[str, BusinessFact] = field(default_factory=dict)
     weather: dict[str, tuple[datetime, ToolResult]] = field(default_factory=dict)
@@ -58,7 +66,8 @@ class Session:
         return replace(self, operations=self.operations.copy(), recent=self.recent.copy(),
                        reversals=self.reversals.copy(), view_domains=self.view_domains.copy(),
                        pending=self.pending.copy(), weather=self.weather.copy(),
-                       cancelled_journeys=self.cancelled_journeys.copy())
+                       cancelled_journeys=deque(self.cancelled_journeys, maxlen=64),
+                       journey_epoch=self.journey_epoch)
 
     def commit(self, draft: "Session") -> None:
         if draft.lock is not self.lock or not self.lock.locked():
@@ -67,7 +76,9 @@ class Session:
         self.view, self.view_domains = draft.view, draft.view_domains
         self.reversals, self.revision = draft.reversals, draft.revision
         self.pending, self.journey_edit = draft.pending, draft.journey_edit
+        self.journey_epoch = draft.journey_epoch
         self.cancelled_journeys = draft.cancelled_journeys
+        self.journey_epoch = draft.journey_epoch
         self.weather = draft.weather
 
 

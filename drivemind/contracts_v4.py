@@ -448,6 +448,10 @@ class JourneyPlan(Wire):
     candidates: tuple[JourneyCandidate, ...] = Field(max_length=8)
     selected_id: Identifier | None = None
     energy: EnergyEstimate | None = None
+    # Monotonic session lifecycle generation.  Cancelling a journey advances the
+    # session epoch so a late plan created before cancellation can never publish,
+    # even after the bounded cancelled-id tombstone is evicted.
+    lifecycle_epoch: Revision = 0
 
     stops: tuple[JourneyStop, ...] = Field(default=(), max_length=12)
     stop_order: Literal["fixed", "flexible"] = "fixed"
@@ -694,8 +698,13 @@ class JourneyEdit(Wire):
 
 
 class JourneyStopIntent(Wire):
-    """Client intent for one intermediate stop; coordinates remain server-resolved."""
+    """Client intent for one intermediate stop; coordinates remain server-resolved.
 
+    ``stop_id`` is the instance identity (a place may be visited more than once).
+    ``place_id`` is the place identity and may be shared by several instances.
+    """
+
+    stop_id: Identifier | None = None
     query: str | None = Field(default=None, min_length=1, max_length=120)
     place_id: Identifier | None = None
     location: Location | None = None
@@ -735,6 +744,9 @@ class JourneyPlanRequest(Wire):
             raise ValueError("Use either destination or destination_query")
         if self.depart_at >= self.arrive_by:
             raise ValueError("depart_at must precede arrive_by")
+        explicit = [stop.stop_id for stop in self.stops if stop.stop_id is not None]
+        if len(set(explicit)) != len(explicit):
+            raise ValueError("Duplicate stop instance")
         return self
 
 

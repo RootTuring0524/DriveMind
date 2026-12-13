@@ -21,6 +21,7 @@ from .core.rule_changes import RuleChange
 from .core.profile_store import ProfileCapability, ProfileCreate, ProfileHistory, ProfileRestore
 from .core.scenarios import ScenarioError, ScenarioHub
 from .services.amap import Amap
+from .services.common import stable_id
 from .services.journey_adapter import (
     JourneyIntent, ResolvedPlace, StopIntent, parse_user_intent, plan_edit, plan_intent,
     resolver_for, route_source_for,
@@ -145,20 +146,22 @@ def mount_scenarios(app: FastAPI, hub: ScenarioHub):
                   if command.origin is not None else None)
         stops: list[StopIntent] = []
         for index, stop in enumerate(command.stops):
+            instance_id = stop.stop_id or stable_id(
+                "stop-instance", index + 1, stop.place_id or stop.query or "location")
             if stop.location is not None:
                 place = ResolvedPlace(
                     place_id=stop.place_id or f"client-stop-{index + 1}",
                     label=stop.place_id or f"停靠点{index + 1}",
                     location=stop.location, source="manual")
-                stops.append(StopIntent(place=place, stop_id=stop.place_id,
+                stops.append(StopIntent(place=place, stop_id=instance_id,
                                         dwell_s=stop.dwell_s, required=stop.required,
                                         arrive_by=stop.arrive_by, depart_by=stop.depart_by))
             elif stop.place_id is not None:
                 raise ScenarioError("journey_stop_location_required", 422)
             else:
-                stops.append(StopIntent(query=stop.query, dwell_s=stop.dwell_s,
-                                        required=stop.required, arrive_by=stop.arrive_by,
-                                        depart_by=stop.depart_by))
+                stops.append(StopIntent(query=stop.query, stop_id=instance_id,
+                                        dwell_s=stop.dwell_s, required=stop.required,
+                                        arrive_by=stop.arrive_by, depart_by=stop.depart_by))
         intent = JourneyIntent(
             session_id=command.session_id, origin_query=command.origin_query,
             destination_query=destination_query, city=command.city, origin=origin,

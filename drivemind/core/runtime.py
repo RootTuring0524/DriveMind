@@ -48,6 +48,7 @@ MESSAGES = {
     "result_reference_unavailable": "未能确定唯一且有效的前置地点，请选择地点",
     "tool_unavailable": "该工具未启用",
     "invalid_arguments": "参数不在支持范围内",
+    "unknown_state": "当前车辆状态未知，无法计算相对调整；请明确给出绝对目标或先获取最新车辆状态",
     "temperature_out_of_bounds": "温度必须在16至30度之间",
     "weather_unavailable": "该城市暂无可用天气",
     "tool_failure": "工具故障",

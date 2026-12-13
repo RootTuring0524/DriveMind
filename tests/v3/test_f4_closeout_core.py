@@ -180,6 +180,14 @@ def test_relative_uses_latest_state_and_missing_state_is_unknown(tmp_path):
         runtime, client = await _client(tmp_path)
         async with client:
             sid, headers, _ = await _session(client)
+            runtime.planner.next = Plan(steps=(Step(id="s1", tool="cabin_climate_set",
+                                                    arguments={"passenger_temperature_delta_c": 2}),))
+            slow_unknown = await _turn(client, sid, headers,
+                                       "请把副驾温度调高2度，然后查上海天气")
+            assert slow_unknown.json()["status"] == "failed"
+            assert slow_unknown.json()["outcomes"][0]["code"] == "unknown_state"
+            assert slow_unknown.json()["vehicle"].get("cabin") is None
+
             unknown = await _turn(client, sid, headers, "副驾温度调高2度")
             assert unknown.json()["outcomes"][0]["code"] == "unknown_state"
 
@@ -249,6 +257,147 @@ def test_journey_plan_with_stops_does_not_500_and_stays_honest(tmp_path):
     asyncio.run(run())
 
 
+def test_parking_search_publishes_parking_fact_on_product_path(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            runtime.planner.next = Plan(steps=(Step(
+                id="parking", tool="parking_search",
+                arguments={"city": "上海", "limit": 3}),))
+            response = await _turn(client, sid, headers, "上海有什么停车场")
+            assert response.status_code == 200
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            fact = session.business_facts.get("parking")
+            assert fact is not None
+            assert fact.kind == "parking"
+            assert fact.provenance is not None
+            assert fact.provenance.kind == "simulated"
+    asyncio.run(run())
+
+
+def test_stop_instance_ids_are_independent_of_place_identity(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            now = datetime.now(UTC)
+            payload = {
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat(),
+                "stops": [
+                    {"stop_id": "visit-a", "query": "星港购物中心", "dwell_s": 600,
+                     "required": True, "arrive_by": (now + timedelta(minutes=45)).isoformat()},
+                    {"stop_id": "visit-b", "query": "星港购物中心", "dwell_s": 300,
+                     "required": True, "arrive_by": (now + timedelta(minutes=75)).isoformat()},
+                ],
+                "reserve_pct": 15.0}
+            response = await client.post("/api/v4/journeys/plan", headers=headers, json=payload)
+            assert response.status_code == 200, response.text
+            journey = response.json()["journey"]
+            stops = journey["stops"]
+            assert [item["stop_id"] for item in stops] == ["visit-a", "visit-b"]
+            assert len({item["place_id"] for item in stops}) == 1
+            assert stops[0]["arrive_by"] != stops[1]["arrive_by"]
+            duplicate = await client.post("/api/v4/journeys/plan", headers=headers, json={
+                **payload, "stops": [payload["stops"][0], payload["stops"][0]]})
+            assert duplicate.status_code == 422, duplicate.text
+    asyncio.run(run())
+
+
+def test_journey_edit_preserves_stop_instances(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            now = datetime.now(UTC)
+            planned = (await client.post("/api/v4/journeys/plan", headers=headers, json={
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat(),
+                "stops": [{"stop_id": "stop-keep", "query": "星港购物中心",
+                           "dwell_s": 300, "required": True}]})).json()
+            plan = planned["journey"]
+            update = (await client.get(f"/api/v4/cockpit/sessions/{sid}/updates",
+                                       headers=headers)).json()
+            changed = await client.post("/api/v4/journeys/change", headers=headers, json={
+                "session_id": sid, "plan_id": plan["plan_id"], "request_id": str(uuid4()),
+                "expected_cursor": update["cursor"],
+                "arrive_by": (now + timedelta(hours=3)).isoformat()})
+            assert changed.status_code == 200, changed.text
+            body = changed.json()
+            assert body["journey"]["plan_id"] == plan["plan_id"]
+            assert [item["stop_id"] for item in body["journey"]["stops"]] == ["stop-keep"]
+    asyncio.run(run())
+
+
+def test_stale_seed_is_not_revived_by_cabin_write(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            stale_now = datetime.now(UTC) + timedelta(hours=2)
+            runtime.scenarios.clock = lambda: stale_now
+            changed = await _turn(client, sid, headers, "副驾温度调到24度")
+            assert changed.json()["status"] == "success"
+            hub = runtime.scenarios
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            book = hub.books[next(key for key in hub.books if str(key) == sid)]
+            # The expired seed must not be stamped with the new revision.
+            assert book.latest.vehicle_revision == 0
+            assert session.vehicle.revision == 1
+            window = await _turn(client, sid, headers, "主驾车窗开到20%")
+            assert window.json()["outcomes"][0]["code"] == "parked_state_required"
+    asyncio.run(run())
+
+
+def test_simulation_drive_requests_are_serialized(tmp_path):
+    async def run():
+        runtime = create_runtime(Settings(ledger_path=tmp_path / "serial.jsonl", catalog="all10"))
+        hub = runtime.scenarios
+        access = hub.open_cockpit()
+        sid = access.snapshot.session_id
+        results = await asyncio.gather(
+            hub.simulate_drive(SimulationDriveRequest(
+                session_id=sid, distance_km=5, duration_s=600), access.token),
+            hub.simulate_drive(SimulationDriveRequest(
+                session_id=sid, distance_km=5, duration_s=600), access.token),
+            return_exceptions=True)
+        assert sum(isinstance(item, Exception) for item in results) <= 1
+        latest = hub.books[next(key for key in hub.books if str(key) == str(sid))].latest
+        assert latest is not None and latest.sequence == 3
+        assert hub.books[next(key for key in hub.books if str(key) == str(sid))].latest.telemetry.source == "simulator"
+    asyncio.run(run())
+
+
+def test_normal_assistant_journey_entry_and_navigation_separation(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            turn = await _turn(client, sid, headers, "规划去云杉公园的行程")
+            body = turn.json()
+            assert body["status"] == "success", body
+            runtime_session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            assert runtime_session.journey is not None
+            assert runtime_session.journey.lifecycle_epoch == 0
+            request_id = uuid4()
+            first = await _turn(client, sid, headers, "规划去云杉公园的行程", request_id=request_id)
+            again = await _turn(client, sid, headers, "规划去云杉公园的行程", request_id=request_id)
+            assert first.json()["turn_id"] == again.json()["turn_id"]
+
+            # A plain navigation request must remain ordinary navigation and must
+            # not create or replace a comprehensive journey plan.
+            runtime.planner.next = Plan(steps=())
+            before_plan = runtime_session.journey.plan_id
+            navigation = await _turn(client, sid, headers, "导航到云杉公园")
+            assert navigation.status_code == 200
+            assert runtime_session.journey.plan_id == before_plan
+            assert navigation.json()["status"] in {"success", "clarify", "failed"}
+    asyncio.run(run())
+
+
 def test_journey_plan_and_edit_api_publish_stable_plan(tmp_path):
     async def run():
         runtime, client = await _client(tmp_path)
@@ -298,12 +447,29 @@ def test_journey_cancel_and_replan_api(tmp_path):
             assert replanned.status_code == 200, replanned.text
             assert replanned.json()["journey"]["plan_id"] == plan["plan_id"]
 
-            cancelled = await client.post("/api/v4/journeys/cancel", headers=headers, json={
+            cancel_request = str(uuid4())
+            first_cancel = await client.post("/api/v4/journeys/cancel", headers=headers, json={
+                "session_id": sid, "plan_id": plan["plan_id"], "request_id": cancel_request})
+            assert first_cancel.status_code == 200, first_cancel.text
+            assert first_cancel.json()["journey"] is None
+            again = await client.post("/api/v4/journeys/cancel", headers=headers, json={
+                "session_id": sid, "plan_id": plan["plan_id"], "request_id": cancel_request})
+            assert again.status_code == 200
+            assert again.json()["session_id"] == first_cancel.json()["session_id"]
+            different = await client.post("/api/v4/journeys/cancel", headers=headers, json={
                 "session_id": sid, "plan_id": plan["plan_id"], "request_id": str(uuid4())})
-            assert cancelled.status_code == 200, cancelled.text
-            assert cancelled.json()["journey"] is None
+            assert different.status_code == 409
+            # Evicting the bounded tombstone must not reopen the pre-cancel plan;
+            # the session lifecycle epoch still rejects it.
+            runtime.sessions[next(key for key in runtime.sessions if str(key) == sid)].cancelled_journeys.clear()
             with pytest.raises(ScenarioError, match="journey_cancelled"):
                 await runtime.scenarios.set_journey(old_plan)
+            fresh = await client.post("/api/v4/journeys/plan", headers=headers, json={
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat()})
+            assert fresh.status_code == 200, fresh.text
+            assert fresh.json()["journey"]["lifecycle_epoch"] == 1
     asyncio.run(run())
 
 

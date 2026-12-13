@@ -12,7 +12,7 @@ from uuid import UUID, uuid4
 
 from pydantic import ValidationError
 
-from drivemind.contracts import Location, Mode, Plan, Step, Usage
+from drivemind.contracts import Location, Mode, Plan, Step, TurnRequest, TurnResult, Usage
 from drivemind.contracts_v4 import (
     ActionConfirmation, AdjustTemperature, BusinessCondition, BusinessFact, CockpitAccess, CockpitSnapshot,
     EnergyCondition, EnergyReserveCondition, ExecutionTrace, FollowOnTask, JourneyCondition, JourneyEdit, JourneyPlan,
@@ -317,47 +317,49 @@ class ScenarioHub:
         session = self.runtime.sessions[command.session_id]
         if command.session_id not in self.books:
             raise ScenarioError("access_denied", 403)
-        async with session.lock:
-            book = self.books[command.session_id]
-            latest = book.latest
-            if latest is None:
-                raise ScenarioError("telemetry_unavailable", 422)
-            simulator = self._simulator(command.session_id, book)
-            if command.park:
-                telemetry = simulator.park()
-            else:
-                telemetry = simulator.drive(distance_km=command.distance_km,
-                                            duration_s=command.duration_s,
-                                            destination=command.destination)
-            event = simulator.as_event(
-                session_id=command.session_id, sequence=latest.sequence + 1,
-                vehicle_revision=session.vehicle.revision, now=self.clock())
-            # Keep the simulator observation and telemetry event consistent.
-            event = event.model_copy(update={"telemetry": telemetry})
-        snapshot = await self._dispatch(command.session_id, event, trusted=False)
-        anomalies = self._simulation_anomalies(command.session_id, self.books[command.session_id])
-        await self._refresh_derived_facts(command.session_id)
-        async with session.lock:
-            cockpit = self._cockpit(command.session_id, session, self.books[command.session_id])
-        return SimulationOutcome(snapshot=cockpit, anomalies=anomalies)
+        async with session.simulation_lock:
+            async with session.lock:
+                book = self.books[command.session_id]
+                latest = book.latest
+                if latest is None:
+                    raise ScenarioError("telemetry_unavailable", 422)
+                simulator = self._simulator(command.session_id, book)
+                if command.park:
+                    telemetry = simulator.park()
+                else:
+                    telemetry = simulator.drive(distance_km=command.distance_km,
+                                                duration_s=command.duration_s,
+                                                destination=command.destination)
+                event = simulator.as_event(
+                    session_id=command.session_id, sequence=latest.sequence + 1,
+                    vehicle_revision=session.vehicle.revision, now=self.clock())
+                # Keep the simulator observation and telemetry event consistent.
+                event = event.model_copy(update={"telemetry": telemetry})
+            snapshot = await self._dispatch(command.session_id, event, trusted=False)
+            anomalies = self._simulation_anomalies(command.session_id, self.books[command.session_id])
+            await self._refresh_derived_facts(command.session_id)
+            async with session.lock:
+                cockpit = self._cockpit(command.session_id, session, self.books[command.session_id])
+            return SimulationOutcome(snapshot=cockpit, anomalies=anomalies)
 
     async def simulate_fault(self, command: SimulationFaultRequest, token: str) -> SimulationOutcome:
         if self.runtime.settings.mode == Mode.LIVE:
             raise ScenarioError("simulation_disabled", 403)
         self.authorize(command.session_id, token)
         session = self.runtime.sessions[command.session_id]
-        async with session.lock:
-            book = self.books.get(command.session_id)
-            if book is None or book.latest is None:
-                raise ScenarioError("telemetry_unavailable", 422)
-            simulator = self._simulator(command.session_id, book)
-            if command.action == "inject":
-                simulator.inject_fault(str(command.code))
-            else:
-                simulator.clear_fault(str(command.code) if command.code is not None else None)
-            snapshot = self._cockpit(command.session_id, session, book)
-            anomalies = self._simulation_anomalies(command.session_id, book)
-        return SimulationOutcome(snapshot=snapshot, anomalies=anomalies)
+        async with session.simulation_lock:
+            async with session.lock:
+                book = self.books.get(command.session_id)
+                if book is None or book.latest is None:
+                    raise ScenarioError("telemetry_unavailable", 422)
+                simulator = self._simulator(command.session_id, book)
+                if command.action == "inject":
+                    simulator.inject_fault(str(command.code))
+                else:
+                    simulator.clear_fault(str(command.code) if command.code is not None else None)
+                snapshot = self._cockpit(command.session_id, session, book)
+                anomalies = self._simulation_anomalies(command.session_id, book)
+            return SimulationOutcome(snapshot=snapshot, anomalies=anomalies)
 
     def refresh_simulated_after_turn(self, sid: UUID) -> None:
         """Keep the server-owned simulator observation aligned with a new vehicle revision.
@@ -377,22 +379,95 @@ class ScenarioHub:
             return
         if book.latest.telemetry.source != "simulator":
             return
+        data = book.latest.telemetry
+        now = self.clock()
+        if not data.observed_at <= now < data.observed_at + FRESH:
+            # Never turn an expired observation into a fresh parked basis just
+            # because a cabin write happened.
+            return
+        provenance = data.provenance
+        if provenance and (provenance.degraded
+                           or (provenance.valid_until and now >= provenance.valid_until)):
+            return
         simulator = self._simulator(sid, book)
         event = simulator.as_event(session_id=sid, sequence=book.latest.sequence,
                                    vehicle_revision=session.vehicle.revision, now=self.clock())
         book.latest = event
         book.seeded = True
 
+    async def journey_turn(self, request: TurnRequest, intent, request_id: UUID | None = None):
+        """Normal assistant entry for a *comprehensive* journey request.
+
+        This uses the same ``plan_intent`` service as the form/API entry.  It is
+        serialized per session, publishes through ``set_journey`` and returns a
+        zero-model TurnResult.  Simple navigation deliberately does not call it.
+        """
+        session = self.runtime.sessions.get(request.session_id)
+        if session is None or request.session_id not in self.books:
+            return None
+        digest = sha256(request.model_dump_json().encode()).digest()
+        async with session.journey_turn_lock:
+            if request_id is not None:
+                previous = session.journey_turn_receipts.get(request_id)
+                if previous is not None:
+                    if previous[0] != digest:
+                        raise ScenarioError("id_conflict")
+                    return previous[1].model_copy(deep=True)
+            started = perf_counter()
+            from drivemind.services.amap import Amap
+            from drivemind.services.journey_adapter import (
+                plan_intent, resolver_for, route_source_for,
+            )
+            mode = self.runtime.settings.mode
+            amap = Amap(self.runtime.settings)
+            result = await plan_intent(
+                self, intent, resolver=resolver_for(amap, live=mode == Mode.LIVE),
+                route_source=route_source_for(amap, live=mode == Mode.LIVE), publish=False)
+            published = result.plan is not None and result.status in {
+                "planned", "unknown", "infeasible",
+            }
+            failure = None
+            if published:
+                try:
+                    await self.set_journey(result.plan)
+                except ScenarioError as exc:
+                    failure = str(exc)
+                    published = False
+            if failure:
+                status, error = "failed", failure
+                reply = "行程依据已变化，未发布旧计划，请重新提出规划请求。"
+            elif result.status == "planned":
+                status, error = "success", None
+                reply = result.explanation + " 行程已发布，可在行程面板查看；模拟数据不冒充真实预测。"
+            elif result.status == "needs_clarification":
+                status, error = "clarify", None
+                reply = result.explanation
+            else:
+                status, error = "failed", "journey_unknown"
+                reply = result.explanation + " 当前证据不足，未生成可执行路线。"
+            turn = TurnResult(
+                turn_id=uuid4(), session_id=request.session_id, mode=mode,
+                path="fast", status=status, reply=reply, speech=reply,
+                vehicle=session.vehicle, outcomes=(), actual_calls=(), operations=(),
+                view=session.view, error=error, usage=Usage(input_tokens=0, output_tokens=0),
+                latency_ms=(perf_counter() - started) * 1000,
+                snapshot_cursor=session.cursor)
+            if request_id is not None:
+                session.journey_turn_receipts[request_id] = (digest, turn)
+                if len(session.journey_turn_receipts) > 32:
+                    del session.journey_turn_receipts[next(iter(session.journey_turn_receipts))]
+            return turn
+
     async def set_journey(self, plan: JourneyPlan, *, edit_id: UUID | None = None, resolved: Location | None = None):
         """Publish an algorithm result to the shared session without changing vehicle controls."""
         session = self.runtime.sessions.get(plan.session_id)
         if session is None or plan.session_id not in self.books:
             raise ScenarioError("access_denied", 403)
-        if plan.plan_id in session.cancelled_journeys:
+        if plan.plan_id in session.cancelled_journeys or plan.lifecycle_epoch != session.journey_epoch:
             raise ScenarioError("journey_cancelled")
         plan = JourneyPlan.model_validate(plan.model_dump())
         async with session.lock:
-            if plan.plan_id in session.cancelled_journeys:
+            if plan.plan_id in session.cancelled_journeys or plan.lifecycle_epoch != session.journey_epoch:
                 raise ScenarioError("journey_cancelled")
             latest = self.books[plan.session_id].latest
             if not self._journey_basis_current(session, latest, plan):
@@ -420,22 +495,37 @@ class ScenarioHub:
         await self._refresh_derived_facts(plan.session_id)
 
     async def cancel_journey(self, command, token: str):
-        """Cancel the current journey and suppress late results for its plan id."""
+        """Cancel the current journey and suppress all pre-cancel late results.
+
+        Same request_id is idempotent; the bounded tombstone plus the monotonic
+        session epoch keeps late plans blocked after old tombstones are evicted.
+        """
         self.authorize(command.session_id, token)
         self.authorize_actor(command.session_id, "driver")
         session = self.runtime.sessions.get(command.session_id)
         if session is None:
             raise ScenarioError("access_denied", 403)
+        digest = sha256(command.model_dump_json().encode()).digest()
         async with session.lock:
+            previous = session.cancel_receipts.get(command.request_id)
+            if previous is not None:
+                if previous[0] != digest:
+                    raise ScenarioError("id_conflict")
+                return previous[1]
             if session.journey is None or session.journey.plan_id != command.plan_id:
                 raise ScenarioError("journey_stale")
             session.journey = None
             session.restored_journey = False
             session.journey_stale = False
             session.journey_edit = None
-            session.cancelled_journeys.add(command.plan_id)
+            session.journey_epoch += 1
+            session.cancelled_journeys.append(command.plan_id)
             session.changed("journey")
-            return self._cockpit(command.session_id, session, self.books[command.session_id])
+            snapshot = self._cockpit(command.session_id, session, self.books[command.session_id])
+            session.cancel_receipts[command.request_id] = (digest, snapshot)
+            if len(session.cancel_receipts) > 16:
+                del session.cancel_receipts[next(iter(session.cancel_receipts))]
+            return snapshot
 
     def stage_journey_edit(self, session, edit):
         if edit == session.journey_edit:
