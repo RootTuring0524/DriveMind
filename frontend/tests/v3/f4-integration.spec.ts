@@ -72,18 +72,15 @@ test('enrolling a session that already carries turns is rejected with the server
   await expect(page.getByTestId('notice')).toContainText('已有数据', { timeout: 10000 })
 })
 
-test('cabin phrase executes for real on the synthesized backend (old clarify gap closed)', async ({ page }) => {
-  // The F4-services round registered trusted fast_match phrases for the cabin
-  // tools, so the cockpit button now performs a real fast-path write. The old
-  // "honest clarify" expectation is superseded by a real success assertion; the
-  // independent ambiguous-phrase clarify case lives on in
-  // f4-closeout-integration.spec.ts.
+test('cabin absolute control executes for real on the synthesized backend', async ({ page }) => {
+  // F4-services registered trusted fast_match phrases; the closeout removed the
+  // fabricated "unknown=24" baseline, so this test sets an explicit absolute value
+  // through the product entry. The ambiguous-phrase clarify case and the
+  // unknown-state relative-disabled case live in f4-closeout-integration.spec.ts.
   await page.goto('/')
-  const cabinTurn = page.waitForRequest('**/api/v3/turn')
-  await page.getByRole('button', { name: '副驾温度升高一度' }).click()
-  const request = await cabinTurn
-  expect((request.postDataJSON() as { query: string }).query).toBe('副驾温度调到25度')
-  await expect(page.locator('.exchange').last()).toContainText('副驾温度已设为 25°C', { timeout: 10000 })
+  await page.getByRole('textbox', { name: '输入指令' }).fill('副驾温度调到26度')
+  await page.getByRole('button', { name: '发送' }).click()
+  await expect(page.locator('.exchange').last()).toContainText('副驾温度 26°C', { timeout: 10000 })
   await expect(page.getByTestId('turn-status')).toHaveCount(0)
 })
 

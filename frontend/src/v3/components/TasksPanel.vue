@@ -58,8 +58,8 @@ function cancelEdit() {
 
 const awaiting = computed(() => props.tasks.filter(t => AWAIT.has(t.state)))
 const history = computed(() => props.tasks.filter(t => !AWAIT.has(t.state)))
-const activeNotifications = computed(() => props.notifications.filter(n => !n.dismissed_at))
-const pastNotifications = computed(() => props.notifications.filter(n => n.dismissed_at))
+const activeNotifications = computed(() => props.notifications.filter(n => !n.dismissed_at && !n.read_at))
+const pastNotifications = computed(() => props.notifications.filter(n => n.dismissed_at || n.read_at))
 
 /* ---------------- typed condition rendering ---------------- */
 function hm(iso: string | null | undefined): string {

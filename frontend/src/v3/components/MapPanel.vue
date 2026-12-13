@@ -44,7 +44,19 @@ let sketchObserver: ResizeObserver | null = null
 
 onMounted(async () => {
   // Redraw the sketch when the panel settles (grid layout can resize after mount).
-  sketchObserver = new ResizeObserver(() => { canvas.value && (canvas.value.dataset.painted = ''); renderSketch() })
+  // Redraw only when the CSS width actually changes; the observer must not react
+  // to our own attribute writes (that feedback loop previously snowballed the
+  // canvas to 1.5M px and froze the page).
+  sketchObserver = new ResizeObserver(entries => {
+    for (const entry of entries) {
+      const next = String(Math.round(entry.contentRect.width))
+      if (canvas.value && canvas.value.dataset.lastW !== next) {
+        canvas.value.dataset.lastW = next
+        canvas.value.dataset.painted = ''
+        renderSketch()
+      }
+    }
+  })
   if (canvas.value) sketchObserver.observe(canvas.value)
   const config: MapConfig = await fetchMapConfig()
   if (!config.available) {
@@ -154,7 +166,13 @@ function renderJourneyOverlays() {
 
 watch(() => props.entries, render, { deep: false })
 watch(() => props.journey, render)
-watch(() => [props.journey, props.entries, status.value], renderSketch)
+watch(() => [props.journey, props.entries, status.value], () => {
+  const el = canvas.value
+  if (!el) return
+  const next = String(Math.round(el.clientWidth))
+  if (el.dataset.lastW !== next) { el.dataset.lastW = next; el.dataset.painted = '' }
+  renderSketch()
+})
 
 watch(() => props.selectedId, selected => {
   if (!selected) return

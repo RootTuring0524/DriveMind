@@ -48,20 +48,29 @@ async function injectTelemetry(page: import('@playwright/test').Page,
   expect(result, 'telemetry injection should be accepted').toBe(200)
 }
 
-test('legal cabin control executes for real through the product entry (INT-04 closed)', async ({ page }) => {
+test('legal cabin control: unknown state disables relative step, absolute set then server-side relative', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByTestId('temperature')).toHaveText('22°C')
-  const cabinTurn = page.waitForRequest('**/api/v3/turn')
-  await page.getByRole('button', { name: '副驾温度升高一度' }).click()
-  const request = await cabinTurn
-  // Unset passenger temp steps from the spec-default 24 baseline: 24 -> 25.
-  expect((request.postDataJSON() as { query: string }).query).toBe('副驾温度调到25度')
-  // The backend fast path really executes: reply surfaces, panel state updates.
-  await expect(page.locator('.exchange').last()).toContainText('副驾温度已设为 25°C')
-  await expect(page.locator('.exchange').last()).toContainText('快路径')
+  // P0 relative-safety: with an unknown passenger temperature the ± controls carry
+  // no fabricated baseline — they are disabled with an explicit hint.
+  const plus = page.getByRole('button', { name: '副驾温度升高一度' })
+  await expect(plus).toBeDisabled()
+  await expect(plus).toHaveAttribute('title', /当前值未知/)
+
+  // An explicit absolute set goes through the product entry and succeeds.
+  await page.getByRole('textbox', { name: '输入指令' }).fill('副驾温度调到24度')
+  await page.getByRole('button', { name: '发送' }).click()
+  await expect(page.getByTestId('cabin-controls')).toContainText('24°C', { timeout: 10000 })
+
+  // Now the relative control is enabled and the SERVER resolves "调高" against its
+  // latest trusted state (24 -> 25) — never a client-side calculation.
+  await expect(plus).toBeEnabled()
+  const relTurn = page.waitForRequest('**/api/v3/turn')
+  await plus.click()
+  expect(((await (await relTurn).postDataJSON()) as { query: string }).query).toBe('副驾温度调高1度')
+  await expect(page.getByTestId('cabin-controls')).toContainText('25°C', { timeout: 10000 })
+  await expect(page.getByTestId('turn-status')).toHaveCount(0)
   await expect(page.getByTestId('temperature')).toHaveText('22°C') // driver temp untouched
-  await expect(page.getByTestId('cabin-controls')).toContainText('25°C')
-  await expect(page.getByTestId('turn-status')).toHaveCount(0) // success: no error row
 })
 
 test('ambiguous cabin phrasing keeps the honest clarify reply (independent of the success path)', async ({ page }) => {
@@ -84,12 +93,16 @@ test('question-phrased control stays write-free until explicit confirmation', as
 
 test('passenger field-level overreach is rejected with zero state change', async ({ page }) => {
   await page.goto('/')
+  // Driver establishes a known seat level first (unknown fields disable ±).
+  await page.getByRole('textbox', { name: '输入指令' }).fill('主驾座椅加热调到2档')
+  await page.getByRole('button', { name: '发送' }).click()
+  await expect(page.getByTestId('cabin-controls')).toContainText('2档', { timeout: 10000 })
   await page.getByRole('combobox', { name: '说话人' }).selectOption('passenger')
   const overreach = page.waitForRequest('**/api/v3/turn')
   await page.getByRole('button', { name: '主驾加热升高' }).click()
   await overreach
   await expect(page.getByTestId('turn-status').last()).toContainText('执行失败', { timeout: 10000 })
-  await expect(page.getByTestId('cabin-controls')).toContainText('主驾加热未知')
+  await expect(page.getByTestId('cabin-controls')).toContainText('2档') // unchanged
 })
 
 test('mixed cabin request is atomically rejected (no partial field write)', async ({ page }) => {
@@ -102,18 +115,20 @@ test('mixed cabin request is atomically rejected (no partial field write)', asyn
   await expect(page.getByTestId('cabin-controls').getByText('加热未知')).toHaveCount(2)
 })
 
-test('unknown parking state blocks window writes with the server reason', async ({ page }) => {
+test('seeded parked telemetry admits window writes; driving keeps them blocked', async ({ page }) => {
+  // DSH closeout seeds every dev/contest session with a fresh simulator parked
+  // observation, so a legal window write now really executes; the previous
+  // stale-unknown precondition is covered by the driving-state case below.
   await page.goto('/')
   await page.getByRole('textbox', { name: '输入指令' }).fill('主驾车窗开到30%')
   await page.getByRole('button', { name: '发送' }).click()
-  await expect(page.getByTestId('turn-status').last()).toContainText('执行失败', { timeout: 10000 })
-  await expect(page.locator('.exchange').last()).toContainText('需要已核验的驻车状态')
-  await expect(page.getByTestId('cabin-controls')).toContainText('主驾未知')
+  await expect(page.getByTestId('cabin-controls')).toContainText('30%', { timeout: 10000 })
+  await expect(page.getByTestId('turn-status')).toHaveCount(0)
 })
 
 test('driving telemetry keeps dangerous writes blocked and drives the driving badge (telemetry UI)', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByTestId('drive-chip')).toContainText('驻车')
+  await expect(page.getByTestId('drive-chip')).toContainText('驻车') // seeded parked observation
   await injectTelemetry(page, 'driving', 1)
   // Snapshot polling carries the observation to the UI.
   await expect(page.getByTestId('drive-chip')).toContainText('模拟行驶', { timeout: 10000 })
@@ -257,14 +272,16 @@ test('scenario confirmation: reject leaves state untouched (real event → rejec
   await expect(page.getByTestId('temperature')).toHaveText('22°C')
 })
 
-test('journey amendment without a journey is honestly unavailable (consumer defence while DSH entry lands)', async ({ page }) => {
+test('journey planning form is a real product entry; amendment without a plan stays 409', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('tab-journey').click()
-  await expect(page.locator('.col-right')).toContainText('暂无进行中的行程')
-  // The amendment form is a legal entry only when a journey exists: no fake form.
-  await expect(page.getByTestId('journey-change-form')).toHaveCount(0)
-  // Direct API defence: the server rejects amendments without a plan (409), the
-  // journey layer stays empty, and no fabricated route appears.
+  // DSH PR #51 shipped the real planning API: the empty state now offers the
+  // genuine planning form (destination + times), not a placeholder.
+  await expect(page.getByTestId('journey-planner')).toBeVisible()
+  await page.getByTestId('journey-plan-toggle').click()
+  await expect(page.getByTestId('journey-plan-form')).toBeVisible()
+  // Direct API defence for amendments without a plan: server 409, journey layer
+  // stays empty, no fabricated route appears.
   const status = await page.evaluate(async () => {
     const raw = sessionStorage.getItem('drivemind.cockpit.session')
     const { sessionId, token } = JSON.parse(raw!) as { sessionId: string; token: string }
@@ -278,7 +295,9 @@ test('journey amendment without a journey is honestly unavailable (consumer defe
     return response.status
   })
   expect(status).toBe(409)
-  await expect(page.locator('.col-right')).toContainText('暂无进行中的行程')
+  // Still no journey: no plan bar, no stops, no fabricated route anywhere.
+  await expect(page.getByTestId('journey-bar')).toHaveCount(0)
+  await expect(page.getByTestId('journey-panel')).toHaveCount(0)
 })
 
 test('identity recovery succeeds end to end: enroll → archive → restore new session (INT-06/F success path)', async ({ page }) => {

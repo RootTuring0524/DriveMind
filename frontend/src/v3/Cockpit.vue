@@ -8,6 +8,7 @@ import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { components } from './contracts'
 import DialoguePanel from './components/DialoguePanel.vue'
 import IdentityPanel from './components/IdentityPanel.vue'
+import SimPanel from './components/SimPanel.vue'
 import JourneyPanel from './components/JourneyPanel.vue'
 import MapPanel from './components/MapPanel.vue'
 import TasksPanel from './components/TasksPanel.vue'
@@ -15,7 +16,7 @@ import TechDrawer from './components/TechDrawer.vue'
 import type { BusinessItem, Exchange, MapEntry, Speaker } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
-import { AUDIO_LIMIT_BYTES, cancelTurn, changeJourney, changeRule, decideTurn, enrollProfile, fetchHealth, getPreferences, markNotification, openCockpit, postAsr, postTaskCommand, postTts, postTurn, previewRule, readCockpit, RequestError, restoreProfile, revokeProfile, savePreferences, saveRule, type HealthInfo, type JourneyEditRequest, type RuleChange } from './services/api'
+import { AUDIO_LIMIT_BYTES, cancelJourney, cancelTurn, changeJourney, changeRule, decideTurn, enrollProfile, fetchHealth, getPreferences, markNotification, openCockpit, planJourney, postAsr, postTaskCommand, postTts, postTurn, previewRule, readCockpit, replanJourney, RequestError, restoreProfile, revokeProfile, savePreferences, saveRule, simulateDrive, simulateFault, type HealthInfo, type JourneyEditRequest, type RuleChange } from './services/api'
 import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
 import { WAV_HEADER_BYTES } from './services/wav'
 
@@ -72,6 +73,8 @@ const urgentBanners = computed(() =>
     && new Date(n.expires_at).getTime() > Date.now()))
 
 const previewError = ref('')
+const planOutcome = ref<components['schemas']['JourneyPlanOutcome'] | null>(null)
+const anomalies = ref<components['schemas']['SimulationAnomaly'][]>([])
 const cancelState = ref<'idle' | 'cancelling' | 'cancelled' | 'partially_completed' | 'finished'>('idle')
 const cancelOperations = ref<components['schemas']['Operation'][]>([])
 const completedSteps = ref<string[]>([])
@@ -349,7 +352,16 @@ async function onJourneyChange(edit: { destinationQuery?: string; arriveBy?: str
   try {
     const next = await changeJourney(payload, session.token)
     if (next.cursor >= cursor.value) useSnapshot(next)
-    toast('修改已记录,等待服务端重新核验。')
+    // The server stages AND revalidates: a published plan (edit cleared) is a real
+    // success; a retained journey_edit means still awaiting evidence; a stale flag
+    // means revalidation failed and the old plan stays.
+    if (!next.journey_edit) {
+      toast('修改已核验,行程已更新。')
+    } else if (next.journey_stale) {
+      notice.value = '修订未能通过路线/能源核验,原行程保留;请调整后重试。'
+    } else {
+      toast('修改已记录,等待服务端重新核验。')
+    }
   } catch (error) {
     if (error instanceof RequestError && error.status === 409) {
       // Safety conflict: the edit is dropped (no auto re-stage with a new cursor);
@@ -364,6 +376,140 @@ async function onJourneyChange(edit: { destinationQuery?: string; arriveBy?: str
 
 async function onCancelJourney() {
   await send('取消当前行程', 'text')
+}
+
+/* ---------------- F4 closeout final: DriveJourney planning ---------------- */
+async function onJourneyPlan(request: { destinationQuery: string; originQuery?: string; city?: string; departAt: string; arriveBy: string; stopQuery?: string; reservePct?: number }) {
+  const session = access.value
+  if (!session) { notice.value = '座舱会话未建立,暂不能规划行程。'; return }
+  busy.value = true
+  try {
+    const payload: components['schemas']['JourneyPlanRequest'] = {
+      session_id: session.sessionId,
+      destination_query: request.destinationQuery,
+      depart_at: request.departAt,
+      arrive_by: request.arriveBy,
+      reserve_pct: request.reservePct ?? 15,
+      fixed_order: true,
+      ...(request.originQuery ? { origin_query: request.originQuery } : {}),
+      ...(request.city ? { city: request.city } : {}),
+      stops: request.stopQuery ? [{ query: request.stopQuery, dwell_s: 600, required: true }] : [],
+    }
+    const outcome = await planJourney(payload, session.token)
+    planOutcome.value = outcome.status === 'planned' ? null : outcome
+    if (outcome.status === 'planned') {
+      toast('路线已规划并发布。')
+      await syncCockpit(true)
+    } else if (outcome.status === 'needs_clarification') {
+      toast('同名地点较多,请在列表中选择。')
+    } else {
+      notice.value = `行程规划未完成(${outcome.status}):${outcome.explanation}`
+    }
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '行程规划未取得结果,请检查连接。'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function onPickCandidate(place: components['schemas']['PlaceItem'],
+                               base: { destinationQuery: string; departAt: string; arriveBy: string; originQuery?: string; city?: string }) {
+  const session = access.value
+  if (!session) return
+  busy.value = true
+  try {
+    const outcome = await planJourney({
+      session_id: session.sessionId,
+      destination: { longitude: place.location.longitude, latitude: place.location.latitude, crs: place.location.crs },
+      depart_at: base.departAt, arrive_by: base.arriveBy, reserve_pct: 15, fixed_order: true, stops: [],
+      ...(base.originQuery ? { origin_query: base.originQuery } : {}),
+      ...(base.city ? { city: base.city } : {}),
+    }, session.token)
+    planOutcome.value = outcome.status === 'planned' ? null : outcome
+    if (outcome.status === 'planned') {
+      toast(`已选择「${place.label}」,路线已规划。`)
+      await syncCockpit(true)
+    } else {
+      notice.value = `行程规划未完成(${outcome.status}):${outcome.explanation}`
+    }
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '行程规划未取得结果。'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function onReplanJourney() {
+  const session = access.value
+  const journey = snapshot.value?.journey
+  if (!session || !journey) return
+  busy.value = true
+  try {
+    const next = await replanJourney(session.sessionId, journey.plan_id, cursor.value, session.token)
+    if (next.cursor >= cursor.value) useSnapshot(next)
+    if (next.journey_stale) notice.value = '重新计算未通过核验:现有证据不足以支持行程,原行程保留。'
+    else toast('已按最新证据重新计算。')
+  } catch (error) {
+    if (error instanceof RequestError && error.status === 409) {
+      notice.value = '行程基线已变化(版本冲突),未重新计算。已加载最新行程,请核对后重试。'
+    } else {
+      notice.value = error instanceof RequestError ? error.message : '重新计算未取得结果。'
+    }
+    await syncCockpit(true)
+  } finally {
+    busy.value = false
+  }
+}
+
+async function onCancelJourneyReal() {
+  const session = access.value
+  const journey = snapshot.value?.journey
+  if (!session || !journey) return
+  busy.value = true
+  try {
+    const next = await cancelJourney(session.sessionId, journey.plan_id, session.token)
+    if (next.cursor >= cursor.value) useSnapshot(next)
+    planOutcome.value = null
+    toast('行程已取消;同计划的迟到规划结果将被服务端拒绝,不会恢复。')
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '取消未取得回执。'
+    await syncCockpit(true)
+  } finally {
+    busy.value = false
+  }
+}
+
+/* ---------------- simulation console (dev/contest only) ---------------- */
+async function onSimDrive(opts: { distance_km: number; duration_s: number; park: boolean }) {
+  const session = access.value
+  if (!session || mode.value === 'live') return
+  busy.value = true
+  try {
+    const outcome = await simulateDrive(session.sessionId, opts, session.token)
+    if (outcome.snapshot.cursor >= cursor.value) useSnapshot(outcome.snapshot)
+    anomalies.value = outcome.anomalies ?? []
+    toast(opts.park ? '已模拟驻车。' : '已按模拟模型推进车辆。')
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '模拟未取得结果。'
+  } finally {
+    busy.value = false
+  }
+}
+
+async function onSimFault(action: 'inject' | 'clear', code: string) {
+  const session = access.value
+  if (!session || mode.value === 'live') return
+  busy.value = true
+  try {
+    const outcome = await simulateFault(session.sessionId, action, code, session.token)
+    if (outcome.snapshot.cursor >= cursor.value) useSnapshot(outcome.snapshot)
+    anomalies.value = outcome.anomalies ?? []
+    toast(action === 'inject' ? '已注入模拟异常。' : '已清除模拟异常。')
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '模拟异常操作未取得结果。'
+  } finally {
+    busy.value = false
+  }
 }
 
 /* ---------------- F4: identity & preferences (INT-06) ---------------- */
@@ -972,11 +1118,15 @@ const policies = computed(() => access.value?.policies ?? [])
                        :preferences="preferences" :recoverable-tasks="recoverableTasks"
                        @enroll="onEnroll" @restore="onRestore" @revoke="onRevoke"
                        @pref-save="onPrefSave" @pref-clear="onPrefClear" />
+        <SimPanel :busy="busy || pendingTask !== null" :live="mode === 'live'" :anomalies="anomalies"
+                  @drive="onSimDrive" @fault="onSimFault" />
       </section>
 
       <section v-show="activeTab === 'journey'" class="tabpage" :class="{ active: activeTab === 'journey' }" style="display:flex">
         <JourneyPanel :journey="journey" :stale="journeyStale" :journey-edit="snapshot?.journey_edit ?? null"
-                      :busy="busy" @change-journey="onJourneyChange" @cancel-journey="onCancelJourney" />
+                      :busy="busy" :plan-outcome="planOutcome"
+                      @change-journey="onJourneyChange" @cancel-journey="onCancelJourneyReal"
+                      @replan="onReplanJourney" @plan="onJourneyPlan" @pick-candidate="onPickCandidate" />
       </section>
     </aside>
 

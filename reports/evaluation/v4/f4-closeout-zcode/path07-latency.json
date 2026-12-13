@@ -1,0 +1,162 @@
+{
+  "environment": {
+    "browser": "chromium-1228 (Playwright bundled, headless)",
+    "backend": "uvicorn drivemind.api:create_app dev (offline local planner, zero external calls)",
+    "viewport": "1280x720",
+    "workers": 1,
+    "note": "浏览器端到端 = UI 填充+点击 → fetch 发出 → 响应 JSON 解析完成;不含 Python 函数级计时。"
+  },
+  "fast": {
+    "n": 12,
+    "avg": 118,
+    "median": 119,
+    "p95": 191,
+    "min": 81,
+    "max": 191
+  },
+  "planning": {
+    "n": 6,
+    "avg": 105,
+    "median": 112,
+    "p95": 131,
+    "min": 75,
+    "max": 131
+  },
+  "fastColdFirst": 98,
+  "planningColdFirst": 107,
+  "samples": [
+    {
+      "group": "warmup",
+      "i": 0,
+      "ms": 135,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 0,
+      "ms": 98,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 1,
+      "ms": 123,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 2,
+      "ms": 113,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 3,
+      "ms": 131,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 4,
+      "ms": 92,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 5,
+      "ms": 94,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 6,
+      "ms": 111,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 7,
+      "ms": 119,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 8,
+      "ms": 126,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 9,
+      "ms": 81,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 10,
+      "ms": 140,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "fast",
+      "i": 11,
+      "ms": 191,
+      "llmCalls": 0,
+      "path": "fast"
+    },
+    {
+      "group": "planning",
+      "i": 0,
+      "ms": 107,
+      "llmCalls": 0,
+      "path": "slow"
+    },
+    {
+      "group": "planning",
+      "i": 1,
+      "ms": 112,
+      "llmCalls": 0,
+      "path": "slow"
+    },
+    {
+      "group": "planning",
+      "i": 2,
+      "ms": 89,
+      "llmCalls": 0,
+      "path": "slow"
+    },
+    {
+      "group": "planning",
+      "i": 3,
+      "ms": 131,
+      "llmCalls": 0,
+      "path": "slow"
+    },
+    {
+      "group": "planning",
+      "i": 4,
+      "ms": 115,
+      "llmCalls": 0,
+      "path": "slow"
+    },
+    {
+      "group": "planning",
+      "i": 5,
+      "ms": 75,
+      "llmCalls": 0,
+      "path": "slow"
+    }
+  ]
+}

@@ -359,3 +359,43 @@ export function fetchPlanner(sessionId: SessionId, token: string) {
     return await r.json() as PlannerStatus
   })
 }
+
+/* ---------------------------------------------------------------- F4 closeout final.
+ Journey planning/amendment and the dev/contest-only simulation console. All shapes
+ come from the generated contracts (DSH PR #51 backend). */
+
+export type JourneyPlanRequest = components['schemas']['JourneyPlanRequest']
+export type JourneyPlanOutcome = components['schemas']['JourneyPlanOutcome']
+
+/** Natural-language or structured journey planning; the server publishes via
+ * ScenarioHub.set_journey when evidence supports it. */
+export function planJourney(request: JourneyPlanRequest, token: string) {
+  return postV4<JourneyPlanOutcome>('/api/v4/journeys/plan', request, token, 45000)
+}
+
+/** One-click recompute of the current plan (server-side revalidation). */
+export function replanJourney(sessionId: SessionId, planId: string, expectedCursor: number, token: string) {
+  return postV4<components['schemas']['CockpitSnapshot']>('/api/v4/journeys/replan',
+    { session_id: sessionId, plan_id: planId, request_id: crypto.randomUUID(), expected_cursor: expectedCursor }, token)
+}
+
+/** Real journey cancellation; late publishes for the same plan_id are rejected
+ * server-side (journey_cancelled) and can never revive the UI plan. */
+export function cancelJourney(sessionId: SessionId, planId: string, token: string) {
+  return postV4<components['schemas']['CockpitSnapshot']>('/api/v4/journeys/cancel',
+    { session_id: sessionId, plan_id: planId, request_id: crypto.randomUUID() }, token)
+}
+
+export type SimulationOutcome = components['schemas']['SimulationOutcome']
+
+/** dev/contest only: advance the simulated vehicle (live rejects with 403). */
+export function simulateDrive(sessionId: SessionId, body: { distance_km?: number; duration_s?: number; park?: boolean }, token: string) {
+  return postV4<SimulationOutcome>('/api/v4/simulation/drive',
+    { session_id: sessionId, ...body }, token)
+}
+
+/** dev/contest only: inject or clear a simulated fault (returns manual reference). */
+export function simulateFault(sessionId: SessionId, action: 'inject' | 'clear', code: string, token: string) {
+  return postV4<SimulationOutcome>('/api/v4/simulation/fault',
+    { session_id: sessionId, action, code }, token)
+}

@@ -225,6 +225,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v4/journeys/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Plan User Journey */
+        post: operations["plan_user_journey_api_v4_journeys_plan_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v4/journeys/change": {
         parameters: {
             query?: never;
@@ -236,6 +253,40 @@ export interface paths {
         put?: never;
         /** Change Journey */
         post: operations["change_journey_api_v4_journeys_change_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/journeys/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Journey */
+        post: operations["cancel_journey_api_v4_journeys_cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/journeys/replan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Replan Journey */
+        post: operations["replan_journey_api_v4_journeys_replan_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -322,6 +373,40 @@ export interface paths {
         put?: never;
         /** Ingest Event */
         post: operations["ingest_event_api_v4_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/simulation/drive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulation Drive */
+        post: operations["simulation_drive_api_v4_simulation_drive_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/simulation/fault": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Simulation Fault */
+        post: operations["simulation_fault_api_v4_simulation_fault_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -910,6 +995,24 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JourneyCancelRequest */
+        JourneyCancelRequest: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
         /** JourneyCandidate */
         JourneyCandidate: {
             route: components["schemas"]["RouteItem"];
@@ -1056,6 +1159,90 @@ export interface components {
             /** Latest Depart At */
             latest_depart_at?: string | null;
         };
+        /** JourneyPlanOutcome */
+        JourneyPlanOutcome: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "needs_clarification" | "unknown" | "infeasible" | "stale" | "conflict";
+            /** Explanation */
+            explanation: string;
+            journey?: components["schemas"]["JourneyPlan"] | null;
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: components["schemas"]["PlaceItem"][];
+            /**
+             * Unknowns
+             * @default []
+             */
+            unknowns: string[];
+        };
+        /** JourneyPlanRequest */
+        JourneyPlanRequest: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Query */
+            query?: string | null;
+            /** Destination Query */
+            destination_query?: string | null;
+            destination?: components["schemas"]["Location"] | null;
+            /** Origin Query */
+            origin_query?: string | null;
+            origin?: components["schemas"]["Location"] | null;
+            /** City */
+            city?: string | null;
+            /**
+             * Depart At
+             * Format: date-time
+             */
+            depart_at: string;
+            /**
+             * Arrive By
+             * Format: date-time
+             */
+            arrive_by: string;
+            /**
+             * Stops
+             * @default []
+             */
+            stops: components["schemas"]["JourneyStopIntent"][];
+            /**
+             * Reserve Pct
+             * @default 15
+             */
+            reserve_pct: number;
+            /**
+             * Fixed Order
+             * @default true
+             */
+            fixed_order: boolean;
+        };
+        /** JourneyReplanRequest */
+        JourneyReplanRequest: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /** Expected Cursor */
+            expected_cursor: number;
+        };
         /** JourneyStop */
         JourneyStop: {
             /** Place Id */
@@ -1075,6 +1262,31 @@ export interface components {
             /** Depart By */
             depart_by?: string | null;
             charge?: components["schemas"]["ChargingCandidate"] | null;
+        };
+        /**
+         * JourneyStopIntent
+         * @description Client intent for one intermediate stop; coordinates remain server-resolved.
+         */
+        JourneyStopIntent: {
+            /** Query */
+            query?: string | null;
+            /** Place Id */
+            place_id?: string | null;
+            location?: components["schemas"]["Location"] | null;
+            /**
+             * Dwell S
+             * @default 0
+             */
+            dwell_s: number;
+            /**
+             * Required
+             * @default true
+             */
+            required: boolean;
+            /** Arrive By */
+            arrive_by?: string | null;
+            /** Depart By */
+            depart_by?: string | null;
         };
         /** ListItem */
         ListItem: {
@@ -1687,6 +1899,86 @@ export interface components {
             /** Value C */
             value_c: number;
         };
+        /** SimulationAnomaly */
+        SimulationAnomaly: {
+            /** Code */
+            code: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "normal" | "urgent";
+            /** Title */
+            title: string;
+            /** Message */
+            message: string;
+            /** Manual Id */
+            manual_id?: string | null;
+            /** Manual Title */
+            manual_title?: string | null;
+            /**
+             * Source
+             * @constant
+             */
+            source: "simulator";
+            /**
+             * Observed At
+             * Format: date-time
+             */
+            observed_at: string;
+            /** Vehicle Revision */
+            vehicle_revision: number;
+            /** Telemetry Sequence */
+            telemetry_sequence: number;
+        };
+        /** SimulationDriveRequest */
+        SimulationDriveRequest: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Distance Km
+             * @default 0
+             */
+            distance_km: number;
+            /**
+             * Duration S
+             * @default 600
+             */
+            duration_s: number;
+            destination?: components["schemas"]["Location"] | null;
+            /**
+             * Park
+             * @default false
+             */
+            park: boolean;
+        };
+        /** SimulationFaultRequest */
+        SimulationFaultRequest: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "inject" | "clear";
+            /** Code */
+            code?: string | null;
+        };
+        /** SimulationOutcome */
+        SimulationOutcome: {
+            snapshot: components["schemas"]["CockpitSnapshot"];
+            /**
+             * Anomalies
+             * @default []
+             */
+            anomalies: components["schemas"]["SimulationAnomaly"][];
+        };
         /** SnapshotChange */
         SnapshotChange: {
             /** Cursor */
@@ -1999,7 +2291,7 @@ export interface components {
              * Target
              * @enum {string}
              */
-            target: "driver_temperature" | "cabin_volume" | "cabin_climate" | "cabin_media";
+            target: "driver_temperature" | "cabin_volume" | "cabin_climate" | "cabin_media" | "cabin_control";
             /** Arguments */
             arguments: {
                 [key: string]: string | number | boolean | null;
@@ -2778,6 +3070,41 @@ export interface operations {
             };
         };
     };
+    plan_user_journey_api_v4_journeys_plan_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JourneyPlanRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["JourneyPlanOutcome"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     change_journey_api_v4_journeys_change_post: {
         parameters: {
             query?: never;
@@ -2790,6 +3117,76 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["JourneyEdit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CockpitSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_journey_api_v4_journeys_cancel_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JourneyCancelRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CockpitSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    replan_journey_api_v4_journeys_replan_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JourneyReplanRequest"];
             };
         };
         responses: {
@@ -3009,6 +3406,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ScenarioSnapshot"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulation_drive_api_v4_simulation_drive_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationDriveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationOutcome"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    simulation_fault_api_v4_simulation_fault_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SimulationFaultRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SimulationOutcome"];
                 };
             };
             /** @description Validation Error */

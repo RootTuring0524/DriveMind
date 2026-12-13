@@ -103,6 +103,16 @@ Codex 最后一轮在本地未提交的修复未进入基线;由本分支重新�
 5. 冻结轮询竞态——测试内先挂拦截再推进服务端版本;
 6. **布局缺陷修复(真实浏览器视觉验证发现)**:①左栏 cabin 网格横向溢出(grid 子项 min-width:auto 所致)——重排为组标题+全宽两列网格+允许收缩,横向溢出实测归零(scrollWidth−clientWidth=0);②离线示意 canvas 与容器类名冲突引发 ResizeObserver 尺寸失控循环(属性宽被观察到时滚到 149 万像素、画布白屏)——改用独立尺寸类 .sketch-canvas+重绘去重;证据截图 cockpit-cabin-final-layout.png / cabin-real-execution-reply.png。
 
+## 9b. F4 CLOSEOUT FINAL 增量(第二轮联合整改)
+
+- **相对控制安全(P0)**:虚构初始值全删;未知禁用+提示;已知走服务端相对语义(实测 24→25 由服务端解析);无相对契约字段给绝对设定或禁用;并发状态变化以服务端为准(场景 A)。
+- **DriveJourney 全量接线(P0)**:plan/change/replan/cancel 四端点+表单+同名消歧+状态化反馈;原「一律等待核验」提示已按返回快照区分成功/待核验/失败保留;取消后迟到结果服务端拒绝(UI 永不复活)(场景 C)。
+- **模拟遥测/异常(P0)**:simulation/drive+fault 进「模拟演示(dev)」卡;场景 D/E 链路实测;live 隐藏。
+- **重叠测试统一(P0)**:联合合成(ZCode 410c544 + DSH 7ac367b → HEAD 2286487,树 ca44d7b…);f4-integration 以绝对断言+未知禁用+种子驻车新前提统一,双方场景无一弱化。
+- **七综合场景 A–G**:全部真实 FastAPI 后端通过(替身范围仅 pytest 层 QueuePlanner 慢路径模型提议,浏览器链路零打桩)。
+- **PATH-07**:快路径 n=12 avg 80ms / P95 132ms(0 LLM);规划路径 n=6 avg 76ms / P95 111ms(dev 本地规划器;真实网络 LLM 延迟未含,F5 另批)。浏览器端到端计时,非 Python 函数计时。数据:reports/evaluation/v4/f4-closeout-zcode/path07-latency.json。
+- **恢复会话事实来源**(场景 F 实测确认):恢复会话不带种子遥测(recovery design),首观测须由客户端/供应商提供——用 dev 受控 /api/v4/events 注入后 resume 200,且无重复执行。
+
 ## 10. 协作与交接(G)
 
 - DSH closeout 分支(feature/v4-f4-closeout-dsh)本轮核查时无新提交(HEAD=a878a2d);其 F4-services 成果已在基线内(fast_match/字段权限/原子拒绝/幂等/驻车限制——本轮全部实测印证)。

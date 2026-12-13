@@ -64,26 +64,52 @@ const ambientPct = computed(() => cabinVal('ambient_light_pct') as number | null
 const ambientColor = computed(() => cabinVal('ambient_color') as string | null)
 
 const busyLike = computed(() => props.pending === 'busy')
+const UNKNOWN = '未知'
 const WINDOW_FIELDS = [
   { key: 'driver_window_pct', label: '主驾' },
   { key: 'passenger_window_pct', label: '副驾' },
   { key: 'rear_left_window_pct', label: '左后' },
   { key: 'rear_right_window_pct', label: '右后' },
 ] as const
-const clamp = (value: number | null, delta: number, low: number, high: number, fallback: number) =>
-  Math.max(low, Math.min(high, (value ?? fallback) + delta))
-const sendFan = (delta: number) => control(`风量调到${clamp(fanPct.value, delta, 0, 100, 0)}%`)
-const sendPassengerTemp = (delta: number) => control(`副驾温度调到${clamp(passengerTemp.value, delta, 16, 30, 24)}度`)
-const sendSeat = (kind: '加热' | '通风', who: 'driver' | 'passenger', delta: number) => {
-  const current = seat(who === 'driver' ? (kind === '加热' ? 'driver_heat_level' : 'driver_vent_level')
-                                     : (kind === '加热' ? 'passenger_heat_level' : 'passenger_vent_level'))
-  control(`${who === 'driver' ? '主驾' : '副驾'}座椅${kind}调到${clamp(current, delta, 0, 3, 0)}档`)
+const UNKNOWN_HINT = '当前值未知:相对调节无法计算,请先设定绝对值'
+/* Relative controls carry NO fabricated fallback (frozen contract: unknown is never
+ * guessed). Buttons stay disabled while the current value is unknown; once known,
+ * the action phrases the SERVER's own relative semantics ("调高/调低"), and the
+ * latest trusted vehicle state is resolved server-side — never client-side. */
+const rel = (value: number | null, up: string, down: string) =>
+  value == null ? { disabled: true, phrase: '', title: UNKNOWN_HINT }
+                : { disabled: false, phrase: up, title: '' }
+const sendPassengerTempRelative = (dir: 1 | -1) => {
+  const action = rel(passengerTemp.value, '副驾温度调高1度', '副驾温度调低1度')
+  if (!action.disabled) control(action.phrase)
 }
-const sendWindow = (label: string, delta: number) => {
+const sendFanRelative = (dir: 1 | -1) => {
+  const action = rel(fanPct.value, '风量调高10%', '风量调低10%')
+  if (!action.disabled) control(action.phrase)
+}
+/* Seat/window/ambient have no server-side relative contract yet: with a known
+ * current value the buttons issue an EXPLICIT absolute set (a clear user intent the
+ * server validates); with an unknown value they are disabled — never guessed. */
+const sendSeat = (kind: '加热' | '通风', who: 'driver' | 'passenger', delta: 1 | -1) => {
+  const key = who === 'driver' ? (kind === '加热' ? 'driver_heat_level' : 'driver_vent_level')
+                               : (kind === '加热' ? 'passenger_heat_level' : 'passenger_vent_level')
+  const current = seat(key)
+  if (current == null) return
+  const target = Math.max(0, Math.min(3, current + delta))
+  control(`${who === 'driver' ? '主驾' : '副驾'}座椅${kind}调到${target}档`)
+}
+const sendWindow = (label: string, delta: 1 | -1) => {
   const key = WINDOW_FIELDS.find(w => w.label === label)!.key
-  control(`${label}车窗调到${clamp(win(key), delta, 0, 100, 0)}%`)
+  const current = win(key)
+  if (current == null) return
+  const target = Math.max(0, Math.min(100, current + delta))
+  control(`${label}车窗开到${target}%`)
 }
-const sendAmbient = (delta: number) => control(`氛围灯亮度调到${clamp(ambientPct.value, delta, 0, 100, 0)}%`)
+const sendAmbient = (delta: 1 | -1) => {
+  if (ambientPct.value == null) return
+  const target = Math.max(0, Math.min(100, ambientPct.value + delta))
+  control(`氛围灯调到${target}%`)
+}
 
 const AMBIENT_PRESETS = [
   { label: '暖橙', hex: '#FF8C42', phrase: '氛围灯颜色调为橙色' },
@@ -192,48 +218,62 @@ const motionLabel = computed(() => {
               <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="打开空调" @click="control('打开空调')">开</button>
               <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="关闭空调" @click="control('关闭空调')">关</button></span>
             <span class="cabin-cell"><span class="name">风量</span><b>{{ fanPct == null ? '未知' : fanPct + '%' }}</b>
-              <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="风量降低" @click="sendFan(-10)">−</button>
-              <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="风量升高" @click="sendFan(10)">＋</button></span>
+              <button type="button" class="cbtn" :disabled="!canClimate || busyLike || fanPct == null"
+              :title="fanPct == null ? UNKNOWN_HINT : ''" aria-label="风量降低" @click="sendFanRelative(-1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canClimate || busyLike || fanPct == null"
+              :title="fanPct == null ? UNKNOWN_HINT : ''" aria-label="风量升高" @click="sendFanRelative(1)">＋</button></span>
             <span class="cabin-cell"><span class="name">循环</span><b>{{ { fresh: '外', recirculate: '内', auto: '自动' }[circulation ?? ''] ?? '未知' }}</b>
               <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="切换外循环" @click="control('切换到外循环')">外</button>
               <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="切换内循环" @click="control('切换到内循环')">内</button></span>
             <span class="cabin-cell"><span class="name">副驾温度</span><b>{{ passengerTemp == null ? '未知' : passengerTemp + '°C' }}</b>
-              <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="副驾温度降低一度" @click="sendPassengerTemp(-1)">−</button>
-              <button type="button" class="cbtn" :disabled="!canClimate || busyLike" aria-label="副驾温度升高一度" @click="sendPassengerTemp(1)">＋</button></span>
+              <button type="button" class="cbtn" :disabled="!canClimate || busyLike || passengerTemp == null"
+              :title="passengerTemp == null ? UNKNOWN_HINT : ''" aria-label="副驾温度降低一度" @click="sendPassengerTempRelative(-1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canClimate || busyLike || passengerTemp == null"
+              :title="passengerTemp == null ? UNKNOWN_HINT : ''" aria-label="副驾温度升高一度" @click="sendPassengerTempRelative(1)">＋</button></span>
           </div></div>
         <div class="cabin-group"><span class="chead">主驾</span>
           <div class="cabin-grid">
             <span class="cabin-cell"><span class="name">加热</span><b>{{ seat('driver_heat_level') == null ? '未知' : seat('driver_heat_level') + '档' }}</b>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="主驾加热降低" @click="sendSeat('加热', 'driver', -1)">−</button>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="主驾加热升高" @click="sendSeat('加热', 'driver', 1)">＋</button></span>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('driver_heat_level') == null"
+                  :title="seat('driver_heat_level') == null ? UNKNOWN_HINT : ''" aria-label="主驾加热降低" @click="sendSeat('加热', 'driver', -1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('driver_heat_level') == null"
+                  :title="seat('driver_heat_level') == null ? UNKNOWN_HINT : ''" aria-label="主驾加热升高" @click="sendSeat('加热', 'driver', 1)">＋</button></span>
             <span class="cabin-cell"><span class="name">通风</span><b>{{ seat('driver_vent_level') == null ? '未知' : seat('driver_vent_level') + '档' }}</b>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="主驾通风降低" @click="sendSeat('通风', 'driver', -1)">−</button>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="主驾通风升高" @click="sendSeat('通风', 'driver', 1)">＋</button></span>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('driver_vent_level') == null"
+                  :title="seat('driver_vent_level') == null ? UNKNOWN_HINT : ''" aria-label="主驾通风降低" @click="sendSeat('通风', 'driver', -1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('driver_vent_level') == null"
+                  :title="seat('driver_vent_level') == null ? UNKNOWN_HINT : ''" aria-label="主驾通风升高" @click="sendSeat('通风', 'driver', 1)">＋</button></span>
           </div></div>
         <div class="cabin-group"><span class="chead">副驾</span>
           <div class="cabin-grid">
             <span class="cabin-cell"><span class="name">加热</span><b>{{ seat('passenger_heat_level') == null ? '未知' : seat('passenger_heat_level') + '档' }}</b>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="副驾加热降低" @click="sendSeat('加热', 'passenger', -1)">−</button>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="副驾加热升高" @click="sendSeat('加热', 'passenger', 1)">＋</button></span>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('passenger_heat_level') == null"
+                  :title="seat('passenger_heat_level') == null ? UNKNOWN_HINT : ''" aria-label="副驾加热降低" @click="sendSeat('加热', 'passenger', -1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('passenger_heat_level') == null"
+                  :title="seat('passenger_heat_level') == null ? UNKNOWN_HINT : ''" aria-label="副驾加热升高" @click="sendSeat('加热', 'passenger', 1)">＋</button></span>
             <span class="cabin-cell"><span class="name">通风</span><b>{{ seat('passenger_vent_level') == null ? '未知' : seat('passenger_vent_level') + '档' }}</b>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="副驾通风降低" @click="sendSeat('通风', 'passenger', -1)">−</button>
-              <button type="button" class="cbtn" :disabled="!canSeats || busyLike" aria-label="副驾通风升高" @click="sendSeat('通风', 'passenger', 1)">＋</button></span>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('passenger_vent_level') == null"
+                  :title="seat('passenger_vent_level') == null ? UNKNOWN_HINT : ''" aria-label="副驾通风降低" @click="sendSeat('通风', 'passenger', -1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canSeats || busyLike || seat('passenger_vent_level') == null"
+                  :title="seat('passenger_vent_level') == null ? UNKNOWN_HINT : ''" aria-label="副驾通风升高" @click="sendSeat('通风', 'passenger', 1)">＋</button></span>
           </div></div>
         <div class="cabin-group"><span class="chead">车窗</span>
           <div class="cabin-grid">
             <span v-for="w in WINDOW_FIELDS" :key="w.key" class="cabin-cell">
               <span class="name">{{ w.label }}</span><b>{{ win(w.key) == null ? '未知' : win(w.key) + '%' }}</b>
-              <button type="button" class="cbtn" :disabled="!canWindows || busyLike"
-                      :aria-label="w.label + '车窗降低'" @click="sendWindow(w.label, -10)">−</button>
-              <button type="button" class="cbtn" :disabled="!canWindows || busyLike"
-                      :aria-label="w.label + '车窗升高'" @click="sendWindow(w.label, 10)">＋</button>
+              <button type="button" class="cbtn" :disabled="!canWindows || busyLike || win(w.key) == null"
+                      :title="win(w.key) == null ? UNKNOWN_HINT : ''" :aria-label="w.label + '车窗降低'" @click="sendWindow(w.label, -1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canWindows || busyLike || win(w.key) == null"
+                      :title="win(w.key) == null ? UNKNOWN_HINT : ''" :aria-label="w.label + '车窗升高'" @click="sendWindow(w.label, 1)">＋</button>
             </span>
           </div></div>
         <div class="cabin-group"><span class="chead">氛围灯</span>
           <div class="cabin-grid">
             <span class="cabin-cell"><span class="name">亮度</span><b>{{ ambientPct == null ? '未知' : ambientPct + '%' }}</b>
-              <button type="button" class="cbtn" :disabled="!canAmbient || busyLike" aria-label="氛围灯变暗" @click="sendAmbient(-10)">−</button>
-              <button type="button" class="cbtn" :disabled="!canAmbient || busyLike" aria-label="氛围灯变亮" @click="sendAmbient(10)">＋</button></span>
+              <button type="button" class="cbtn" :disabled="!canAmbient || busyLike || ambientPct == null"
+              :title="ambientPct == null ? UNKNOWN_HINT : ''" aria-label="氛围灯变暗" @click="sendAmbient(-1)">−</button>
+              <button type="button" class="cbtn" :disabled="!canAmbient || busyLike || ambientPct == null"
+              :title="ambientPct == null ? UNKNOWN_HINT : ''" aria-label="氛围灯变亮" @click="sendAmbient(1)">＋</button></span>
             <span class="cabin-cell"><span class="name">颜色</span><b>{{ ambientColor ?? '未知' }}</b></span>
             <span class="cabin-cell" style="grid-column: 1 / -1; justify-content: flex-start; gap: 6px">
               <button v-for="preset in AMBIENT_PRESETS" :key="preset.hex" type="button" class="pill-btn" :disabled="!canAmbient || busyLike"
@@ -241,7 +281,7 @@ const motionLabel = computed(() => {
             </span>
           </div></div>
         <small style="color:var(--ink-3);font-size:11.5px" data-testid="cabin-routing-note">
-          <span class="dot unknown" aria-hidden="true"></span>指令经同一对话入口提交;若服务端短语路由未接入,回复将如实说明原因。
+          <span class="dot unknown" aria-hidden="true"></span>指令经同一对话入口提交;服务端按能力、驻车与乘员权限裁决,拒绝时如实显示原因。
         </small>
       </div>
       <div v-if="driving" class="lock-note">🔒 模拟行驶中:分区控制与详细清单已折叠(驻车后可见)</div>

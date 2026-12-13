@@ -265,16 +265,29 @@ test('cabin controls are capability-gated and route through the product entry (I
   await expect(cabin).toContainText('22°C')
   await expect(cabin).toContainText('主驾加热')
   await expect(cabin).toContainText('2档')
-  await expect(page.getByTestId('cabin-routing-note')).toContainText('如实说明原因')
+  await expect(page.getByTestId('cabin-routing-note')).toContainText('如实显示原因')
 
-  // A cabin control sends the canonical phrase through /api/v3/turn (INT-04 entry).
+  // With a KNOWN value the relative button issues the server's relative phrase;
+  // the server (never the client) resolves it against the latest trusted state.
+  // The stand-in reply mirrors the real fast path: each successful turn advances
+  // the cabin value the server reports back.
+  let passengerTemp = 23
+  routeTurn(page, () => {
+    passengerTemp += 1
+    return makeTurn({
+      path: 'fast', status: 'success', reply: `座舱空调(模拟车辆):副驾温度 ${passengerTemp}°C。`,
+      vehicle: { revision: 3, temperature_c: 22, volume: 30, climate: 'comfort', playing: false,
+                 cabin: { passenger_temperature_c: passengerTemp } },
+    })
+  })
+  await page.getByRole('textbox', { name: '输入指令' }).fill('副驾温度调到24度')
+  await page.getByRole('button', { name: '发送' }).click()
+  await expect(cabin).toContainText('24°C', { timeout: 10000 })
   const cabinTurn = page.waitForRequest('**/api/v3/turn')
   await page.getByRole('button', { name: '副驾温度升高一度' }).click()
   const request = await cabinTurn
-  expect((request.postDataJSON() as { query: string }).query).toBe('副驾温度调到23度')
-  // The server reply (here: honest clarify from the real grammar gap) is surfaced verbatim.
-  await expect(page.getByTestId('turn-status').last()).toContainText('待澄清')
-  await expect(page.locator('.exchange').last()).toContainText('请明确要操作的功能')
+  expect((request.postDataJSON() as { query: string }).query).toBe('副驾温度调高1度')
+  await expect(cabin).toContainText('25°C', { timeout: 10000 })
 })
 
 test('cockpit layout holds at 1440×900 with three columns', async ({ page }) => {
