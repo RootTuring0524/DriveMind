@@ -1,0 +1,8 @@
+[blocked] a2: cases=50 passed=14 rate=None planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+[blocked] a2_fault: cases=10 passed=6 rate=None planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+[partial] a3: cases=22 passed=22 rate=1.0 planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+[blocked] a4: cases=10 passed=10 rate=None planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+[component] a5: cases=10 passed=10 rate=1.0 planner=scripted mode=dev files=['cases', 'run', 'metrics', 'budget']
+[blocked] m6_a1: cases=40 passed=23 rate=None planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+[blocked] semantic: cases=6 passed=3 rate=None planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+report: <output>/report.md | <output>/report.json

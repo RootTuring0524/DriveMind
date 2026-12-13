@@ -18,17 +18,25 @@ def resolve_item(step: Step, outcomes: dict[str, Outcome]) -> ViewEntry | None:
     if (not isinstance(ref, dict) or set(ref) != {"step_id", "field"}
             or ref["field"] != "item_id" or ref["step_id"] not in step.requires or step.tool not in ITEM_TARGETS):
         return None
-    prior = outcomes[ref["step_id"]]
+    prior = outcomes.get(ref["step_id"])
+    if prior is None or prior.status != "succeeded":
+        return None
     result = prior.result
-    if not result or result.degraded or result.source == "cache" or not result.data or len(result.data.items) != 1:
+    if not result or result.degraded or result.source not in {"real", "mock", "simulator"} or not result.data or len(result.data.items) != 1:
         return None
     item, = result.data.items
-    if item.kind not in {"poi", "dining"} or item.source == "cache":
+    if item.kind not in {"poi", "dining"} or item.source != result.source:
         return None
     now = datetime.now(UTC)
+    # Only the current plan's direct, transient simulator outputs can have a
+    # legacy source without timestamps. Provider facts need explicit evidence.
+    if result.source == "real" and any(
+            not p or p.provider != item.provider or p.observed_at is None or p.valid_until is None
+            for p in (result.provenance, item.provenance)):
+        return None
     for provenance in (result.provenance, item.provenance):
         if provenance is not None and (
-            provenance.degraded
+            provenance.degraded or provenance.unknowns
             or (provenance.valid_until and now >= provenance.valid_until)
             or (provenance.observed_at and now < provenance.observed_at)
         ):

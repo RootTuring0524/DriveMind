@@ -27,6 +27,8 @@ class Tool:
     run: Callable[[ToolContext, Wire], Awaitable[ToolResult]]
 
     write_access: WriteAccess | None = None
+    scenario_read: bool = False
+    fast_match: Callable[[str], Wire | None] | None = None
 
     @property
     def policy(self):
@@ -55,10 +57,20 @@ class Registry:
             policy = access.policy
             if (tool.name in WRITES or policy.tool != tool.name or policy.permission != "explicit_request"
                     or policy.risk != "simulated_write" or not policy.fields
-                    or policy.scenario != "deny" or not access.speakers
+                    or (policy.scenario == "confirm_parked" and not access.parked_only) or not access.speakers
                     or not access.speakers <= {"driver", "passenger"}):
                 raise ValueError("Invalid extension write policy")
+        if tool.fast_match is not None and tool.write_access is None:
+            raise ValueError("Fast extension requires an explicit write policy")
+        if tool.scenario_read and tool.policy.risk != "read":
+            raise ValueError("Scenario read tool must be read-only")
         self._tools[tool.name] = tool
+
+    def fast_matches(self, text: str):
+        for tool in self._tools.values():
+            if tool.fast_match and (match := tool.fast_match(text)) is not None:
+                params = tool.parameters.model_validate(match.model_dump())
+                yield tool.name, params.model_dump(mode="json", exclude_none=True)
 
     def get(self, name: str) -> Tool | None:
         tool = self._tools.get(name)

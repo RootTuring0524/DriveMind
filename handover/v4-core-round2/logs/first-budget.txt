@@ -1,0 +1,54 @@
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+........................................................................ [ 48%]
+........................................................................ [ 58%]
+....................................................................F... [ 68%]
+........................................................................ [ 78%]
+........................................................................ [ 87%]
+........................................................................ [ 97%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+______________ test_run_suite_budget_guard_stops_before_any_http _______________
+
+tmp_path = PosixPath('<temporary>/test_run_suite_budget_guard_st0')
+
+    def test_run_suite_budget_guard_stops_before_any_http(tmp_path):
+        """A slow case with a tiny cap must stop at reservation time, not after a call."""
+        rows = [{"id": "slow-1", "query": "查一下上海天气",
+                 "expect": {"tools": ["weather_lookup"], "status": ["success"]}}]
+        dataset = tmp_path / "slow.jsonl"
+        dataset.write_text(json.dumps(rows[0], ensure_ascii=False) + "\n", encoding="utf-8")
+        options = RunOptions(
+            mode=Mode.CONTEST, catalog="all10", allow_paid_calls=True,
+            datasets_dir=tmp_path, output_dir=tmp_path / "out",
+            settings=Settings(ledger_path=tmp_path / "ledger.jsonl",
+                              deepseek_key=SecretStr("fake-key"), deepseek_model="fake-model"),
+            budget_cny=1e-9, budget_ledger=tmp_path / "budget.json", max_requests=5,
+        )
+        import evaluation_adapter.runner as runner_module
+
+        original_load = runner_module.load_cases
+        try:
+            runner_module.load_cases = lambda path: [runner.Case(**rows[0])]
+            # Point the suite at a temporary file through the loader shim.
+            result = asyncio.run(run_suite("a2", replace(options)))
+        finally:
+            runner_module.load_cases = original_load
+>       assert result["status"] == "budget_stopped"
+E       AssertionError: assert 'measured' == 'budget_stopped'
+E
+E         - budget_stopped
+E         + measured
+
+tests/v3/test_backend_s5_metrics.py:462: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  .venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/v3/test_backend_s5_metrics.py::test_run_suite_budget_guard_stops_before_any_http
+1 failed, 737 passed, 1 warning in 75.82s (0:01:15)

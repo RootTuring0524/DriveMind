@@ -1,4 +1,4 @@
-"""Explicit, process-local simulated occupant preferences."""
+"""Explicit simulated occupant preferences, optionally enrolled for local recovery."""
 from typing import Annotated, Literal
 from uuid import UUID
 

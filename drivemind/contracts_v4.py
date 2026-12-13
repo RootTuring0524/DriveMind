@@ -7,7 +7,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field, StrictBool, model_validator
 
-from .contracts import ControlField, Identifier, Location, Operation, Outcome, Provenance, ResultView, RouteItem, TurnConfirmation, Usage, Vehicle, Wire
+from .contracts import ControlField, Identifier, Location, Operation, Outcome, Plan, Provenance, Step, ResultView, RouteItem, TurnConfirmation, Usage, Vehicle, Wire
 
 Revision = Annotated[int, Field(strict=True, ge=0, le=9007199254740991)]
 Percent = Annotated[float, Field(strict=True, ge=0, le=100)]
@@ -97,15 +97,63 @@ class TaskCompletedCondition(Wire):
     task_id: UUID
 
 
+class TaskFailedCondition(Wire):
+    kind: Literal["task_failed"]
+    task_id: UUID
+
+
+class EnergyReserveCondition(Wire):
+    kind: Literal["energy_reserve_below"]
+    threshold_pct: Percent
+
+
+class RouteReachabilityCondition(Wire):
+    kind: Literal["route_reachability"]
+    plan_id: UUID
+    equals: Literal["verified", "infeasible", "charging_required"]
+
+
+class BusinessFact(Wire):
+    session_id: UUID
+    fact_id: UUID
+    sequence: Annotated[Revision, Field(gt=0)]
+    kind: Literal["navigation", "parking", "energy"]
+    state: Literal["near_destination", "arrived", "active", "available", "unavailable", "charge_required", "sufficient"]
+    provenance: Provenance
+    vehicle_revision: Revision
+    telemetry_sequence: Revision
+    journey_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def evidence(self):
+        states = {"navigation": {"active", "near_destination", "arrived"},
+                  "parking": {"available", "unavailable"}, "energy": {"charge_required", "sufficient"}}
+        p = self.provenance
+        if (self.state not in states[self.kind] or p.kind not in {"real", "simulated", "estimated"}
+                or p.provider is None or p.observed_at is None or p.valid_until is None
+                or p.degraded or p.unknowns):
+            raise ValueError("A business fact requires fresh, sourced evidence for its domain")
+        if self.kind == "navigation" and self.journey_id is None:
+            raise ValueError("Navigation evidence needs a journey")
+        return self
+
+
+class BusinessCondition(Wire):
+    kind: Literal["business_fact"]
+    domain: Literal["navigation", "parking", "energy"]
+    equals: Literal["near_destination", "arrived", "active", "available", "unavailable", "charge_required", "sufficient"]
+
+
 class SpeechHealthCondition(Wire):
     kind: Literal["speech_health"]
     channel: Literal["speech_input", "speech_output"]
-    equals: Literal["ready", "degraded"]
+    equals: Literal["ready", "degraded", "unavailable"]
 
 
 Predicate = Annotated[
     EnergyCondition | MotionCondition | TimeCondition | WeatherObservedCondition |
-    JourneyCondition | TaskCompletedCondition | SpeechHealthCondition,
+    JourneyCondition | TaskCompletedCondition | TaskFailedCondition | EnergyReserveCondition |
+    RouteReachabilityCondition | SpeechHealthCondition | BusinessCondition,
     Field(discriminator="kind"),
 ]
 
@@ -126,12 +174,40 @@ class AdjustTemperature(Wire):
         return self
 
 
+class ReminderAction(Wire):
+    kind: Literal["remind"]
+    text: str = Field(min_length=1, max_length=120)
+    priority: Literal["low", "normal"] = "normal"
+    repeat: bool = Field(default=False, strict=True, exclude_if=lambda value: not value)
+
+
+class ScenarioSteps(Wire):
+    kind: Literal["steps"]
+    steps: tuple[Step, ...] = Field(min_length=1, max_length=4)
+
+    @model_validator(mode="after")
+    def ordered(self):
+        Plan(steps=self.steps)
+        return self
+
+
+class FollowOnTask(Wire):
+    kind: Literal["follow_on"]
+    all_of: tuple[Predicate, ...] = Field(min_length=1, max_length=3)
+    action: Annotated[SetTemperature | ReminderAction | ScenarioSteps, Field(discriminator="kind")]
+    expires_at: AwareDatetime
+
+
+ScenarioAction = Annotated[SetTemperature | AdjustTemperature | ReminderAction | ScenarioSteps | FollowOnTask,
+                           Field(discriminator="kind")]
+
+
 class ScenarioRule(Wire):
     rule_id: UUID
     session_id: UUID
     owner: Actor
     all_of: tuple[Predicate, ...] = Field(min_length=1, max_length=3)
-    action: Annotated[SetTemperature | AdjustTemperature, Field(discriminator="kind")]
+    action: ScenarioAction
     enabled: StrictBool = True
     cooldown_s: int = Field(default=60, strict=True, ge=1, le=86400)
     expires_at: AwareDatetime
@@ -139,7 +215,7 @@ class ScenarioRule(Wire):
 
     @model_validator(mode="after")
     def unique(self):
-        if len({c.kind for c in self.all_of}) != len(self.all_of):
+        if len({(c.kind, getattr(c, "domain", None)) for c in self.all_of}) != len(self.all_of):
             raise ValueError("Duplicate predicate")
         return self
 
@@ -160,7 +236,7 @@ class ActionConfirmation(Wire):
     event_id: UUID
     sequence: Revision
     vehicle_revision: Revision
-    action: SetTemperature
+    action: Annotated[SetTemperature | ScenarioSteps, Field(discriminator="kind")]
     expires_at: AwareDatetime
 
 
@@ -171,10 +247,21 @@ class Notification(Wire):
     text: str = Field(min_length=1, max_length=160)
     expires_at: AwareDatetime
     suppress_until: AwareDatetime | None = None
+    created_at: AwareDatetime | None = Field(default=None, exclude_if=lambda value: value is None)
+    read_at: AwareDatetime | None = Field(default=None, exclude_if=lambda value: value is None)
+    dismissed_at: AwareDatetime | None = Field(default=None, exclude_if=lambda value: value is None)
+    evidence_event_id: UUID | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 TaskState = Literal["draft", "pending", "active", "triggered", "running", "completed",
                     "failed", "paused", "cancelled", "expired"]
+
+
+class TaskRecovery(Wire):
+    source_session: UUID
+    previous_state: TaskState
+    recovered_at: AwareDatetime
+    requirements: tuple[Literal["resume", "fresh_facts", "confirm_write"], ...]
 
 
 class TaskRecord(Wire):
@@ -186,6 +273,8 @@ class TaskRecord(Wire):
     confirmation: ActionConfirmation | None = None
     notification: Notification | None = None
     reason: Identifier | None = None
+    recovery: TaskRecovery | None = Field(default=None, exclude_if=lambda value: value is None)
+    latched: bool = Field(default=False, exclude_if=lambda value: not value)
 
     @model_validator(mode="after")
     def bound(self):
@@ -576,6 +665,34 @@ class SnapshotChange(Wire):
     kind: Literal["turn", "confirmation", "scenario", "services", "journey"]
 
 
+class JourneyEdit(Wire):
+    session_id: UUID
+    plan_id: UUID
+    request_id: UUID
+    expected_cursor: Annotated[int, Field(ge=0, le=9007199254740991, strict=True)]
+    destination: Location | None = None
+    arrive_by: AwareDatetime | None = None
+    required_stops: tuple[Identifier, ...] | None = Field(default=None, max_length=12)
+    stops: tuple[JourneyStop, ...] | None = Field(default=None, max_length=12)
+    destination_query: str | None = Field(default=None, min_length=1, max_length=120)
+
+    @model_validator(mode="after")
+    def has_intent(self):
+        if (self.destination is not None and self.destination_query is not None) or all(
+            value is None for value in (self.destination, self.arrive_by, self.required_stops,
+                                        self.stops, self.destination_query)
+        ):
+            raise ValueError("One or more unambiguous changes are required")
+        if self.required_stops is not None and len(set(self.required_stops)) != len(self.required_stops):
+            raise ValueError("Duplicate required stop")
+        if self.stops is not None and (any(stop.stop_id is None or stop.charge is not None
+                                          or stop.charging is not None or stop.charging_provenance is not None
+                                          for stop in self.stops)
+                                       or len({stop.stop_id for stop in self.stops}) != len(self.stops)):
+            raise ValueError("Stop intent needs unique IDs and cannot submit charging facts")
+        return self
+
+
 class CockpitSnapshot(Wire):
     session_id: UUID
     cursor: Revision
@@ -585,9 +702,11 @@ class CockpitSnapshot(Wire):
     view: ResultView | None
     journey: JourneyPlan | None = None
     journey_stale: bool = False
+    journey_edit: JourneyEdit | None = Field(default=None, exclude_if=lambda value: value is None)
     tasks: tuple[TaskRecord, ...]
     confirmations: tuple[TurnConfirmation, ...]
     services: ServiceStatus
+    notifications: tuple[Notification, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 class CockpitAccess(Wire):
@@ -615,3 +734,31 @@ class TaskCheckpoint(Wire):
     latest: ScenarioEvent | None
     tasks: tuple[TaskRecord, ...]
     trace: ExecutionTrace | None
+
+
+class TurnCancelRequest(Wire):
+    session_id: UUID
+    request_id: UUID
+
+
+class TurnCancelReceipt(Wire):
+    request_id: UUID
+    state: Literal["cancelling", "cancelled", "partially_completed", "finished"]
+    operations: tuple[Operation, ...] = ()
+    completed_steps: tuple[Identifier, ...] = ()
+    snapshot_cursor: Revision | None = None
+
+
+class NotificationRead(Wire):
+    session_id: UUID
+    notification_id: UUID
+    operation: Literal["read", "dismiss"] = "read"
+
+
+class PlannerStatus(Wire):
+    provider: Identifier
+    model: str
+    protocol: Literal["local", "deepseek", "openai_chat", "custom"]
+    json_object: bool | None
+    thinking: bool | None
+    configured: bool

@@ -21,7 +21,7 @@ def policy_for(name: str) -> ActionPolicy:
         return ActionPolicy(tool=name, risk="read", permission="read")
     return ActionPolicy(tool=name, fields=WRITES[name], risk="simulated_write",
                         permission="explicit_request",
-                        scenario="confirm_parked" if name == "temperature_set" else "deny")
+                        scenario="confirm_parked" if name in {"temperature_set", "music_playback"} else "deny")
 
 
 def write_signature(plan: Plan, is_write: Callable[[str], bool] = WRITES.__contains__) -> list:

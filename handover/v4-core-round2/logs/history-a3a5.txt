@@ -1,0 +1,22 @@
+{
+  "scope": "archived evidence verification only",
+  "a3": {
+    "samples": [
+      115,
+      127,
+      132,
+      133,
+      140,
+      157
+    ],
+    "mean": 134,
+    "median": 132.5,
+    "rounded_median": 133,
+    "max": 157
+  },
+  "a5": {
+    "linux_chromium_mock": "10/10 archived CI",
+    "windows_full_regression": "not run",
+    "windows_live_poi": "two reference checks reported separately"
+  }
+}
