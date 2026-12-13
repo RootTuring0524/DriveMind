@@ -1,4 +1,4 @@
-"""Dev-only, event-driven one-shot tasks. No timer, model or network in the event loop."""
+"""One-shot tasks with isolated simulation and server-owned observations. No timer, model or network in the event loop."""
 from collections import deque
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta
@@ -10,10 +10,11 @@ from uuid import UUID, uuid4
 
 from drivemind.contracts import Mode, Plan, Step, Usage
 from drivemind.contracts_v4 import (
-    ActionConfirmation, AdjustTemperature, EnergyCondition, ExecutionTrace, MotionCondition,
+    ActionConfirmation, AdjustTemperature, CockpitAccess, CockpitSnapshot, EnergyCondition, ExecutionTrace, JourneyPlan, MotionCondition,
     Notification, ScenarioAccess, ScenarioEvent, ScenarioRule, ScenarioSnapshot, SetTemperature,
-    TaskCommand, TaskRecord, TaskState, TimeCondition,
+    SnapshotUpdate, TaskCheckpoint, TaskCommand, TaskRecord, TaskState, TimeCondition,
 )
+from .confirmations import current_reviews, discard_inactive
 from .ledger import Ledger
 from .state import Session
 
@@ -47,7 +48,12 @@ def transition(task: TaskRecord, state: TaskState, now: datetime, **changes) -> 
 
 def evaluate(rule: ScenarioRule, event: ScenarioEvent, now: datetime) -> str | None:
     data = event.telemetry
-    if data.source != "simulator" or not data.observed_at <= now < data.observed_at + FRESH:
+    expiry = data.observed_at + FRESH
+    provenance = data.provenance
+    if provenance and provenance.valid_until:
+        expiry = min(expiry, provenance.valid_until)
+    if (data.source not in {"simulator", "real"} or not data.observed_at <= now < expiry
+            or (provenance and provenance.degraded)):
         return "stale_telemetry"
     if data.motion is None or data.speed_kmh is None:
         return "motion_unknown"
@@ -98,6 +104,7 @@ class ScenarioHub:
     def __init__(self, runtime: "Runtime"):
         self.runtime = runtime
         self.books: dict[UUID, Book] = {}
+        self.process_id = uuid4()
         self.clock = lambda: datetime.now(UTC)
         path = runtime.settings.ledger_path
         self.journal = Ledger(path.with_name(path.name + ".tasks.jsonl"), runtime.redactor)
@@ -105,14 +112,72 @@ class ScenarioHub:
     def open(self) -> ScenarioAccess:
         if self.runtime.settings.mode != Mode.DEV:
             raise ScenarioError("simulation_disabled", 403)
+        token, sid, session, book, policies = self._create_session()
+        return ScenarioAccess(token=token, snapshot=book.snapshot(sid, session), policies=policies)
+
+    def open_cockpit(self) -> CockpitAccess:
+        token, sid, session, book, policies = self._create_session()
+        return CockpitAccess(token=token, snapshot=self._cockpit(sid, session, book), policies=policies)
+
+    def _create_session(self):
         if len(self.books) >= 128 or len(self.runtime.sessions) >= 512:
             raise ScenarioError("session_limit", 429)
         sid, token = uuid4(), token_urlsafe(32)
         session = self.runtime.sessions[sid] = Session(managed=True)
         book = self.books[sid] = Book(sha256(token.encode()).digest())
+        session.services = self.runtime.services
         registry = self.runtime.registry
-        return ScenarioAccess(token=token, snapshot=book.snapshot(sid, session),
-                              policies=tuple(registry.get(n).policy for n in registry.names()))
+        return token, sid, session, book, tuple(registry.get(n).policy for n in registry.names())
+
+    def _cockpit(self, sid, session, book):
+        journey = session.journey
+        stale = journey is not None and (book.latest is None or
+                 (journey.vehicle_revision, journey.telemetry_sequence) != (session.vehicle.revision, book.latest.sequence))
+        return CockpitSnapshot(session_id=sid, cursor=session.cursor, mode=self.runtime.settings.mode,
+                               vehicle=session.vehicle, telemetry=book.latest, view=session.view, journey=journey, journey_stale=stale,
+                               tasks=tuple(book.tasks.values()),
+                               confirmations=current_reviews(session, self.clock()),
+                               services=self.runtime.services)
+
+    async def set_journey(self, plan: JourneyPlan):
+        """Publish an algorithm result to the shared session without changing vehicle controls."""
+        session = self.runtime.sessions.get(plan.session_id)
+        if session is None or plan.session_id not in self.books:
+            raise ScenarioError("access_denied", 403)
+        plan = JourneyPlan.model_validate(plan.model_dump())
+        async with session.lock:
+            latest = self.books[plan.session_id].latest
+            if (latest is None or self.clock() >= latest.telemetry.observed_at + FRESH
+                    or (plan.vehicle_revision, plan.telemetry_sequence) != (session.vehicle.revision, latest.sequence)):
+                raise ScenarioError("stale_state")
+            if session.journey != plan:
+                session.journey = plan
+                session.changed("journey")
+
+    async def updates(self, sid: UUID, token: str, after: int | None) -> SnapshotUpdate:
+        self.authorize(sid, token)
+        session = self.runtime.sessions[sid]
+        async with session.lock:
+            book = self._expire(sid, session, self.books[sid])
+            before = len(session.pending)
+            discard_inactive(session, self.clock())
+            if len(session.pending) != before:
+                session.changed("confirmation")
+            if session.services != self.runtime.services:
+                session.services = self.runtime.services
+                session.changed("services")
+            reset = after is None or after > session.cursor or after < session.cursor - len(session.changes)
+            changes = tuple(row for row in session.changes if not reset and row.cursor > after)
+            snapshot = self._cockpit(sid, session, book) if reset or changes else None
+            return SnapshotUpdate(cursor=session.cursor, reset=reset, changes=changes, snapshot=snapshot)
+
+    def _expire(self, sid, session, original):
+        book = replace(original, tasks=original.tasks.copy())
+        book.expire(session, self.clock())
+        if original.tasks != book.tasks:
+            self.publish(sid, session, book, "expiry")
+            return book
+        return original
 
     def authorize(self, sid: UUID, token: str) -> Book:
         book = self.books.get(sid)
@@ -121,11 +186,24 @@ class ScenarioHub:
         return book
 
     async def dispatch(self, sid: UUID, token: str, message: ScenarioRule | ScenarioEvent | TaskCommand | None = None):
-        started = perf_counter()
         self.authorize(sid, token)
+        if isinstance(message, ScenarioEvent) and self.runtime.settings.mode != Mode.DEV:
+            raise ScenarioError("simulation_disabled", 403)
+        return await self._dispatch(sid, message, trusted=False)
+
+    async def observe(self, event: ScenarioEvent):
+        """Internal source boundary. HTTP clients cannot claim a trusted observation."""
+        if self.runtime.settings.mode != Mode.LIVE or event.telemetry.source != "real":
+            raise ScenarioError("source_denied", 403)
+        if event.session_id not in self.books:
+            raise ScenarioError("access_denied", 403)
+        return await self._dispatch(event.session_id, event, trusted=True)
+
+    async def _dispatch(self, sid, message, *, trusted):
+        started = perf_counter()
         session = self.runtime.sessions[sid]
         async with session.lock:
-            original = self.authorize(sid, token)
+            original = self.books[sid]
             book = replace(original, tasks=original.tasks.copy(), traces=original.traces.copy())
             draft = session.draft()
             now = self.clock()
@@ -161,7 +239,7 @@ class ScenarioHub:
                     task = self.register(book, message, now)
                     task_id, code = task.task_id, task.state
                 elif isinstance(message, ScenarioEvent):
-                    await self.ingest(book, draft, message, now, trace_id, calls)
+                    await self.ingest(book, draft, message, now, trace_id, calls, trusted=trusted)
                     code = "evaluated"
                 else:
                     task_id = message.task_id
@@ -173,7 +251,7 @@ class ScenarioHub:
                 trace_id=trace_id, session_id=sid, task_id=task_id,
                 event_id=(message.event_id if isinstance(message, ScenarioEvent) else
                           book.latest.event_id if book.latest else None),
-                source="simulator" if isinstance(message, ScenarioEvent) else "user",
+                source=("provider" if trusted else "simulator") if isinstance(message, ScenarioEvent) else "user",
                 code=code, latency_ms=(perf_counter() - started) * 1000, outcomes=tuple(calls),
                 operations=tuple(op for op in draft.operations if op.turn_id == trace_id),
                 usage=Usage(input_tokens=0, output_tokens=0),
@@ -184,17 +262,22 @@ class ScenarioHub:
                 raise denied
             book.traces.append(trace)
             book.seen = {**book.seen, key: digest}
-            self.publish(sid, draft, book, str(key))
+            self.publish(sid, draft, book, key, digest)
             session.commit(draft)
             return book.snapshot(sid, session)
 
-    def publish(self, sid, draft, book, request_id):
+    def publish(self, sid, draft, book, request_id, digest=None):
         # Durable evidence before in-memory publication. Never replay a journal as authority.
-        snapshot = book.snapshot(sid, draft)
-        self.journal.append({"request_id": request_id, **snapshot.model_dump(mode="json", exclude={"traces"}),
-                             "trace": book.traces[-1].model_dump(mode="json") if request_id != "expiry" else None},
-                            durable=True)
+        session = self.runtime.sessions[sid]
+        checkpoint = TaskCheckpoint(
+            process_id=self.process_id, session_id=sid, cursor=session.cursor + 1, request_id=request_id,
+            digest_sha256=digest.hex() if digest else None, vehicle=draft.vehicle,
+            latest=book.latest, tasks=tuple(book.tasks.values()),
+            trace=book.traces[-1] if request_id != "expiry" else None,
+        )
+        self.journal.append(checkpoint.model_dump(mode="json"), durable=True)
         self.books[sid] = book
+        session.changed("scenario")
 
     @staticmethod
     def register(book, rule, now):
@@ -209,9 +292,9 @@ class ScenarioHub:
         book.tasks[task.task_id] = task
         return task
 
-    async def ingest(self, book, session, event, now, trace_id, calls):
+    async def ingest(self, book, session, event, now, trace_id, calls, *, trusted=False):
         data = event.telemetry
-        if data.source != "simulator" or (data.position and data.position.source != "simulator"):
+        if not trusted and (data.source != "simulator" or (data.position and data.position.source != "simulator")):
             raise ScenarioError("source_denied", 403)
         if event.vehicle_revision != session.vehicle.revision:
             raise ScenarioError("stale_state")
@@ -252,6 +335,8 @@ class ScenarioHub:
                     continue
                 action = SetTemperature(kind="set_temperature", value_c=value)
             deadlines = [c.end for c in rule.all_of if isinstance(c, TimeCondition)]
+            if data.provenance and data.provenance.valid_until:
+                deadlines.append(data.provenance.valid_until)
             expiry = min(rule.expires_at, data.observed_at + FRESH, now + timedelta(seconds=30), *deadlines)
             confirmation = ActionConfirmation(
                 confirmation_id=uuid4(), session_id=event.session_id, event_id=event.event_id,

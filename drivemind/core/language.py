@@ -243,3 +243,71 @@ def local_dialogue(query: str, speaker: str, history: list[dict]) -> Plan | None
     if len(action_clauses(text)) == 1 and re.match(r"^(?:记住|我喜欢|我偏好|我习惯|我爱听)", text):
         return Plan(message="这条信息会保留在本次会话里。")
     return None
+
+
+# These cues only allow an interactive proposal. They cannot authorize a write.
+PROPOSAL_CUES = {
+    "temperature_set": r"(?:温度|空调|车厢|车内|座舱).*(?:度|℃|°C|暖|凉)|(?:冷|热|凉|暖)(?:一点|一些|得|了|点)",
+    "volume_set": r"(?:音量|声音).*(?:调|保持|控制|设|大一点|小一点|[%％])",
+    "volume_adjust": r"(?:音量|声音).*(?:调|降|升|大一点|小一点)|(?:太|有点|有些|很)吵",
+    "climate_mode": r"通风|换风|除湿|空调模式|(?:车厢|车内|座舱).*(?:太闷|有点闷)",
+    "music_playback": r"(?:音乐|歌曲|歌单|播放).*(?:播|停|继续)|(?:播放|暂停|停掉|继续).*(?:音乐|歌曲|歌单)",
+}
+UNSUPPORTED_GUARD = re.compile(r"如果|假如|假设|倘若|若|要是|只要|除非|一旦|否则|等到|等.*[后再]|成功后|完成后|之后|以后|当.*时|再说|达到|前提|才能")
+NON_DRIVER_TARGET = re.compile(r"副驾|后排|后座|乘客区|右座")
+REPORTED_PROPOSAL = re.compile(r"(?:[他她它]们?|用户|司机|乘客|朋友|有人|对方|之前|刚才)(?:刚才|之前|曾经)?(?:说|讲|提过|提到|要求)")
+NEGATED_PROPOSAL = re.compile(r"(?:^|[，,。；;\s])(?:请)?(?:不要|别|不必|无需|不用|不想|禁止|先别|先不|切勿|莫要)")
+REQUEST_FOR_CHANGE = re.compile(r"请|帮|弄成|调|设|保持|降低|提高|想要|让|换|开|播放|停止|暂停|继续|冷|热|闷|吵")
+
+
+def may_offer_confirmation(query: str, step: Step, plan: Plan) -> bool:
+    """Require present-turn intent and proof of the supported guard, if any."""
+    cue = PROPOSAL_CUES.get(step.tool)
+    if not cue or is_reported_speech(query) or is_withdrawn_directive(query) or REPORTED_PROPOSAL.search(query):
+        return False
+    weather_queries = []
+    matches = []
+    predecessor = None
+    for raw in action_clauses(query):
+        text = re.sub(r"^(?:先|另|另外|同时|再)\s*", "", clean(raw))
+        if weather := WEATHER.fullmatch(text) or WEATHER_QUESTION.fullmatch(text):
+            weather_queries.append(weather["city"])
+            predecessor = ("weather_lookup", {"city": weather["city"]})
+            continue
+        condition = CONDITION.fullmatch(text)
+        action = clean(condition["action"]) if condition else text
+        prerequisite = re.fullmatch(r"(?:等)?(?:查询|查找|执行|完成)?成功(?:之)?后(?:再|就)?(.+)", action)
+        if prerequisite:
+            required = [(item.tool, item.arguments) for item in plan.steps if item.id in step.requires]
+            if required != [predecessor]:
+                return False
+            action = clean(prerequisite[1])
+        predecessor = None
+        if UNSUPPORTED_GUARD.search(action) or (condition is None and CONDITIONAL_LEAD.match(text)):
+            # A dropped or unsupported condition cannot result in a write proposal.
+            return False
+        if not re.search(cue, action):
+            continue
+        if (blocked(action) or NEGATED_PROPOSAL.search(action) or needs_write_confirmation(raw, step.tool)
+                or NON_DRIVER_TARGET.search(action)):
+            return False
+        if not REQUEST_FOR_CHANGE.search(action):
+            continue
+        try:
+            parsed = command(action)
+        except ValueError:
+            return False
+        if parsed and parsed != (step.tool, step.arguments):
+            return False
+        if condition:
+            if not step.condition or not weather_queries:
+                return False
+            weather_step = next(item for item in plan.steps if item.id == step.condition.step_id)
+            if (weather_step.arguments.get("city") != weather_queries[-1]
+                    or step.condition.is_weather != WEATHER_WORDS[condition["kind"]]
+                    or step.condition.negate != bool(condition["neg"])):
+                return False
+        elif step.condition:
+            return False
+        matches.append(action)
+    return len(matches) == 1

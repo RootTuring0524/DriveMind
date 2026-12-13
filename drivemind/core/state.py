@@ -3,11 +3,18 @@
 import asyncio
 from collections import deque
 from dataclasses import dataclass, field, replace
+from typing import TYPE_CHECKING, get_args
 from uuid import UUID
 
-from drivemind.contracts import Domain, Operation, ResultView, TurnResult, Vehicle, ViewEntry
+from drivemind.contracts import ControlField, Domain, Operation, ResultView, TurnResult, Vehicle, ViewEntry
+from drivemind.contracts_v4 import JourneyPlan, ServiceStatus, SnapshotChange
 from .memory import MEMORY_LIMIT, MemoryTurn
 
+if TYPE_CHECKING:
+    from .confirmations import Review
+    from drivemind.contracts_v4 import TurnDecisionReceipt
+
+CONTROL_FIELDS = get_args(ControlField)
 
 @dataclass
 class Session:
@@ -23,9 +30,22 @@ class Session:
     managed: bool = False
     receipts: dict[UUID, tuple[bytes, TurnResult]] = field(default_factory=dict, repr=False)
 
+    cursor: int = 0
+    changes: deque[SnapshotChange] = field(default_factory=lambda: deque(maxlen=64))
+    services: ServiceStatus | None = None
+    journey: JourneyPlan | None = None
+
+    pending: dict[UUID, "Review"] = field(default_factory=dict, repr=False)
+    decisions: dict[UUID, tuple[bytes, "TurnDecisionReceipt"]] = field(default_factory=dict, repr=False)
+
+    def changed(self, kind):
+        self.cursor += 1
+        self.changes.append(SnapshotChange(cursor=self.cursor, kind=kind))
+
     def draft(self) -> "Session":
         return replace(self, operations=self.operations.copy(), recent=self.recent.copy(),
-                       reversals=self.reversals.copy(), view_domains=self.view_domains.copy())
+                       reversals=self.reversals.copy(), view_domains=self.view_domains.copy(),
+                       pending=self.pending.copy())
 
     def commit(self, draft: "Session") -> None:
         if draft.lock is not self.lock or not self.lock.locked():
@@ -33,6 +53,7 @@ class Session:
         self.vehicle, self.operations, self.recent = draft.vehicle, draft.operations, draft.recent
         self.view, self.view_domains = draft.view, draft.view_domains
         self.reversals, self.revision = draft.reversals, draft.revision
+        self.pending = draft.pending
 
 
 @dataclass
@@ -73,8 +94,8 @@ class ToolContext:
             before, after = self._pending.before, self._pending.after
             if before != target.vehicle or after.revision != before.revision + 1:
                 raise ValueError("Stale vehicle")
-            if any(getattr(before, k) != getattr(after, k)
-                   for k in Vehicle.model_fields if k != "revision" and k not in fields):
+            if any(before.control_value(field) != after.control_value(field)
+                   for field in CONTROL_FIELDS if field not in fields):
                 raise ValueError("Out-of-scope change")
             target.vehicle = self._pending.after
             target.operations.append(self._pending)

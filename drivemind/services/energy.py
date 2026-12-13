@@ -16,7 +16,7 @@ from typing import Literal
 from pydantic import Field
 
 from drivemind.config import Settings
-from drivemind.contracts import Domain, Mode, PlaceItem, Source, ToolResult, Wire
+from drivemind.contracts import Domain, Mode, PlaceItem, Provenance, Source, ToolResult, Wire
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
 
@@ -121,7 +121,7 @@ def _amap_attributes(poi: Poi) -> dict[str, object]:
     return {
         "distance_m": poi.distance_m,
         "rating": poi.rating,
-        "price_cny": poi.cost,
+        "price_cny": None,  # Generic POI cost has no verified tariff unit.
         "typecode": poi.typecode or None,
     }
 
@@ -224,12 +224,16 @@ async def _energy_charging(settings: Settings, amap: Amap, args: EnergyQuery) ->
                 crs=poi.location.crs,
                 address=poi.address,
                 attributes=_amap_attributes(poi),
+                provenance=Provenance(kind="real", provider="amap",
+                                      unknowns=('price_cny', 'available_chargers', 'fast_chargers', 'slow_chargers', 'charging_power_kw', 'connector_types')),
             )
             for poi in pois
         ]
         ordered = sorted_items(items, args.sort_by)
         shown = limited(ordered, args.limit)
         notes = []
+        if args.sort_by == "price":
+            notes.append("高德未返回每千瓦时充电价格，未按价格排序。")
         if args.connector != "any":
             notes.append("高德未返回充电类型，未按类型过滤。")
         if args.min_available is not None:

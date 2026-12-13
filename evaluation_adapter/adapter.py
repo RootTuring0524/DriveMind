@@ -48,6 +48,7 @@ def normalize(result: TurnResult) -> dict[str, Any]:
             ],
         }
     return {
+        **({"confirmation": result.confirmation.model_dump(mode="json")} if result.confirmation else {}),
         "turn_id": str(result.turn_id),
         "session_id": str(result.session_id),
         "mode": result.mode.value,

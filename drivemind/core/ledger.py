@@ -42,8 +42,14 @@ class Ledger:
         line = json.dumps(self.redactor.data(entry), ensure_ascii=False, allow_nan=False) + "\n"
         with self._lock:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            fd = os.open(self.path, os.O_APPEND | os.O_CREAT | os.O_WRONLY, 0o600)
+            access = os.O_RDWR if durable else os.O_WRONLY
+            fd = os.open(self.path, os.O_APPEND | os.O_CREAT | access, 0o600)
             with os.fdopen(fd, "a", encoding="utf-8", newline="\n") as out:
+                if durable and os.lseek(fd, 0, os.SEEK_END):
+                    os.lseek(fd, -1, os.SEEK_END)
+                    if os.read(fd, 1) != b"\n":
+                        # Preserve a torn record as its own line before the next complete entry.
+                        out.write("\n")
                 out.write(line)
                 if durable:
                     out.flush()

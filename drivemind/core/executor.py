@@ -1,13 +1,15 @@
 """Ordered execution with typed weather conditions and failure isolation."""
 
 import asyncio
+from collections.abc import Callable
 from copy import deepcopy
+from datetime import UTC, datetime
 from uuid import UUID
 
 import httpx
 from pydantic import ValidationError
 
-from drivemind.contracts import Fault, Outcome, Plan, ToolResult, ViewEntry
+from drivemind.contracts import Fault, Outcome, Plan, Step, ToolResult, ViewEntry
 from .policy import write_signature
 from .registry import Registry, ToolFailure
 from .state import Session, ToolContext
@@ -20,7 +22,10 @@ class Executor:
 
     async def execute(self, plan: Plan, session: Session, turn_id: UUID, speaker: str,
                       fault: Fault | None, *, grant: Plan | None = None,
-                      ui_target: ViewEntry | None = None) -> tuple[Outcome, ...]:
+                      ui_target: ViewEntry | None = None,
+                      saved: dict[str, Outcome] | None = None,
+                      confirmed: str | None = None,
+                      propose: Callable[[Step, dict[str, Outcome]], str] | None = None) -> tuple[Outcome, ...]:
         # Preserve detached component simulations without publishing ungranted writes.
         if grant is None and not session.managed:
             session = session.draft()
@@ -28,30 +33,49 @@ class Executor:
         allowed = (write_signature(plan) == write_signature(grant) if grant is not None
                    else not session.managed)
         prior: dict[str, Outcome] = {}
+        waiting = False
         for step in plan.steps:
+            if saved and step.id in saved:
+                prior[step.id] = saved[step.id]
+                continue
             values = {"step_id": step.id, "tool": step.tool, "arguments": step.arguments}
             reason = self.skip_reason(step, prior)
             if reason:
                 outcome = Outcome(**values, status="skipped", code=reason)
             else:
-                outcome = await self._dispatch(allowed, step, values, session, turn_id, speaker, fault, ui_target)
+                outcome = await self._dispatch(
+                    allowed or step.id == confirmed, step, values, session, turn_id,
+                    speaker, fault, ui_target, prior, propose, waiting,
+                )
+            waiting |= outcome.code in {"confirmation_required", "awaiting_confirmation"}
             prior[step.id] = outcome
         return tuple(prior.values())
 
     @staticmethod
     def skip_reason(step, prior: dict[str, Outcome]) -> str | None:
-        if any(prior[key].status != "succeeded" for key in step.requires):
+        dependencies = [prior[key] for key in step.requires]
+        if any(item.status != "succeeded" and item.code not in {"confirmation_required", "awaiting_confirmation"}
+               for item in dependencies):
             return "dependency_failed"
+        if any(item.code in {"confirmation_required", "awaiting_confirmation"} for item in dependencies):
+            return "awaiting_confirmation"
         if step.condition is None:
             return None
         upstream = prior[step.condition.step_id]
         value = upstream.result
-        if upstream.status != "succeeded" or value is None or value.degraded or value.weather in (None, "unknown"):
+        if (upstream.status != "succeeded" or value is None or value.degraded
+                or value.source == "cache" or value.weather in (None, "unknown")):
             return "condition_unknown"
+        provenance = value.provenance
+        if provenance:
+            now = datetime.now(UTC)
+            if ((provenance.observed_at and provenance.observed_at > now)
+                    or (provenance.valid_until and provenance.valid_until <= now)):
+                return "condition_unknown"
         matches = value.weather == step.condition.is_weather
         return None if matches != step.condition.negate else "condition_false"
 
-    async def _dispatch(self, allowed, step, values, session, turn_id, speaker, fault, ui_target) -> Outcome:
+    async def _dispatch(self, allowed, step, values, session, turn_id, speaker, fault, ui_target, prior, propose, waiting) -> Outcome:
         tool = self.registry.get(step.tool)
         if tool is None:
             return Outcome(**values, status="failed", code="tool_unavailable")
@@ -59,8 +83,13 @@ class Executor:
             parameters = tool.parameters.model_validate(step.arguments)
         except ValidationError:
             return Outcome(**values, status="failed", code="invalid_arguments")
-        if tool.policy.fields and not allowed:
-            return Outcome(**values, status="failed", code="permission_denied")
+        if tool.policy.fields:
+            if waiting:
+                return Outcome(**values, status="skipped", code="awaiting_confirmation")
+            if not allowed:
+                code = propose(step, prior) if propose else "permission_denied"
+                status = "skipped" if code == "confirmation_required" else "failed"
+                return Outcome(**values, status=status, code=code)
         if fault and fault.kind == "tool_failure" and fault.tool == step.tool:
             return Outcome(**values, status="failed", injected=True, code="tool_failure")
         isolated = Session(vehicle=session.vehicle, operations=session.operations.copy(),

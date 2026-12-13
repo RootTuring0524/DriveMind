@@ -3,8 +3,9 @@
 import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
+from typing import get_args
 
-from drivemind.contracts import Operation, Outcome, TurnRequest
+from drivemind.contracts import ControlField, Operation, Outcome, TurnRequest
 
 RECENT_LIMIT = 3
 RECALL_LIMIT = 3
@@ -29,6 +30,7 @@ RECALL = re.compile(r"记得|记不记得|还记得|之前|先前|最初|一开�
 STATE_FIELDS = {
     "temperature": "temperature_c", "volume": "volume", "climate": "climate", "music": "playing",
 }
+CABIN_FIELDS = tuple(field for field in get_args(ControlField) if field.startswith("cabin."))
 SEGMENT = re.compile(r"[\u4e00-\u9fff]+|[a-zA-Z0-9_-]+")
 
 
@@ -86,6 +88,12 @@ def remember(number: int, request: TurnRequest, query: str, reply: str,
             for topic, field in STATE_FIELDS.items():
                 before, after = getattr(operation.before, field), getattr(operation.after, field)
                 if before != after:
+                    topics.add(topic)
+                    changes[field] = {"before": before, "after": after}
+            for field in CABIN_FIELDS:
+                before, after = operation.before.control_value(field), operation.after.control_value(field)
+                if before != after:
+                    topic = "temperature" if field.endswith("temperature_c") else "climate"
                     topics.add(topic)
                     changes[field] = {"before": before, "after": after}
             if changes:

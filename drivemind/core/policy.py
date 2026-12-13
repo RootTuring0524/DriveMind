@@ -1,7 +1,8 @@
 """Server-owned write permissions. Never derive a grant from a planner's history."""
 import json
+from typing import get_args
 
-from drivemind.contracts import Plan
+from drivemind.contracts import ControlField, Plan
 from drivemind.contracts_v4 import ActionPolicy
 
 WRITES = {
@@ -10,7 +11,7 @@ WRITES = {
     "volume_adjust": ("volume",),
     "music_playback": ("playing",),
     "climate_mode": ("climate",),
-    "vehicle_recovery": ("temperature_c", "volume", "playing", "climate"),
+    "vehicle_recovery": get_args(ControlField),
 }
 
 

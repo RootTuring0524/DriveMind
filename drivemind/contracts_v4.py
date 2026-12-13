@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, Field, StrictBool, model_validator
 
-from .contracts import Identifier, Location, Operation, Outcome, RouteItem, Usage, Vehicle, Wire
+from .contracts import ControlField, Identifier, Location, Operation, Outcome, Provenance, ResultView, RouteItem, TurnConfirmation, Usage, Vehicle, Wire
 
 Revision = Annotated[int, Field(strict=True, ge=0, le=9007199254740991)]
 Percent = Annotated[float, Field(strict=True, ge=0, le=100)]
@@ -30,6 +30,7 @@ class VehicleTelemetry(Wire):
     motion: Motion | None = None
     speed_kmh: Annotated[float, Field(strict=True, ge=0, le=500)] | None = None
     position: Position | None = None
+    provenance: Provenance | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def consistent(self):
@@ -37,6 +38,13 @@ class VehicleTelemetry(Wire):
             raise ValueError("Parked telemetry cannot report motion")
         if self.position and self.position.observed_at > self.observed_at:
             raise ValueError("Position postdates telemetry")
+        legacy = {"real": "real", "mock": "simulated", "simulator": "simulated", "cache": "cached"}
+        if self.provenance:
+            if (self.provenance.kind != legacy[self.source]
+                    or self.provenance.observed_at != self.observed_at):
+                raise ValueError("Telemetry provenance contradicts source or timestamp")
+            if any(getattr(self, name, None) is not None for name in self.provenance.unknowns):
+                raise ValueError("An unknown observation cannot have a value")
         return self
 
 
@@ -113,7 +121,7 @@ class ActionPolicy(Wire):
     risk: Literal["read", "simulated_write"]
     permission: Literal["read", "explicit_request"]
     scenario: Literal["deny", "confirm_parked"] = "deny"
-    fields: tuple[Literal["temperature_c", "volume", "climate", "playing"], ...] = ()
+    fields: tuple[ControlField, ...] = ()
 
 
 class ActionConfirmation(Wire):
@@ -179,12 +187,48 @@ class TaskCommand(Wire):
         return self
 
 
+class EnergyEstimate(Wire):
+    vehicle_revision: Revision
+    telemetry_sequence: Revision
+    provenance: Provenance
+    capacity_kwh: Annotated[Energy, Field(gt=0)] | None = None
+    consumption_kwh_per_100km: Annotated[Energy, Field(gt=0)] | None = None
+    initial_soc_pct: Percent | None = None
+    reserve_pct: Percent
+    usable_range_km: float | None = Field(default=None, ge=0, allow_inf_nan=False, strict=True)
+    assumptions: tuple[Identifier, ...] = Field(default=(), max_length=16)
+
+    @model_validator(mode="after")
+    def justified(self):
+        if self.provenance.kind not in {"estimated", "unavailable"}:
+            raise ValueError("Energy estimate needs estimated or unavailable provenance")
+        if self.usable_range_km is not None:
+            if (self.provenance.kind != "estimated" or self.provenance.unknowns
+                    or None in (self.capacity_kwh, self.consumption_kwh_per_100km, self.initial_soc_pct)
+                    or not self.assumptions):
+                raise ValueError("Range requires complete inputs and assumptions")
+            maximum = self.capacity_kwh * max(0, self.initial_soc_pct - self.reserve_pct) / self.consumption_kwh_per_100km
+            if self.usable_range_km > maximum + 1e-6:
+                raise ValueError("Range exceeds available energy above reserve")
+        return self
+
+
 class JourneyStop(Wire):
     place_id: Identifier
     location: Position
     dwell_s: Revision
     charging: Literal["available", "unavailable", "unknown"] | None = None
     arrive_by: AwareDatetime | None = None
+    charging_provenance: Provenance | None = None
+
+    @model_validator(mode="after")
+    def charging_evidence(self):
+        if self.charging in {"available", "unavailable"}:
+            if (not self.charging_provenance or self.charging_provenance.kind not in {"real", "simulated"}
+                    or self.charging_provenance.degraded or self.charging_provenance.unknowns
+                    or self.charging_provenance.valid_until is None):
+                raise ValueError("Charging status requires dated, usable evidence")
+        return self
 
 
 class JourneyCandidate(Wire):
@@ -211,9 +255,14 @@ class JourneyPlan(Wire):
     required_stops: tuple[Identifier, ...] = Field(max_length=12)
     candidates: tuple[JourneyCandidate, ...] = Field(max_length=8)
     selected_id: Identifier | None = None
+    energy: EnergyEstimate | None = None
 
     @model_validator(mode="after")
     def check_selection(self):
+        if self.energy and (self.energy.vehicle_revision, self.energy.telemetry_sequence, self.energy.reserve_pct) != (
+            self.vehicle_revision, self.telemetry_sequence, self.reserve_pct
+        ):
+            raise ValueError("Energy estimate must match journey basis")
         routes = {c.route.id: c for c in self.candidates}
         if self.depart_at >= self.arrive_by or len(routes) != len(self.candidates):
             raise ValueError("Invalid journey window or duplicate route")
@@ -221,6 +270,10 @@ class JourneyPlan(Wire):
             c = routes.get(self.selected_id)
             if not c or not c.feasible or c.remaining_pct < self.reserve_pct:
                 raise ValueError("Unverified route or insufficient reserve")
+            if any(s.charging is not None and (
+                s.charging != "available" or s.charging_provenance.valid_until <= self.depart_at
+            ) for s in c.via):
+                raise ValueError("Selected charging stop requires valid availability at departure")
             stops = iter(s.place_id for s in c.via)
             seconds = c.route.duration_s + sum(s.dwell_s for s in c.via)
             if any(place not in stops for place in self.required_stops) or seconds > (self.arrive_by - self.depart_at).total_seconds():
@@ -260,7 +313,7 @@ class ExecutionTrace(Wire):
     session_id: UUID
     task_id: UUID | None = None
     event_id: UUID | None = None
-    source: Literal["simulator", "user"]
+    source: Literal["simulator", "user", "provider"]
     code: Identifier
     latency_ms: float = Field(ge=0, allow_inf_nan=False)
     outcomes: tuple[Outcome, ...]
@@ -280,3 +333,79 @@ class ScenarioAccess(Wire):
     token: str
     snapshot: ScenarioSnapshot
     policies: tuple[ActionPolicy, ...]
+
+
+class TurnDecision(Wire):
+    session_id: UUID
+    confirmation_id: UUID
+    request_id: UUID
+    decision: Literal["confirm", "reject", "cancel"]
+
+
+class TurnDecisionReceipt(Wire):
+    session_id: UUID
+    confirmation_id: UUID
+    execution_id: UUID
+    status: Literal["completed", "failed", "rejected", "cancelled", "expired", "stale"]
+    snapshot_cursor: Revision
+    vehicle: Vehicle
+    outcomes: tuple[Outcome, ...] = ()
+    operations: tuple[Operation, ...] = ()
+    confirmation: TurnConfirmation | None = None
+
+
+class ServiceHealth(Wire):
+    state: Literal["unavailable", "unverified", "ready", "degraded"]
+    observed_at: AwareDatetime | None = None
+    reason: Identifier | None = None
+
+
+class ServiceStatus(Wire):
+    speech_input: ServiceHealth
+    speech_output: ServiceHealth
+
+
+class SnapshotChange(Wire):
+    cursor: Revision
+    kind: Literal["turn", "confirmation", "scenario", "services", "journey"]
+
+
+class CockpitSnapshot(Wire):
+    session_id: UUID
+    cursor: Revision
+    mode: Literal["dev", "live", "contest"]
+    vehicle: Vehicle
+    telemetry: ScenarioEvent | None
+    view: ResultView | None
+    journey: JourneyPlan | None = None
+    journey_stale: bool = False
+    tasks: tuple[TaskRecord, ...]
+    confirmations: tuple[TurnConfirmation, ...]
+    services: ServiceStatus
+
+
+class CockpitAccess(Wire):
+    token: str
+    snapshot: CockpitSnapshot
+    policies: tuple[ActionPolicy, ...]
+
+
+class SnapshotUpdate(Wire):
+    cursor: Revision
+    reset: bool
+    changes: tuple[SnapshotChange, ...]
+    snapshot: CockpitSnapshot | None
+
+
+class TaskCheckpoint(Wire):
+    """Durable pre-publication record for audit and explicitly authorised recovery."""
+    schema_version: Literal[1] = 1
+    process_id: UUID
+    session_id: UUID
+    cursor: Revision
+    request_id: UUID | Literal["expiry"]
+    digest_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    vehicle: Vehicle
+    latest: ScenarioEvent | None
+    tasks: tuple[TaskRecord, ...]
+    trace: ExecutionTrace | None

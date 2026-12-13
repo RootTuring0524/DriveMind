@@ -61,12 +61,15 @@ export async function fetchHealth(): Promise<HealthInfo> {
   }
 }
 
-export async function postTurn(request: TurnRequest): Promise<Turn> {
+export async function postTurn(request: TurnRequest, token?: string): Promise<Turn> {
   let response: Response
   try {
     response = await fetch('/api/v3/turn', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { 'X-Scenario-Token': token, 'X-Request-ID': crypto.randomUUID() } : {}),
+      },
       body: JSON.stringify(request),
     })
   } catch {
@@ -157,4 +160,37 @@ export async function fetchMapConfig(): Promise<MapConfig> {
   } catch {
     return { available: false, reason: '地图配置接口不可达' }
   }
+}
+
+export type CockpitAccess = components['schemas']['CockpitAccess']
+export type SnapshotUpdate = components['schemas']['SnapshotUpdate']
+export type TurnDecision = components['schemas']['TurnDecision']
+
+export async function openCockpit(): Promise<CockpitAccess> {
+  const response = await fetch('/api/v4/cockpit/sessions', {
+    method: 'POST', cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3500),
+  })
+  if (!response.ok) await parseError(response)
+  return await response.json()
+}
+
+export async function readCockpit(sessionId: string, token: string, after?: number): Promise<SnapshotUpdate> {
+  const path = `/api/v4/cockpit/sessions/${encodeURIComponent(sessionId)}/updates`
+  const response = await fetch(after === undefined ? path : `${path}?after=${after}`, {
+    cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(3500),
+    headers: { 'X-Scenario-Token': token },
+  })
+  if (!response.ok) await parseError(response)
+  return await response.json()
+}
+
+export async function decideTurn(decision: TurnDecision, token?: string):
+  Promise<components['schemas']['TurnDecisionReceipt']> {
+  const response = await fetch('/api/v4/confirmations/decision', {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(35000),
+    headers: { 'Content-Type': 'application/json', ...(token ? { 'X-Scenario-Token': token } : {}) },
+    body: JSON.stringify(decision),
+  })
+  if (!response.ok) await parseError(response)
+  return await response.json()
 }

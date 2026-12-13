@@ -1,0 +1,2 @@
+[blocked] a4: cases=10 passed=10 rate=None planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+report: <temp>/report.md | <temp>/report.json

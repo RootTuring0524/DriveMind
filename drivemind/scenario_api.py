@@ -2,11 +2,12 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, FastAPI, Header, Request
+from fastapi import APIRouter, FastAPI, Header, Query, Request
 from fastapi.responses import JSONResponse
 
 from .contracts_v4 import (
-    ScenarioAccess, ScenarioEvent, ScenarioRule, ScenarioSnapshot, TaskCommand,
+    CockpitAccess, ScenarioAccess, ScenarioEvent, ScenarioRule, ScenarioSnapshot,
+    SnapshotUpdate, TaskCommand, TurnDecision, TurnDecisionReceipt,
 )
 from .core.scenarios import ScenarioError, ScenarioHub
 
@@ -14,11 +15,28 @@ Token = Annotated[str, Header(alias="X-Scenario-Token", max_length=64)]
 
 
 def mount_scenarios(app: FastAPI, hub: ScenarioHub):
-    router = APIRouter(prefix="/api/v4", tags=["F1 dev"])
+    router = APIRouter(prefix="/api/v4", tags=["Cockpit"])
 
     @app.exception_handler(ScenarioError)
     async def scenario_error(request: Request, exc: ScenarioError):
         return JSONResponse({"detail": exc.code}, status_code=exc.status)
+
+    @router.post("/cockpit/sessions")
+    async def start_cockpit() -> CockpitAccess:
+        return hub.open_cockpit()
+
+    @router.get("/cockpit/sessions/{session_id}/updates")
+    async def cockpit_updates(session_id: UUID, token: Token,
+                              after: Annotated[int | None, Query(ge=0, le=9007199254740991)] = None) -> SnapshotUpdate:
+        return await hub.updates(session_id, token, after)
+
+    @router.post("/confirmations/decision")
+    async def decide_turn(command: TurnDecision,
+                          token: Annotated[str | None, Header(alias="X-Scenario-Token", max_length=64)] = None
+                          ) -> TurnDecisionReceipt:
+        if token is not None or command.session_id in hub.books:
+            hub.authorize(command.session_id, token or "")
+        return await hub.runtime.decide(command)
 
     @router.post("/sessions")
     async def start_session() -> ScenarioAccess:

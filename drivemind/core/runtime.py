@@ -1,21 +1,25 @@
 """The shared conversation and execution entry point."""
 
+import asyncio
 import re
 from dataclasses import asdict
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from time import perf_counter
 from uuid import UUID, uuid4
 
 from drivemind.config import Settings
 from drivemind.contracts import Domain, Fault, Mode, Outcome, Plan, ResultView, Step, TurnRequest, TurnResult, ViewEntry
+from drivemind.contracts_v4 import ServiceHealth, ServiceStatus, TurnDecision, TurnDecisionReceipt
 from drivemind.services.fixtures import mock_current_city
 from drivemind.services.model import (
     Attempt, DeepSeekPlanner, MockPlanner, ModelFailure, ModelGateway, Planner, model_messages, run_planner, usage,
 )
+from .confirmations import Proposal, WAITING, discard_inactive, next_proposal, target_value
 from .executor import Executor
 from .language import (
     CONFIRM_WRITE, NOISE, THIRST, WEATHER_FOLLOWUP, WEATHER_HISTORY, action_clauses, blocked, clean,
-    comfort_command, fast_plan, local_plan, needs_write_confirmation,
+    comfort_command, fast_plan, local_plan, may_offer_confirmation, needs_write_confirmation,
 )
 from .ledger import Ledger, Redactor
 from .memory import previous_weather, recall, remember, speaker_filter
@@ -40,6 +44,10 @@ MESSAGES = {
     "tool_failure": "工具故障",
     "tool_timeout": "工具响应超时",
     "permission_denied": "请明确操作、参数和条件后再试",
+    "confirmation_required": "此操作需要明确确认",
+    "awaiting_confirmation": "后续步骤正在等待确认",
+    "confirmation_expired": "确认已过期，请重新提出请求",
+    "confirmation_limit": "待确认操作过多",
     "tool_error": "工具未能完成",
     "no_recoverable_operation": "没有可恢复的匹配操作",
     "recovery_speaker_mismatch": "这次变更由另一位乘员执行，请明确给出要设定的值",
@@ -84,6 +92,15 @@ class Runtime:
         )
         self.sessions: dict[UUID, Session] = {}
         self.scenarios = ScenarioHub(self)
+        path = settings.ledger_path
+        self.confirmation_ledger = Ledger(path.with_name(path.name + ".confirmations.jsonl"), self.redactor)
+        unavailable = ServiceHealth(state="unavailable", reason="not_configured")
+        self.services = ServiceStatus(speech_input=unavailable, speech_output=unavailable)
+
+    def speech_state(self, channel, state, reason=None):
+        self.services = self.services.model_copy(update={
+            channel: ServiceHealth(state=state, observed_at=datetime.now(UTC), reason=reason),
+        })
 
     async def turn(self, request: TurnRequest, *, fault: Fault | None = None,
                    request_id: UUID | None = None) -> TurnResult:
@@ -109,15 +126,101 @@ class Runtime:
             draft = session.draft()
             result = await self._turn(session_id, draft, request, fault, request_id)
             session.commit(draft)
+            session.changed("turn")
             if request_id is not None:
                 session.receipts[request_id] = digest, result.model_copy(deep=True)
             return result
+
+    async def decide(self, command: TurnDecision) -> TurnDecisionReceipt:
+        session = self.sessions.get(command.session_id)
+        if session is None:
+            raise ScenarioError("confirmation_missing", 404)
+        digest = sha256(command.model_dump_json().encode()).digest()
+        async with session.lock:
+            if previous := session.decisions.get(command.request_id):
+                if previous[0] != digest:
+                    raise ScenarioError("id_conflict")
+                return previous[1].model_copy(deep=True)
+            review = session.pending.get(command.confirmation_id)
+            if review is None:
+                raise ScenarioError("confirmation_missing", 404)
+            draft = session.draft()
+            del draft.pending[command.confirmation_id]
+            execution_id = uuid4()
+            status = {"reject": "rejected", "cancel": "cancelled"}.get(command.decision)
+            outcomes, confirmation = (), None
+            remaining = (review.prompt.expires_at - datetime.now(UTC)).total_seconds()
+            if remaining <= 0:
+                status = "expired"
+            elif draft.vehicle.revision != review.prompt.vehicle_revision:
+                status = "stale"
+            elif command.decision == "confirm":
+                try:
+                    async with asyncio.timeout(remaining):
+                        outcomes, confirmation, status = await self._resume(draft, review, execution_id)
+                    if datetime.now(UTC) >= review.prompt.expires_at:
+                        raise TimeoutError
+                except TimeoutError:
+                    draft = session.draft()
+                    del draft.pending[command.confirmation_id]
+                    outcomes, confirmation, status = (), None, "expired"
+            receipt = TurnDecisionReceipt(
+                session_id=command.session_id, confirmation_id=command.confirmation_id,
+                execution_id=execution_id, status=status, vehicle=draft.vehicle, outcomes=outcomes,
+                operations=tuple(op for op in draft.operations if op.turn_id == execution_id),
+                confirmation=confirmation, snapshot_cursor=session.cursor + 1,
+            )
+            self.confirmation_ledger.append({"kind": "turn_decision", "decision": command.model_dump(mode="json"),
+                                "receipt": receipt.model_dump(mode="json")}, durable=True)
+            session.commit(draft)
+            session.changed("confirmation")
+            session.decisions[command.request_id] = digest, receipt.model_copy(deep=True)
+            if len(session.decisions) > 128:
+                # IDs of already consumed confirmations cannot execute again.
+                del session.decisions[next(iter(session.decisions))]
+            return receipt
+
+    async def _resume(self, session: Session, review, execution_id: UUID):
+        prompt = review.prompt
+        step = next(item for item in review.plan.steps if item.id == prompt.step_id)
+        tool = self.registry.get(step.tool)
+        effect = target_value(step, session)
+        if (not tool or not tool.policy.fields or not effect
+                or effect[:2] != (prompt.target, prompt.final_value)
+                or step.arguments != prompt.arguments
+                or not may_offer_confirmation(review.request.query, step, review.plan)):
+            return (), None, "failed"
+        saved = {outcome.step_id: outcome for outcome in review.outcomes if outcome.code not in WAITING}
+        proposal = next_proposal(review, session)
+        resumed = await self.executor.execute(
+            review.plan, session, execution_id, prompt.speaker, review.fault, grant=Plan(),
+            ui_target=review.ui_target, saved=saved, confirmed=prompt.step_id, propose=proposal,
+        )
+        confirmation = proposal.remember(resumed)
+        new = tuple(item for item in resumed if item.step_id not in saved)
+        operations = tuple(op for op in session.operations if op.turn_id == execution_id)
+        cards = {item.step_id: item.result for item in new if item.result is not None}
+        if operations or cards:
+            session.revision += 1
+        if cards and (session.view is None or session.view.view_id == prompt.turn_id):
+            previous = session.view.cards if session.view else {}
+            session.view = ResultView(view_id=execution_id, revision=session.revision, cards=previous | cards)
+            session.view_domains = session.view_domains | {
+                item.step_id: self.registry.get(item.tool).domain for item in new if item.step_id in cards
+            }
+        if operations:
+            session.recent.append(remember(session.revision, review.request, review.request.query,
+                                           prompt.impact, new, operations, self.redactor.data))
+        confirmed = next(item for item in new if item.step_id == prompt.step_id)
+        return new, confirmation, "completed" if confirmed.status == "succeeded" else "failed"
 
     async def _turn(self, session_id: UUID, session: Session, request: TurnRequest,
                     fault: Fault | None, request_id: UUID | None) -> TurnResult:
         started = perf_counter()
         turn_id = uuid4()
         query = self.redactor.text(request.query)
+        now = datetime.now(UTC)
+        discard_inactive(session, now)
         session.revision += 1
         attempts: list[Attempt] = []
         error = None
@@ -159,10 +262,15 @@ class Runtime:
 
         # Only deterministic parsing of this turn may authorize planner writes.
         grant = plan
+        proposal = None
         if attempts and path == "slow":
             grant = local_plan(query)
+            if self.settings.mode != Mode.CONTEST:
+                proposal = Proposal(request.model_copy(update={"query": query, "session_id": session_id}),
+                                    plan, session, turn_id, datetime.now(UTC) + timedelta(seconds=30), fault, target)
         outcomes = await self.executor.execute(plan, session, turn_id, request.speaker, fault,
-                                               grant=grant, ui_target=target)
+                                               grant=grant, ui_target=target, propose=proposal)
+        confirmation = proposal.remember(outcomes) if proposal else None
         status, reply, speech = describe(outcomes, error, self.redactor.text(plan.message) if plan.message else None,
                                          answered=plan.message_kind == "answer")
         if context is not None and context.steps and context.message:
@@ -175,6 +283,12 @@ class Runtime:
         if path == "ui" and target is not None:
             reply = f"已定位到{target.label}。"
             status, speech = "success", speech_text(reply)
+        if confirmation:
+            message = f"待确认：{confirmation.impact}。"
+            reply += message
+            speech = speech_text(speech + "请确认此操作。")
+            if not any(item.status == "succeeded" for item in outcomes):
+                status = "clarify"
         cards = {item.step_id: item.result for item in outcomes if item.result is not None}
         if cards:
             session.view = ResultView(view_id=turn_id, revision=session.revision, cards=cards)
@@ -185,7 +299,8 @@ class Runtime:
             turn_id=turn_id, session_id=session_id, mode=self.settings.mode, path=path, status=status,
             reply=reply, speech=speech, vehicle=session.vehicle, outcomes=outcomes,
             actual_calls=tuple(item for item in outcomes if item.invoked), operations=operations,
-            view=session.view, ui_target=target, error=error, usage=usage(attempts),
+            view=session.view, ui_target=target, error=error, usage=usage(attempts), confirmation=confirmation,
+            snapshot_cursor=session.cursor + 1 if session_id in self.scenarios.books else None,
             latency_ms=round((perf_counter() - started) * 1000, 3),
         )
         session.recent.append(remember(session.revision, request, query, self.redactor.text(reply),
@@ -196,7 +311,7 @@ class Runtime:
             "ui": request.ui.model_dump(mode="json") if request.ui else None,
             "fault": fault.model_dump(mode="json") if fault else None,
             "plan": plan.model_dump(mode="json"), "model_attempts": [asdict(item) for item in attempts],
-            **result.model_dump(mode="json"),
+            **result.model_dump(mode="json", exclude={"confirmation": {"confirmation_id"}}),
         })
         return result
 

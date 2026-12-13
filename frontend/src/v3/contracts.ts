@@ -4,6 +4,57 @@
  */
 
 export interface paths {
+    "/api/v4/cockpit/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Start Cockpit */
+        post: operations["start_cockpit_api_v4_cockpit_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/cockpit/sessions/{session_id}/updates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Cockpit Updates */
+        get: operations["cockpit_updates_api_v4_cockpit_sessions__session_id__updates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v4/confirmations/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Turn */
+        post: operations["decide_turn_api_v4_confirmations_decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v4/sessions": {
         parameters: {
             query?: never;
@@ -240,7 +291,7 @@ export interface components {
              * Fields
              * @default []
              */
-            fields: ("temperature_c" | "volume" | "climate" | "playing")[];
+            fields: ("temperature_c" | "volume" | "climate" | "playing" | "cabin.passenger_temperature_c" | "cabin.climate_on" | "cabin.fan_pct" | "cabin.circulation" | "cabin.driver_heat_level" | "cabin.passenger_heat_level" | "cabin.driver_vent_level" | "cabin.passenger_vent_level" | "cabin.driver_window_pct" | "cabin.passenger_window_pct" | "cabin.rear_left_window_pct" | "cabin.rear_right_window_pct" | "cabin.ambient_light_pct" | "cabin.ambient_color")[];
         };
         /** AdjustTemperature */
         AdjustTemperature: {
@@ -262,6 +313,111 @@ export interface components {
             /** Items */
             items: (components["schemas"]["ListItem"] | components["schemas"]["PlaceItem"] | components["schemas"]["RouteItem"] | components["schemas"]["SeatItem"])[];
         };
+        /** CabinControls */
+        CabinControls: {
+            /** Passenger Temperature C */
+            passenger_temperature_c?: number | null;
+            /** Climate On */
+            climate_on?: boolean | null;
+            /** Fan Pct */
+            fan_pct?: number | null;
+            /** Circulation */
+            circulation?: ("fresh" | "recirculate" | "auto") | null;
+            /** Driver Heat Level */
+            driver_heat_level?: number | null;
+            /** Passenger Heat Level */
+            passenger_heat_level?: number | null;
+            /** Driver Vent Level */
+            driver_vent_level?: number | null;
+            /** Passenger Vent Level */
+            passenger_vent_level?: number | null;
+            /** Driver Window Pct */
+            driver_window_pct?: number | null;
+            /** Passenger Window Pct */
+            passenger_window_pct?: number | null;
+            /** Rear Left Window Pct */
+            rear_left_window_pct?: number | null;
+            /** Rear Right Window Pct */
+            rear_right_window_pct?: number | null;
+            /** Ambient Light Pct */
+            ambient_light_pct?: number | null;
+            /** Ambient Color */
+            ambient_color?: string | null;
+        };
+        /** CockpitAccess */
+        CockpitAccess: {
+            /** Token */
+            token: string;
+            snapshot: components["schemas"]["CockpitSnapshot"];
+            /** Policies */
+            policies: components["schemas"]["ActionPolicy"][];
+        };
+        /** CockpitSnapshot */
+        CockpitSnapshot: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Cursor */
+            cursor: number;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "dev" | "live" | "contest";
+            vehicle: components["schemas"]["Vehicle"];
+            telemetry: components["schemas"]["ScenarioEvent"] | null;
+            view: components["schemas"]["ResultView"] | null;
+            journey?: components["schemas"]["JourneyPlan"] | null;
+            /**
+             * Journey Stale
+             * @default false
+             */
+            journey_stale: boolean;
+            /** Tasks */
+            tasks: components["schemas"]["TaskRecord"][];
+            /** Confirmations */
+            confirmations: components["schemas"]["TurnConfirmation"][];
+            services: components["schemas"]["ServiceStatus"];
+        };
+        /** Condition */
+        Condition: {
+            /** Step Id */
+            step_id: string;
+            /**
+             * Is Weather
+             * @enum {string}
+             */
+            is_weather: "rain" | "clear" | "cloudy" | "snow";
+            /**
+             * Negate
+             * @default false
+             */
+            negate: boolean;
+        };
+        /** ConditionEvidence */
+        ConditionEvidence: {
+            condition: components["schemas"]["Condition"];
+            /** City */
+            city: string;
+            /**
+             * Observed Weather
+             * @enum {string}
+             */
+            observed_weather: "rain" | "clear" | "cloudy" | "snow" | "unknown";
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "simulator" | "mock" | "real" | "cache";
+            /**
+             * Satisfied
+             * @default true
+             * @constant
+             */
+            satisfied: true;
+        };
         /** Coordinate */
         Coordinate: {
             /** Longitude */
@@ -278,6 +434,29 @@ export interface components {
             kind: "soc_below";
             /** Threshold Pct */
             threshold_pct: number;
+        };
+        /** EnergyEstimate */
+        EnergyEstimate: {
+            /** Vehicle Revision */
+            vehicle_revision: number;
+            /** Telemetry Sequence */
+            telemetry_sequence: number;
+            provenance: components["schemas"]["Provenance"];
+            /** Capacity Kwh */
+            capacity_kwh?: number | null;
+            /** Consumption Kwh Per 100Km */
+            consumption_kwh_per_100km?: number | null;
+            /** Initial Soc Pct */
+            initial_soc_pct?: number | null;
+            /** Reserve Pct */
+            reserve_pct: number;
+            /** Usable Range Km */
+            usable_range_km?: number | null;
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: string[];
         };
         /** ExecutionTrace */
         ExecutionTrace: {
@@ -299,7 +478,7 @@ export interface components {
              * Source
              * @enum {string}
              */
-            source: "simulator" | "user";
+            source: "simulator" | "user" | "provider";
             /** Code */
             code: string;
             /** Latency Ms */
@@ -315,6 +494,69 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** JourneyCandidate */
+        JourneyCandidate: {
+            route: components["schemas"]["RouteItem"];
+            /** Via */
+            via: components["schemas"]["JourneyStop"][];
+            /** Estimated Kwh */
+            estimated_kwh?: number | null;
+            /** Remaining Pct */
+            remaining_pct?: number | null;
+            /** Violations */
+            violations: string[];
+            /** Unknowns */
+            unknowns: string[];
+        };
+        /** JourneyPlan */
+        JourneyPlan: {
+            /**
+             * Plan Id
+             * Format: uuid
+             */
+            plan_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Vehicle Revision */
+            vehicle_revision: number;
+            /** Telemetry Sequence */
+            telemetry_sequence: number;
+            /**
+             * Depart At
+             * Format: date-time
+             */
+            depart_at: string;
+            /**
+             * Arrive By
+             * Format: date-time
+             */
+            arrive_by: string;
+            /** Reserve Pct */
+            reserve_pct: number;
+            /** Required Stops */
+            required_stops: string[];
+            /** Candidates */
+            candidates: components["schemas"]["JourneyCandidate"][];
+            /** Selected Id */
+            selected_id?: string | null;
+            energy?: components["schemas"]["EnergyEstimate"] | null;
+        };
+        /** JourneyStop */
+        JourneyStop: {
+            /** Place Id */
+            place_id: string;
+            location: components["schemas"]["Position"];
+            /** Dwell S */
+            dwell_s: number;
+            /** Charging */
+            charging?: ("available" | "unavailable" | "unknown") | null;
+            /** Arrive By */
+            arrive_by?: string | null;
+            charging_provenance?: components["schemas"]["Provenance"] | null;
+        };
         /** ListItem */
         ListItem: {
             /** Id */
@@ -328,6 +570,7 @@ export interface components {
             source: "simulator" | "mock" | "real" | "cache";
             /** Provider */
             provider: string;
+            provenance?: components["schemas"]["Provenance"] | null;
             /** Attributes */
             attributes?: {
                 [key: string]: string | number | boolean | null;
@@ -474,6 +717,7 @@ export interface components {
             source: "simulator" | "mock" | "real" | "cache";
             /** Provider */
             provider: string;
+            provenance?: components["schemas"]["Provenance"] | null;
             /** Attributes */
             attributes?: {
                 [key: string]: string | number | boolean | null;
@@ -502,6 +746,30 @@ export interface components {
             observed_at: string;
             /** Accuracy M */
             accuracy_m?: number | null;
+        };
+        /** Provenance */
+        Provenance: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "real" | "simulated" | "estimated" | "cached" | "unavailable";
+            /** Provider */
+            provider?: string | null;
+            /** Observed At */
+            observed_at?: string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+            /**
+             * Degraded
+             * @default false
+             */
+            degraded: boolean;
+            /**
+             * Unknowns
+             * @default []
+             */
+            unknowns: string[];
         };
         /** ResultView */
         ResultView: {
@@ -540,6 +808,7 @@ export interface components {
             source: "simulator" | "mock" | "real" | "cache";
             /** Provider */
             provider: string;
+            provenance?: components["schemas"]["Provenance"] | null;
             /** Attributes */
             attributes?: {
                 [key: string]: string | number | boolean | null;
@@ -656,6 +925,7 @@ export interface components {
             source: "simulator" | "mock" | "real" | "cache";
             /** Provider */
             provider: string;
+            provenance?: components["schemas"]["Provenance"] | null;
             /** Attributes */
             attributes?: {
                 [key: string]: string | number | boolean | null;
@@ -672,6 +942,23 @@ export interface components {
             /** Available */
             available: boolean;
         };
+        /** ServiceHealth */
+        ServiceHealth: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "unavailable" | "unverified" | "ready" | "degraded";
+            /** Observed At */
+            observed_at?: string | null;
+            /** Reason */
+            reason?: string | null;
+        };
+        /** ServiceStatus */
+        ServiceStatus: {
+            speech_input: components["schemas"]["ServiceHealth"];
+            speech_output: components["schemas"]["ServiceHealth"];
+        };
         /** SetTemperature */
         SetTemperature: {
             /**
@@ -681,6 +968,26 @@ export interface components {
             kind: "set_temperature";
             /** Value C */
             value_c: number;
+        };
+        /** SnapshotChange */
+        SnapshotChange: {
+            /** Cursor */
+            cursor: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "turn" | "confirmation" | "scenario" | "services" | "journey";
+        };
+        /** SnapshotUpdate */
+        SnapshotUpdate: {
+            /** Cursor */
+            cursor: number;
+            /** Reset */
+            reset: boolean;
+            /** Changes */
+            changes: components["schemas"]["SnapshotChange"][];
+            snapshot: components["schemas"]["CockpitSnapshot"] | null;
         };
         /** SpeechRequest */
         SpeechRequest: {
@@ -807,6 +1114,7 @@ export interface components {
             title: string;
             /** Text */
             text: string;
+            provenance?: components["schemas"]["Provenance"] | null;
             /** Weather */
             weather?: ("rain" | "clear" | "cloudy" | "snow" | "unknown") | null;
             /**
@@ -817,6 +1125,122 @@ export interface components {
             /** Detail */
             detail?: string | null;
             data?: components["schemas"]["BusinessData"] | null;
+        };
+        /** TurnConfirmation */
+        TurnConfirmation: {
+            /**
+             * Confirmation Id
+             * Format: uuid
+             */
+            confirmation_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Turn Id
+             * Format: uuid
+             */
+            turn_id: string;
+            /**
+             * Speaker
+             * @enum {string}
+             */
+            speaker: "driver" | "passenger";
+            /** Step Id */
+            step_id: string;
+            /** Tool */
+            tool: string;
+            /**
+             * Target
+             * @enum {string}
+             */
+            target: "driver_temperature" | "cabin_volume" | "cabin_climate" | "cabin_media";
+            /** Arguments */
+            arguments: {
+                [key: string]: string | number | boolean | null;
+            };
+            /** Final Value */
+            final_value: string | number | boolean | null;
+            /** Impact */
+            impact: string;
+            /** Vehicle Revision */
+            vehicle_revision: number;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * Permission
+             * @default explicit_confirmation
+             * @constant
+             */
+            permission: "explicit_confirmation";
+            /** Requires */
+            requires: string[];
+            condition?: components["schemas"]["ConditionEvidence"] | null;
+        };
+        /** TurnDecision */
+        TurnDecision: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Confirmation Id
+             * Format: uuid
+             */
+            confirmation_id: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "confirm" | "reject" | "cancel";
+        };
+        /** TurnDecisionReceipt */
+        TurnDecisionReceipt: {
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Confirmation Id
+             * Format: uuid
+             */
+            confirmation_id: string;
+            /**
+             * Execution Id
+             * Format: uuid
+             */
+            execution_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "completed" | "failed" | "rejected" | "cancelled" | "expired" | "stale";
+            /** Snapshot Cursor */
+            snapshot_cursor: number;
+            vehicle: components["schemas"]["Vehicle"];
+            /**
+             * Outcomes
+             * @default []
+             */
+            outcomes: components["schemas"]["Outcome"][];
+            /**
+             * Operations
+             * @default []
+             */
+            operations: components["schemas"]["Operation"][];
+            confirmation?: components["schemas"]["TurnConfirmation"] | null;
         };
         /** TurnRequest */
         TurnRequest: {
@@ -879,6 +1303,9 @@ export interface components {
             usage: components["schemas"]["Usage"];
             /** Latency Ms */
             latency_ms: number;
+            confirmation?: components["schemas"]["TurnConfirmation"] | null;
+            /** Snapshot Cursor */
+            snapshot_cursor?: number | null;
         };
         /** Usage */
         Usage: {
@@ -938,6 +1365,7 @@ export interface components {
              * @default false
              */
             playing: boolean;
+            cabin?: components["schemas"]["CabinControls"] | null;
         };
         /** VehicleTelemetry */
         VehicleTelemetry: {
@@ -962,6 +1390,7 @@ export interface components {
             /** Speed Kmh */
             speed_kmh?: number | null;
             position?: components["schemas"]["Position"] | null;
+            provenance?: components["schemas"]["Provenance"] | null;
         };
         /** ViewEntry */
         ViewEntry: {
@@ -990,82 +1419,6 @@ export interface components {
             view_id: string;
             /** Revision */
             revision: number;
-        };
-        /** JourneyCandidate */
-        JourneyCandidate: {
-            route: components["schemas"]["RouteItem"];
-            /** Via */
-            via: components["schemas"]["JourneyStop"][];
-            /**
-             * Estimated Kwh
-             * @default null
-             */
-            estimated_kwh: number | null;
-            /**
-             * Remaining Pct
-             * @default null
-             */
-            remaining_pct: number | null;
-            /** Violations */
-            violations: string[];
-            /** Unknowns */
-            unknowns: string[];
-        };
-        /** JourneyPlan */
-        JourneyPlan: {
-            /**
-             * Plan Id
-             * Format: uuid
-             */
-            plan_id: string;
-            /**
-             * Session Id
-             * Format: uuid
-             */
-            session_id: string;
-            /** Vehicle Revision */
-            vehicle_revision: number;
-            /** Telemetry Sequence */
-            telemetry_sequence: number;
-            /**
-             * Depart At
-             * Format: date-time
-             */
-            depart_at: string;
-            /**
-             * Arrive By
-             * Format: date-time
-             */
-            arrive_by: string;
-            /** Reserve Pct */
-            reserve_pct: number;
-            /** Required Stops */
-            required_stops: string[];
-            /** Candidates */
-            candidates: components["schemas"]["JourneyCandidate"][];
-            /**
-             * Selected Id
-             * @default null
-             */
-            selected_id: string | null;
-        };
-        /** JourneyStop */
-        JourneyStop: {
-            /** Place Id */
-            place_id: string;
-            location: components["schemas"]["Position"];
-            /** Dwell S */
-            dwell_s: number;
-            /**
-             * Charging
-             * @default null
-             */
-            charging: ("available" | "unavailable" | "unknown") | null;
-            /**
-             * Arrive By
-             * @default null
-             */
-            arrive_by: string | null;
         };
         /** ProviderConfig */
         ProviderConfig: {
@@ -1100,6 +1453,42 @@ export interface components {
              */
             max_tokens: number;
         };
+        /**
+         * TaskCheckpoint
+         * @description Durable pre-publication record for audit and explicitly authorised recovery.
+         */
+        TaskCheckpoint: {
+            /**
+             * Schema Version
+             * @default 1
+             * @constant
+             */
+            schema_version: 1;
+            /**
+             * Process Id
+             * Format: uuid
+             */
+            process_id: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /** Cursor */
+            cursor: number;
+            /** Request Id */
+            request_id: string | "expiry";
+            /**
+             * Digest Sha256
+             * @default null
+             */
+            digest_sha256: string | null;
+            vehicle: components["schemas"]["Vehicle"];
+            latest: components["schemas"]["ScenarioEvent"] | null;
+            /** Tasks */
+            tasks: components["schemas"]["TaskRecord"][];
+            trace: components["schemas"]["ExecutionTrace"] | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -1109,6 +1498,96 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    start_cockpit_api_v4_cockpit_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CockpitAccess"];
+                };
+            };
+        };
+    };
+    cockpit_updates_api_v4_cockpit_sessions__session_id__updates_get: {
+        parameters: {
+            query?: {
+                after?: number | null;
+            };
+            header: {
+                "X-Scenario-Token": string;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SnapshotUpdate"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_turn_api_v4_confirmations_decision_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Scenario-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnDecisionReceipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     start_session_api_v4_sessions_post: {
         parameters: {
             query?: never;
