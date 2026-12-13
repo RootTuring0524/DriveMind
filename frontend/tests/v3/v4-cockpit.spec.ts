@@ -69,7 +69,7 @@ function baseSnapshot(overrides: Partial<CockpitSnapshot> = {}): CockpitSnapshot
       },
     },
     view: null, journey: null, journey_stale: false,
-    tasks: [], confirmations: [],
+    tasks: [], confirmations: [], notifications: [],
     services: {
       speech_input: { state: 'ready', observed_at: '2026-12-13T10:00:00+08:00' },
       speech_output: { state: 'ready', observed_at: '2026-12-13T10:00:00+08:00' },
@@ -81,10 +81,18 @@ function baseSnapshot(overrides: Partial<CockpitSnapshot> = {}): CockpitSnapshot
 /** Installs stand-ins for the whole V4 session lifecycle. The update provider is
  * re-evaluated per poll so tests can push snapshot changes mid-test. */
 function routeCockpit(page: import('@playwright/test').Page, snapshot: () => CockpitSnapshot) {
-  const access: CockpitAccess = { token: TOKEN, snapshot: snapshot(), policies: [{
-    tool: 'set_temperature', risk: 'simulated_write', permission: 'explicit_request',
-    scenario: 'deny', fields: ['temperature_c'],
-  }] }
+  const access: CockpitAccess = { token: TOKEN, snapshot: snapshot(), policies: [
+    { tool: 'set_temperature', risk: 'simulated_write', permission: 'explicit_request',
+      scenario: 'deny', fields: ['temperature_c'] },
+    { tool: 'cabin_climate_set', risk: 'simulated_write', permission: 'explicit_request',
+      scenario: 'deny', fields: ['cabin.passenger_temperature_c', 'cabin.climate_on', 'cabin.fan_pct', 'cabin.circulation'] },
+    { tool: 'seat_comfort_set', risk: 'simulated_write', permission: 'explicit_request',
+      scenario: 'deny', fields: ['cabin.driver_heat_level', 'cabin.passenger_heat_level', 'cabin.driver_vent_level', 'cabin.passenger_vent_level'] },
+    { tool: 'window_control_set', risk: 'simulated_write', permission: 'explicit_request',
+      scenario: 'deny', fields: ['cabin.driver_window_pct', 'cabin.passenger_window_pct', 'cabin.rear_left_window_pct', 'cabin.rear_right_window_pct'] },
+    { tool: 'ambient_light_set', risk: 'simulated_write', permission: 'explicit_request',
+      scenario: 'deny', fields: ['cabin.ambient_light_pct', 'cabin.ambient_color'] },
+  ] }
   void page.route('**/api/v4/cockpit/sessions', route => route.fulfill({ json: access }))
   void page.route('**/api/v4/cockpit/sessions/*/updates**', async route => {
     const current = snapshot()
@@ -128,18 +136,20 @@ test('task decisions go through /api/v4/commands with version and request id', a
       rule: {
         rule_id: crypto.randomUUID(), session_id: SESSION, owner: 'driver',
         all_of: [{ kind: 'soc_below', threshold_pct: 30 }, { kind: 'motion', equals: 'driving' }],
-        action: { kind: 'adjust_temperature', delta_c: -1 },
+        action: { kind: 'set_temperature', value_c: 23 },
         enabled: true, cooldown_s: 60, expires_at: '2026-12-20T10:00:00+08:00',
         authorization: 'confirm_each',
       },
-      state: 'pending', version: 2, updated_at: '2026-12-13T10:24:00+08:00',
+      state: 'pending', version: 2, updated_at: '2026-12-13T10:24:00+08:00', latched: false,
       confirmation: {
         confirmation_id: crypto.randomUUID(), session_id: SESSION, task_id: crypto.randomUUID(),
         owner: 'driver', event_id: crypto.randomUUID(), sequence: 5, vehicle_revision: 3,
         action: { kind: 'set_temperature', value_c: 23 }, expires_at: '2026-12-19T10:30:00+08:00',
       },
-      notification: { notification_id: crypto.randomUUID(), task_id: crypto.randomUUID(),
-        priority: 'normal', text: '是否将模拟主驾温度设为 23°C？', expires_at: '2026-12-19T10:30:00+08:00' },
+    }],
+    notifications: [{
+      notification_id: crypto.randomUUID(), task_id: crypto.randomUUID(),
+      priority: 'normal', text: '是否将模拟主驾温度设为 23°C？', expires_at: '2026-12-19T10:30:00+08:00',
     }],
   }))
   const commands: unknown[] = []
@@ -154,9 +164,9 @@ test('task decisions go through /api/v4/commands with version and request id', a
   })
 
   await page.goto('/')
-  await page.getByTestId('notification-banner').waitFor()
   await page.getByTestId('tab-tasks').click()
   await expect(page.getByTestId('task-pending')).toBeVisible()
+  await expect(page.getByTestId('notification-item').first()).toContainText('23°C')
 
   await page.getByTestId('task-confirm').click()
   await expect(page.getByTestId('toast')).toContainText('已确认')
@@ -238,19 +248,33 @@ test('driving mode is driven by telemetry and labels itself as simulated', async
   await expect(page.locator('.cockpit.driving')).toHaveCount(0)
 })
 
-test('cabin fields without backend tools render read-only, never as buttons', async ({ page }) => {
+test('cabin controls are capability-gated and route through the product entry (INT-04)', async ({ page }) => {
+  const commands: string[] = []
   routeCockpit(page, () => baseSnapshot({
     vehicle: {
       revision: 3, temperature_c: 24, volume: 30, climate: 'comfort', playing: false,
       cabin: { passenger_temperature_c: 22, fan_pct: 40, driver_heat_level: 2 },
     },
   }))
+  routeTurn(page, () => makeTurn({ reply: '请明确要操作的功能、城市或参数。', path: 'slow', status: 'clarify' }), commands as never)
   await page.goto('/')
-  await expect(page.getByText('副驾(未接入控制)')).toBeVisible()
-  await expect(page.getByText('分区控制')).toContainText('只读展示')
-  // The only writable controls remain the registered four (turn-entry quick controls).
-  await expect(page.getByRole('button', { name: '温度降低一度' })).toBeEnabled()
-  await expect(page.getByText('副驾(未接入控制)')).not.toContainText('button')
+  await expect(page.getByTestId('cabin-controls')).toBeVisible()
+  // Server-issued capabilities render interactive controls with honest 未知 defaults.
+  const cabin = page.getByTestId('cabin-controls')
+  await expect(cabin).toContainText('副驾温度')
+  await expect(cabin).toContainText('22°C')
+  await expect(cabin).toContainText('主驾加热')
+  await expect(cabin).toContainText('2 档')
+  await expect(page.getByTestId('cabin-routing-note')).toContainText('如实说明原因')
+
+  // A cabin control sends the canonical phrase through /api/v3/turn (INT-04 entry).
+  const cabinTurn = page.waitForRequest('**/api/v3/turn')
+  await page.getByRole('button', { name: '副驾温度升高一度' }).click()
+  const request = await cabinTurn
+  expect((request.postDataJSON() as { query: string }).query).toBe('副驾温度调到23度')
+  // The server reply (here: honest clarify from the real grammar gap) is surfaced verbatim.
+  await expect(page.getByTestId('turn-status').last()).toContainText('待澄清')
+  await expect(page.locator('.exchange').last()).toContainText('请明确要操作的功能')
 })
 
 test('cockpit layout holds at 1440×900 with three columns', async ({ page }) => {
