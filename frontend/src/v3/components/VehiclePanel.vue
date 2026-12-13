@@ -76,15 +76,15 @@ const UNKNOWN_HINT = '当前值未知:相对调节无法计算,请先设定绝�
  * guessed). Buttons stay disabled while the current value is unknown; once known,
  * the action phrases the SERVER's own relative semantics ("调高/调低"), and the
  * latest trusted vehicle state is resolved server-side — never client-side. */
-const rel = (value: number | null, up: string, down: string) =>
+const rel = (value: number | null, dir: 1 | -1, up: string, down: string) =>
   value == null ? { disabled: true, phrase: '', title: UNKNOWN_HINT }
-                : { disabled: false, phrase: up, title: '' }
+                : { disabled: false, phrase: dir === 1 ? up : down, title: '' }
 const sendPassengerTempRelative = (dir: 1 | -1) => {
-  const action = rel(passengerTemp.value, '副驾温度调高1度', '副驾温度调低1度')
+  const action = rel(passengerTemp.value, dir, '副驾温度调高1度', '副驾温度调低1度')
   if (!action.disabled) control(action.phrase)
 }
 const sendFanRelative = (dir: 1 | -1) => {
-  const action = rel(fanPct.value, '风量调高10%', '风量调低10%')
+  const action = rel(fanPct.value, dir, '风量调高10%', '风量调低10%')
   if (!action.disabled) control(action.phrase)
 }
 /* Seat/window/ambient have no server-side relative contract yet: with a known

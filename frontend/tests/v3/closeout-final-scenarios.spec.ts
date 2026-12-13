@@ -26,6 +26,10 @@ test('A: unknown → disabled → absolute set → server-side relative → UI r
   await expect(plus).toBeEnabled()
   await plus.click()
   await expect(page.getByTestId('cabin-controls')).toContainText('25°C', { timeout: 10000 })
+  const minus = page.getByRole('button', { name: '副驾温度降低一度' })
+  await expect(minus).toBeEnabled()
+  await minus.click()
+  await expect(page.getByTestId('cabin-controls')).toContainText('24°C', { timeout: 10000 })
   // Concurrent server-side change wins: absolute set to 27 out-of-band, then the
   // cockpit must show the server value (no stale client number).
   const session = await readSession(page)
