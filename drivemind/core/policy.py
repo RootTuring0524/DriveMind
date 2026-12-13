@@ -1,5 +1,6 @@
 """Server-owned write permissions. Never derive a grant from a planner's history."""
 import json
+from collections.abc import Callable
 from typing import get_args
 
 from drivemind.contracts import ControlField, Plan
@@ -20,10 +21,10 @@ def policy_for(name: str) -> ActionPolicy:
         return ActionPolicy(tool=name, risk="read", permission="read")
     return ActionPolicy(tool=name, fields=WRITES[name], risk="simulated_write",
                         permission="explicit_request",
-                        scenario="confirm_parked" if name == "temperature_set" else "deny")
+                        scenario="confirm_parked" if name in {"temperature_set", "music_playback"} else "deny")
 
 
-def write_signature(plan: Plan) -> list:
+def write_signature(plan: Plan, is_write: Callable[[str], bool] = WRITES.__contains__) -> list:
     """Compare ordered effects including their transitive prerequisites, independent of step IDs."""
     prior = {}
     effects = []
@@ -33,6 +34,6 @@ def write_signature(plan: Plan) -> list:
                      tuple(prior[key] for key in step.requires),
                      (prior[condition.step_id], condition.is_weather, condition.negate) if condition else None)
         prior[step.id] = signature
-        if step.tool in WRITES:
+        if is_write(step.tool):
             effects.append(signature)
     return effects

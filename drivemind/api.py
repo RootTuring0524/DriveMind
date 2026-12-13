@@ -1,6 +1,7 @@
 """Same-origin product API and built Vue application."""
 
 import asyncio
+from contextlib import asynccontextmanager, suppress
 import logging
 from urllib.parse import quote, urlsplit
 from uuid import UUID
@@ -118,7 +119,17 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
     if settings.mode == Mode.LIVE and speech is not None:
         runtime.speech_state("speech_input", "unverified")
         runtime.speech_state("speech_output", "unverified")
-    app = FastAPI(title="DriveMind Cockpit", version="4.0.0")
+    @asynccontextmanager
+    async def lifespan(_app):
+        clock = asyncio.create_task(runtime.scenarios.run_clock())
+        try:
+            yield
+        finally:
+            clock.cancel()
+            with suppress(asyncio.CancelledError):
+                await clock
+
+    app = FastAPI(title="DriveMind Cockpit", version="4.0.0", lifespan=lifespan)
     app.add_middleware(SpeechRequests)
     mount_scenarios(app, runtime.scenarios)
 

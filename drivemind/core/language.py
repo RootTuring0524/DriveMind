@@ -10,6 +10,7 @@ from drivemind.language.polarity import is_negated_directive, is_withdrawn_direc
 from drivemind.language.question_shape import is_non_directive_question
 from drivemind.language.reported_speech import is_reported_speech
 from .memory import EARLIEST, RECALL, speaker_filter, topic_set
+from .routing import PREFERENCE_NOTE
 
 NUM = r"[0-9]{1,3}|[零〇一二两三四五六七八九十]{1,4}"
 SET_TEMP = re.compile(rf"(?:将|把)?(?:主驾(?:驶)?(?:的)?)?(?:空调(?:温度)?|温度)(?:设为|设置为|调到|调至|调成|设到|设置到|定在)\s*(?P<n>{NUM})(?:度|℃|°C)?")
@@ -149,6 +150,8 @@ def local_plan(query: str) -> Plan:
     last_condition = None
     steps = []
     for raw in clauses:
+        if PREFERENCE_NOTE.fullmatch(clean(raw)):
+            continue
         text = re.sub(r"^先\s*", "", clean(raw))
         condition = None
         requires = ()

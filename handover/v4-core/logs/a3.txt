@@ -1,0 +1,2 @@
+[partial] a3: cases=22 passed=22 rate=1.0 planner=mock mode=dev files=['cases', 'run', 'metrics', 'budget']
+report: <output>/a3/report.md | <output>/a3/report.json

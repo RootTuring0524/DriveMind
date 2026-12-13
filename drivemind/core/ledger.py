@@ -9,7 +9,7 @@ from pathlib import Path
 from tempfile import TemporaryFile
 
 PRIVATE = re.compile(r"\b[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}\b|(?<!\d)(?:\+?86[- ]?)?1[3-9]\d{9}(?!\d)")
-UUID_TEXT = re.compile(r"(\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b)", re.I)
+EVIDENCE_ID = re.compile(r"(\b(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{64})\b)", re.I)
 TOKEN = re.compile(r"(?i)\b(?:bearer\s+[\w.-]+|sk-[A-Za-z0-9_-]{8,})\b")
 
 
@@ -20,8 +20,8 @@ class Redactor:
     def text(self, value: str) -> str:
         for secret in self.secrets:
             value = value.replace(secret, "[已脱敏]")
-        # Keep structured UUIDs joinable even when their digits resemble a phone.
-        parts = UUID_TEXT.split(value)
+        # Preserve structured evidence IDs after scrubbing configured credentials.
+        parts = EVIDENCE_ID.split(value)
         value = "".join(part if index % 2 else PRIVATE.sub("[已脱敏]", part)
                         for index, part in enumerate(parts))
         return TOKEN.sub("[已脱敏]", value)
