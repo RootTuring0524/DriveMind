@@ -1,18 +1,55 @@
-"""Fixture and AMap weather providers with explicit provenance."""
+"""Fixture and AMap weather providers with explicit provenance and freshness.
+
+Every result carries a ``Provenance`` record (source/provider/observed_at/
+valid_until/degraded/unknowns), so a caller can tell a live observation from a
+simulated fixture, see when the value was obtained and whether it is still
+considered current.
+
+The frozen ``WeatherCondition`` enum is intentionally not extended.  Phenomena
+the enum cannot express safely (fog, thunder, sleet, haze, dust, gale...) map to
+``unknown`` and ``weather`` becomes an explicit unknown in the result
+provenance; the original phenomenon is stated in the user text.  Thunder-rain
+keeps the safe ``rain`` enum value but the text still exposes the detail.  A
+conditional action is therefore never performed on an unsafe guess.
+
+The weather tool keeps its frozen step-level result shape: ``data`` stays
+``None`` so the A5 interface resolves the seeded step ID (``s1``) rather than an
+item entry.  The typed classification is exposed through the module helpers
+(``weather_kind``/``condition_detail``) for callers that need the detail.
+
+Only AMap's current-observation endpoint (``extensions=base``) is used: no
+forecast is requested or invented.  ``forecast`` is an explicit unknown on every
+result.  Live failures fall back to the self-authored fixture with
+``degraded=True`` and a text note that the simulated value is not a live
+observation; its observation time is the request time, never a provider time.
+"""
 
 import asyncio
 from collections.abc import Awaitable, Callable
+from datetime import UTC, datetime, timedelta, timezone
 
 import httpx
 
 from drivemind.config import Settings
-from drivemind.contracts import Mode, ToolResult
+from drivemind.contracts import Mode, Provenance, ToolResult, WeatherCondition
 from drivemind.core.registry import ToolFailure
 
 from .amap import async_client
 from .common import tool_budget
 from .fixtures import load as load_fixture
 from .fixtures import resolve_query_city
+
+PROVIDER = "fixture-weather"
+LIVE_PROVIDER = "amap"
+#: Self-authored catalogue version for the simulated fixture rows.
+MOCK_CATALOG_VERSION = "w05-mock-1"
+#: How long a current observation is considered usable by the product/executor.
+#: This is an explicit freshness policy, not a claim about the provider update
+#: rate; the executor blocks conditional actions after ``valid_until``.
+WEATHER_FRESHNESS = timedelta(minutes=60)
+#: China Standard Time is a fixed +08:00 offset (no daylight saving), so AMap's
+#: naive ``reporttime`` values can be interpreted without a tzdata dependency.
+CST = timezone(timedelta(hours=8))
 
 #: Self-authored deterministic mock weather for every fixture city (contest/dev).
 _WEATHER_ROWS = load_fixture("weather")
@@ -22,35 +59,145 @@ FIXTURES = {
 }
 WeatherLookup = Callable[[str], Awaitable[ToolResult]]
 
+#: Phenomena the frozen enum cannot classify safely; mapped to ``unknown``.
+_UNSAFE_PHENOMENA = ("雨夹雪", "冻雨", "冰粒", "冰雹", "雾", "霾", "沙尘", "浮尘", "扬沙", "大风", "飑")
+#: Thunder-rain still contains rain, so the safe ``rain`` enum value is kept.
+_THUNDER_RAIN = ("雷阵雨", "雷雨", "雷暴")
 
-def weather_kind(description: str) -> str:
-    if "雪" in description:
-        return "snow"
-    if "雨" in description:
+
+def weather_kind(description: str) -> WeatherCondition:
+    """Map a provider phenomenon to the frozen weather enum.
+
+    ``unknown`` is returned for phenomena the contract cannot represent safely
+    (fog/thunder/sleet/haze/gale...); the original text stays available through
+    :func:`condition_detail` and in the user-facing result text.
+    """
+    text = (description or "").strip()
+    if not text:
+        return "unknown"
+    if any(marker in text for marker in _THUNDER_RAIN):
         return "rain"
-    if "云" in description or "阴" in description:
+    if any(marker in text for marker in _UNSAFE_PHENOMENA):
+        return "unknown"
+    if "雷" in text:
+        return "unknown"
+    if "雪" in text:
+        return "snow"
+    if "雨" in text:
+        return "rain"
+    if "云" in text or "阴" in text:
         return "cloudy"
-    if "晴" in description:
+    if "晴" in text:
         return "clear"
     return "unknown"
 
 
-def result(city: str, description: str, temperature: int, condition: str, source: str, reason=None,
-           note: str | None = None) -> ToolResult:
-    text = f"{description}，{temperature}°C"
+def condition_mapped(description: str) -> bool:
+    """True only when the phenomenon maps safely to a known enum value."""
+    return weather_kind(description) != "unknown"
+
+
+def condition_detail(description: str) -> tuple[WeatherCondition, str, bool]:
+    """Return ``(enum, original phenomenon, safely_mapped)`` for a description.
+
+    The frozen enum never grows; fog/sleet/thunder keep ``unknown`` (except
+    thunder-rain, which safely stays ``rain``) and the original text is returned
+    unchanged as the typed detail for user text or other adapters.
+    """
+    text = (description or "").strip() or "未知"
+    kind = weather_kind(text)
+    return kind, text, kind != "unknown"
+
+
+def _dedupe(values: tuple[str, ...]) -> tuple[str, ...]:
+    return tuple(dict.fromkeys(value for value in values if value))
+
+
+def _provenance(source: str, observed_at: datetime, *, degraded: bool,
+                unknowns: tuple[str, ...]) -> Provenance:
+    real = source == "real"
+    return Provenance(
+        kind="real" if real else "simulated",
+        provider=LIVE_PROVIDER if real else PROVIDER,
+        observed_at=observed_at,
+        valid_until=observed_at + WEATHER_FRESHNESS,
+        degraded=degraded,
+        unknowns=_dedupe(unknowns),
+    )
+
+
+def _report_time(value: object) -> datetime | None:
+    """Parse AMap's naive ``reporttime`` (China Standard Time); never invent it."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.strptime(value.strip(), "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+    return parsed.replace(tzinfo=CST)
+
+
+def result(city: str, description: str, temperature: int, condition: WeatherCondition,
+           source: str, reason: str | None = None, note: str | None = None, *,
+           observed_at: datetime | None = None,
+           measured_at_known: bool = False) -> ToolResult:
+    """Build one validated weather result with provenance.
+
+    ``observed_at`` is when this tool obtained the value (the provider report
+    time when AMap returns one, otherwise the receipt time).  ``measured_at_known``
+    records whether that timestamp is the actual meteorological measurement time;
+    when it is not, ``report_time`` stays an explicit unknown.  The result keeps
+    ``data=None`` so the frozen step-level view resolution is unchanged.
+    """
+    observed = observed_at if observed_at is not None else datetime.now(UTC)
+    if observed_at is None and source == "real":
+        measured_at_known = False
+    mapped = condition_mapped(description)
+    if condition == "unknown" or not mapped:
+        mapped = False
+    unknowns: list[str] = ["forecast"]
+    if source == "mock":
+        # A fixture is not a provider observation: live weather and the real
+        # report/measurement time are unknown, and must never be back-filled.
+        unknowns.extend(("live_weather", "report_time"))
+    elif not measured_at_known:
+        unknowns.append("report_time")
+    if not mapped:
+        unknowns.append("weather")
+    parts: list[str] = []
+    if condition == "unknown" or not mapped:
+        detail = description.strip() or "未知"
+        parts.append(f"天气现象“{detail}”未映射为已知安全条件，按未知处理")
     if note:
-        text = f"{text}（{note}）"
+        parts.append(note)
+    text = f"{description}，{temperature}°C"
+    if parts:
+        text += f"（{'；'.join(parts)}）"
+    if reason is not None:
+        text += "（实时天气不可用，当前为模拟数据；模拟观测时间不是真实测量时间）"
+    provenance = _provenance(source, observed, degraded=reason is not None,
+                             unknowns=tuple(unknowns))
     return ToolResult(
         source=source, title=f"{city}天气", text=text, weather=condition,
-        degraded=reason is not None, detail=reason,
+        provenance=provenance, degraded=reason is not None, detail=reason,
     )
 
 
 def fixture(city: str, reason: str | None = None, note: str | None = None) -> ToolResult:
+    """Return the self-authored simulated observation for a fixture city."""
     if city not in FIXTURES:
         raise ToolFailure("weather_unavailable")
-    condition, description, temperature = FIXTURES[city]
-    return result(city, description, temperature, condition, "mock", reason, note)
+    _, description, temperature = FIXTURES[city]
+    return result(city, description, temperature, weather_kind(description), "mock",
+                  reason, note, measured_at_known=False)
+
+
+# The fixture rows are the single source of truth for the self-authored mock
+# catalog; a mismatch between the declared enum and its description is a data
+# bug and must be fixed rather than silently served as a known condition.
+for _city, (_declared, _description, _temperature) in FIXTURES.items():
+    if weather_kind(_description) != _declared:
+        raise ValueError(f"weather fixture {_city} declares {_declared} for {_description!r}")
 
 
 class Weather:
@@ -93,8 +240,13 @@ class Weather:
             row = weather["lives"][0]
             if row["city"].removesuffix("市") != city:
                 raise ToolFailure("weather_city_mismatch")
-            condition = weather_kind(row["weather"])
-            return result(city, row["weather"], int(row["temperature"]), condition, "real")
+            description = str(row["weather"]).strip()
+            report_time = _report_time(row.get("reporttime"))
+            return result(
+                city, description, int(row["temperature"]), weather_kind(description), "real",
+                observed_at=report_time or datetime.now(UTC),
+                measured_at_known=report_time is not None,
+            )
 
     @staticmethod
     async def _get(client, path: str, **parameters) -> dict:

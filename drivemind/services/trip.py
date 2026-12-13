@@ -9,8 +9,9 @@ unresolved optional stop is named in the partial result rather than faked.
 
 import hashlib
 import math
+from datetime import datetime, timedelta, timezone
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field, model_validator
 
 from drivemind.config import Settings
 from drivemind.contracts import Domain, Mode, PlaceItem, Source, ToolResult, Wire
@@ -35,18 +36,58 @@ DOMAIN = Domain.TRIP.value
 SOURCE = "mock"
 PROVIDER = "fixture-trip"
 REAL_PROVIDER = "amap"
-START_MINUTE = 9 * 60
+# If the caller supplies no departure time, present a clearly-labelled relative
+# simulation clock instead of silently pretending the journey starts at 09:00.
+SIMULATION_START_MINUTE = 0
 TRAVEL_METERS_PER_MINUTE = 400
+PRODUCT_TIMEZONE = timezone(timedelta(hours=8))
 DESTINATION_DOMAINS = {"navigation", "dining", "energy", "parking"}
 DESTINATION_KINDS = {"poi", "dining"}
 
 
 class TripPlan(Wire):
+    """V3-compatible schema kept unchanged for old consumers."""
+
     destination: str | None = Field(default=None, min_length=1, max_length=40)
     city: str | None = Field(default=None, min_length=1, max_length=30)
     origin: str | None = Field(default=None, min_length=1, max_length=60)
     stops: tuple[str, ...] | None = Field(default=None, max_length=5)
     days: int = Field(default=1, ge=1, le=3, strict=True)
+
+    def start_minute(self) -> tuple[int, bool]:
+        return SIMULATION_START_MINUTE, True
+
+    def window_minutes(self) -> int | None:
+        return None
+
+
+class TripPlanV2(TripPlan):
+    """V4 additive trip options; same five V3 fields remain optional."""
+
+    depart_at: AwareDatetime | None = None
+    arrive_by: AwareDatetime | None = None
+    stay_minutes: tuple[int, ...] | None = Field(default=None, max_length=5)
+
+    def start_minute(self) -> tuple[int, bool]:
+        if self.depart_at is None:
+            return SIMULATION_START_MINUTE, True
+        # Contest product clock is fixed to UTC+8, independent of the host TZ.
+        local = self.depart_at.astimezone(PRODUCT_TIMEZONE)
+        return local.hour * 60 + local.minute, False
+
+    def window_minutes(self) -> int | None:
+        if self.depart_at is None or self.arrive_by is None:
+            return None
+        seconds = (self.arrive_by - self.depart_at).total_seconds()
+        return int(seconds // 60) if seconds >= 0 else None
+
+    @model_validator(mode="after")
+    def valid_schedule(self):
+        if self.depart_at is not None and self.arrive_by is not None and self.arrive_by <= self.depart_at:
+            raise ValueError("arrive_by must be later than depart_at")
+        if self.stay_minutes is not None and any(value < 0 or value > 600 for value in self.stay_minutes):
+            raise ValueError("stay_minutes must be between 0 and 600")
+        return self
 
 
 def _templates() -> tuple[dict, ...]:
@@ -154,14 +195,15 @@ def _travel_min(distance_m: int) -> int:
     return max(2, int(round(distance_m / TRAVEL_METERS_PER_MINUTE)))
 
 
-def _build_items(destination: str, stops: list[dict], days: int) -> tuple[list, list[dict], int, int, int]:
+def _build_items(destination: str, stops: list[dict], days: int,
+                 start_minute: int = SIMULATION_START_MINUTE) -> tuple[list, list[dict], int, int, int]:
     items: list = []
     records: list[dict] = []
     chunks = _day_chunks(len(stops), days)
     index = 0
     order = 0
+    clock = start_minute
     for day, count in enumerate(chunks, start=1):
-        clock = START_MINUTE
         for _ in range(count):
             stop = stops[index]
             clock += _travel_min(stop["distance_m"])
@@ -201,7 +243,8 @@ def _build_items(destination: str, stops: list[dict], days: int) -> tuple[list, 
 
 
 def _summary_text(destination: str, records: list[dict], total_distance: int, total_stay: int,
-                  total_time: int, days: int) -> str:
+                  total_time: int, days: int, *, start_minute: int = SIMULATION_START_MINUTE,
+                  relative_clock: bool = True) -> str:
     lines = []
     for record in records:
         prefix = f"第{record['day']}天 " if days > 1 else ""
@@ -209,9 +252,12 @@ def _summary_text(destination: str, records: list[dict], total_distance: int, to
             f"{record['order']}. {prefix}{record['arrive_time']} {record['name']}"
             f"（{record['category']}，停留{record['stay_min']}分钟，行驶{fmt_distance(record['distance_m'])}）"
         )
+    departure = _clock(start_minute)
+    clock_note = (f"未指定出发时间，按模拟相对时钟 {departure} 显示" if relative_clock
+                  else f"从 {departure} 出发")
     return (
         f"为{destination}规划的模拟行程共{len(records)}站，总行驶约{fmt_distance(total_distance)}，"
-        f"总停留约{total_stay}分钟，总时长约{total_time}分钟，每天从09:00开始。行程："
+        f"总停留约{total_stay}分钟，总时长约{total_time}分钟，{clock_note}。行程："
         + "；".join(lines) + "。以上为自造模拟行程数据，不代表真实路况。"
     )
 
@@ -265,7 +311,7 @@ async def _resolve_poi(amap: Amap, name: str, city: str | None) -> Poi | None:
     return pois[0] if pois else None
 
 
-async def _real_trip_plan(context: ToolContext, args: TripPlan, settings: Settings,
+async def _real_trip_plan(context: ToolContext, args: TripPlanV2, settings: Settings,
                           amap: Amap) -> ToolResult:
     # A live itinerary must not invent the current position. Require an explicit
     # origin; the planner can ask the user when it is missing.
@@ -331,10 +377,11 @@ async def _real_trip_plan(context: ToolContext, args: TripPlan, settings: Settin
     legs = []
     current = origin
     current_label = origin_poi.name if origin_poi is not None else origin_text
-    clock = START_MINUTE
+    start_minute, relative_clock = args.start_minute()
+    clock = start_minute
     total_distance = 0
     total_duration = 0
-    for poi in stops:
+    for index, poi in enumerate(stops):
         try:
             drive = await amap.driving(current, poi.location)
         except ToolFailure:
@@ -343,7 +390,10 @@ async def _real_trip_plan(context: ToolContext, args: TripPlan, settings: Settin
                           text=f"高德地图未能返回从{current_label}到{poi.name}的真实路线，未生成行程。")
         travel = _arrive_minutes(drive.duration_s)
         arrive = clock + travel
-        stay = _stay_minutes(poi)
+        if args.stay_minutes and index < len(args.stay_minutes):
+            stay = int(args.stay_minutes[index])
+        else:
+            stay = _stay_minutes(poi)
         itinerary.append((poi, arrive, stay, drive.distance_m, drive.duration_s))
         legs.append((current_label, poi.name, current, poi, drive))
         clock = arrive + stay
@@ -351,6 +401,14 @@ async def _real_trip_plan(context: ToolContext, args: TripPlan, settings: Settin
         total_duration += travel
         current = poi.location
         current_label = poi.name
+
+    window = args.window_minutes()
+    if window is not None and clock - start_minute > window:
+        return result(
+            source="real", title="实时行程", degraded=True, detail="time_window_infeasible",
+            text=f"按真实路线与停留需求预计需要{clock - start_minute}分钟，超过用户时间窗{window}分钟；"
+                 "未生成虚假行程，请调整出发时间、停留时长或缩减停靠点。",
+        )
 
     items = []
     for index, (poi, arrive, stay, distance_m, duration_s) in enumerate(itinerary, start=1):
@@ -388,7 +446,7 @@ async def _real_trip_plan(context: ToolContext, args: TripPlan, settings: Settin
                   detail="partial_stop_not_found" if missing else None)
 
 
-async def trip_plan(context: ToolContext, args: TripPlan, settings: Settings,
+async def trip_plan(context: ToolContext, args: TripPlanV2, settings: Settings,
                     amap: Amap) -> ToolResult:
     """Build an itinerary: real AMap in live mode, deterministic mock otherwise."""
     if settings.mode == Mode.LIVE:
@@ -400,20 +458,34 @@ async def trip_plan(context: ToolContext, args: TripPlan, settings: Settings,
         stops = known
     if not stops:
         raise ToolFailure("trip_destination_required")
-    items, records, total_distance, total_stay, total_time = _build_items(destination, stops, args.days)
-    text = _summary_text(destination, records, total_distance, total_stay, total_time, args.days)
+    if args.stay_minutes:
+        for index, stay in enumerate(args.stay_minutes):
+            if index < len(stops):
+                stops[index] = dict(stops[index], stay_min=stay)
+    start_minute, relative_clock = args.start_minute()
+    items, records, total_distance, total_stay, total_time = _build_items(
+        destination, stops, args.days, start_minute)
+    window = args.window_minutes()
+    if window is not None and total_time > window:
+        return result(
+            source=SOURCE, title="模拟行程", degraded=True, detail="time_window_infeasible",
+            text=f"按当前模拟行驶与停留需求预计需要{total_time}分钟，超过用户时间窗{window}分钟；"
+                 "未生成完整行程，请调整出发时间、停留时长或缩减停靠点。",
+        )
+    text = _summary_text(destination, records, total_distance, total_stay, total_time, args.days,
+                         start_minute=start_minute, relative_clock=relative_clock)
     return result(source=SOURCE, title="模拟行程", text=text, items=items)
 
 
 def register(registry: Registry, settings: Settings, amap: Amap) -> None:
     """Register trip planning; live uses real AMap POIs/routes, else mock."""
 
-    async def plan(context: ToolContext, args: TripPlan) -> ToolResult:
+    async def plan(context: ToolContext, args: TripPlanV2) -> ToolResult:
         return await trip_plan(context, args, settings, amap)
 
     registry.register(Tool(
         "trip_plan", Domain.TRIP,
         "Plan an ordered itinerary. Live mode resolves real AMap places and driving routes and "
         "computes estimated arrival/stay times; contest/dev use labelled mock data.",
-        TripPlan, plan,
+        TripPlanV2, plan,
     ))
