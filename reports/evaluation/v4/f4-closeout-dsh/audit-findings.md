@@ -4,10 +4,13 @@
 - 首次审计：baseline `a878a2d286e3980b193687fced831326a10026a9`，2026-12-13 18:57–19:17
 - **增量复审计（本版）**：候选 `e522d47dfec0e4bac553efedc4238bf194662efb`（`F4 closeout: connect cabin confirmation, journey product API, telemetry simulation, derived facts`，父 `a878a2d`），2026-12-13 19:37–19:52，**只复核自首次审计以来变化的范围**（cabin 慢确认/相对值/多字段/字段权限、`/journeys/*`、simulation drive/fault、derived facts、seeded cockpit telemetry、前端 E2E 断言、新增测试）。
 - **最终修正复审计**：代码提交 `23e0e83e12e001d99a284a1955806395ea35c843`（`F4 closeout: fix journey stops evidence 500; archive final offline evidence`，父 e522d47），2026-12-13 19:50–20:05，只复核 stops 500 修复、新增测试与归档证据（`tests/v3/test_f4_closeout_core.py` 12 tests、A4 manifest、ci-evidence、README/closeout-report）。审计收尾时仓库 HEAD/`origin/feature/v4-f4-closeout-dsh` 前进到 `56bd16c7ae1cdfa054a99736bc6785f157cc824b`（`F4 closeout: bind A4 evidence manifest to final code commit`）——仅 2 个报告文件（manifest.json/closeout-report.md）且 `git diff 23e0e83..HEAD -- drivemind tests frontend` 为空，代码行为与 23e0e83 相同；manifest 的 `code_commit` 值为 23e0e83，5 文件哈希经审计复算一致。
-- 复审计/最终修正时工作区状态（均非本次审计修改）：e522d47 之后由其他协作者写入的 2 个 seed 测试、A4 证据/CI 证据/README，已在 **23e0e83** 归档提交；A4 `manifest.json` 绑定与 `closeout-report.md` 小改已在 **56bd16c** 提交（manifest `code_commit=23e0e83`，哈希经审计复算与证据一致）。审计收尾时工作区**只剩本审计的 3 个报告文件被修改**。**审计者自身未改任何源码或测试。**
-- 逐项状态见 [backlog-status.csv](backlog-status.csv)（首轮 39 个受影响 ID + 本轮 stops 修复涉及 5 个 ID 更新），完整矩阵见 [backlog-audit.md](../../../../handover/v4-f4-closeout-dsh/backlog-audit.md)（末尾有复审计 addendum）。
+- **Round 2 复审计（最后更新）**：代码提交 `6262b5dcf300382632e2726966b736070fd763a5`（`F4 closeout final: stop instance identity, relative authority, journey NL entry, bounded cancel`，PR #51；父链 `7ac367b→56bd16c→23e0e83→e522d47`），2026-12-13 20:37–20:55，**有界增量**：只复核 Round 2 后端变更与受影响 ID；按负责人指示**未重跑全量 pytest**（负责人报告 878 passed/1 warning/250.86s）。审计收尾时 HEAD/`origin/feature/v4-f4-closeout-dsh` 前进到 `0bf944d59b8054c40299e59c6e55a56d6e30be68`（`F4 closeout final: keep lifecycle_epoch optional for old clients; regenerate contract`）——仅 `contracts_v4.py`/`core/scenarios.py` 的向后兼容小修 + 生成 `contracts.ts`（lifecycle_epoch 可选、None 视为 0，行为兼容）；审计在该 SHA 快速复验 closeout **18 passed** + 契约 `--check` **exit 0**。
+- 复审计/最终修正时工作区状态（均非本次审计修改）：此前由其他协作者写入的测试/证据已在 23e0e83/56bd16c/7ac367b 归档；Round 2 复审计开始时工作区干净且 HEAD=origin=6262b5d，收尾时 HEAD=origin=0bf944d。审计者自身只写本报告/CSV/`backlog-audit.md` 三个报告文件，**未改任何源码/测试/契约**。
+- 逐项状态见 [backlog-status.csv](backlog-status.csv)（Round 1 更新 39+5 行，Round 2 更新 26 行），完整矩阵见 [backlog-audit.md](../../../../handover/v4-f4-closeout-dsh/backlog-audit.md)（§10 Round 1 addendum、§11 Round 2 addendum）。
 
 **复审计结论摘要**：e522d47 把首轮的全部 S0 产品断点修成了可运行路径——cabin 慢确认/相对值/多字段/字段权限、行程创建/修改/重算/取消、模拟驱动/驻车/故障、seded cockpit 遥测与 derived facts 均有实现且审计复跑通过；本地全量 pytest 为 **867 passed + 1 个仅由工作区 `.drivemind` ACL 引起的环境失败**（代码层面绿；负责人镜像树报告 868 passed），契约检查通过。**最终修正 23e0e83 又修复了 stops 500**：带 stops 的 `/journeys/plan` 不再 500——短停留可 `planned`，长停留/多站因路线证据到期降级为 **honest `unknown`**（保留 stops 预览、不选路、不伪造），新增测试通过（审计全量复跑：**871 passed + 1 个同一 ACL 环境失败**，collected 872，与负责人 872 passed 一致）。**仍不能放行 CLOSEOUT 的剩余阻断**：①管理状态文件仍停留在 F2/F3 且 205 项全 pending；②真实服务/语音/Windows 验收仍 blocked；③`ci-evidence.md` 声称 run `49104744477`/`49104692013`（e522d47）success 含 E2E，但在审计环境离线**无法独立核验外链**，且 23e0e83/56bd16c 尚无独立 CI 记录，需负责人/总控确认；A4 证据 manifest 已在 `56bd16c` 提交并绑定 `code_commit=23e0e83`，5 文件哈希经审计复算一致。
+
+**Round 2 复审计摘要（当前最终真相）**：`6262b5d` 补齐了 Round 1 残留的四类后端缺口并全部经审计有界验证通过——①**停靠实例身份**：`stop_id` 与 `place_id` 分离（同一地点可多实例、重复显式 stop_id→422、未传时服务端生成稳定实例 ID、`/journeys/change` 保留实例 ID）；②**相对控制权威**：未知当前值的相对温度/风量在快路与**慢路径**均返回 `unknown_state`（不猜测、不生成确认卡）；③**综合行程自然语言入口**：`/api/v3/turn` 走同一 `plan_intent`、发布 journey、同一 X-Request-ID 幂等、普通导航不覆盖行程；④**有界取消 tombstone + 单调 `lifecycle_epoch`**：cancel request_id 幂等、取消后新计划允许（epoch+1）、旧计划晚到被 `journey_cancelled` 拒绝。另验证模拟 drive/fault 每会话串行、过期 seed 不被车控刷新复活、普通 parking_search 发布 simulated parking fact。审计有界复跑：`test_f4_closeout_core.py` **18 passed**、定向 core/services **35 passed**、`generate-v3-contract.py --check` **exit 0**。状态计数仍为 **implemented 104 / partial 72 / not implemented 11 / blocked 4 / historical-preserved 10 / out-of-scope 4 = 205**（26 行证据/余项更新，无状态升降）。**剩余阻断（按严重度）**：①最终 SHA `6262b5d` 尚无自身 CI run/日志（ci-evidence 只覆盖 23e0e83 的 run 49106326489/49106323263）；②`management/final_v4/*` 仍为 F2/F3 状态、205 项全 pending、无 F4 CLOSEOUT 门槛（ENG-03）；③长停留/多站行程仍受 10min 证据有效期约束为 honest unknown，stops/replan/cancel UI 按钮未接（ZCode）；④真实服务/语音/Windows A5/官方评测仍 blocked；⑤`versions.md` 仍无 V4 人工贡献/审核记录（ENG-08）。
 
 ---
 
@@ -20,10 +23,11 @@
 - `e522d47` 已提交（作者 `DSH Closeout <dsh-closeout@local>`，2026-12-13 19:36:14 +0800），包含 11 个源码/契约文件、前端生成类型、前端 E2E 断言、`tests/v3/test_f4_closeout_core.py`（8 tests）与 API 交接文档。
 - 审计在 e522d47 上复跑全量 pytest：**867 passed, 1 failed, 1 warning, 106.75s**（868 collected）。唯一失败 `tests/v3/test_backend_s5_mock_business.py::test_mock_fuel_landmark_reaches_runtime_end_to_end` 是工作区 `.drivemind` 目录 `PermissionError [WinError 5]` 的环境/ACL 问题（同一测试在可写干净树中通过；详见 #11），不判为代码回归。负责人镜像树结果为 **868 passed**，与审计 868 collected 一致。
 - **最终修正 `23e0e83`**：加入 stops 证据修复 + 归档证据，`tests/v3/test_f4_closeout_core.py` 增至 **12 tests**（含 stops 不 500、confirmation revision 重校验、seed enroll/restore 等）；审计全量复跑 **871 passed, 1 failed（同一 ACL 环境）, 1 warning, 196.56s**（collected 872），closeout 文件 12 passed；与负责人镜像树 872 passed 一致。仓库/远端 HEAD 均为 23e0e83。
-- 契约检查 `python scripts/generate-v3-contract.py --check`：**exit 0**（审计复跑）。
+- **Round 2 `6262b5d`**：补 stop 实例身份/相对控制权威/综合行程自然语言入口/有界取消+单调 epoch/模拟串行化/seed 不复活/parking fact 产品路径；`tests/v3/test_f4_closeout_core.py` 增至 **18 tests**；负责人本地全量 **878 passed, 1 warning, 250.86s**；审计按指示未跑全量，有界复验 closeout **18 passed** + 定向 core/services **35 passed** + 契约 `--check` **exit 0**（详见实测表 #18-#27）。
+- 契约检查 `python scripts/generate-v3-contract.py --check`：**exit 0**（审计复跑，Round 2 生成契约同步）。
 - 残留：
-  - 23e0e83 自身的 **CI run/日志**尚无独立归档（ci-evidence 只覆盖 e522d47，见 #3/#9）。
-  - A4 `manifest.json` 绑定与 `closeout-report.md` 小改已由 `56bd16c` 提交（manifest `code_commit=23e0e83`、哈希经审计核对一致）；审计收尾时工作区仅剩本审计的 3 个报告文件被修改，无需再收口他人未提交项。
+  - Round 2 最终代码提交 `6262b5d` 的 **CI run/日志**尚无归档（ci-evidence 覆盖 23e0e83 的两次 run，见 #3/#9）。
+  - A4 `manifest.json` 绑定与 `closeout-report.md` 小改已由 `56bd16c` 提交（manifest `code_commit=23e0e83`、哈希经审计核对一致）。
   - 首次审计观察到的另一个回归 `test_f1_final.py::test_snapshot_cursor_isolation_observation_and_checkpoint` 在 e522d47/23e0e83 上均已通过。
 
 **建议动作**：提交 manifest/closeout-report 收尾改动（或明确排除）；触发并在最终 SHA 上归档 CI（pytest + contracts + build + E2E）run id/日志。
@@ -43,18 +47,18 @@
 
 ---
 
-## 3. 【S0→S2（收尾更新）】CI 证据文件已归档，但外链无法离线核验且最终代码提交 23e0e83 尚无独立 CI 记录
+## 3. 【S0→S2（收尾更新）】CI 证据已归档（覆盖 23e0e83 两次 run success），但最终代码提交 6262b5d 尚无自身 CI 记录
 
 **复审计现状（当前真相）**
 
-- 候选链：`56bd16c`（当前 HEAD/origin，仅证据 manifest/报告绑定）← `23e0e83`（代码修复 + 归档证据，审计行为验证对象）← `e522d47` ← `a878a2d`；PR #51 draft → `candidate/v4-f4-final`。
-- `23e0e83` 已归档 `reports/evaluation/v4/f4-closeout-dsh/ci-evidence.md` 与 `handover/v4-f4-closeout-dsh/README.md`，声称 e522d47 的 GitHub Actions run `49104744477` / `49104692013` 为 **success**（pytest、contract check、frontend build、Chromium E2E）；`ci-evidence.md` 明确“本地 Playwright 无法启动，本地不宣称为通过，GitHub Actions 在干净环境实际通过”，并说明最终修正提交会重新触发同一 workflow、最终以回复中的实际 SHA/run id/conclusion 为准。
-- 审计环境离线（禁止联网），**无法独立核验 GitHub run/结论**；`23e0e83`/`56bd16c` 均在 e522d47 的 CI 之后新增（前者代码修复，后者仅证据绑定），尚无这两个 SHA 的独立 CI 记录归档。
-- 首轮“完全没有 CI/PR 证据”已变为“有已归档的 CI 声明 + PR #51”。
+- 候选链：`0bf944d`（当前 HEAD=origin，lifecycle_epoch 向后兼容小修 + 契约重生成）← `6262b5d`（Round 2 代码主体，审计行为验证对象）← `7ac367b`（最终 CI 证据/审计修正/pytest 日志）← `56bd16c`（A4 manifest 绑定）← `23e0e83`（stops 修复 + 证据归档）← `e522d47` ← `a878a2d`。
+- `7ac367b` 更新的 `reports/evaluation/v4/f4-closeout-dsh/ci-evidence.md` 已归档 **23e0e83 的两次 GitHub Actions run**：`49106326489` / `49106323263`，均为 **success**（pytest、contract check、frontend build、Chromium E2E、离线证据检查），并明确“本地 Playwright 无法启动，不把本地失败当产品失败”；另有 `pytest-full.txt`（UTF-16 原始日志）。
+- 审计环境离线（禁止联网），**无法独立核验 GitHub run/结论**；Round 2 的最终代码提交 `6262b5d` 是在该 CI 之后新增的，**尚无其自身 CI run/结论归档**。
+- 首轮“完全没有 CI/PR 证据”已变为“23e0e83 有两次归档 CI success + PR #51；最终 Round 2 SHA 待补 CI”。
 
-**影响**：ENG-06/07 仍只能 partial，直到 23e0e83（或最终收口 SHA）的 CI run 被实际执行、核对并归档；但工程证据链不再空白。
+**影响**：ENG-06/07 仍只能 partial，直到 `6262b5d`（或最终合并 SHA）的 CI run 被实际执行、核对并归档；但工程证据链已基本成形。
 
-**建议动作**：触发并归档最终 SHA 的 CI run（pytest/contract/build/E2E 结论+日志），由有联网权限者核对；把 PR #51 状态与最终合并方式写入交接。
+**建议动作**：触发/归档 `6262b5d` 的 CI run（pytest/contract/build/E2E 结论+日志），由有联网权限者核对；把 PR #51 状态与最终合并方式写入交接。
 
 ---
 
@@ -76,9 +80,10 @@
   - `replan` → 200，plan_id 稳定；`cancel` → 200，`journey=null`；取消后再 `replan` → 409；
   - 自然语言无法解析 → 422 `journey_intent_required`；仅 place_id 无坐标 → 422 `journey_stop_location_required`；未知目的地 → 200 `status=unknown` 且不造 plan；reserve=80/90/95 → 200 `status=infeasible`（显式解释，不伪造 verified）。
 - 提交内 `tests/v3/test_f4_closeout_core.py:159-214` 覆盖 plan/change/replan/cancel。
+- **Round 2 更新（6262b5d）**：①综合行程自然语言入口：`/api/v3/turn` 识别“规划去X的行程/帮我安排去X的路线”，走同一 `plan_intent`、发布 journey、**零模型调用**、同一 X-Request-ID 幂等，普通“导航到X”保持原路且不覆盖行程；②P0 停靠实例身份：`JourneyStopIntent.stop_id` 与 `place_id` 分离（同一地点可多实例、重复显式 stop_id → 422、未传时服务端生成稳定实例 ID、`/journeys/change` 保留实例 ID）；③取消有界 tombstone+单调 `lifecycle_epoch`：cancel request_id 幂等、取消后新计划允许（epoch+1）、旧计划晚到被 `journey_cancelled` 拒绝。审计 probe 均已独立复验（见实测表 #18-#25）。
 - **stops 已修复（23e0e83）**：不再 HTTP 500——短停留可 `planned`，长停留/多站降级为 200 `unknown` + `route_evidence_expired_at_departure`（保留 stops 预览、不选路、不伪造）；详见 #17。因此 MAP-07/TRIP-03/TRIP-05/NEW-11/NEW-12 **仍 partial**（长停留/多站无有效路线证据时不能产出 verified 计划；真实 provider/UI 按钮未接），但不再是 500 或不可用错误。
 
-**建议动作**：先修 #17；CI 补一条“创建→修改→replan→cancel”真实后端 E2E。
+**建议动作**：产品决策“证据有效期/预刷新”策略以支持长停留与多站；ZCode 接 stops/replan/cancel UI；CI 补一条“自然语言创建→修改→replan→cancel”真实后端 E2E。
 
 ---
 
@@ -97,6 +102,8 @@
 ---
 
 ## 7. 【S1→S2】慢路径座舱确认已可用（天气从句/相对值/多字段均实测通过）；非天气的复合从句仍被拒绝
+
+**Round 2 更新（6262b5d）**：相对控制未知当前值时，快路与慢路径都返回 outcome `unknown_state` 并给出明确提示（`runtime.MESSAGES["unknown_state"]`、`confirmations.py` 对 ToolFailure 透传），**不再回退成猜测值/确认卡**；新增测试 `test_relative_uses_latest_state_and_missing_state_is_unknown`。首轮“未知即拒绝”的行为在 Round 2 被显式化为可解释错误码，状态/提示不再模糊。剩余问题（非天气从句仍 `permission_denied`）不变。
 
 **复审计现状（当前真相）**
 
@@ -128,18 +135,19 @@
 
 ---
 
-## 9. 【S1→S2】本地 pytest/契约已在 e522d47 与 23e0e83 复验；CI 证据已归档但外链未离线核验
+## 9. 【S1→S2】本地 pytest/契约已在 e522d47/23e0e83 复验，Round 2 做定向复验；CI 证据已覆盖 23e0e83、最终 SHA 6262b5d 待补
 
 **复审计现状（当前真相）**
 
 - 审计在 e522d47 上复跑：全量 pytest **867 passed, 1 failed（`.drivemind` ACL 环境）, 1 warning, 106.75s**（collected 868）；契约 `--check` **exit 0**；提交内 closeout 测试 8 passed。
 - 审计在 23e0e83 上再次复跑：全量 pytest **871 passed, 1 failed（同一 `.drivemind` ACL 环境）, 1 warning, 196.56s**（collected 872）；`tests/v3/test_f4_closeout_core.py` **12 passed**；与负责人镜像树 872 passed 一致。
-- `23e0e83` 已归档 `ci-evidence.md`/`handover/.../README.md`，声称 e522d47 的 run `49104744477`/`49104692013` 上 pytest/contract/build/Chromium E2E 均 success；并说明最终修正提交会重新触发同一 workflow。
-- 仍缺：23e0e83 自身的 CI run 与日志本体、run 结论的离线可核验链接；审计环境无 `node_modules`（禁止联网安装），无法独立复验 build/E2E。
+- Round 2（6262b5d）按负责人指示**未重跑全量**，但有界复验：closeout 测试 **18 passed**、定向 core/services **35 passed**、契约 `--check` **exit 0**（负责人报告全量 878 passed/250.86s）。
+- `7ac367b` 更新的 `ci-evidence.md` 已归档 23e0e83 的两次 run `49106326489`/`49106323263` success（pytest/contract/build/Chromium E2E）；另归档 `pytest-full.txt` 原始日志（UTF-16）。
+- 仍缺：Round 2 最终代码提交 `6262b5d` 自身的 CI run/日志、run 结论的离线可核验链接；审计环境无 `node_modules`（禁止联网安装），无法独立复验 build/E2E。
 
-**影响**：前端构建与 E2E 有已归档的 CI 声明（对应 e522d47），但最终 SHA 23e0e83 仍需自己的 CI 结论；门槛判定需联网核对。
+**影响**：前端构建与 E2E 有已归档 CI 证据（对应 23e0e83），但 Round 2 的 `6262b5d`/收尾 `0bf944d` 仍需自己的 CI 结论；门槛判定需联网核对。
 
-**建议动作**：触发/归档 23e0e83（或最终收口 SHA）的 CI run，并把 pytest 汇总、build 输出、E2E 列表日志放入仓库，避免只留外链。
+**建议动作**：触发/归档 6262b5d（或最终合并 SHA）的 CI run，并把 pytest 汇总、build 输出、E2E 列表日志放入仓库（UTF-8），避免只留外链。
 
 ---
 
@@ -217,6 +225,13 @@
 | `tests/v3/test_f4_closeout_core.py` | **12 passed**（含新增 stops 测试与 confirmation 重校验测试） |
 | 负责人本地全量 | **872 passed, 1 warning**（审计另跑全量结果见文首/状态更新） |
 
+**Round 2 更新（6262b5d，停靠实例身份已修复）**
+
+- `JourneyStopIntent.stop_id` 与 `place_id` 分离（`contracts_v4.py:698-750`）：同一地点可有两个不同实例（审计用同 `query` 的 `visit-a`/`visit-b`，plan 返回 stops 的 stop_id 分别为两值且 place_id 相同）；重复显式 stop_id → **422 `Duplicate stop instance`**；未传时服务端按实例序号生成稳定 ID（`scenario_api.py:146-166`）。
+- `/journeys/change` 不携带新 stops 时保留旧实例 ID（审计 `stop-keep` 在 change 后仍为 `stop-keep`；测试 `test_journey_edit_preserves_stop_instances`）。
+- 有界取消 + 单调 lifecycle_epoch 防止旧 plan 在取消后复活；自然语言综合行程入口同样发布带 epoch 的计划。
+- 因此 #17 的“500 修复”从“仅降级 unknown”升级为“停靠实例身份正确 + 诚实 unknown”；**仍保留的限制**：长停留/多站受 10min 证据有效期约束只给 unknown 预览（产品决策项），前端 stops/replan/cancel 未接。
+
 **残留（honest-unknown 限制，非缺陷）**
 
 - Mock 路线/能源证据有效期 = `now + 10min`；当停靠/停留使后续段计划出发超过该窗口时，产品只给 unknown 预览、不选路。这是诚实的“证据不足”而不是伪造计划；要真正规划长停留/多站行程，需要产品决定：证据有效期语义（规划时刻 vs 出发时刻）、预刷新路线证据、或更长有效窗口。
@@ -226,7 +241,7 @@
 
 ---
 
-## 复审计实测记录（2026-12-13 19:37–20:05，全部离线、零付费）
+## 复审计实测记录（2026-12-13 19:37–20:55，全部离线、零付费；Round 2 未跑全量）
 
 | # | 检查 | 结果 |
 |---|---|---|
@@ -247,12 +262,23 @@
 | 15 | 23e0e83 全量 pytest | **871 passed, 1 failed（同一 .drivemind ACL 环境）, 1 warning, 196.56s**；collected 872（负责人镜像树 872 passed） |
 | 16 | stops 修复复验（dev/all10） | dwell 60/120 → `planned`+selected；dwell 300/600、两短停 → **200 `unknown`** + `route_evidence_expired_at_departure`，`selected_id=None`、stops 保留；无 500 |
 | 17 | `tests/v3/test_f4_closeout_core.py`（23e0e83 12 tests） | **12 passed** |
+| 18 | Round 2：`tests/v3/test_f4_closeout_core.py`（6262b5d，18 tests） | **18 passed** |
+| 19 | Round 2：定向 core/services 四套件 | **35 passed**（orchestration/recovery/f4-services integration/f4-remaining） |
+| 20 | Round 2：`generate-v3-contract.py --check` | **exit 0**（generated `contracts.ts` 与后端一致） |
+| 21 | Round 2：停靠实例身份 probe | 同一地点两次停靠 `visit-a`/`visit-b` 均保留且 place_id 相同；重复显式 stop_id → **422 Duplicate stop instance**；edit 后 `stop-keep` 保留 |
+| 22 | Round 2：综合行程自然语言入口 probe | “规划去云杉公园的行程” → **success/fast/0 LLM**，journey 发布、epoch=0；同 X-Request-ID 幂等；“导航到云杉公园”不覆盖行程 |
+| 23 | Round 2：取消幂等/epoch probe | 同 request_id 取消幂等（同响应）；旧 plan `set_journey` → `journey_cancelled`；取消后新 plan 允许且 epoch=1 |
+| 24 | Round 2：相对控制未知状态 probe | 慢路径相对温度 +2 且当前值未知 → `failed`/`unknown_state`，vehicle.cabin 仍为空，无猜测/确认卡 |
+| 25 | Round 2：parking fact 产品路径 probe | 普通 `parking_search` turn → `BusinessFact(kind=parking, provenance=simulated, state=available)` |
+| 26 | Round 2：模拟串行化/seed probe（测试） | 并发 drive 序列不越界、sequence=3；过期 seed 不被车控刷新复活；窗口后续 `parked_state_required` |
+| 27 | Round 2 全量 pytest | **未运行**（按负责人指示；负责人报告 878 passed, 1 warning, 250.86s） |
+| 28 | 收尾兼容提交 `0bf944d`（HEAD=origin） | 仅 lifecycle_epoch 可选 + contracts.ts 重生成（向后兼容，None 视为 0）；快速复验 closeout **18 passed**、契约 `--check` **exit 0** |
 
 ## 放行前必须成立的条件（更新状态）
 
-1. ⚠️ 单一候选链存在（`56bd16c` HEAD=origin ← `23e0e83` 代码修复 ← `e522d47`），测试/A4/CI 证据已随 23e0e83/56bd16c 归档；**未完成**：23e0e83（及 56bd16c）尚无自己的 CI 记录（ci-evidence 只覆盖 e522d47）。**待办**：触发/归档最终 SHA 的 CI（#3/#9）。
-2. ✅ E2E 用例与后端行为一致（静态+产品 turn 验证，见 #2）；**待办**：以 23e0e83 的 CI E2E 结果确认。
-3. ✅ 行程创建/修改/重算/取消产品链路可用并有测试（#5）；stops 500 已修复并有测试（#17）；**待办**：长停留/多站 verified 计划与 UI 接入（honest unknown 现状已如实记录）。
+1. ⚠️ 最终候选链存在（`6262b5d` HEAD=origin，PR #51；此前 `7ac367b/56bd16c/23e0e83`），23e0e83 已有归档 CI success；**未完成**：Round 2 最终代码提交 `6262b5d` 尚无自己的 CI run/日志（ci-evidence 覆盖 23e0e83 的 run 49106326489/49106323263）。**待办**：触发/归档最终 SHA 的 CI（#3/#9）。
+2. ✅ E2E 用例与后端行为一致（静态+产品 turn 验证，见 #2）；**待办**：以最终 SHA 的 CI E2E 结果确认。
+3. ✅ 行程创建/修改/重算/取消产品链路可用并有测试（#5）；stops 500 已修复、停靠实例身份已修正（#17）；**待办**：长停留/多站 verified 计划的产品决策与 UI 接入（honest unknown 现状已如实记录）。
 4. ✅ 座舱 UI 短语全部真实执行（#6）；**待办**：真实车辆/硬件与 live 模式另验。
-5. ✅ final-correction 行为（相对/多字段/确认/seeded/derived facts/journeys/stops）有提交测试且本地 pytest 绿（#1/#7/#15/#17）；**待办**：提交 manifest/closeout-report 收尾改动并归档最终 CI。
-6. ❌ 权威管理状态（task_state/BACKLOG/TEAM/ACCEPTANCE）仍为 F2/F3（#4）；真实服务/语音/Windows 未验收项单列（#13）。
+5. ✅ final-correction/Round 2 行为（相对权威/多字段/确认/seeded/derived facts/journeys/stops/取消幂等/自然语言入口）有提交测试且本地定向测试绿（#1/#7/#15/#17）；**待办**：最终 SHA 全量 CI 归档。
+6. ❌ 权威管理状态（task_state/BACKLOG/TEAM/ACCEPTANCE）仍为 F2/F3（#4）；真实服务/语音/Windows 未验收项单列（#13）；`versions.md` 仍无 V4 记录（#12）。

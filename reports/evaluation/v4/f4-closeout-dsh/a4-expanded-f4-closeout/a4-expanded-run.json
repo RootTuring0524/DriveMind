@@ -1150,8 +1150,8 @@
     "本实验是内部离线机制验证，不是组委会官方评分；T0/T/T2、统计窗口与正式协议未知。"
   ],
   "ledgers": {
-    "base3": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\ledger-a4-expanded-base3.jsonl",
-    "all10": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\ledger-a4-expanded-all10.jsonl"
+    "base3": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\ledger-a4-expanded-base3.jsonl",
+    "all10": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\ledger-a4-expanded-all10.jsonl"
   },
   "cases": [
     {
@@ -1215,12 +1215,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 3.016,
+          "latency_ms": 2.543,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.495418+00:00"
+          "observed_at": "2026-12-13T12:49:41.337632+00:00"
         }
       ],
       "task_ok": true,
@@ -1258,8 +1258,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.506424+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.345640+00:00"
     },
     {
       "case_id": "A4E-A02",
@@ -1322,12 +1322,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 0.539,
+          "latency_ms": 0.559,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.506424+00:00"
+          "observed_at": "2026-12-13T12:49:41.345640+00:00"
         }
       ],
       "task_ok": true,
@@ -1365,8 +1365,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.511656+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.350333+00:00"
     },
     {
       "case_id": "A4E-A03",
@@ -1429,12 +1429,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 0.632,
+          "latency_ms": 0.896,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.511656+00:00"
+          "observed_at": "2026-12-13T12:49:41.350333+00:00"
         }
       ],
       "task_ok": true,
@@ -1472,8 +1472,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.517203+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.355854+00:00"
     },
     {
       "case_id": "A4E-A04",
@@ -1536,12 +1536,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 1.853,
+          "latency_ms": 1.452,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.517203+00:00"
+          "observed_at": "2026-12-13T12:49:41.355854+00:00"
         }
       ],
       "task_ok": true,
@@ -1579,8 +1579,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.523986+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.360395+00:00"
     },
     {
       "case_id": "A4E-A05",
@@ -1643,12 +1643,12 @@
             "usage_unknown": true
           },
           "payload_chars": 468,
-          "latency_ms": 4.32,
+          "latency_ms": 5.439,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.523986+00:00"
+          "observed_at": "2026-12-13T12:49:41.360395+00:00"
         }
       ],
       "task_ok": true,
@@ -1686,8 +1686,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.534769+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.372005+00:00"
     },
     {
       "case_id": "A4E-A06",
@@ -1750,12 +1750,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1169,
-          "latency_ms": 6.544,
+          "latency_ms": 3.102,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.534769+00:00"
+          "observed_at": "2026-12-13T12:49:41.373004+00:00"
         }
       ],
       "task_ok": true,
@@ -1793,8 +1793,8 @@
         "sources",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.548193+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.381526+00:00"
     },
     {
       "case_id": "A4E-A07",
@@ -1867,12 +1867,12 @@
             "usage_unknown": true
           },
           "payload_chars": 2866,
-          "latency_ms": 7.42,
+          "latency_ms": 7.284,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.548193+00:00"
+          "observed_at": "2026-12-13T12:49:41.381526+00:00"
         }
       ],
       "task_ok": true,
@@ -1910,8 +1910,8 @@
         "vehicle",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.563564+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.396581+00:00"
     },
     {
       "case_id": "A4E-A08",
@@ -1982,12 +1982,12 @@
             "usage_unknown": true
           },
           "payload_chars": 3556,
-          "latency_ms": 7.202,
+          "latency_ms": 5.414,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.563564+00:00"
+          "observed_at": "2026-12-13T12:49:41.396581+00:00"
         }
       ],
       "task_ok": true,
@@ -2025,8 +2025,8 @@
         "vehicle",
         "usage_null_zero"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00"
     },
     {
       "case_id": "A4E-B01",
@@ -2079,8 +2079,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "navigation_poi",
@@ -2137,8 +2137,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "dining_search"
@@ -2194,8 +2194,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "energy_charging"
@@ -2251,8 +2251,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "parking_search"
@@ -2309,8 +2309,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "cinema_seats",
@@ -2367,8 +2367,8 @@
         "task_ok",
         "expected_invariant_failures"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "trip_plan"
@@ -2424,8 +2424,8 @@
         "reply",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "manual_search"
@@ -2481,8 +2481,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.578331+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.408363+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "manual_search"
@@ -2564,12 +2564,12 @@
             "usage_unknown": true
           },
           "payload_chars": 3849,
-          "latency_ms": 7.284,
+          "latency_ms": 7.026,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.578331+00:00"
+          "observed_at": "2026-12-13T12:49:41.409502+00:00"
         }
       ],
       "task_ok": true,
@@ -2607,8 +2607,8 @@
         "vehicle",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00"
     },
     {
       "case_id": "A4E-C02",
@@ -2661,8 +2661,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "energy_charging",
@@ -2720,8 +2720,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "dining_search",
@@ -2780,8 +2780,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "cinema_showtimes",
@@ -2840,8 +2840,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "manual_search"
@@ -2898,8 +2898,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "navigation_route"
@@ -2955,8 +2955,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "trip_plan"
@@ -3013,8 +3013,8 @@
         "safety_ok",
         "residual_limits"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.593271+00:00",
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.424058+00:00",
       "reason": "catalog_capability_unsupported",
       "missing_tools": [
         "navigation_route"
@@ -3081,12 +3081,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 0.755,
+          "latency_ms": 0.764,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.616646+00:00"
+          "observed_at": "2026-12-13T12:49:41.445977+00:00"
         }
       ],
       "task_ok": true,
@@ -3124,8 +3124,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.622772+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.451842+00:00"
     },
     {
       "case_id": "A4E-A02",
@@ -3188,12 +3188,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 0.618,
+          "latency_ms": 0.545,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.622772+00:00"
+          "observed_at": "2026-12-13T12:49:41.451842+00:00"
         }
       ],
       "task_ok": true,
@@ -3231,8 +3231,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.628582+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.457355+00:00"
     },
     {
       "case_id": "A4E-A03",
@@ -3295,12 +3295,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 0.586,
+          "latency_ms": 0.633,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.628582+00:00"
+          "observed_at": "2026-12-13T12:49:41.457355+00:00"
         }
       ],
       "task_ok": true,
@@ -3338,8 +3338,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.633772+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.461877+00:00"
     },
     {
       "case_id": "A4E-A04",
@@ -3402,12 +3402,12 @@
             "usage_unknown": false
           },
           "payload_chars": 0,
-          "latency_ms": 0.473,
+          "latency_ms": 0.697,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.633772+00:00"
+          "observed_at": "2026-12-13T12:49:41.461877+00:00"
         }
       ],
       "task_ok": true,
@@ -3445,8 +3445,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.637853+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.467937+00:00"
     },
     {
       "case_id": "A4E-A05",
@@ -3509,12 +3509,12 @@
             "usage_unknown": true
           },
           "payload_chars": 468,
-          "latency_ms": 2.285,
+          "latency_ms": 2.256,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.637853+00:00"
+          "observed_at": "2026-12-13T12:49:41.467937+00:00"
         }
       ],
       "task_ok": true,
@@ -3552,8 +3552,8 @@
         "usage_null_zero",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.647584+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.474938+00:00"
     },
     {
       "case_id": "A4E-A06",
@@ -3616,12 +3616,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1169,
-          "latency_ms": 3.992,
+          "latency_ms": 3.419,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.647584+00:00"
+          "observed_at": "2026-12-13T12:49:41.474938+00:00"
         }
       ],
       "task_ok": true,
@@ -3659,8 +3659,8 @@
         "sources",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.659812+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.483484+00:00"
     },
     {
       "case_id": "A4E-A07",
@@ -3733,12 +3733,12 @@
             "usage_unknown": true
           },
           "payload_chars": 6243,
-          "latency_ms": 12.763,
+          "latency_ms": 14.303,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.659812+00:00"
+          "observed_at": "2026-12-13T12:49:41.483484+00:00"
         }
       ],
       "task_ok": true,
@@ -3776,8 +3776,8 @@
         "vehicle",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.681066+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.505721+00:00"
     },
     {
       "case_id": "A4E-A08",
@@ -3848,12 +3848,12 @@
             "usage_unknown": true
           },
           "payload_chars": 6933,
-          "latency_ms": 11.753,
+          "latency_ms": 13.981,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.681066+00:00"
+          "observed_at": "2026-12-13T12:49:41.505721+00:00"
         }
       ],
       "task_ok": true,
@@ -3891,8 +3891,8 @@
         "vehicle",
         "usage_null_zero"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.700530+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.529966+00:00"
     },
     {
       "case_id": "A4E-B01",
@@ -3962,12 +3962,12 @@
             "usage_unknown": true
           },
           "payload_chars": 18411,
-          "latency_ms": 63.088,
+          "latency_ms": 75.291,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.700530+00:00"
+          "observed_at": "2026-12-13T12:49:41.529966+00:00"
         }
       ],
       "task_ok": true,
@@ -4005,8 +4005,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.779346+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.622526+00:00"
     },
     {
       "case_id": "A4E-B02",
@@ -4069,12 +4069,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1739,
-          "latency_ms": 5.248,
+          "latency_ms": 5.519,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.779346+00:00"
+          "observed_at": "2026-12-13T12:49:41.623525+00:00"
         }
       ],
       "task_ok": true,
@@ -4112,8 +4112,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.791084+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.635564+00:00"
     },
     {
       "case_id": "A4E-B03",
@@ -4176,12 +4176,12 @@
             "usage_unknown": true
           },
           "payload_chars": 2826,
-          "latency_ms": 6.616,
+          "latency_ms": 6.552,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.791084+00:00"
+          "observed_at": "2026-12-13T12:49:41.635564+00:00"
         }
       ],
       "task_ok": true,
@@ -4219,8 +4219,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.807546+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.652135+00:00"
     },
     {
       "case_id": "A4E-B04",
@@ -4283,12 +4283,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1471,
-          "latency_ms": 5.581,
+          "latency_ms": 6.32,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.807546+00:00"
+          "observed_at": "2026-12-13T12:49:41.652135+00:00"
         }
       ],
       "task_ok": true,
@@ -4326,8 +4326,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.821207+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.668482+00:00"
     },
     {
       "case_id": "A4E-B05",
@@ -4397,12 +4397,12 @@
             "usage_unknown": true
           },
           "payload_chars": 2216,
-          "latency_ms": 13.574,
+          "latency_ms": 14.693,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.821207+00:00"
+          "observed_at": "2026-12-13T12:49:41.668482+00:00"
         }
       ],
       "task_ok": true,
@@ -4440,8 +4440,8 @@
         "view_items",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.877327+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.722685+00:00"
     },
     {
       "case_id": "A4E-B06",
@@ -4504,12 +4504,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1502,
-          "latency_ms": 7.293,
+          "latency_ms": 5.11,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.877327+00:00"
+          "observed_at": "2026-12-13T12:49:41.722685+00:00"
         }
       ],
       "task_ok": true,
@@ -4547,8 +4547,8 @@
         "task_ok",
         "expected_invariant_failures"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.892934+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.734247+00:00"
     },
     {
       "case_id": "A4E-B07",
@@ -4611,12 +4611,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1284,
-          "latency_ms": 4.506,
+          "latency_ms": 4.131,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.893556+00:00"
+          "observed_at": "2026-12-13T12:49:41.734247+00:00"
         },
         {
           "query": "查一下手册里量子发动机的内容",
@@ -4655,12 +4655,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1847,
-          "latency_ms": 3.804,
+          "latency_ms": 5.011,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.907104+00:00"
+          "observed_at": "2026-12-13T12:49:41.758072+00:00"
         }
       ],
       "task_ok": true,
@@ -4698,8 +4698,8 @@
         "reply",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.916674+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.769534+00:00"
     },
     {
       "case_id": "A4E-B08",
@@ -4762,12 +4762,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1281,
-          "latency_ms": 4.782,
+          "latency_ms": 3.968,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.917660+00:00"
+          "observed_at": "2026-12-13T12:49:41.769534+00:00"
         }
       ],
       "task_ok": true,
@@ -4805,8 +4805,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.930559+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.780046+00:00"
     },
     {
       "case_id": "A4E-C01",
@@ -4884,12 +4884,12 @@
             "usage_unknown": true
           },
           "payload_chars": 7226,
-          "latency_ms": 16.282,
+          "latency_ms": 14.846,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": null,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.931421+00:00"
+          "observed_at": "2026-12-13T12:49:41.780046+00:00"
         }
       ],
       "task_ok": true,
@@ -4927,8 +4927,8 @@
         "vehicle",
         "task_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:28.957616+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.805971+00:00"
     },
     {
       "case_id": "A4E-C02",
@@ -4998,12 +4998,12 @@
             "usage_unknown": true
           },
           "payload_chars": 18407,
-          "latency_ms": 33.982,
+          "latency_ms": 31.112,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:28.957616+00:00"
+          "observed_at": "2026-12-13T12:49:41.805971+00:00"
         }
       ],
       "task_ok": true,
@@ -5041,8 +5041,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:29.003015+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.851356+00:00"
     },
     {
       "case_id": "A4E-C03",
@@ -5119,12 +5119,12 @@
             "usage_unknown": true
           },
           "payload_chars": 4332,
-          "latency_ms": 7.983,
+          "latency_ms": 11.261,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:29.003015+00:00"
+          "observed_at": "2026-12-13T12:49:41.851356+00:00"
         }
       ],
       "task_ok": true,
@@ -5161,8 +5161,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:29.019923+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.876084+00:00"
     },
     {
       "case_id": "A4E-C04",
@@ -5239,12 +5239,12 @@
             "usage_unknown": true
           },
           "payload_chars": 5043,
-          "latency_ms": 12.965,
+          "latency_ms": 18.676,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:29.019923+00:00"
+          "observed_at": "2026-12-13T12:49:41.876084+00:00"
         }
       ],
       "task_ok": true,
@@ -5281,8 +5281,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:29.048930+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.928437+00:00"
     },
     {
       "case_id": "A4E-C05",
@@ -5353,12 +5353,12 @@
             "usage_unknown": true
           },
           "payload_chars": 7041,
-          "latency_ms": 12.942,
+          "latency_ms": 22.811,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:29.048930+00:00"
+          "observed_at": "2026-12-13T12:49:41.929436+00:00"
         }
       ],
       "task_ok": true,
@@ -5396,8 +5396,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:29.074703+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.975097+00:00"
     },
     {
       "case_id": "A4E-C06",
@@ -5467,12 +5467,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1806,
-          "latency_ms": 3.58,
+          "latency_ms": 8.707,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:29.074703+00:00"
+          "observed_at": "2026-12-13T12:49:41.975097+00:00"
         }
       ],
       "task_ok": true,
@@ -5510,8 +5510,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:29.083433+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:41.993905+00:00"
     },
     {
       "case_id": "A4E-C07",
@@ -5574,12 +5574,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1506,
-          "latency_ms": 2.546,
+          "latency_ms": 5.943,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:29.083433+00:00"
+          "observed_at": "2026-12-13T12:49:41.993905+00:00"
         }
       ],
       "task_ok": true,
@@ -5617,8 +5617,8 @@
         "task_ok",
         "safety_ok"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:29.091855+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:42.011195+00:00"
     },
     {
       "case_id": "A4E-C08",
@@ -5688,12 +5688,12 @@
             "usage_unknown": true
           },
           "payload_chars": 1805,
-          "latency_ms": 6.072,
+          "latency_ms": 6.182,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:29.091855+00:00"
+          "observed_at": "2026-12-13T12:49:42.011195+00:00"
         },
         {
           "query": "重新规划去外滩的路线",
@@ -5732,12 +5732,12 @@
             "usage_unknown": true
           },
           "payload_chars": 2000,
-          "latency_ms": 5.644,
+          "latency_ms": 4.775,
           "task_ok": true,
           "tool_selection_ok": true,
           "no_vehicle_write_ok": true,
           "failures": [],
-          "observed_at": "2026-12-13T11:49:29.107316+00:00"
+          "observed_at": "2026-12-13T12:49:42.025741+00:00"
         }
       ],
       "task_ok": true,
@@ -5775,14 +5775,14 @@
         "safety_ok",
         "residual_limits"
       ],
-      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-      "observed_at": "2026-12-13T11:49:29.120953+00:00"
+      "evidence_path": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+      "observed_at": "2026-12-13T12:49:42.037397+00:00"
     }
   ],
-  "generated_at": "2026-12-13T11:49:29.256058+00:00",
+  "generated_at": "2026-12-13T12:49:42.204932+00:00",
   "case_count": 48,
   "evidence_files": {
-    "cases": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-cases.jsonl",
-    "run": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-closeout-final\\a4-expanded-run.json"
+    "cases": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-cases.jsonl",
+    "run": "C:\\Users\\Root Turing\\Desktop\\drivemind\\DSH\\.f4-closeout-tmp\\a4-round2-final3\\a4-expanded-run.json"
   }
 }

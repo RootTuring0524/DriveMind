@@ -2,9 +2,9 @@
 
 - 分支：`feature/v4-f4-closeout-dsh`
 - 起点：`a878a2d286e3980b193687fced831326a10026a9`（tree `0b83f0c8e235a82050e93c07ee2696f48115f155`）
-- 最终代码提交：`23e0e83e12e001d99a284a1955806395ea35c843`；最终证据 HEAD：`56bd16c7ae1cdfa054a99736bc6785f157cc824b`
+- Round 2 最终代码提交：`0bf944d59b8054c40299e59c6e55a56d6e30be68`；最终证据 HEAD 见 PR #51/最终回复
 - PR：#51（Draft）→ `candidate/v4-f4-final`
-- CI：run `49106326489` / `49106323263`，23e0e83 上 **success**（pytest、contract check、frontend build、Chromium E2E、离线证据检查）
+- Round 2 CI：run `49110539120` / `49110533884`，0bf944d 上 **success**（pytest、contract check、frontend build、Chromium E2E、离线证据检查）
 
 ## 本目录
 
@@ -12,7 +12,7 @@
 | --- | --- |
 | `API-HANDOFF.md` | 给 ZCode 的新增/变更 API、类型、错误码、接入建议 |
 | `backlog-audit.md` | 205 项逐项审计矩阵（原 ID 全保留；独立审计） |
-| `reports/evaluation/v4/f4-closeout-dsh/closeout-report.md` | 本轮完整整改/测试/安全/费用/未解决报告 |
+| `reports/evaluation/v4/f4-closeout-dsh/closeout-report.md` | 上一轮整改/测试/安全/费用/未解决报告 |\n| `reports/evaluation/v4/f4-closeout-dsh/final-round2-report.md` | **Round 2 最终整改报告（当前交付）** |
 | `reports/evaluation/v4/f4-closeout-dsh/backlog-status.csv` | 205 行机器可读状态 |
 | `reports/evaluation/v4/f4-closeout-dsh/audit-findings.md` | 审计 Top 缺口（含本轮修复后的增量记录） |
 | `reports/evaluation/v4/f4-closeout-dsh/a4-expanded-f4-closeout/` | A4-expanded 实际离线重跑 + manifest |

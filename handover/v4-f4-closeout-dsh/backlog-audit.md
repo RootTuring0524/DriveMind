@@ -494,4 +494,48 @@ ID 段分布（原编号前缀原样保留）：CORE 10、PATH 7、SAFE 12、CAR
 
 因此 EVAL-14/20 的“证据无法绑定代码”已由 manifest 缓解（但 manifest 未提交、run.json 内 run_sha 仍为空，EVAL 状态仍 partial）；ENG-06/07 从“无 CI 证据”变为“有未提交 CI 声明”，仍保持 partial。**上述未提交文件在生成最终 SHA 前必须提交或明确排除。**
 
+## 11. Round 2 复审计 addendum（2026-12-13 20:37–20:55，commit `6262b5d`）
+
+> 本轮为**有界增量审计**：只复核 Round 2 后端变更与直接受影响 ID，未重跑全量 pytest（按负责人指示）。§1–§10 保留为历史证据与首轮/Round 1 口径；最新逐项状态以 [backlog-status.csv](../../reports/evaluation/v4/f4-closeout-dsh/backlog-status.csv) 为准。
+
+### 11.1 对象与验证方式
+
+- 代码提交：`6262b5dcf300382632e2726966b736070fd763a5`（`F4 closeout final: stop instance identity, relative authority, journey NL entry, bounded cancel`，HEAD=origin，PR #51，父链 `7ac367b→56bd16c→23e0e83→e522d47`）。
+- 负责人报告：本地全量 pytest **878 passed, 1 warning, 250.86s**。审计按指示**未重跑全量**，只做有界验证：
+  - `tests/v3/test_f4_closeout_core.py`（18 tests）：**18 passed**；
+  - 定向 core/services（`test_v4_core_orchestration`、`test_v4_core_recovery`、`test_f4_services_integration`、`test_f4_remaining_services`）：**35 passed**；
+  - `scripts/generate-v3-contract.py --check`：**exit 0**（生成契约与后端 schema 一致，含 `ts` 更新）；
+  - 独立 API 探针（dev/all10，详见 11.2）。
+
+### 11.2 Round 2 变更逐项核验（当前真相）
+
+| 变更 | 审计核验结果 |
+|---|---|
+| P0 停靠实例身份 | `JourneyStopIntent.stop_id` 新增；API 不再用 place_id 当实例 ID（`scenario_api.py:146-166`）；同一地点两次停靠保留 `visit-a`/`visit-b` 且 place_id 相同；重复显式 stop_id → **422 `Duplicate stop instance`**；`/journeys/change` 不带新 stops 时保留 `stop-keep` 等实例 ID；未传 stop_id 服务端生成稳定实例 ID |
+| 相对控制权威 | 未知当前值的相对温度/风量在**慢路径**也返回 `failed` + outcome code **`unknown_state`**（不再有 0/24 猜测、不生成确认卡）；快路径同 code；确认时按最新可信值重算 |
+| 综合行程自然语言入口 | `POST /api/v3/turn` “规划去云杉公园的行程” → **success/fast/LLM 0 次**，发布 journey（lifecycle_epoch=0）；同 X-Request-ID 幂等；普通“导航到云杉公园”不创建/覆盖综合行程；疑问/否定/条件/复合动作显式 fall-through |
+| 有界取消 tombstone + epoch | 同一 cancel request_id 幂等（返回同一快照；不同 body 同 ID → 409）；取消后新计划允许且 `lifecycle_epoch=1`；旧 plan 晚到 `set_journey` → `journey_cancelled`；tombstone 有界（64），epoch 单调保证淘汰后仍阻断 |
+| 模拟串行化 + seed 不复活 | `simulation_lock` 串行化 drive/fault；并发 drive 测试通过（sequence 3）；过期 seed 不会被车控刷新标记为新 revision，窗口仍 `parked_state_required` |
+| parking fact 产品路径 | 普通 `parking_search` 结果进入 view 后发布 `BusinessFact(kind=parking)`，provenance=simulated、state=available；无 available_spaces 证据不生成事实（不冒充 live） |
+| API-HANDOFF / 生成契约 | API-HANDOFF 增加 stop_id/相对 unknown_state/自然语言入口/取消 epoch/parking fact（`:178-234`）；生成 `contracts.ts` 更新且 `--check` 通过 |
+
+### 11.3 状态变更与计数
+
+- 本轮更新 **26 行**（均实现/证据/余项，**无状态变化**）：CORE-02、CORE-07、PATH-02、MAP-06、MAP-07、TRIP-03、TRIP-05、NEW-01、NEW-11、NEW-12、NEW-13、BIZ-07、CAR-01、CAR-02、CAR-05、CAR-12、CAR-13、CAR-14、CAR-15、SAFE-03、SAFE-04、SAFE-07、ROB-07、EVAL-20、ENG-06、ENG-07。
+- 当前计数（205 行、原 ID 不变）：**implemented 104 / partial 72 / not implemented 11 / blocked 4 / historical-preserved 10 / out-of-scope 4**；P0/P1/P2 = 153/46/6。
+- 保持 partial 的原因：长停留/多站行程仍受 10min 证据有效期约束 → honest unknown（stop 身份本身已修复）；NEW-13 无自动事件触发；MAP-07/TRIP-03/TRIP-05/NEW-11/NEW-12 的 UI/真实 provider 未接；ENG-06/07 的最终 SHA `6262b5d` 尚无 CI 记录。
+
+### 11.4 Round 2 后仍存在的阻断
+
+1. `6262b5d`（最终代码提交）尚无自身 CI run/日志归档（ci-evidence 覆盖 23e0e83 的两次 run 49106326489/49106323263）；按指示本轮未跑全量。
+2. `management/final_v4/*` 仍未更新：task_state 205 项全 pending、F2/F3 授权文本、无 F4 CLOSEOUT 门槛（ENG-03）。
+3. 长停留/多站 verified 计划仍不可得（证据有效期策略）；stops/replan/cancel 的 UI 按钮未接（ZCode）。
+4. 真实服务/真实语音/Windows A5/官方评测仍 blocked；A4 仍为离线确定性证据（EVAL-14/20 partial）。
+5. `versions.md` 仍无 V4 人工贡献/审核记录（ENG-08）。
+
+### 11.5 工作区与审计者改动
+
+- 审计时工作区干净（HEAD=`6262b5d`=origin）；审计收尾时 HEAD/origin 前进到 `0bf944d`（`lifecycle_epoch` 对旧客户端可选 + 契约重生成，向后兼容；快速复验 closeout 18 passed + 契约 check exit 0），该 SHA 同样尚无自身 CI 记录。本轮审计只改 3 个报告文件（本文件 addendum、`audit-findings.md`、`backlog-status.csv`），**未改源码/测试/契约**，未运行服务或付费调用。
+
+
 
