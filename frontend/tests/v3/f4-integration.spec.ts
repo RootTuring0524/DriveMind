@@ -72,11 +72,19 @@ test('enrolling a session that already carries turns is rejected with the server
   await expect(page.getByTestId('notice')).toContainText('已有数据', { timeout: 10000 })
 })
 
-test('cabin phrase on the real backend gets the honest clarify reply (INT-04 routing gap documented)', async ({ page }) => {
+test('cabin phrase executes for real on the synthesized backend (old clarify gap closed)', async ({ page }) => {
+  // The F4-services round registered trusted fast_match phrases for the cabin
+  // tools, so the cockpit button now performs a real fast-path write. The old
+  // "honest clarify" expectation is superseded by a real success assertion; the
+  // independent ambiguous-phrase clarify case lives on in
+  // f4-closeout-integration.spec.ts.
   await page.goto('/')
+  const cabinTurn = page.waitForRequest('**/api/v3/turn')
   await page.getByRole('button', { name: '副驾温度升高一度' }).click()
-  await expect(page.getByTestId('turn-status').last()).toContainText('待澄清', { timeout: 10000 })
-  await expect(page.locator('.exchange').last()).toContainText('请明确要操作的功能')
+  const request = await cabinTurn
+  expect((request.postDataJSON() as { query: string }).query).toBe('副驾温度调到25度')
+  await expect(page.locator('.exchange').last()).toContainText('副驾温度已设为 25°C', { timeout: 10000 })
+  await expect(page.getByTestId('turn-status')).toHaveCount(0)
 })
 
 test('cooperative cancellation surfaces the server receipt honestly (INT-06)', async ({ page }) => {

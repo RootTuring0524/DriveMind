@@ -79,7 +79,9 @@ let activeRequestId: string | null = null
 let cancelGeneration = 0
 
 const identityStorageKey = 'drivemind.identity.driver.enrolled'
-const enrolled = ref(false)
+// The enrolment FLAG persists locally; the capability itself never does. A restored
+// or revisiting session therefore still shows the registered-identity state.
+const enrolled = ref(localStorage.getItem(identityStorageKey) === '1')
 const preferences = ref<components['schemas']['Preferences'] | null>(null)
 const recoverableTasks = computed(() =>
   (snapshot.value?.tasks ?? []).filter(task => task.recovery != null))
@@ -181,22 +183,12 @@ async function runTaskCommand(task: Task, decision: 'confirm' | 'reject' | 'paus
     return
   }
   pendingTask.value = task.task_id
-  const attempt = async (version: number) => postTaskCommand({
-    session_id: session.sessionId, task_id: task.task_id, version,
-    request_id: crypto.randomUUID(), decision,
-    confirmation_id: confirmationId ?? null,
-  }, session.token)
   try {
-    try {
-      await attempt(task.version)
-    } catch (error) {
-      // A concurrent update (poll raced the click) is retried once with the
-      // freshly observed version — the server still validates every write.
-      if (!(error instanceof RequestError) || error.status !== 409) throw error
-      const fresh = tasks.value.find(item => item.task_id === task.task_id)
-      if (!fresh || fresh.version === task.version) throw error
-      await attempt(fresh.version)
-    }
+    await postTaskCommand({
+      session_id: session.sessionId, task_id: task.task_id, version: task.version,
+      request_id: crypto.randomUUID(), decision,
+      confirmation_id: confirmationId ?? null,
+    }, session.token)
     toast({
       confirm: '已确认,任务由服务端执行。', reject: '已拒绝该任务动作。',
       pause: '任务已暂停。', resume: '任务已恢复。', cancel: '任务已取消。',
@@ -204,7 +196,11 @@ async function runTaskCommand(task: Task, decision: 'confirm' | 'reject' | 'paus
     await syncCockpit(true)
   } catch (error) {
     if (error instanceof RequestError && error.status === 409) {
-      notice.value = '任务状态已变化(版本冲突),请以最新列表为准重试。'
+      // Version conflict is a SAFETY conflict, never an automatic retry: the UI must
+      // not silently re-issue the decision against a newer version, mint a fresh
+      // request id, or inherit the user's earlier confirmation. Refresh the
+      // authoritative state and require an explicit new user action.
+      notice.value = '任务状态已变化(版本冲突),未执行本次操作。已加载服务端最新状态,请核对后重新操作;如需执行将重新确认。'
     } else if (error instanceof RequestError && error.status === 404) {
       notice.value = '任务不存在或已被清理,请刷新确认。'
     } else {
@@ -291,9 +287,13 @@ async function replaceRuleFrom(task: Task, rule: components['schemas']['Scenario
     toast('场景已替换为新版本。')
     await syncCockpit(true)
   } catch (error) {
-    previewError.value = error instanceof RequestError && error.status === 409
-      ? '任务版本已变化(409),请以最新列表重试。'
-      : error instanceof RequestError ? error.message : '替换未成功,请重试。'
+    if (error instanceof RequestError && error.status === 409) {
+      // Safety conflict: no auto-retry, no fresh id, no inherited approval.
+      previewError.value = '任务状态已变化(版本冲突),未替换。已加载服务端最新状态,请核对后重新编辑并确认。'
+      await syncCockpit(true)
+    } else {
+      previewError.value = error instanceof RequestError ? error.message : '替换未成功,请重试。'
+    }
   }
 }
 
@@ -309,7 +309,12 @@ async function deleteRuleFrom(task: Task) {
     toast('记录已删除。')
     await syncCockpit(true)
   } catch (error) {
-    notice.value = error instanceof RequestError ? error.message : '删除未成功,请重试。'
+    if (error instanceof RequestError && error.status === 409) {
+      notice.value = '记录状态已变化(版本冲突),未删除。已加载服务端最新状态,请核对后重新操作。'
+    } else {
+      notice.value = error instanceof RequestError ? error.message : '删除未成功,请重试。'
+    }
+    await syncCockpit(true)
   }
 }
 
@@ -346,9 +351,14 @@ async function onJourneyChange(edit: { destinationQuery?: string; arriveBy?: str
     if (next.cursor >= cursor.value) useSnapshot(next)
     toast('修改已记录,等待服务端重新核验。')
   } catch (error) {
-    notice.value = error instanceof RequestError && error.status === 409
-      ? '行程基线已变化(409),请以最新行程为准重新修改。'
-      : error instanceof RequestError ? error.message : '修改未记录,请重试。'
+    if (error instanceof RequestError && error.status === 409) {
+      // Safety conflict: the edit is dropped (no auto re-stage with a new cursor);
+      // the user re-issues the amendment against the refreshed journey.
+      notice.value = '行程基线已变化(版本冲突),本次修改未记录。已加载最新行程,请核对后重新修改。'
+    } else {
+      notice.value = error instanceof RequestError ? error.message : '修改未记录,请重试。'
+    }
+    await syncCockpit(true)
   }
 }
 
@@ -532,7 +542,16 @@ async function decide(item: Confirmation, decision: 'confirm' | 'reject' | 'canc
       expired: '确认已过期,请重新提出请求。', stale: '车辆状态已变化,请重新提出请求。',
     }[result.status]
   } catch (error) {
-    notice.value = error instanceof RequestError ? error.message : '未取得确认回执,请检查连接后重试。'
+    if (error instanceof RequestError && error.status === 409) {
+      // A decision 409 means server state moved or the decision content conflicts:
+      // never auto-retry, never mint a replacement id, never inherit the old
+      // confirmation. Drop the cached id (the user's next action is a fresh,
+      // explicit decision), refresh the authoritative state, and tell the user.
+      decisionIds.delete(item.confirmation_id)
+      notice.value = '确认状态已变化(版本冲突),本次未执行。已加载服务端最新状态,请核对后重新确认或拒绝。'
+    } else {
+      notice.value = error instanceof RequestError ? error.message : '未取得确认回执,请检查连接后重试。'
+    }
   } finally {
     busy.value = false
     void syncCockpit(true)
@@ -828,6 +847,10 @@ async function syncCockpit(full = false) {
 
 onMounted(async () => {
   boot = initializeCockpit()
+  await boot
+  // Enrolled identities load their explicit preferences with the session, so a
+  // restored/revisiting cockpit shows what the occupant actually saved.
+  void refreshPreferences()
   updateTimer = setInterval(() => void syncCockpit(), 2000)
   clockTimer = setInterval(() => { clock.value = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }, 15_000)
   const health = await fetchHealth()

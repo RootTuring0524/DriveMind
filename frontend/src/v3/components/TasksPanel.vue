@@ -184,7 +184,8 @@ function confirmActionLabel(task: Task): string {
         <div class="rops" v-if="taskConfirmation(task)">
           <button type="button" class="pill-btn" :disabled="busy" data-testid="task-confirm"
                   @click="emit('command', task, 'confirm', taskConfirmation(task)!.confirmation_id)">{{ confirmActionLabel(task) }}</button>
-          <button type="button" class="pill-btn" :disabled="busy" data-testid="task-reject" @click="emit('command', task, 'reject')">拒绝</button>
+          <button type="button" class="pill-btn" :disabled="busy" data-testid="task-reject"
+                  @click="emit('command', task, 'reject', taskConfirmation(task)!.confirmation_id)">拒绝</button>
         </div>
         <div class="rops" v-else-if="task.state === 'active'">
           <button type="button" class="pill-btn" :disabled="busy" data-testid="task-pause" @click="emit('command', task, 'pause')">暂停</button>

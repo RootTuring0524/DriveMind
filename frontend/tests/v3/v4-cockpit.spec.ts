@@ -264,7 +264,7 @@ test('cabin controls are capability-gated and route through the product entry (I
   await expect(cabin).toContainText('副驾温度')
   await expect(cabin).toContainText('22°C')
   await expect(cabin).toContainText('主驾加热')
-  await expect(cabin).toContainText('2 档')
+  await expect(cabin).toContainText('2档')
   await expect(page.getByTestId('cabin-routing-note')).toContainText('如实说明原因')
 
   // A cabin control sends the canonical phrase through /api/v3/turn (INT-04 entry).

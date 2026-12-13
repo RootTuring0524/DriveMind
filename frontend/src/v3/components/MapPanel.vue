@@ -44,7 +44,7 @@ let sketchObserver: ResizeObserver | null = null
 
 onMounted(async () => {
   // Redraw the sketch when the panel settles (grid layout can resize after mount).
-  sketchObserver = new ResizeObserver(() => renderSketch())
+  sketchObserver = new ResizeObserver(() => { canvas.value && (canvas.value.dataset.painted = ''); renderSketch() })
   if (canvas.value) sketchObserver.observe(canvas.value)
   const config: MapConfig = await fetchMapConfig()
   if (!config.available) {
@@ -167,6 +167,11 @@ watch(() => props.selectedId, selected => {
 function renderSketch() {
   const el = canvas.value
   if (!el || status.value === 'ready' || el.clientWidth === 0) return
+  // Skip when the backing store already matches (ResizeObserver echoes attribute writes).
+  const targetW = Math.round(el.clientWidth * (window.devicePixelRatio || 1))
+  const targetH = Math.round(el.clientHeight * (window.devicePixelRatio || 1))
+  if (el.width === targetW && el.height === targetH && el.dataset.painted === '1') return
+  el.dataset.painted = '1'
   const points: [number, number][] = []
   const labels: { x: number; y: number; text: string }[] = []
   const selected = props.journey?.candidates.find(c => c.route.id === props.journey?.selected_id)
@@ -180,7 +185,7 @@ function renderSketch() {
   const w = el.clientWidth, h = el.clientHeight
   if (!w || !h) return
   const dpr = window.devicePixelRatio || 1
-  el.width = w * dpr; el.height = h * dpr
+  el.width = targetW; el.height = targetH
   const g = el.getContext('2d')
   if (!g) return
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -217,7 +222,7 @@ function renderSketch() {
       <span v-if="journey" class="chip info" data-testid="map-journey">持续行程图层</span>
       <span v-if="journeyStale" class="chip warn" data-testid="map-journey-stale">行程基线已过期</span>
     </div>
-    <canvas v-show="status !== 'ready'" ref="canvas" class="map-canvas" data-testid="map-sketch" aria-hidden="true"></canvas>
+    <canvas v-show="status !== 'ready'" ref="canvas" class="sketch-canvas" data-testid="map-sketch" aria-hidden="true"></canvas>
     <div v-show="status === 'ready'" ref="container" class="map-canvas" data-testid="map-canvas"></div>
     <div class="map-tools">
       <button v-if="status !== 'loading' && status !== 'unconfigured'" type="button" class="tool-btn"

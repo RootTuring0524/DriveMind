@@ -4,7 +4,7 @@
  * once at enrolment, never logged, never embedded in URLs, drawers or screenshots.
  * "local_simulated" identity is labelled as simulated — never as driver
  * authentication. Restored tasks arrive safely paused and require re-authorisation. */
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { components } from '../contracts'
 
 type Preferences = components['schemas']['Preferences']
@@ -28,6 +28,14 @@ const emit = defineEmits<{
 const recoveryInput = ref('')
 const musicGenre = ref('')
 const comfortTemp = ref<number | ''>('')
+
+// Saved preferences backfill the inputs so the occupant edits what exists
+// instead of silently overwriting it.
+watch(() => props.preferences, prefs => {
+  if (!prefs) return
+  if (prefs.music_genre != null && musicGenre.value === '') musicGenre.value = prefs.music_genre
+  if (prefs.comfort_temperature_c != null && comfortTemp.value === '') comfortTemp.value = prefs.comfort_temperature_c
+}, { immediate: true })
 const justIssuedKey = ref('')
 const confirmRevoke = ref(false)
 
