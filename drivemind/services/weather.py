@@ -204,7 +204,13 @@ for _city, (_declared, _description, _temperature) in FIXTURES.items():
 
 @dataclass(frozen=True)
 class WeatherAssessment:
-    """Weather impact for a departure/arrival window with honest freshness."""
+    """Weather impact for a departure/arrival window with honest freshness.
+
+    ``forecast_known`` is always false in this phase: the provider only supplies
+    a current observation.  ``observation_covers_arrival`` says whether the
+    observation's validity window happens to include the requested arrival; it
+    is *not* a forecast and the caller must not present it as one.
+    """
 
     condition: str
     condition_detail: str
@@ -214,6 +220,7 @@ class WeatherAssessment:
     valid_until: datetime | None
     fresh: bool
     forecast_known: bool
+    observation_covers_arrival: bool
     impact: str
     unknowns: tuple[str, ...] = ()
     degraded: bool = False
@@ -223,16 +230,22 @@ def travel_assessment(result: ToolResult, *, now: datetime,
                       departure: datetime, arrival: datetime) -> WeatherAssessment:
     """Assess only observed weather; never invent a forecast.
 
-    A current observation remains useful for a near departure.  If the requested
-    arrival is beyond ``provenance.valid_until`` the forecast is explicitly
-    unknown; the caller must not claim a dry/clear arrival.
+    A current observation remains useful for a near departure.  Its validity
+    window may cover the early part of a short trip, but that still does not
+    become a forecast.  If the requested arrival is outside the observation
+    window, the arrival weather is explicitly unknown and must not be claimed
+    clear/dry.
     """
     provenance = result.provenance
     observed_at = provenance.observed_at if provenance else None
     valid_until = provenance.valid_until if provenance else None
     fresh = bool(provenance and not provenance.degraded and observed_at is not None
                  and observed_at <= now < (valid_until or observed_at))
-    forecast_known = bool(valid_until is not None and arrival <= valid_until and fresh)
+    observation_covers_arrival = bool(
+        fresh and valid_until is not None and departure <= valid_until and arrival <= valid_until)
+    # There is no forecast endpoint in the current provider/phase.  Never turn a
+    # still-valid observation into a forecast claim.
+    forecast_known = False
     weather = result.weather or "unknown"
     detail = str(result.text or "")
     match = re.search(r"(-?\d+)\s*°C", detail)
@@ -249,13 +262,16 @@ def travel_assessment(result: ToolResult, *, now: datetime,
         impact = "天气现象未映射为已知安全条件，出发前请人工确认，不能按晴天处理。"
     if not fresh:
         impact += "当前观测已过期，不能据此作到达时段承诺。"
-    if not forecast_known:
-        impact += "无可用预报，到达时段天气未知。"
+    if observation_covers_arrival:
+        impact += "当前观测有效期覆盖本次到达时段，但这不是预报，不能承诺到达时仍为同样天气。"
+    else:
+        impact += "观测有效期不覆盖到达时段，且无可用预报，到达时段天气未知。"
     return WeatherAssessment(
         condition=weather, condition_detail=condition_detail(detail.split("，", 1)[0])[1],
         temperature_c=temperature, source=result.source,
         observed_at=observed_at, valid_until=valid_until, fresh=fresh,
-        forecast_known=forecast_known, impact=impact,
+        forecast_known=forecast_known, observation_covers_arrival=observation_covers_arrival,
+        impact=impact,
         unknowns=tuple(provenance.unknowns) if provenance else ("weather",),
         degraded=bool(result.degraded),
     )

@@ -15,7 +15,7 @@ $env:DRIVEMIND_MODE='dev'; $env:DRIVEMIND_CATALOG='all10'
 python -m pytest -q -p no:cacheprovider
 ```
 
-**最终全量：859 passed, 1 warning in 250.19s**（warning 为 FastAPI/Starlette httpx 弃用提示）。
+**最终全量：859 passed, 1 warning in 230.39s**（warning 为 FastAPI/Starlette httpx 弃用提示）。
 
 关键定向：
 
@@ -67,6 +67,7 @@ python -m pytest -q -p no:cacheprovider
 - current journey + position：`publish_navigation_fact` 生成 `active/near_destination/arrived`；
 - 显式模拟停车快照（available_spaces=4）→ `available`；0 → `unavailable`；无空位字段 → 不生成事实；
 - 天气/行程/服务影响提供 `AdvisoryFact`（带同源证据），但因冻结 `BusinessFact.kind` 只有 energy/navigation/parking，未伪装成 BusinessFact；
+- 天气评估 `forecast_known` 恒为 false；`observation_covers_arrival` 只表示观测有效期是否覆盖到达时段，观测不等于预报；确定性测试时钟不使用实时 `now()` 与 fixture 竞速。
 - `publish_fact` 当前 basis、顺序、journey identity 由 core 再校验；业务事实不授予 Vehicle 写权限。
 
 ## 5. A4-expanded（F4 重新实际执行）

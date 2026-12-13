@@ -16,7 +16,7 @@ from drivemind.services.journey_adapter import (
 )
 from drivemind.services.vehicle_diagnostics import anomalies_for, anomaly
 from drivemind.services.vehicle_sim import SimulatedVehicle
-from drivemind.services.weather import fixture, travel_assessment
+from drivemind.services.weather import result as weather_result, travel_assessment
 
 
 def test_simulated_faults_link_to_mock_manual():
@@ -39,20 +39,35 @@ def test_simulated_faults_link_to_mock_manual():
 
 
 def test_weather_assessment_is_observed_only_and_freshness_aware():
-    now = datetime.now(UTC)
-    current = travel_assessment(fixture("上海"), now=now, departure=now + timedelta(minutes=5),
+    # Deterministic clock: the fixture timestamp is explicitly derived from the
+    # same clock, so this test cannot race a real-time provider observation.
+    now = datetime(2026, 12, 13, 6, 0, tzinfo=UTC)
+    current_result = weather_result("上海", "小雨", 19, "rain", "mock", observed_at=now)
+    current = travel_assessment(current_result, now=now, departure=now + timedelta(minutes=5),
                                 arrival=now + timedelta(minutes=20))
-    assert current.fresh and current.forecast_known
+    assert current.fresh and not current.forecast_known
+    assert current.observation_covers_arrival
     assert current.condition == "rain" and "湿滑" in current.impact
+    assert "不是预报" in current.impact
 
-    later = travel_assessment(fixture("上海"), now=now, departure=now + timedelta(hours=2),
+    later = travel_assessment(current_result, now=now, departure=now + timedelta(hours=2),
                               arrival=now + timedelta(hours=3))
-    assert not later.forecast_known
-    assert "未知" in later.impact
+    assert later.fresh and not later.forecast_known
+    assert not later.observation_covers_arrival
+    assert "未知" in later.impact and "没有可用预报" not in later.impact
 
-    unknown = travel_assessment(fixture("天津"), now=now, departure=now + timedelta(minutes=5),
+    unknown_result = weather_result("天津", "雾", 12, "unknown", "mock",
+                                    observed_at=now)
+    unknown = travel_assessment(unknown_result, now=now, departure=now + timedelta(minutes=5),
                                 arrival=now + timedelta(minutes=20))
     assert unknown.condition == "unknown" and "人工确认" in unknown.impact
+    assert unknown.forecast_known is False
+
+    expired = travel_assessment(current_result, now=now + timedelta(hours=2),
+                                departure=now + timedelta(hours=2),
+                                arrival=now + timedelta(hours=3))
+    assert not expired.fresh and not expired.forecast_known
+    assert "已过期" in expired.impact
 
 
 def test_cross_domain_stop_builder_requires_coordinates():

@@ -52,7 +52,7 @@
 ## 5. 剩余业务任务
 
 - 车辆异常/手册：`vehicle_sim.py` 增加 fault codes；`vehicle_diagnostics.py` 提供模拟异常→mock 手文章节关联；`SimulatedVehicle` 支持注入/清除故障。无产品 API，需 Codex/ZCode 接线。
-- 天气出行：`weather.travel_assessment` 只使用实际观测和有效期；超过有效期/到达时段无预报时明确 unknown，不编造预报。
+- 天气出行：`weather.travel_assessment` 只使用实际观测和有效期；`forecast_known` 始终为 false，`observation_covers_arrival` 单独表示观测有效期是否覆盖到达时段，二者不混同；超过有效期/无预报时明确 unknown，不编造预报。
 - 跨域/影院：`journey_adapter.stop_from_item` / `cinema_stop_from_item`；餐饮/停车/影院坐标和时间窗可进入行程。
 - 补能比较：候选过滤 + detour/cost/time/energy 排序；只有可用证据才可选；不需要补能时不因路边有站而停。
 - 音乐：维持 mock 目录/版权/audio=none；没有新增未受控队列状态或真实音频。播放队列仍受冻结契约限制。
@@ -61,7 +61,7 @@
 
 ## 6. 评测与证据
 
-- 全量：**859 passed, 1 warning in 250.19s**（离线 dev/all10，writable mirror；日志 `reports/f4-services/full-pytest.txt`）。
+- 全量：**859 passed, 1 warning in 230.39s**（离线 dev/all10，writable mirror；日志 `reports/f4-services/full-pytest.txt`）。
 - 新 F4 集成/剩余测试 10 个；核心/F1 定向 114 个；A4-expanded 15 个。
 - A4-expanded F4 实际重跑：`reports/evaluation/v4/a4-expanded-f4/`；24 cases/48 records；base3 unsupported 15 不计失败；B/C all10 16/16；usage provider 0 / zero 8 / unknown 25；safety violations 0；旧 A4 数据未改。
 - 详细量化报告：`reports/evaluation/v4/f4-services-report.md`。

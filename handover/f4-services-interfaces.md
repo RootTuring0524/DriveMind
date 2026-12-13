@@ -135,6 +135,7 @@ await publish_parking_fact(hub, sid, parking_item)
 
 限制（需 Codex/契约扩展）：
 - 冻结 `BusinessFact.kind` 只有 navigation/parking/energy；**天气影响、行程延误、服务不可用/恢复** 已提供 `AdvisoryFact`（`weather_advisory`/`trip_advisory`/`service_advisory`），但不能伪装成现有 BusinessFact kind，需 W10/W11/W13 扩展或由任务层读取 advisory。
+- 天气评估 `forecast_known` 恒为 false；`observation_covers_arrival` 只表示当前观测有效期是否覆盖到达时段，不是预报。
 - `parking_fact` 不会对真实 AMap 缺失空位/价格字段编造事实。
 - 若需要“路线不可达”“补能候选不可验证”作为正式 BusinessFact，需要契约增加 state/kind；当前由 JourneyPlan violations/unknown_details + energy fact 表达。
 
