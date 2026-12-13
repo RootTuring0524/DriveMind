@@ -51,7 +51,7 @@
 | 契约生成/检查 | 通过 |
 | TypeScript/Vite build | 通过 |
 | 定向竞态/失败语义 | 通过 |
-| Chromium E2E / 全量 CI | 以最终提交 CI 结果为准 |
+| Chromium E2E / 全量 CI | **success**（run 49114512137 / 49114508000，代码 fbf4e64；pytest、contract check、frontend build、Chromium E2E、离线证据检查全部 success） |
 
 - 全量日志：[pytest-race-fix.txt](./pytest-race-fix.txt)
 - 未新增 205 审计/非必要功能；未修改正式分支；未合并 PR。
