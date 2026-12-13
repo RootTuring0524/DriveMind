@@ -2590,6 +2590,31 @@ export interface components {
              */
             equals: "rain" | "clear" | "cloudy" | "snow";
         };
+        /**
+         * JourneyFailure
+         * @description Explicit non-success response for journey change/replan endpoints.
+         */
+        JourneyFailure: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "failed" | "conflict" | "stale" | "cancelled" | "needs_clarification" | "unknown" | "infeasible";
+            /** Explanation */
+            explanation: string;
+            /**
+             * Plan Id
+             * @default null
+             */
+            plan_id: string | null;
+            /** @default null */
+            journey: components["schemas"]["JourneyPlan"] | null;
+            /**
+             * Candidates
+             * @default []
+             */
+            candidates: components["schemas"]["PlaceItem"][];
+        };
         /** ProviderConfig */
         ProviderConfig: {
             /** Provider */

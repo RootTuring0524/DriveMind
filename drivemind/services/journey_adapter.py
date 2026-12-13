@@ -447,11 +447,14 @@ async def _fetch_routes(origin: Location, targets: Sequence[Location],
 async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
                       resolver: PlaceResolver | None = None,
                       route_source: RouteSource | None = None,
-                      publish: bool = True) -> JourneyAdapterResult:
+                      publish: bool = True,
+                      lifecycle_epoch: int | None = None) -> JourneyAdapterResult:
     """Resolve, plan and (optionally) publish one user journey intent.
 
     ``publish=False`` is for previews and tests only; production callers publish
-    through the same function so plan/edit identity remains atomic.
+    through the same function so plan/edit identity remains atomic.  The
+    lifecycle epoch is captured *before* any asynchronous route/place call so a
+    cancellation that happens while a route is in flight cannot be bypassed.
     """
     session, latest, error = _latest_basis(hub, intent.session_id)
     if error:
@@ -459,6 +462,7 @@ async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
                                     "没有与当前车辆版本匹配的新鲜遥测，不能规划行程。" if error == "telemetry_stale"
                                     else "尚无遥测，不能规划行程。")
     assert session is not None and latest is not None
+    epoch = session.journey_epoch if lifecycle_epoch is None else lifecycle_epoch
     live = hub.runtime.settings.mode == Mode.LIVE
     resolver = resolver or FixturePlaceResolver()
     route_source = route_source or MockRouteSource()
@@ -515,7 +519,7 @@ async def plan_intent(hub: ScenarioHub, intent: JourneyIntent, *,
     if plan is not None and intent.plan_id is not None:
         plan = plan.model_copy(update={"plan_id": intent.plan_id})
     if plan is not None:
-        plan = plan.model_copy(update={"lifecycle_epoch": session.journey_epoch})
+        plan = plan.model_copy(update={"lifecycle_epoch": epoch})
     if plan is not None and publish:
         try:
             await hub.set_journey(plan)
@@ -549,6 +553,7 @@ async def plan_edit(hub: ScenarioHub, edit: JourneyEdit, *,
     old = session.journey
     if old is None or old.plan_id != edit.plan_id:
         return JourneyAdapterResult("conflict", "当前行程已变化，修订不能应用。")
+    epoch = session.journey_epoch
     live = hub.runtime.settings.mode == Mode.LIVE
     resolver = resolver or FixturePlaceResolver()
     route_source = route_source or MockRouteSource()
@@ -585,10 +590,12 @@ async def plan_edit(hub: ScenarioHub, edit: JourneyEdit, *,
         selected = next((candidate for candidate in old.candidates
                          if candidate.route.id == old.selected_id), None)
         geometry = selected.route.geometry if selected else old.candidates[0].route.geometry
+        last = geometry.points[-1]
         resolved_destination = ResolvedPlace(
-            place_id=stable_id("edit-destination", geometry.points[-1].longitude,
-                               geometry.points[-1].latitude),
-            label="当前目的地", location=geometry.points[-1], source="manual")
+            place_id=stable_id("edit-destination", last.longitude, last.latitude),
+            label="当前目的地",
+            location=Location(longitude=last.longitude, latitude=last.latitude, crs=geometry.crs),
+            source="manual")
 
     if edit.stops is not None:
         stop_specs: list[StopIntent] = []
@@ -623,10 +630,10 @@ async def plan_edit(hub: ScenarioHub, edit: JourneyEdit, *,
         fixed_order=old.stop_order == "fixed", plan_id=old.plan_id,
     )
     result = await plan_intent(hub, intent, resolver=resolver, route_source=route_source,
-                               publish=False)
+                               publish=False, lifecycle_epoch=epoch)
     if result.plan is None:
         return result
-    if publish:
+    if publish and result.status == "planned":
         try:
             await hub.set_journey(result.plan, edit_id=edit.request_id,
                                   resolved=resolved_destination.location if resolved_destination else None)

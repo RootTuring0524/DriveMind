@@ -414,6 +414,7 @@ class ScenarioHub:
                         raise ScenarioError("id_conflict")
                     return previous[1].model_copy(deep=True)
             started = perf_counter()
+            epoch = session.journey_epoch
             from drivemind.services.amap import Amap
             from drivemind.services.journey_adapter import (
                 plan_intent, resolver_for, route_source_for,
@@ -422,7 +423,8 @@ class ScenarioHub:
             amap = Amap(self.runtime.settings)
             result = await plan_intent(
                 self, intent, resolver=resolver_for(amap, live=mode == Mode.LIVE),
-                route_source=route_source_for(amap, live=mode == Mode.LIVE), publish=False)
+                route_source=route_source_for(amap, live=mode == Mode.LIVE), publish=False,
+                lifecycle_epoch=epoch)
             published = result.plan is not None and result.status in {
                 "planned", "unknown", "infeasible",
             }

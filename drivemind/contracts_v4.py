@@ -759,6 +759,17 @@ class JourneyPlanOutcome(Wire):
     unknowns: tuple[Identifier, ...] = ()
 
 
+class JourneyFailure(Wire):
+    """Explicit non-success response for journey change/replan endpoints."""
+
+    status: Literal["failed", "conflict", "stale", "cancelled", "needs_clarification",
+                    "unknown", "infeasible"]
+    explanation: str
+    plan_id: UUID | None = None
+    journey: JourneyPlan | None = None
+    candidates: tuple[PlaceItem, ...] = ()
+
+
 class JourneyCancelRequest(Wire):
     session_id: UUID
     plan_id: UUID

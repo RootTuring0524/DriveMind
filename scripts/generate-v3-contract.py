@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 from pydantic.json_schema import models_json_schema
 
 from drivemind.api import create_app
-from drivemind.contracts_v4 import JourneyPlan, ProviderConfig, TaskCheckpoint
+from drivemind.contracts_v4 import JourneyFailure, JourneyPlan, ProviderConfig, TaskCheckpoint
 from drivemind.config import Settings
 from drivemind.assembly import create_runtime
 
@@ -28,7 +28,7 @@ def main() -> None:
         document = create_app(create_runtime(Settings())).openapi()
         # Internal integration types have no public mutation endpoint.
         _, definitions = models_json_schema(
-            [(JourneyPlan, "validation"), (ProviderConfig, "validation"), (TaskCheckpoint, "validation")],
+            [(JourneyFailure, "validation"), (JourneyPlan, "validation"), (ProviderConfig, "validation"), (TaskCheckpoint, "validation")],
             ref_template="#/components/schemas/{model}",
         )
         for name, definition in definitions["$defs"].items():

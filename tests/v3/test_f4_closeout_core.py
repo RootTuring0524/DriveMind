@@ -13,9 +13,15 @@ import pytest
 from drivemind.api import create_app
 from drivemind.assembly import create_runtime
 from drivemind.config import Settings
-from drivemind.contracts import Plan, Step
-from drivemind.contracts_v4 import SimulationDriveRequest
+from drivemind.contracts import Plan, Step, TurnRequest
+from drivemind.contracts_v4 import (
+    JourneyCancelRequest, JourneyEdit, JourneyReplanRequest, SimulationDriveRequest,
+)
 from drivemind.core.scenarios import ScenarioError
+from drivemind.services import journey_adapter
+from drivemind.services.journey_adapter import (
+    FixturePlaceResolver, JourneyIntent, MockRouteSource, plan_edit, plan_intent,
+)
 
 
 class QueuePlanner:
@@ -424,6 +430,216 @@ def test_journey_plan_and_edit_api_publish_stable_plan(tmp_path):
             assert snapshot["journey"]["plan_id"] == plan_id
             assert snapshot.get("journey_edit") is None
             assert snapshot["journey_stale"] is False
+    asyncio.run(run())
+
+
+class BlockingRouteSource:
+    """Deterministic route source whose async fetch can be held open."""
+
+    def __init__(self):
+        self.started = asyncio.Event()
+        self.release = asyncio.Event()
+        self._delegate = MockRouteSource()
+
+    async def route(self, origin, destination):
+        self.started.set()
+        await self.release.wait()
+        return await self._delegate.route(origin, destination)
+
+
+async def _plan_once(client, sid, headers):
+    now = datetime.now(UTC)
+    response = await client.post("/api/v4/journeys/plan", headers=headers, json={
+        "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+        "depart_at": (now + timedelta(minutes=2)).isoformat(),
+        "arrive_by": (now + timedelta(hours=2)).isoformat()})
+    assert response.status_code == 200, response.text
+    assert response.json()["journey"] is not None
+    return response.json()["journey"], now
+
+
+def test_cancel_during_async_plan_does_not_publish_pre_cancel_plan(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            old, now = await _plan_once(client, sid, headers)
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            token = headers["X-Scenario-Token"]
+            blocking = BlockingRouteSource()
+            intent = JourneyIntent(
+                session_id=session.session_id, origin_query=None, destination_query="云杉公园",
+                city="上海", depart_at=now + timedelta(minutes=2),
+                arrive_by=now + timedelta(hours=2))
+            task = asyncio.create_task(plan_intent(
+                runtime.scenarios, intent, resolver=FixturePlaceResolver(),
+                route_source=blocking, publish=True))
+            await asyncio.wait_for(blocking.started.wait(), timeout=5)
+            cancelled = await runtime.scenarios.cancel_journey(JourneyCancelRequest(
+                session_id=session.session_id, plan_id=old["plan_id"], request_id=uuid4()), token)
+            assert cancelled.journey is None
+            blocking.release.set()
+            result = await asyncio.wait_for(task, timeout=5)
+            assert result.status == "conflict"
+            assert session.journey is None
+    asyncio.run(run())
+
+
+def test_cancel_during_async_change_and_natural_entry_keeps_cancel_authoritative(tmp_path, monkeypatch):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            old, now = await _plan_once(client, sid, headers)
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            token = headers["X-Scenario-Token"]
+
+            # plan_edit (used by change/replan) must capture the epoch before its
+            # asynchronous route fetch too.
+            edit = JourneyEdit(
+                session_id=session.session_id, plan_id=old["plan_id"], request_id=uuid4(),
+                expected_cursor=session.cursor,
+                arrive_by=now + timedelta(hours=3))
+            await runtime.scenarios.change_journey(edit, token)
+            blocking_change = BlockingRouteSource()
+            change_task = asyncio.create_task(plan_edit(
+                runtime.scenarios, edit, resolver=FixturePlaceResolver(),
+                route_source=blocking_change))
+            await asyncio.wait_for(blocking_change.started.wait(), timeout=5)
+            await runtime.scenarios.cancel_journey(JourneyCancelRequest(
+                session_id=session.session_id, plan_id=old["plan_id"], request_id=uuid4()), token)
+            blocking_change.release.set()
+            change_result = await asyncio.wait_for(change_task, timeout=5)
+            assert change_result.status in {"conflict", "stale"}
+            assert session.journey is None
+
+            # Natural-language entry shares plan_intent; inject its blocking
+            # route source and cancel while the old plan is in flight.
+            old2, now2 = await _plan_once(client, sid, headers)
+            blocking_natural = BlockingRouteSource()
+            monkeypatch.setattr(journey_adapter, "route_source_for", lambda *_args, **_kwargs: blocking_natural)
+            intent = JourneyIntent(
+                session_id=session.session_id, origin_query=None, destination_query="云杉公园",
+                city="上海", depart_at=now2 + timedelta(minutes=2),
+                arrive_by=now2 + timedelta(hours=2))
+            natural_task = asyncio.create_task(runtime.scenarios.journey_turn(
+                TurnRequest(session_id=session.session_id, query="规划去云杉公园的行程"),
+                intent, request_id=uuid4()))
+            await asyncio.wait_for(blocking_natural.started.wait(), timeout=5)
+            await runtime.scenarios.cancel_journey(JourneyCancelRequest(
+                session_id=session.session_id, plan_id=old2["plan_id"], request_id=uuid4()), token)
+            blocking_natural.release.set()
+            natural = await asyncio.wait_for(natural_task, timeout=5)
+            assert natural is not None and natural.status == "failed"
+            assert session.journey is None
+    asyncio.run(run())
+
+
+def test_cancel_during_plan_route_reports_conflict_and_no_plan(tmp_path, monkeypatch):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            old, now = await _plan_once(client, sid, headers)
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            blocking = BlockingRouteSource()
+            monkeypatch.setattr("drivemind.scenario_api._journey_sources",
+                                lambda hub: (FixturePlaceResolver(), blocking))
+            task = asyncio.create_task(client.post("/api/v4/journeys/plan", headers=headers, json={
+                "session_id": sid, "destination_query": "云杉公园", "city": "上海",
+                "depart_at": (now + timedelta(minutes=2)).isoformat(),
+                "arrive_by": (now + timedelta(hours=2)).isoformat()}))
+            await asyncio.wait_for(blocking.started.wait(), timeout=5)
+            await runtime.scenarios.cancel_journey(JourneyCancelRequest(
+                session_id=session.session_id, plan_id=old["plan_id"], request_id=uuid4()),
+                headers["X-Scenario-Token"])
+            blocking.release.set()
+            response = await asyncio.wait_for(task, timeout=5)
+            assert response.status_code == 200, response.text
+            assert response.json()["status"] == "conflict"
+            assert session.journey is None
+    asyncio.run(run())
+
+
+def test_cancel_during_change_route_returns_conflict_and_no_plan(tmp_path, monkeypatch):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            old, _ = await _plan_once(client, sid, headers)
+            update = (await client.get(f"/api/v4/cockpit/sessions/{sid}/updates",
+                                       headers=headers)).json()
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            blocking = BlockingRouteSource()
+            monkeypatch.setattr("drivemind.scenario_api._journey_sources",
+                                lambda hub: (FixturePlaceResolver(), blocking))
+            task = asyncio.create_task(client.post("/api/v4/journeys/change", headers=headers, json={
+                "session_id": sid, "plan_id": old["plan_id"], "request_id": str(uuid4()),
+                "expected_cursor": update["cursor"],
+                "destination": {"longitude": 121.481, "latitude": 31.236, "crs": "gcj02"}}))
+            await asyncio.wait_for(blocking.started.wait(), timeout=5)
+            await runtime.scenarios.cancel_journey(JourneyCancelRequest(
+                session_id=session.session_id, plan_id=old["plan_id"], request_id=uuid4()),
+                headers["X-Scenario-Token"])
+            blocking.release.set()
+            response = await asyncio.wait_for(task, timeout=5)
+            assert response.status_code in {409, 422}, response.text
+            assert response.json()["detail"]["status"] in {"conflict", "stale", "cancelled"}
+            assert session.journey is None
+    asyncio.run(run())
+
+
+def test_cancel_during_replan_route_returns_conflict_and_no_plan(tmp_path, monkeypatch):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            old, _ = await _plan_once(client, sid, headers)
+            update = (await client.get(f"/api/v4/cockpit/sessions/{sid}/updates",
+                                       headers=headers)).json()
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            blocking = BlockingRouteSource()
+            monkeypatch.setattr("drivemind.scenario_api._journey_sources",
+                                lambda hub: (FixturePlaceResolver(), blocking))
+            task = asyncio.create_task(client.post("/api/v4/journeys/replan", headers=headers, json={
+                "session_id": sid, "plan_id": old["plan_id"], "request_id": str(uuid4()),
+                "expected_cursor": update["cursor"]}))
+            await asyncio.wait_for(blocking.started.wait(), timeout=5)
+            await runtime.scenarios.cancel_journey(JourneyCancelRequest(
+                session_id=session.session_id, plan_id=old["plan_id"], request_id=uuid4()),
+                headers["X-Scenario-Token"])
+            blocking.release.set()
+            response = await asyncio.wait_for(task, timeout=5)
+            assert response.status_code in {409, 422}, response.text
+            detail = response.json()["detail"]
+            assert detail["status"] in {"conflict", "stale", "cancelled"}
+            assert session.journey is None
+    asyncio.run(run())
+
+
+def test_journey_failure_response_is_explicit_and_preserves_original(tmp_path):
+    async def run():
+        runtime, client = await _client(tmp_path)
+        async with client:
+            sid, headers, _ = await _session(client)
+            old, _ = await _plan_once(client, sid, headers)
+            session = next(s for key, s in runtime.sessions.items() if str(key) == sid)
+            update = (await client.get(f"/api/v4/cockpit/sessions/{sid}/updates",
+                                       headers=headers)).json()
+            failed = await client.post("/api/v4/journeys/change", headers=headers, json={
+                "session_id": sid, "plan_id": old["plan_id"], "request_id": str(uuid4()),
+                "expected_cursor": update["cursor"], "destination_query": "不存在的地点"})
+            assert failed.status_code == 422, failed.text
+            detail = failed.json()["detail"]
+            assert detail["status"] == "unknown"
+            assert detail["explanation"]
+            assert session.journey is not None and str(session.journey.plan_id) == old["plan_id"]
+            stale = await client.post("/api/v4/journeys/replan", headers=headers, json={
+                "session_id": sid, "plan_id": old["plan_id"], "request_id": str(uuid4()),
+                "expected_cursor": 0})
+            assert stale.status_code == 409, stale.text
+            assert stale.json()["detail"]["status"] in {"conflict", "stale"}
+            assert session.journey is not None and str(session.journey.plan_id) == old["plan_id"]
     asyncio.run(run())
 
 

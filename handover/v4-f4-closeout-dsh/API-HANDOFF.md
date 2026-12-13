@@ -232,3 +232,28 @@ npm --prefix frontend run build
 
 `frontend/src/v3/contracts.ts` 已重新生成，包含：
 `JourneyStopIntent.stop_id`、`JourneyPlan.lifecycle_epoch`、取消/重算/模拟类型。
+### 8.7 行程修订/重算失败响应（消费者必须处理）
+
+`POST /api/v4/journeys/change` 与 `POST /api/v4/journeys/replan`：
+
+- **成功**：HTTP 200，仍返回 `CockpitSnapshot`（与旧兼容）。
+- **失败**：不再返回静默 200 快照；改为 HTTP 409/422，body 为 `{"detail": JourneyFailure}`：
+  - 409：`conflict` / `stale` / `cancelled` / `failed`
+  - 422：`needs_clarification` / `unknown` / `infeasible`
+- `JourneyFailure` 字段：`status`、`explanation`、`plan_id`、`journey`（失败时如可用）、`candidates`。
+- 失败时**原行程保留**（取消除外）；ZCode 收到非 2xx 必须展示 `detail.explanation`，401/403/网络错误分开处理；不得自动重试或把旧快照当成功。
+- `/journeys/plan` 仍为 HTTP 200 + `JourneyPlanOutcome.status` 显式状态（planned/needs_clarification/unknown/infeasible/stale/conflict）。
+- 示例：
+
+```json
+HTTP 409
+{"detail":{"status":"conflict","explanation":"行程依据已变化，未发布新计划。","plan_id":"…","journey":null,"candidates":[]}}
+```
+
+```json
+HTTP 422
+{"detail":{"status":"unknown","explanation":"无法解析修改后的目的地。","plan_id":null,"journey":null,"candidates":[]}}
+```
+
+- 生成 TS 包含 `JourneyFailure` schema；旧客户端若只处理 2xx 会进入错误分支，这是有意的安全语义变化。
+- 同一请求期间取消：旧 plan/旧修订结果绝不重新发布；409 `cancelled`/`conflict` 而非 200。

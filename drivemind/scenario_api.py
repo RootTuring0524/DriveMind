@@ -2,14 +2,14 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, FastAPI, Header, Query, Request, Response
+from fastapi import APIRouter, FastAPI, Header, HTTPException, Query, Request, Response
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from .contracts import TurnRequest
 from .contracts_v4 import (
-    Actor, JourneyCancelRequest, JourneyEdit, JourneyPlanOutcome, JourneyPlanRequest,
+    Actor, JourneyCancelRequest, JourneyEdit, JourneyFailure, JourneyPlanOutcome, JourneyPlanRequest,
     JourneyReplanRequest, JourneyStopIntent,
     Notification, NotificationRead, PlannerStatus, SimulationDriveRequest,
     SimulationFaultRequest, SimulationOutcome,
@@ -36,6 +36,43 @@ def _journey_sources(hub: ScenarioHub):
     amap = Amap(settings)
     live = settings.mode.value == "live"
     return resolver_for(amap, live=live), route_source_for(amap, live=live)
+
+
+_JOURNEY_CONFLICT_CODES = {
+    "conflict", "stale", "cancelled", "failed", "journey_edit_conflict",
+    "stale_state", "journey_cancelled",
+}
+
+
+def _journey_failure(result, *, status: str | None = None):
+    """Return a non-success journey response without publishing a replacement.
+
+    Success responses remain the existing CockpitSnapshot; only failure paths
+    use HTTP 409/422 with an explicit machine-readable detail object.
+    """
+    journey_status = status or result.status
+    if journey_status == "planned":
+        journey_status = "failed"
+    if journey_status not in {"failed", "conflict", "stale", "cancelled",
+                              "needs_clarification", "unknown", "infeasible"}:
+        journey_status = "failed"
+    plan = getattr(result, "plan", None)
+    http_status = 409 if journey_status in _JOURNEY_CONFLICT_CODES else 422
+    detail = JourneyFailure(
+        status=journey_status, explanation=str(getattr(result, "explanation", "") or "行程未更新。"),
+        plan_id=getattr(plan, "plan_id", None), journey=plan,
+        candidates=tuple(getattr(result, "candidates", ()) or ()),
+    ).model_dump(mode="json")
+    raise HTTPException(status_code=http_status, detail=detail)
+
+
+def _journey_scenario_failure(exc: ScenarioError):
+    status = {
+        "journey_edit_conflict": "conflict", "journey_cancelled": "cancelled",
+        "stale_state": "stale", "journey_stale": "stale",
+    }.get(exc.code, "conflict")
+    detail = JourneyFailure(status=status, explanation=exc.code).model_dump(mode="json")
+    raise HTTPException(status_code=409, detail=detail) from exc
 
 
 def mount_scenarios(app: FastAPI, hub: ScenarioHub):
@@ -176,13 +213,18 @@ def mount_scenarios(app: FastAPI, hub: ScenarioHub):
 
     @router.post("/journeys/change")
     async def change_journey(command: JourneyEdit, token: Token) -> CockpitSnapshot:
-        snapshot = await hub.change_journey(command, token)
+        try:
+            snapshot = await hub.change_journey(command, token)
+        except ScenarioError as exc:
+            if exc.code in {"journey_edit_conflict", "journey_cancelled", "stale_state"}:
+                _journey_scenario_failure(exc)
+            raise
         resolver, route_source = _journey_sources(hub)
         result = await plan_edit(hub, command, resolver=resolver, route_source=route_source)
-        if result.status in {"planned", "infeasible"}:
+        if result.status == "planned":
             update = await hub.updates(command.session_id, token, None)
             return update.snapshot or snapshot
-        return snapshot
+        _journey_failure(result)
 
     @router.post("/journeys/cancel")
     async def cancel_journey(command: JourneyCancelRequest, token: Token) -> CockpitSnapshot:
@@ -193,13 +235,15 @@ def mount_scenarios(app: FastAPI, hub: ScenarioHub):
         hub.authorize(command.session_id, token)
         session = hub.runtime.sessions.get(command.session_id)
         if session is None or session.journey is None or session.journey.plan_id != command.plan_id:
-            raise ScenarioError("journey_stale")
+            _journey_scenario_failure(ScenarioError("journey_stale"))
         edit = JourneyEdit(
             session_id=command.session_id, plan_id=command.plan_id,
             request_id=command.request_id, expected_cursor=command.expected_cursor,
             arrive_by=session.journey.arrive_by)
         resolver, route_source = _journey_sources(hub)
         result = await plan_edit(hub, edit, resolver=resolver, route_source=route_source)
+        if result.status != "planned":
+            _journey_failure(result)
         update = await hub.updates(command.session_id, token, None)
         return update.snapshot or hub._cockpit(command.session_id, session, hub.books[command.session_id])
 
