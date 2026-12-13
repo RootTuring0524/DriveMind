@@ -1,15 +1,17 @@
 <script setup lang="ts">
 /** Vehicle & energy centre. Authoritative state comes from the V4 cockpit snapshot:
- * Vehicle (writable via the shared turn entry) plus read-only VehicleTelemetry
- * observations. Quick controls send canonical zero-LLM queries through /api/v3/turn —
- * no client-side state writes. CabinControls fields the backend has not registered
- * tools for render as read-only "待接入" facts, never as dead buttons. */
+ * Vehicle (writable via the shared turn entry) plus read-only VehicleTelemetry.
+ * Every control — core four fields and DSH cabin tools — goes through the same
+ * product entry /api/v3/turn with a canonical phrase; capability gates come from the
+ * server-issued ActionPolicy list, and the server's reply (including a rejection)
+ * is surfaced verbatim. No client-side state writes, no fake buttons. */
 import { computed } from 'vue'
 import type { components } from '../contracts'
 
 type Vehicle = components['schemas']['Vehicle']
 type Telemetry = components['schemas']['VehicleTelemetry']
 type Energy = components['schemas']['EnergyEstimate']
+type Policy = components['schemas']['ActionPolicy']
 
 const props = defineProps<{
   vehicle: Vehicle | undefined
@@ -17,6 +19,7 @@ const props = defineProps<{
   energy: Energy | null | undefined
   driving: boolean
   pending?: string | null
+  policies?: Policy[]
 }>()
 const emit = defineEmits<{ send: [query: string] }>()
 
@@ -34,10 +37,60 @@ const rangeAssumed = computed(() => props.energy != null)
 
 const inFlight = computed(() => props.pending ?? '')
 
+const hasPolicy = (tool: string) => (props.policies ?? []).some(p => p.tool === tool)
+const canClimate = computed(() => hasPolicy('cabin_climate_set'))
+const canSeats = computed(() => hasPolicy('seat_comfort_set'))
+const canWindows = computed(() => hasPolicy('window_control_set'))
+const canAmbient = computed(() => hasPolicy('ambient_light_set'))
+
 function control(query: string, _marker?: string) {
   if (!query) return
   emit('send', query)
 }
+
+/* Cabin current values: server cabin wins; when the field has never been set the
+ * control still operates (the server owns the truth) but the display marks 未知. */
+const cab = computed(() => props.vehicle?.cabin ?? {})
+const cabinVal = (key: keyof components['schemas']['CabinControls']): number | string | null =>
+  (cab.value[key] ?? null) as number | string | null
+const passengerTemp = computed(() => cabinVal('passenger_temperature_c') as number | null)
+const fanPct = computed(() => cabinVal('fan_pct') as number | null)
+const circulation = computed(() => cabinVal('circulation') as string | null)
+const seat = (name: 'driver_heat_level' | 'passenger_heat_level' | 'driver_vent_level' | 'passenger_vent_level') =>
+  cabinVal(name) as number | null
+const win = (name: 'driver_window_pct' | 'passenger_window_pct' | 'rear_left_window_pct' | 'rear_right_window_pct') =>
+  cabinVal(name) as number | null
+const ambientPct = computed(() => cabinVal('ambient_light_pct') as number | null)
+const ambientColor = computed(() => cabinVal('ambient_color') as string | null)
+
+const busyLike = computed(() => props.pending === 'busy')
+const WINDOW_FIELDS = [
+  { key: 'driver_window_pct', label: '主驾' },
+  { key: 'passenger_window_pct', label: '副驾' },
+  { key: 'rear_left_window_pct', label: '左后' },
+  { key: 'rear_right_window_pct', label: '右后' },
+] as const
+const clamp = (value: number | null, delta: number, low: number, high: number, fallback: number) =>
+  Math.max(low, Math.min(high, (value ?? fallback) + delta))
+const sendFan = (delta: number) => control(`风量调到${clamp(fanPct.value, delta, 0, 100, 0)}%`)
+const sendPassengerTemp = (delta: number) => control(`副驾温度调到${clamp(passengerTemp.value, delta, 16, 30, 24)}度`)
+const sendSeat = (kind: '加热' | '通风', who: 'driver' | 'passenger', delta: number) => {
+  const current = seat(who === 'driver' ? (kind === '加热' ? 'driver_heat_level' : 'driver_vent_level')
+                                     : (kind === '加热' ? 'passenger_heat_level' : 'passenger_vent_level'))
+  control(`${who === 'driver' ? '主驾' : '副驾'}座椅${kind}调到${clamp(current, delta, 0, 3, 0)}档`)
+}
+const sendWindow = (label: string, delta: number) => {
+  const key = WINDOW_FIELDS.find(w => w.label === label)!.key
+  control(`${label}车窗调到${clamp(win(key), delta, 0, 100, 0)}%`)
+}
+const sendAmbient = (delta: number) => control(`氛围灯亮度调到${clamp(ambientPct.value, delta, 0, 100, 0)}%`)
+
+const AMBIENT_PRESETS = [
+  { label: '暖橙', hex: '#FF8C42', phrase: '氛围灯颜色调为橙色' },
+  { label: '青绿', hex: '#35D0A5', phrase: '氛围灯颜色调为青绿色' },
+  { label: '冰蓝', hex: '#4C9EFF', phrase: '氛围灯颜色调为蓝色' },
+  { label: '暖白', hex: '#F4F8FB', phrase: '氛围灯颜色调为白色' },
+]
 
 /** Volume bounds are clamped client-side so edge taps never send out-of-range
  * queries (the old panel could ask for −5% at volume 5 and surface a 422). */
@@ -131,18 +184,66 @@ const motionLabel = computed(() => {
       </div>
       <p class="quick-note" style="font-size:12px;color:var(--ink-3);margin:0">快捷键通过同一对话入口执行,与语音、文字指令共享权威状态。</p>
 
-      <div v-if="cabin && Object.values(cabin).some(v => v != null)" class="cabin-block collapse-on-drive">
-        <small style="color:var(--ink-3);font-size:12px"><span class="dot unknown" aria-hidden="true"></span>分区控制(契约已接入,业务工具待注册——只读展示)</small>
-        <div class="cabin-grid">
-          <span v-if="cabin.climate_on != null" class="cabin-cell">空调开关<b>{{ cabin.climate_on ? '开' : '关' }}</b></span>
-          <span v-if="cabin.fan_pct != null" class="cabin-cell">风量<b>{{ cabin.fan_pct }}%</b></span>
-          <span v-if="cabin.circulation != null" class="cabin-cell">循环<b>{{ { fresh: '外循环', recirculate: '内循环', auto: '自动' }[cabin.circulation] }}</b></span>
-          <span v-if="cabin.driver_heat_level != null" class="cabin-cell">主驾加热<b>{{ cabin.driver_heat_level }} 级</b></span>
-          <span v-if="cabin.passenger_heat_level != null" class="cabin-cell">副驾加热<b>{{ cabin.passenger_heat_level }} 级</b></span>
-          <span v-if="cabin.driver_vent_level != null" class="cabin-cell">主驾通风<b>{{ cabin.driver_vent_level }} 级</b></span>
-          <span v-if="cabin.driver_window_pct != null" class="cabin-cell">主驾车窗<b>{{ cabin.driver_window_pct }}%</b></span>
-          <span v-if="cabin.ambient_light_pct != null" class="cabin-cell">氛围灯<b>{{ cabin.ambient_light_pct }}%</b></span>
+      <div class="cabin-block collapse-on-drive" data-testid="cabin-controls">
+        <small style="color:var(--ink-3);font-size:12px"><span class="dot sim" aria-hidden="true"></span>分区控制(能力由服务端策略下发;当前值未设置时显示"未知")</small>
+        <div class="ctrl-row"><span class="lbl">空调</span>
+          <button type="button" class="pill-btn" :disabled="!canClimate || busyLike" @click="control('打开空调')">开 AC</button>
+          <button type="button" class="pill-btn" :disabled="!canClimate || busyLike" @click="control('关闭空调')">关 AC</button>
+          <span class="cabin-cell" style="min-width:64px">开关<b>{{ cabinVal('climate_on') == null ? '未知' : cabinVal('climate_on') ? '开' : '关' }}</b></span>
+          <button type="button" class="tbtn" :disabled="!canClimate || busyLike" aria-label="风量降低" @click="sendFan(-10)">−</button>
+          <span class="cabin-cell" style="min-width:64px">风量<b>{{ fanPct == null ? '未知' : fanPct + '%' }}</b></span>
+          <button type="button" class="tbtn" :disabled="!canClimate || busyLike" aria-label="风量升高" @click="sendFan(10)">＋</button>
         </div>
+        <div class="ctrl-row"><span class="lbl">循环</span>
+          <button type="button" class="pill-btn" :class="{ on: circulation === 'fresh' }" :disabled="!canClimate || busyLike" @click="control('切换外循环')">外循环</button>
+          <button type="button" class="pill-btn" :class="{ on: circulation === 'recirculate' }" :disabled="!canClimate || busyLike" @click="control('切换内循环')">内循环</button>
+          <button type="button" class="pill-btn" :class="{ on: circulation === 'auto' }" :disabled="!canClimate || busyLike" @click="control('循环设为自动')">自动</button>
+        </div>
+        <div class="ctrl-row"><span class="lbl">副驾</span>
+          <div class="zone-box">
+            <span><small>副驾温度</small><b>{{ passengerTemp == null ? '未知' : passengerTemp + '°C' }}</b></span>
+            <span style="display:flex;gap:4px">
+              <button type="button" class="tbtn" :disabled="!canClimate || busyLike" aria-label="副驾温度降低一度" @click="sendPassengerTemp(-1)">−</button>
+              <button type="button" class="tbtn" :disabled="!canClimate || busyLike" aria-label="副驾温度升高一度" @click="sendPassengerTemp(1)">＋</button>
+            </span>
+          </div>
+        </div>
+        <div class="ctrl-row"><span class="lbl">座椅</span>
+          <span class="cabin-cell" style="min-width:88px">主驾加热<b>{{ seat('driver_heat_level') == null ? '未知' : seat('driver_heat_level') + ' 档' }}</b></span>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="主驾加热降低" @click="sendSeat('加热', 'driver', -1)">−</button>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="主驾加热升高" @click="sendSeat('加热', 'driver', 1)">＋</button>
+          <span class="cabin-cell" style="min-width:88px">主驾通风<b>{{ seat('driver_vent_level') == null ? '未知' : seat('driver_vent_level') + ' 档' }}</b></span>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="主驾通风降低" @click="sendSeat('通风', 'driver', -1)">−</button>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="主驾通风升高" @click="sendSeat('通风', 'driver', 1)">＋</button>
+        </div>
+        <div class="ctrl-row"><span class="lbl">副驾座</span>
+          <span class="cabin-cell" style="min-width:88px">加热<b>{{ seat('passenger_heat_level') == null ? '未知' : seat('passenger_heat_level') + ' 档' }}</b></span>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="副驾加热降低" @click="sendSeat('加热', 'passenger', -1)">−</button>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="副驾加热升高" @click="sendSeat('加热', 'passenger', 1)">＋</button>
+          <span class="cabin-cell" style="min-width:88px">通风<b>{{ seat('passenger_vent_level') == null ? '未知' : seat('passenger_vent_level') + ' 档' }}</b></span>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="副驾通风降低" @click="sendSeat('通风', 'passenger', -1)">−</button>
+          <button type="button" class="tbtn" :disabled="!canSeats || busyLike" aria-label="副驾通风升高" @click="sendSeat('通风', 'passenger', 1)">＋</button>
+        </div>
+        <div class="ctrl-row"><span class="lbl">车窗</span>
+          <span v-for="w in WINDOW_FIELDS" :key="w.key" class="cabin-cell" style="min-width:104px">
+            {{ w.label }}<b>{{ win(w.key) == null ? '未知' : win(w.key) + '%' }}</b>
+            <button type="button" class="tbtn" style="width:24px;height:24px;font-size:12px" :disabled="!canWindows || busyLike"
+                    :aria-label="w.label + '车窗降低'" @click="sendWindow(w.label, -10)">−</button>
+            <button type="button" class="tbtn" style="width:24px;height:24px;font-size:12px" :disabled="!canWindows || busyLike"
+                    :aria-label="w.label + '车窗升高'" @click="sendWindow(w.label, 10)">＋</button>
+          </span>
+        </div>
+        <div class="ctrl-row"><span class="lbl">氛围灯</span>
+          <span class="cabin-cell" style="min-width:96px">亮度<b>{{ ambientPct == null ? '未知' : ambientPct + '%' }}</b></span>
+          <button type="button" class="tbtn" :disabled="!canAmbient || busyLike" aria-label="氛围灯变暗" @click="sendAmbient(-10)">−</button>
+          <button type="button" class="tbtn" :disabled="!canAmbient || busyLike" aria-label="氛围灯变亮" @click="sendAmbient(10)">＋</button>
+          <span class="cabin-cell" style="min-width:76px">颜色<b>{{ ambientColor ?? '未知' }}</b></span>
+          <button v-for="preset in AMBIENT_PRESETS" :key="preset.hex" type="button" class="pill-btn" :disabled="!canAmbient || busyLike"
+                  :title="preset.hex" @click="control(preset.phrase)">{{ preset.label }}</button>
+        </div>
+        <small style="color:var(--ink-3);font-size:11.5px" data-testid="cabin-routing-note">
+          <span class="dot unknown" aria-hidden="true"></span>指令经同一对话入口提交;若服务端短语路由未接入,回复将如实说明原因。
+        </small>
       </div>
       <div v-if="driving" class="lock-note">🔒 模拟行驶中:分区控制与详细清单已折叠(驻车后可见)</div>
     </div>

@@ -1,14 +1,24 @@
 <script setup lang="ts">
 /** Journey tab: the independent JourneyPlan from the cockpit snapshot. Ordinary turn
  * results never overwrite it; `journey_stale` marks an outdated baseline honestly.
- * Unknown charging facts stay "未知" — the UI never invents availability or prices. */
-import { computed } from 'vue'
+ * Amendments go through POST /api/v4/journeys/change as intents — re-planning and
+ * validation stay server-side (DriveJourney). Unknown charging facts stay "未知". */
+import { computed, ref } from 'vue'
 import type { components } from '../contracts'
 
 type Journey = components['schemas']['JourneyPlan']
 type Candidate = components['schemas']['JourneyCandidate']
+type JourneyEdit = components['schemas']['JourneyEdit'] | null | undefined
 
-const props = defineProps<{ journey: Journey | null | undefined; stale: boolean }>()
+const props = defineProps<{ journey: Journey | null | undefined; stale: boolean; journeyEdit: JourneyEdit; busy: boolean }>()
+const emit = defineEmits<{
+  'change-journey': [edit: { destinationQuery?: string; arriveBy?: string | null }]
+  'cancel-journey': []
+}>()
+
+const destQuery = ref('')
+const arriveBy = ref('')
+const showChange = ref(false)
 
 const selected = computed(() =>
   props.journey?.candidates.find(c => c.route.id === props.journey?.selected_id)
@@ -47,6 +57,26 @@ function distance(m: number | null | undefined): string {
         <small v-if="stale" data-testid="journey-stale" style="color:var(--warn)">
           <span class="dot degraded" aria-hidden="true"></span>车辆或遥测基线已变化,行程结果仅供参考,建议重新规划。
         </small>
+        <small v-if="journeyEdit" data-testid="journey-edit" style="color:var(--info)">
+          <span class="dot est" aria-hidden="true"></span>修改已记录,等待路线与能源条件重新核验(请求 {{ stopShort(journeyEdit.request_id) }})。
+        </small>
+        <div class="rops" style="margin-top:4px">
+          <button type="button" class="pill-btn" :disabled="busy" data-testid="journey-change-toggle" @click="showChange = !showChange">修改目的地/时间</button>
+          <button type="button" class="pill-btn" style="color:var(--danger);border-color:#5A2A2E" :disabled="busy"
+                  data-testid="journey-cancel" @click="emit('cancel-journey')">取消行程</button>
+        </div>
+        <div v-if="showChange" style="display:grid;gap:6px;margin-top:6px" data-testid="journey-change-form">
+          <input v-model="destQuery" data-testid="journey-dest-input" placeholder="新目的地(如:上海虹桥站)"
+                 style="background:var(--panel-deep);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)">
+          <input v-model="arriveBy" data-testid="journey-arrive-input" type="datetime-local"
+                 style="background:var(--panel-deep);border:1px solid var(--line);border-radius:8px;padding:6px 10px;color:var(--ink)">
+          <div class="rops">
+            <button type="button" class="primary" :disabled="busy || (!destQuery.trim() && !arriveBy)" data-testid="journey-change-submit"
+                    @click="emit('change-journey', { destinationQuery: destQuery.trim() || undefined, arriveBy: arriveBy || null }); showChange = false">提交修改</button>
+            <button type="button" class="ghost" @click="showChange = false">放弃</button>
+          </div>
+          <small style="color:var(--ink-3)">修改意图由服务端核验路线与能源条件后重新发布,不立即生效。</small>
+        </div>
       </div>
 
       <div class="tgroup">

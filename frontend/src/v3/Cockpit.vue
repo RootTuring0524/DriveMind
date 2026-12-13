@@ -7,6 +7,7 @@
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import type { components } from './contracts'
 import DialoguePanel from './components/DialoguePanel.vue'
+import IdentityPanel from './components/IdentityPanel.vue'
 import JourneyPanel from './components/JourneyPanel.vue'
 import MapPanel from './components/MapPanel.vue'
 import TasksPanel from './components/TasksPanel.vue'
@@ -14,7 +15,7 @@ import TechDrawer from './components/TechDrawer.vue'
 import type { BusinessItem, Exchange, MapEntry, Speaker } from './components/types'
 import ResultCard from './components/ResultCard.vue'
 import VehiclePanel from './components/VehiclePanel.vue'
-import { AUDIO_LIMIT_BYTES, decideTurn, fetchHealth, openCockpit, postAsr, postTaskCommand, postTts, postTurn, readCockpit, RequestError, type HealthInfo } from './services/api'
+import { AUDIO_LIMIT_BYTES, cancelTurn, changeJourney, changeRule, decideTurn, enrollProfile, fetchHealth, getPreferences, markNotification, openCockpit, postAsr, postTaskCommand, postTts, postTurn, previewRule, readCockpit, RequestError, restoreProfile, revokeProfile, savePreferences, saveRule, type HealthInfo, type JourneyEditRequest, type RuleChange } from './services/api'
 import { browserAsrAvailable, browserRecognize, browserSpeak, browserTtsAvailable, createRecorder, stopBrowserSpeak, type Recorder } from './services/speech'
 import { WAV_HEADER_BYTES } from './services/wav'
 
@@ -58,16 +59,30 @@ const confirmations = computed(() => [
   ...(snapshot.value?.confirmations ?? []).filter(item => item.confirmation_id !== localPrompt.value?.confirmation_id),
 ].filter(item => item.vehicle_revision === vehicle.value?.revision))
 const tasks = computed(() => snapshot.value?.tasks ?? [])
-/** Active task notifications become cockpit banners; expired ones disappear. */
-const notifications = computed(() => {
-  const now = Date.now()
-  return tasks.value
-    .filter(task => task.notification && new Date(task.notification.expires_at).getTime() > now)
-    .map(task => task.notification!)
-})
 
 const effectiveAsr = computed(() => snapshot.value?.services.speech_input.state ?? 'unverified')
 const effectiveTts = computed(() => snapshot.value?.services.speech_output.state ?? 'unverified')
+
+/* ---- F4: notifications, cancellations, rules, journey edits, identity ---- */
+const notifications = computed(() => snapshot.value?.notifications ?? [])
+/** Urgent notifications surface as cockpit banners; the full list lives in the
+ * tasks tab with read/dismiss controls. */
+const urgentBanners = computed(() =>
+  notifications.value.filter(n => !n.dismissed_at && n.priority === 'urgent'
+    && new Date(n.expires_at).getTime() > Date.now()))
+
+const previewError = ref('')
+const cancelState = ref<'idle' | 'cancelling' | 'cancelled' | 'partially_completed' | 'finished'>('idle')
+const cancelOperations = ref<components['schemas']['Operation'][]>([])
+const completedSteps = ref<string[]>([])
+let activeRequestId: string | null = null
+let cancelGeneration = 0
+
+const identityStorageKey = 'drivemind.identity.driver.enrolled'
+const enrolled = ref(false)
+const preferences = ref<components['schemas']['Preferences'] | null>(null)
+const recoverableTasks = computed(() =>
+  (snapshot.value?.tasks ?? []).filter(task => task.recovery != null))
 
 const orders = [
   { value: 'original', label: '原始顺序' },
@@ -166,12 +181,22 @@ async function runTaskCommand(task: Task, decision: 'confirm' | 'reject' | 'paus
     return
   }
   pendingTask.value = task.task_id
+  const attempt = async (version: number) => postTaskCommand({
+    session_id: session.sessionId, task_id: task.task_id, version,
+    request_id: crypto.randomUUID(), decision,
+    confirmation_id: confirmationId ?? null,
+  }, session.token)
   try {
-    await postTaskCommand({
-      session_id: session.sessionId, task_id: task.task_id, version: task.version,
-      request_id: crypto.randomUUID(), decision,
-      confirmation_id: confirmationId ?? null,
-    }, session.token)
+    try {
+      await attempt(task.version)
+    } catch (error) {
+      // A concurrent update (poll raced the click) is retried once with the
+      // freshly observed version — the server still validates every write.
+      if (!(error instanceof RequestError) || error.status !== 409) throw error
+      const fresh = tasks.value.find(item => item.task_id === task.task_id)
+      if (!fresh || fresh.version === task.version) throw error
+      await attempt(fresh.version)
+    }
     toast({
       confirm: '已确认,任务由服务端执行。', reject: '已拒绝该任务动作。',
       pause: '任务已暂停。', resume: '任务已恢复。', cancel: '任务已取消。',
@@ -191,18 +216,253 @@ async function runTaskCommand(task: Task, decision: 'confirm' | 'reject' | 'paus
   }
 }
 
+/* ---------------- F4: cooperative cancel (INT-06) ----------------
+ * Cancel goes to the server with the ORIGINAL request id; the receipt drives the UI
+ * state. A front-end abort never masquerades as a server-side cancellation. */
+async function cancelActiveTurn() {
+  const session = access.value
+  if (!session || !activeRequestId || busy.value === false) return
+  const started = ++cancelGeneration
+  cancelState.value = 'cancelling'
+  try {
+    const receipt = await cancelTurn(session.sessionId, activeRequestId, session.token)
+    if (started !== cancelGeneration || disposed) return
+    cancelState.value = receipt.state
+    cancelOperations.value = receipt.operations ?? []
+    completedSteps.value = receipt.completed_steps ?? []
+    if (receipt.snapshot_cursor) cursor.value = Math.max(cursor.value, receipt.snapshot_cursor)
+    if (receipt.state === 'partially_completed') {
+      notice.value = `已部分完成:${receipt.completed_steps?.length ?? 0} 步已提交,其余已取消。`
+      void syncCockpit(true)
+    } else if (receipt.state === 'cancelled') {
+      notice.value = '本轮已取消,未提交任何操作。'
+      busy.value = false
+    } else if (receipt.state === 'finished') {
+      notice.value = '本轮在取消前已正常结束。'
+      busy.value = false
+    }
+  } catch (error) {
+    if (started !== cancelGeneration) return
+    cancelState.value = 'idle'
+    notice.value = error instanceof RequestError ? error.message : '取消请求未取得回执,请稍后重试。'
+  }
+}
+
+/* ---------------- F4: rules (INT-05) ---------------- */
+async function previewRuleFrom(query: string) {
+  const session = access.value
+  if (!session || !query.trim()) return
+  previewError.value = ''
+  try {
+    const rule = await previewRule(session.sessionId, query, speaker.value, session.token)
+    ruleDraft.value = rule
+  } catch (error) {
+    ruleDraft.value = null
+    previewError.value = error instanceof RequestError
+      ? `无法生成预览:${error.message}`
+      : '无法生成预览,请检查连接。'
+  }
+}
+
+async function saveRuleFrom(rule: components['schemas']['ScenarioRule']) {
+  const session = access.value
+  if (!session) return
+  try {
+    await saveRule(rule, session.token)
+    ruleDraft.value = null
+    toast('场景已保存,触发时需逐次确认。')
+    await syncCockpit(true)
+  } catch (error) {
+    previewError.value = error instanceof RequestError ? error.message : '保存未成功,请重试。'
+  }
+}
+
+async function replaceRuleFrom(task: Task, rule: components['schemas']['ScenarioRule']) {
+  const session = access.value
+  if (!session) return
+  const command: RuleChange = {
+    session_id: session.sessionId, task_id: task.task_id, version: task.version,
+    request_id: crypto.randomUUID(), action: 'replace', replacement: rule,
+  }
+  try {
+    await changeRule(command, session.token)
+    ruleDraft.value = null
+    editingTask.value = null
+    toast('场景已替换为新版本。')
+    await syncCockpit(true)
+  } catch (error) {
+    previewError.value = error instanceof RequestError && error.status === 409
+      ? '任务版本已变化(409),请以最新列表重试。'
+      : error instanceof RequestError ? error.message : '替换未成功,请重试。'
+  }
+}
+
+async function deleteRuleFrom(task: Task) {
+  const session = access.value
+  if (!session) return
+  const command: RuleChange = {
+    session_id: session.sessionId, task_id: task.task_id, version: task.version,
+    request_id: crypto.randomUUID(), action: 'delete', replacement: null,
+  }
+  try {
+    await changeRule(command, session.token)
+    toast('记录已删除。')
+    await syncCockpit(true)
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '删除未成功,请重试。'
+  }
+}
+
+const ruleDraft = ref<components['schemas']['ScenarioRule'] | null>(null)
+const editingTask = ref<Task | null>(null)
+
+/* ---------------- F4: notifications (INT-05) ---------------- */
+async function onNotificationOp(notification: components['schemas']['Notification'], operation: 'read' | 'dismiss') {
+  const session = access.value
+  if (!session) return
+  try {
+    await markNotification(session.sessionId, notification.notification_id, operation, session.token)
+    await syncCockpit(true)
+  } catch (error) {
+    notice.value = error instanceof RequestError && error.status === 404
+      ? '提醒不存在或已过期,请刷新。'
+      : error instanceof RequestError ? error.message : '操作未成功,请重试。'
+  }
+}
+
+/* ---------------- F4: journey amendments (DriveJourney) ---------------- */
+async function onJourneyChange(edit: { destinationQuery?: string; arriveBy?: string | null }) {
+  const session = access.value
+  const journey = snapshot.value?.journey
+  if (!session || !journey) return
+  const payload: JourneyEditRequest = {
+    session_id: session.sessionId, plan_id: journey.plan_id,
+    request_id: crypto.randomUUID(), expected_cursor: cursor.value,
+  }
+  if (edit.destinationQuery) payload.destination_query = edit.destinationQuery
+  if (edit.arriveBy) payload.arrive_by = new Date(edit.arriveBy).toISOString()
+  try {
+    const next = await changeJourney(payload, session.token)
+    if (next.cursor >= cursor.value) useSnapshot(next)
+    toast('修改已记录,等待服务端重新核验。')
+  } catch (error) {
+    notice.value = error instanceof RequestError && error.status === 409
+      ? '行程基线已变化(409),请以最新行程为准重新修改。'
+      : error instanceof RequestError ? error.message : '修改未记录,请重试。'
+  }
+}
+
+async function onCancelJourney() {
+  await send('取消当前行程', 'text')
+}
+
+/* ---------------- F4: identity & preferences (INT-06) ---------------- */
+async function onEnroll(speakerWanted: 'driver' | 'passenger') {
+  const session = access.value
+  if (!session) { notice.value = '会话未建立,无法登记。'; return }
+  try {
+    const capability = await enrollProfile(session.sessionId, speakerWanted, session.token)
+    enrolled.value = speakerWanted === 'driver'
+    if (speakerWanted === 'driver') localStorage.setItem(identityStorageKey, '1')
+    // The recovery capability is shown exactly once and never persisted by the UI.
+    toast(`已登记本地模拟身份。恢复能力(仅显示一次,请自行保存):${capability.recovery_key}`)
+    await syncCockpit(true)
+  } catch (error) {
+    notice.value = error instanceof RequestError && error.status === 409
+      ? '登记失败:当前会话已有数据,请使用全新会话登记。'
+      : error instanceof RequestError ? error.message : '登记未成功,请重试。'
+  }
+}
+
+async function onRestore(recoveryKey: string) {
+  try {
+    const opened = await restoreProfile(recoveryKey)
+    access.value = { sessionId: opened.snapshot.session_id, token: opened.token, policies: opened.policies }
+    storeAccess(access.value)
+    turns.value = []
+    localVehicle.value = undefined
+    localView.value = undefined
+    localPrompt.value = undefined
+    decisionIds.clear()
+    useSnapshot(opened.snapshot)
+    enrolled.value = true
+    localStorage.setItem(identityStorageKey, '1')
+    toast('已恢复本地档案,开启新会话;未完成任务处于安全暂停。')
+    await syncCockpit(true)
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '恢复失败,请核对恢复能力。'
+  }
+}
+
+async function onRevoke() {
+  const session = access.value
+  if (!session) return
+  try {
+    await revokeProfile(session.sessionId, session.token)
+    localStorage.removeItem(identityStorageKey)
+    enrolled.value = false
+    storeAccess()
+    access.value = undefined
+    snapshot.value = undefined
+    turns.value = []
+    notice.value = '身份授权已撤销,会话已关闭。可重新发起会话或使用恢复能力另开会话。'
+    boot = initializeCockpit()
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '撤销未成功,请重试。'
+  }
+}
+
+async function refreshPreferences() {
+  const session = access.value
+  if (!session || !enrolled.value) return
+  try {
+    preferences.value = await getPreferences(session.sessionId, 'driver', session.token)
+  } catch { /* Preferences stay unknown when the profile is absent. */ }
+}
+
+async function onPrefSave(values: components['schemas']['Preferences']) {
+  const session = access.value
+  if (!session) return
+  try {
+    preferences.value = await savePreferences(session.sessionId, 'driver', 'save', values, session.token)
+    toast('偏好已显式保存。')
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '偏好保存未成功。'
+  }
+}
+
+async function onPrefClear() {
+  const session = access.value
+  if (!session) return
+  try {
+    preferences.value = await savePreferences(session.sessionId, 'driver', 'clear', null, session.token)
+    toast('偏好已清除。')
+  } catch (error) {
+    notice.value = error instanceof RequestError ? error.message : '偏好清除未成功。'
+  }
+}
+
 // ---------------------------------------------------------------- turn flow
 async function send(query: string, via: 'text' | 'voice') {
   if (!query.trim() || busy.value) return
   busy.value = true
   await boot
   generation++
+  cancelState.value = 'idle'
+  cancelOperations.value = []
+  completedSteps.value = []
   const speakerAtSubmit = speaker.value
   const session = access.value
   const request: TurnRequest = {
     query, session_id: session?.sessionId ?? last.value?.session_id, speaker: speakerAtSubmit,
     input_source: via === 'voice' ? 'transcript' : 'text',
   }
+  // X-Request-ID drives server-side idempotency AND cooperative cancellation.
+  const requestId = crypto.randomUUID()
+  activeRequestId = requestId
+  const turnHeaders = session?.token
+    ? { 'X-Scenario-Token': session.token, 'X-Request-ID': requestId }
+    : {}
   const displayedView = view.value
   if (displayedView) {
     // Selected journey markers are a local highlight only — they are not view
@@ -217,7 +477,7 @@ async function send(query: string, via: 'text' | 'voice') {
   notice.value = ''
   let refreshSnapshot = false
   try {
-    const answer: Turn = await postTurn(request, session?.token)
+    const answer: Turn = await postTurn(request, session?.token, requestId)
     refreshSnapshot = answer.snapshot_cursor != null
     if (answer.snapshot_cursor != null) cursor.value = Math.max(cursor.value, answer.snapshot_cursor)
     localVehicle.value = answer.vehicle
@@ -238,6 +498,8 @@ async function send(query: string, via: 'text' | 'voice') {
     notice.value = error instanceof RequestError ? error.message : '请求未取得回复,请检查服务连接。'
   } finally {
     busy.value = false
+    activeRequestId = null
+    if ((cancelState.value as string) === 'cancelling') cancelState.value = 'idle'
     if (refreshSnapshot) void syncCockpit(true)
   }
 }
@@ -608,7 +870,7 @@ const policies = computed(() => access.value?.policies ?? [])
 
     <aside class="col-left">
       <VehiclePanel :vehicle="vehicle" :telemetry="telemetry" :energy="journey?.energy ?? null"
-                    :driving="driving" :pending="busy ? 'busy' : null"
+                    :driving="driving" :pending="busy ? 'busy' : null" :policies="policies"
                     @send="query => send(query, 'text')" />
     </aside>
 
@@ -633,10 +895,14 @@ const policies = computed(() => access.value?.policies ?? [])
         </div>
       </div>
 
-      <div v-for="notif in notifications" :key="notif.notification_id" class="banner"
-           :class="{ urgent: notif.priority === 'urgent' }" data-testid="notification-banner">
-        <span class="btitle"><span class="dot degraded" aria-hidden="true"></span>{{ notif.text }}</span>
-        <small>{{ notif.priority === 'urgent' ? '紧急' : notif.priority === 'normal' ? '提醒' : '低优先' }}</small>
+      <div v-for="notif in urgentBanners" :key="notif.notification_id" class="banner urgent"
+           data-testid="notification-banner">
+        <span class="btitle"><span class="dot real" aria-hidden="true"></span>{{ notif.text }}</span>
+        <small>紧急 · 有效至 {{ new Date(notif.expires_at).toLocaleTimeString() }}</small>
+        <div class="rops">
+          <button type="button" class="pill-btn" :disabled="busy" @click="activeTab = 'tasks'">查看任务</button>
+          <button type="button" class="pill-btn" :disabled="busy" @click="onNotificationOp(notif, 'dismiss')">忽略</button>
+        </div>
       </div>
 
       <nav class="right-tabs" aria-label="座舱页签">
@@ -673,11 +939,21 @@ const policies = computed(() => access.value?.policies ?? [])
       </section>
 
       <section v-show="activeTab === 'tasks'" class="tabpage" :class="{ active: activeTab === 'tasks' }" style="display:flex">
-        <TasksPanel :tasks="tasks" :busy="busy || pendingTask !== null" @command="runTaskCommand" />
+        <TasksPanel :tasks="tasks" :notifications="notifications" :busy="busy || pendingTask !== null"
+                    :preview="ruleDraft" :preview-error="previewError"
+                    @command="runTaskCommand" @preview="previewRuleFrom"
+                    @preview-cancel="ruleDraft = null; previewError = ''"
+                    @save="saveRuleFrom" @replace="replaceRuleFrom" @delete="deleteRuleFrom"
+                    @notification-op="onNotificationOp" />
+        <IdentityPanel :busy="busy || pendingTask !== null" :enrolled="enrolled" :speaker="'driver'"
+                       :preferences="preferences" :recoverable-tasks="recoverableTasks"
+                       @enroll="onEnroll" @restore="onRestore" @revoke="onRevoke"
+                       @pref-save="onPrefSave" @pref-clear="onPrefClear" />
       </section>
 
       <section v-show="activeTab === 'journey'" class="tabpage" :class="{ active: activeTab === 'journey' }" style="display:flex">
-        <JourneyPanel :journey="journey" :stale="journeyStale" />
+        <JourneyPanel :journey="journey" :stale="journeyStale" :journey-edit="snapshot?.journey_edit ?? null"
+                      :busy="busy" @change-journey="onJourneyChange" @cancel-journey="onCancelJourney" />
       </section>
     </aside>
 
@@ -688,9 +964,17 @@ const policies = computed(() => access.value?.policies ?? [])
         <button type="button" @click="send('播放音乐', 'text')">♪ 音乐</button>
         <button type="button" @click="send('下雨的话打开除湿', 'text')">⚙ 场景</button>
       </div>
-      <div class="top-mid" style="flex:1;justify-content:flex-start">
+      <div class="top-mid" style="flex:1;justify-content:flex-start;gap:8px">
         <span class="chip" v-if="journey">持续行程进行中 · 独立于对话结果</span>
         <span class="chip warn" v-if="journeyStale">行程基线过期</span>
+        <template v-if="busy">
+          <span class="chip info" data-testid="cancel-state">{{ ({ cancelling: '取消中…', cancelled: '已取消', partially_completed: '部分完成', finished: '已结束' } as Record<string, string>)[cancelState] ?? '' }}</span>
+          <button type="button" class="chip warn" style="cursor:pointer" data-testid="turn-cancel"
+                  :disabled="cancelState === 'cancelling'" @click="cancelActiveTurn">取消本轮</button>
+        </template>
+        <span v-if="cancelState === 'partially_completed'" class="chip warn" data-testid="partial-operations">
+          已提交 {{ cancelOperations.length }} 项操作({{ completedSteps.join('、') || '见详情' }})
+        </span>
       </div>
     </footer>
 
