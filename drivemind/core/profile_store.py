@@ -7,7 +7,7 @@ import re
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
-from secrets import token_urlsafe
+from secrets import token_bytes, token_urlsafe
 from typing import Literal
 from uuid import UUID
 
@@ -119,7 +119,46 @@ class RecoveryStore:
                 fcntl.flock(handle, fcntl.LOCK_EX)
             yield
 
-    def _read(self, path: Path, key: str) -> Binding:
+    def _signing_key(self, create: bool) -> bytes:
+        path = self.directory / "signing.key"
+        with self._locked(path):
+            if path.is_symlink():
+                raise RecoveryError("unsafe_signing_key")
+            if not path.exists():
+                if not create or next(self.directory.glob("*.jsonl"), None):
+                    raise RecoveryError("signing_key_missing")
+                staging = path.with_suffix(".pending")
+                try:
+                    fd = os.open(staging, os.O_CREAT | os.O_TRUNC | os.O_WRONLY, 0o600)
+                    with os.fdopen(fd, "wb") as handle:
+                        handle.write(token_bytes(32))
+                        handle.flush()
+                        os.fsync(handle.fileno())
+                    os.replace(staging, path)
+                    self._sync_directory()
+                finally:
+                    staging.unlink(missing_ok=True)
+            with path.open("rb") as handle:
+                if os.name != "nt" and os.fstat(handle.fileno()).st_mode & 0o077:
+                    raise RecoveryError("unsafe_signing_key")
+                key = handle.read(33)
+            if len(key) != 32:
+                raise RecoveryError("invalid_signing_key")
+            return key
+
+    def _sync_directory(self):
+        if os.name != "nt":
+            fd = os.open(self.directory, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+
+    @staticmethod
+    def _stamp(path: Path, secret: bytes, prepared: bytes) -> str:
+        return hmac.digest(secret, path.stem.encode("ascii") + b"\x00" + prepared, "sha256").hex()
+
+    def _read(self, path: Path, key: str, secret: bytes) -> Binding:
         try:
             with path.open("rb") as handle:
                 raw = handle.read(MAX_BYTES + 1)
@@ -129,13 +168,13 @@ class RecoveryStore:
             if len(raw) > MAX_BYTES or not raw.endswith(b"\n"):
                 raise ValueError
             prepared, committed = raw.splitlines()
-            stamp = hmac.digest(key.encode(), prepared, "sha256").hex()
+            stamp = self._stamp(path, secret, prepared)
             marker = json.loads(committed)
             if (not isinstance(marker, dict) or marker.get("kind") != "committed"
                     or not isinstance(marker.get("mac"), str) or not hmac.compare_digest(marker["mac"], stamp)):
                 raise ValueError
             row = json.loads(prepared)
-            if row["schema"] != 1:
+            if row["schema"] != 2:
                 raise RecoveryError("archive_incompatible")
             if row["kind"] != "prepared" or type(row["revision"]) is not int or row["revision"] < 1:
                 raise ValueError
@@ -149,7 +188,7 @@ class RecoveryStore:
         if not path.is_file():
             raise RecoveryError("profile_denied")
         with self._locked(path):
-            binding = self._read(path, key)
+            binding = self._read(path, key, self._signing_key(create=False))
             if binding.revoked:
                 raise RecoveryError("profile_denied")
             return binding
@@ -160,14 +199,15 @@ class RecoveryStore:
     def save(self, key: str, expected: int, archive: Archive, *, revoked: bool = False) -> Binding:
         path = self._path(key)
         with self._locked(path):
-            previous = self._read(path, key) if path.exists() else None
+            secret = self._signing_key(create=(expected == 0))
+            previous = self._read(path, key, secret) if path.exists() else None
             current = previous.revision if previous else 0
             if (previous and previous.revoked) or expected != current:
                 raise RecoveryError("archive_conflict")
             revision = expected + 1
-            prepared = encode({"schema": 1, "kind": "prepared", "revision": revision,
+            prepared = encode({"schema": 2, "kind": "prepared", "revision": revision,
                                "archive": archive.model_dump(mode="json"), "revoked": revoked})
-            marker = encode({"kind": "committed", "mac": hmac.digest(key.encode(), prepared, "sha256").hex()})
+            marker = encode({"kind": "committed", "mac": self._stamp(path, secret, prepared)})
             if len(prepared) + len(marker) + 2 > MAX_BYTES:
                 raise RecoveryError("archive_limit")
             staging = path.with_suffix(".pending")
@@ -180,13 +220,8 @@ class RecoveryStore:
                 os.replace(staging, path)
             finally:
                 staging.unlink(missing_ok=True)
-            if os.name != "nt":
-                try:
-                    fd = os.open(self.directory, os.O_RDONLY | os.O_DIRECTORY)
-                    try:
-                        os.fsync(fd)
-                    finally:
-                        os.close(fd)
-                except OSError as exc:
-                    raise RecoveryError("archive_commit_unknown") from exc
+            try:
+                self._sync_directory()
+            except OSError as exc:
+                raise RecoveryError("archive_commit_unknown") from exc
             return Binding(key, revision, archive, revoked)

@@ -1,4 +1,5 @@
 """Recovery via fresh OS processes; all business data is local and simulated."""
+import hmac
 import json
 import subprocess
 import sys
@@ -144,7 +145,7 @@ def test_process_restart_and_commit_boundary(tmp_path, fault, exit_code, prefere
     assert result.stdout.strip() == preference
 
 
-@pytest.mark.parametrize("damage", ["partial", "duplicated", "bad_hmac"])
+@pytest.mark.parametrize("damage", ["partial", "duplicated", "bad_hmac", "client_signed", "unknown_schema"])
 def test_invalid_journal_refuses_recovery(tmp_path, damage):
     root = tmp_path / "turns.jsonl"
     setup = process(root, "create")
@@ -156,11 +157,22 @@ def test_invalid_journal_refuses_recovery(tmp_path, damage):
         raw = raw.splitlines()[0] + b"\n"
     elif damage == "duplicated":
         raw += raw
+    elif damage == "bad_hmac":
+        raw = raw.replace(b'"music_genre":"jazz"', b'"music_genre":"blues"')
     else:
-        raw = raw.replace(b'"revision":1', b'"revision":9') if b'"revision":1' in raw else raw.replace(
-            b'"music_genre":"jazz"', b'"music_genre":"blues"')
+        prepared = json.loads(raw.splitlines()[0])
+        if damage == "client_signed":
+            secret = data["key"].encode()
+            prepared["archive"]["speaker"] = "passenger"
+        else:
+            secret = journal.with_name("signing.key").read_bytes()
+            prepared["schema"] = 999
+        row = json.dumps(prepared, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode()
+        stamp = hmac.digest(secret, journal.stem.encode() + b"\x00" + row, "sha256").hex()
+        raw = row + b"\n" + json.dumps({"kind": "committed", "mac": stamp}).encode() + b"\n"
     journal.write_bytes(raw)
     runtime = create_runtime(Settings(ledger_path=root))
-    with pytest.raises(ScenarioError, match="archive_invalid"):
+    expected = "archive_incompatible" if damage == "unknown_schema" else "archive_invalid"
+    with pytest.raises(ScenarioError, match=expected):
         runtime.scenarios.restore(data["key"])
     assert not runtime.sessions
