@@ -1,0 +1,62 @@
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [6130]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18773 (Press CTRL+C to quit)
+[WebServer] INFO:     Started server process [6136]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18774 (Press CTRL+C to quit)
+[WebServer] INFO:     Started server process [6142]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18775 (Press CTRL+C to quit)
+
+Running 34 tests using 1 worker
+
+(node:6147) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 tests/v3/cockpit.spec.ts:3:1 › sends fast and conditional turns through the product API (2.5s)
+  ✓   2 tests/v3/failure.spec.ts:6:1 › shows a connection notice when the backend is unreachable (1.5s)
+  ✓   3 tests/v3/failure.spec.ts:16:1 › failed turns show the status and error code (1.7s)
+  ✓   4 tests/v3/failure.spec.ts:31:1 › clarification requests are labeled as 待澄清 (3.8s)
+  ✓   5 tests/v3/final-delivery.spec.ts:17:1 › standalone live reports configuration and keeps simulated controls available (4.8s)
+  ✓   6 tests/v3/final-delivery.spec.ts:30:1 › ten-turn speaker history, relative control and undo are visible in the browser (8.9s)
+  ✓   7 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 01 resolves 第一家 (2.6s)
+  ✓   8 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 02 resolves 第四个 (2.0s)
+  ✓   9 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 03 resolves 第一个 (1.8s)
+  ✓  10 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 04 resolves 第二家 (3.7s)
+  ✓  11 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 05 resolves 就这个 (4.0s)
+  ✓  12 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 06 resolves 哪家价格最低？ (2.4s)
+  ✓  13 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 07 resolves 最近的是哪家？ (2.1s)
+  ✓  14 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 08 resolves 请问评分最高的是哪家？ (1.4s)
+  ✓  15 tests/v3/final-delivery.spec.ts:93:3 › A5 product browser and runtime › 09 bounds-checks ordinal references (2.0s)
+  ✓  16 tests/v3/final-delivery.spec.ts:100:3 › A5 product browser and runtime › 10 rejects a snapshot issued before the current displayed result (2.1s)
+  ✓  17 tests/v3/map.spec.ts:41:1 › gcj02 route and poi entries render on the stand-in AMap map (1.0s)
+  ✓  18 tests/v3/map.spec.ts:71:1 › unavailable map config degrades explicitly and keeps structured cards (1.1s)
+  ✓  19 tests/v3/map.spec.ts:79:1 › missing map endpoint (explicit legacy 404 stand-in) also degrades explicitly (742ms)
+  ✓  20 tests/v3/map.spec.ts:87:1 › integrated dev backend returns unavailable map configuration and degrades explicitly (662ms)
+  ✓  21 tests/v3/map.spec.ts:100:1 › dining and energy entries render structured cards and place markers (fixture stand-in) (1.5s)
+  ✓  22 tests/v3/ui-reference.spec.ts:28:1 › reports visible ids in display order and carries the clicked selection (1.8s)
+  ✓  23 tests/v3/ui-reference.spec.ts:58:1 › selection is not carried into requests made against a newer view (1.9s)
+  ✓  24 tests/v3/voice.spec.ts:29:1 › mic recording uploads to cloud ASR stand-in and submits the transcript (1.1s)
+  ✓  25 tests/v3/voice.spec.ts:50:1 › cloud TTS stand-in plays and 停止播报 stops it (3.1s)
+  ✓  26 tests/v3/voice.spec.ts:71:1 › unavailable cloud TTS falls back to browser speech with an explicit label (2.4s)
+  ✓  27 tests/v3/wav-encode.spec.ts:6:1 › zero audio frames yield an empty PCM array instead of throwing (5ms)
+  ✓  28 tests/v3/wav-encode.spec.ts:13:1 › resampling keeps continuity across frame boundaries without NaN (14ms)
+  ✓  29 tests/v3/wav-encode.spec.ts:27:1 › positions in the seam between frames interpolate tail to next head (9ms)
+  ✓  30 tests/v3/wav-encode.spec.ts:37:1 › positions landing mid-frame interpolate between neighbouring samples only (4ms)
+  ✓  31 tests/v3/wav-encode.spec.ts:48:1 › encodeWav writes a byte-exact PCM16 mono 16kHz container (24ms)
+  ✓  32 tests/v3/wav.spec.ts:18:1 › mic uploads a valid 16kHz mono PCM16 WAV named input.wav (2.1s)
+  ✓  33 tests/v3/wav.spec.ts:57:1 › cancel stops capture, releases the microphone and uploads nothing (2.3s)
+  ✓  34 tests/v3/wav.spec.ts:84:1 › a successful upload also releases the microphone afterwards (2.8s)
+
+  34 passed (1.4m)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

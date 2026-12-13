@@ -1,0 +1,60 @@
+[
+  {
+    "query": "先查杭州天气，然后把温度调到24度",
+    "local_steps": 2,
+    "status": "success",
+    "outcomes": [
+      {
+        "step_id": "read",
+        "tool": "weather_lookup",
+        "status": "succeeded",
+        "injected": false,
+        "code": null
+      },
+      {
+        "step_id": "write",
+        "tool": "temperature_set",
+        "status": "succeeded",
+        "injected": false,
+        "code": null
+      }
+    ],
+    "vehicle": {
+      "revision": 1,
+      "temperature_c": 24,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "llm_calls": 0
+  },
+  {
+    "query": "先查杭州天气，另请让车厢保持在24摄氏度",
+    "local_steps": 0,
+    "status": "partial",
+    "outcomes": [
+      {
+        "step_id": "read",
+        "tool": "weather_lookup",
+        "status": "succeeded",
+        "injected": false,
+        "code": null
+      },
+      {
+        "step_id": "write",
+        "tool": "temperature_set",
+        "status": "failed",
+        "injected": false,
+        "code": "permission_denied"
+      }
+    ],
+    "vehicle": {
+      "revision": 0,
+      "temperature_c": 22,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "llm_calls": 0
+  }
+]

@@ -1,0 +1,295 @@
+
+> drivemind-cockpit@0.1.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [2941]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18773 (Press CTRL+C to quit)
+[WebServer] INFO:     Started server process [2947]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18774 (Press CTRL+C to quit)
+[WebServer] INFO:     Started server process [2953]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:18775 (Press CTRL+C to quit)
+
+Running 34 tests using 1 worker
+
+(node:2958) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   1 tests/v3/cockpit.spec.ts:3:1 › sends fast and conditional turns through the product API (1.5s)
+(node:3112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   2 tests/v3/failure.spec.ts:6:1 › shows a connection notice when the backend is unreachable (2.4s)
+(node:3269) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 tests/v3/failure.spec.ts:16:1 › failed turns show the status and error code (1.4s)
+(node:3492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   4 tests/v3/failure.spec.ts:31:1 › clarification requests are labeled as 待澄清 (1.4s)
+(node:3655) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   5 tests/v3/final-delivery.spec.ts:17:1 › standalone live reports configuration and keeps simulated controls available (1.5s)
+(node:3812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   6 tests/v3/final-delivery.spec.ts:30:1 › ten-turn speaker history, relative control and undo are visible in the browser (1.6s)
+(node:3971) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   7 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 01 resolves 第一家 (1.3s)
+(node:4128) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   8 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 02 resolves 第四个 (2.6s)
+(node:4284) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   9 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 03 resolves 第一个 (2.3s)
+(node:4443) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  10 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 04 resolves 第二家 (3.5s)
+(node:4641) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  11 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 05 resolves 就这个 (3.1s)
+(node:4926) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  12 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 06 resolves 哪家价格最低？ (2.3s)
+  ✓  13 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 07 resolves 最近的是哪家？ (1.7s)
+  ✓  14 tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 08 resolves 请问评分最高的是哪家？ (1.9s)
+  ✓  15 tests/v3/final-delivery.spec.ts:93:3 › A5 product browser and runtime › 09 bounds-checks ordinal references (768ms)
+  ✓  16 tests/v3/final-delivery.spec.ts:100:3 › A5 product browser and runtime › 10 rejects a snapshot issued before the current displayed result (1.7s)
+  ✓  17 tests/v3/map.spec.ts:41:1 › gcj02 route and poi entries render on the stand-in AMap map (2.1s)
+  ✓  18 tests/v3/map.spec.ts:71:1 › unavailable map config degrades explicitly and keeps structured cards (1.0s)
+  ✓  19 tests/v3/map.spec.ts:79:1 › missing map endpoint (explicit legacy 404 stand-in) also degrades explicitly (567ms)
+  ✓  20 tests/v3/map.spec.ts:87:1 › integrated dev backend returns unavailable map configuration and degrades explicitly (815ms)
+  ✓  21 tests/v3/map.spec.ts:100:1 › dining and energy entries render structured cards and place markers (fixture stand-in) (1.5s)
+  ✓  22 tests/v3/ui-reference.spec.ts:28:1 › reports visible ids in display order and carries the clicked selection (2.5s)
+  ✓  23 tests/v3/ui-reference.spec.ts:58:1 › selection is not carried into requests made against a newer view (4.5s)
+  ✓  24 tests/v3/voice.spec.ts:29:1 › mic recording uploads to cloud ASR stand-in and submits the transcript (5.5s)
+  ✓  25 tests/v3/voice.spec.ts:50:1 › cloud TTS stand-in plays and 停止播报 stops it (3.6s)
+  ✓  26 tests/v3/voice.spec.ts:71:1 › unavailable cloud TTS falls back to browser speech with an explicit label (3.0s)
+  ✓  27 tests/v3/wav-encode.spec.ts:6:1 › zero audio frames yield an empty PCM array instead of throwing (5ms)
+  ✓  28 tests/v3/wav-encode.spec.ts:13:1 › resampling keeps continuity across frame boundaries without NaN (13ms)
+  ✓  29 tests/v3/wav-encode.spec.ts:27:1 › positions in the seam between frames interpolate tail to next head (4ms)
+  ✓  30 tests/v3/wav-encode.spec.ts:37:1 › positions landing mid-frame interpolate between neighbouring samples only (12ms)
+  ✓  31 tests/v3/wav-encode.spec.ts:48:1 › encodeWav writes a byte-exact PCM16 mono 16kHz container (30ms)
+  ✓  32 tests/v3/wav.spec.ts:18:1 › mic uploads a valid 16kHz mono PCM16 WAV named input.wav (3.6s)
+  ✓  33 tests/v3/wav.spec.ts:57:1 › cancel stops capture, releases the microphone and uploads nothing (2.5s)
+  ✓  34 tests/v3/wav.spec.ts:84:1 › a successful upload also releases the microphone afterwards (5.2s)
+
+
+  1) tests/v3/cockpit.spec.ts:3:1 › sends fast and conditional turns through the product API ───────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18773/
+    Call log:
+      - navigating to "http://127.0.0.1:18773/", waiting until "load"
+
+
+      2 |
+      3 | test('sends fast and conditional turns through the product API', async ({ page }) => {
+    > 4 |   await page.goto('/')
+        |              ^
+      5 |   await expect(page.getByRole('heading', { name: 'DriveMind 座舱助手' })).toBeVisible()
+      6 |
+      7 |   async function send(query: string) {
+        at ./frontend/tests/v3/cockpit.spec.ts:4:14
+
+    Error Context: test-results/cockpit-sends-fast-and-con-6a32f-rns-through-the-product-API/error-context.md
+
+  2) tests/v3/failure.spec.ts:6:1 › shows a connection notice when the backend is unreachable ──────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18773/
+    Call log:
+      - navigating to "http://127.0.0.1:18773/", waiting until "load"
+
+
+       7 |   await page.route('**/api/v3/turn', route => route.abort('connectionrefused'))
+       8 |
+    >  9 |   await page.goto('/')
+         |              ^
+      10 |   await page.getByRole('textbox', { name: '输入指令' }).fill('查看车辆状态')
+      11 |   await page.getByRole('button', { name: '发送' }).click()
+      12 |
+        at ./frontend/tests/v3/failure.spec.ts:9:14
+
+    Error Context: test-results/failure-shows-a-connection-ba79b--the-backend-is-unreachable/error-context.md
+
+  3) tests/v3/failure.spec.ts:16:1 › failed turns show the status and error code ───────────────────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18773/
+    Call log:
+      - navigating to "http://127.0.0.1:18773/", waiting until "load"
+
+
+      21 |   routeTurn(page, () => answer)
+      22 |
+    > 23 |   await page.goto('/')
+         |              ^
+      24 |   await page.getByRole('textbox', { name: '输入指令' }).fill('查天气然后放音乐')
+      25 |   await page.getByRole('button', { name: '发送' }).click()
+      26 |
+        at ./frontend/tests/v3/failure.spec.ts:23:14
+
+    Error Context: test-results/failure-failed-turns-show-the-status-and-error-code/error-context.md
+
+  4) tests/v3/failure.spec.ts:31:1 › clarification requests are labeled as 待澄清 ─────────────────────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18773/
+    Call log:
+      - navigating to "http://127.0.0.1:18773/", waiting until "load"
+
+
+      35 |   routeTurn(page, () => answer)
+      36 |
+    > 37 |   await page.goto('/')
+         |              ^
+      38 |   await page.getByRole('textbox', { name: '输入指令' }).fill('查天气')
+      39 |   await page.getByRole('button', { name: '发送' }).click()
+      40 |
+        at ./frontend/tests/v3/failure.spec.ts:37:14
+
+    Error Context: test-results/failure-clarification-requests-are-labeled-as-待澄清/error-context.md
+
+  5) tests/v3/final-delivery.spec.ts:17:1 › standalone live reports configuration and keeps simulated controls available
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18774/
+    Call log:
+      - navigating to "http://127.0.0.1:18774/", waiting until "load"
+
+
+      16 |
+      17 | test('standalone live reports configuration and keeps simulated controls available', async ({ page }) => {
+    > 18 |   await page.goto(live)
+         |              ^
+      19 |   await expect(page.getByTestId('mode')).toHaveText('联网服务 · live')
+      20 |   await expect(page.getByText('DeepSeek 未配置', { exact: false })).toBeVisible()
+      21 |   await expect(page.getByText('部分地图、位置服务或云语音未配置。')).toBeVisible()
+        at ./frontend/tests/v3/final-delivery.spec.ts:18:14
+
+    Error Context: test-results/final-delivery-standalone--59cb5-imulated-controls-available/error-context.md
+
+  6) tests/v3/final-delivery.spec.ts:30:1 › ten-turn speaker history, relative control and undo are visible in the browser
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18773/
+    Call log:
+      - navigating to "http://127.0.0.1:18773/", waiting until "load"
+
+
+      29 |
+      30 | test('ten-turn speaker history, relative control and undo are visible in the browser', async ({ page }) => {
+    > 31 |   await page.goto('/')
+         |              ^
+      32 |   await expect(page.getByTestId('mode')).toHaveText('本地离线 · dev')
+      33 |   const actor = page.getByRole('combobox', { name: '说话人' })
+      34 |   const first = await send(page, '把温度调到24度')
+        at ./frontend/tests/v3/final-delivery.spec.ts:31:14
+
+    Error Context: test-results/final-delivery-ten-turn-sp-da511--are-visible-in-the-browser/error-context.md
+
+  7) tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 01 resolves 第一家 ───────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18775/
+    Call log:
+      - navigating to "http://127.0.0.1:18775/", waiting until "load"
+
+
+      56 | test.describe('A5 product browser and runtime', () => {
+      57 |   test.beforeEach(async ({ page }) => {
+    > 58 |     await page.goto(contest)
+         |                ^
+      59 |     await expect(page.getByTestId('mode')).toHaveText('赛事评测 · Mock')
+      60 |     const seed = await send(page, '我有点渴')
+      61 |     expect(seed.reply).toContain('模拟当前位置')
+        at ./frontend/tests/v3/final-delivery.spec.ts:58:16
+
+    Error Context: test-results/final-delivery-A5-product--ed641-and-runtime-01-resolves-第一家/error-context.md
+
+  8) tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 02 resolves 第四个 ───────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18775/
+    Call log:
+      - navigating to "http://127.0.0.1:18775/", waiting until "load"
+
+
+      56 | test.describe('A5 product browser and runtime', () => {
+      57 |   test.beforeEach(async ({ page }) => {
+    > 58 |     await page.goto(contest)
+         |                ^
+      59 |     await expect(page.getByTestId('mode')).toHaveText('赛事评测 · Mock')
+      60 |     const seed = await send(page, '我有点渴')
+      61 |     expect(seed.reply).toContain('模拟当前位置')
+        at ./frontend/tests/v3/final-delivery.spec.ts:58:16
+
+    Error Context: test-results/final-delivery-A5-product--82fe9-and-runtime-02-resolves-第四个/error-context.md
+
+  9) tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 03 resolves 第一个 ───────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18775/
+    Call log:
+      - navigating to "http://127.0.0.1:18775/", waiting until "load"
+
+
+      56 | test.describe('A5 product browser and runtime', () => {
+      57 |   test.beforeEach(async ({ page }) => {
+    > 58 |     await page.goto(contest)
+         |                ^
+      59 |     await expect(page.getByTestId('mode')).toHaveText('赛事评测 · Mock')
+      60 |     const seed = await send(page, '我有点渴')
+      61 |     expect(seed.reply).toContain('模拟当前位置')
+        at ./frontend/tests/v3/final-delivery.spec.ts:58:16
+
+    Error Context: test-results/final-delivery-A5-product--5942a-and-runtime-03-resolves-第一个/error-context.md
+
+  10) tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 04 resolves 第二家 ──────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18775/
+    Call log:
+      - navigating to "http://127.0.0.1:18775/", waiting until "load"
+
+
+      56 | test.describe('A5 product browser and runtime', () => {
+      57 |   test.beforeEach(async ({ page }) => {
+    > 58 |     await page.goto(contest)
+         |                ^
+      59 |     await expect(page.getByTestId('mode')).toHaveText('赛事评测 · Mock')
+      60 |     const seed = await send(page, '我有点渴')
+      61 |     expect(seed.reply).toContain('模拟当前位置')
+        at ./frontend/tests/v3/final-delivery.spec.ts:58:16
+
+    Error Context: test-results/final-delivery-A5-product--d868d-and-runtime-04-resolves-第二家/error-context.md
+
+  11) tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 05 resolves 就这个 ──────
+
+    Error: page.goto: net::ERR_NAME_NOT_RESOLVED at http://127.0.0.1:18775/
+    Call log:
+      - navigating to "http://127.0.0.1:18775/", waiting until "load"
+
+
+      56 | test.describe('A5 product browser and runtime', () => {
+      57 |   test.beforeEach(async ({ page }) => {
+    > 58 |     await page.goto(contest)
+         |                ^
+      59 |     await expect(page.getByTestId('mode')).toHaveText('赛事评测 · Mock')
+      60 |     const seed = await send(page, '我有点渴')
+      61 |     expect(seed.reply).toContain('模拟当前位置')
+        at ./frontend/tests/v3/final-delivery.spec.ts:58:16
+
+    Error Context: test-results/final-delivery-A5-product--3325d-and-runtime-05-resolves-就这个/error-context.md
+
+  11 failed
+    tests/v3/cockpit.spec.ts:3:1 › sends fast and conditional turns through the product API ────────
+    tests/v3/failure.spec.ts:6:1 › shows a connection notice when the backend is unreachable ───────
+    tests/v3/failure.spec.ts:16:1 › failed turns show the status and error code ────────────────────
+    tests/v3/failure.spec.ts:31:1 › clarification requests are labeled as 待澄清 ──────────────────────
+    tests/v3/final-delivery.spec.ts:17:1 › standalone live reports configuration and keeps simulated controls available
+    tests/v3/final-delivery.spec.ts:30:1 › ten-turn speaker history, relative control and undo are visible in the browser
+    tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 01 resolves 第一家 ────────
+    tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 02 resolves 第四个 ────────
+    tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 03 resolves 第一个 ────────
+    tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 04 resolves 第二家 ────────
+    tests/v3/final-delivery.spec.ts:81:5 › A5 product browser and runtime › 05 resolves 就这个 ────────
+  23 passed (1.8m)
+npm notice
+npm notice New major version of npm available! 11.19.1 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
