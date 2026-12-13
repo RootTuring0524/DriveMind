@@ -1,2 +1,9 @@
+# Current authority — F2/F3 (conditional activation)
+负责人已批准一次性 F2/F3 并行开发。F1 产品合并基线 d52dfc0b7719b20bce80ba6c29c702e7ea207add，PR #44，候选 92935790e7badbef5e9ef44e82cc03efd7210a59，候选 CI 49075099763/49075104629、合并 CI 49075540575 已通过。正式启动须本管理提交的 push CI 成功且三个正式 feature 分支由同一管理提交建立；以远端实际分支起始 SHA 为共同冻结基线，不猜测本提交的自引用 SHA。未满足门槛不得自行创建分支或开工。F2/F3 交叉并行、普通开发无须逐项批准；P0 完整整改及核心创新，P1/P2 尽可能高质量实现，任何关键范围取舍由负责人决定，不以赶工或最小实现为质量目标。禁止修改 main、强推、自行合并、运行服务付费调用、真实 DeepSeek/高德/百炼/浏览器云语音、充值、余额探测、供应商变更或伪造证据。真实验收另行授权。使用 dev、mock transport 和离线测试；不运行 doctor --check-model。保持冻结数据、历史失败、真实 usage 和来源；未知不冒充零或真实。重大架构、安全、授权、官方规则冲突提供证据、选项、建议并暂停受影响部分。其他明确工作继续。旧 F1 任务和内部时间缩减建议仅历史，不覆盖当前要求。
+
+## 正式公共契约
+冻结产品定义以合并提交的 drivemind/contracts.py、contracts_v4.py、生成的 frontend/src/v3/contracts.ts 为准；[完整接口](../../handover/f1-final/api.md) 与 [CLOSE最终补充](../../handover/f1-close/contract.md) 以 CLOSE 为优先。Vehicle/Telemetry/EnergyEstimate 单一权威来源；确认绑定会话、参数、版本、时效，失效不重放；sessionStorage 令牌、X-Request-ID、64游标更新/128回执有界，不能宣称无限幂等或10分钟承诺。V3兼容，V4产品会话 dev/live/contest；确认决策端点按实际模式限制，模拟事件HTTP仅dev；live只受控服务端观测。JourneyStop实例与地点ID分离、逐站时窗/分段SOC/充电凭据校验，缺证据仅候选。API、契约及生成类型的关键变更由Codex提出，三方核对并经总控审查，不擅改冻结接口。现有契约不是全业务实现；Windows、真实供应商、跨进程恢复待验收。
+
+## 历史设计要求
 # F1契约设计门槛（字段尚未冻结）
 保持V3 /api/v3/turn、现有CLI/Python评测入口、旧请求/响应和基础Vehicle/Plan行为兼容；新增可选字段或独立接口，生成TypeScript，不手写漂移。VehicleTelemetry: SOC容量能耗行驻车速度位置、观测时间及来源，未知不猜；ScenarioEvent: 类型、ID、会话/来源、时间、版本、载荷、去重；ScenarioRule: 有界白名单条件动作、owner、授权、冷却、启停；TaskRecord: draft/pending/active/triggered/running/completed/failed/paused/cancelled/expired及合法迁移、幂等；ActionPolicy: 风险权限与状态条件；ActionConfirmation: 绑定会话/具体动作参数/状态版本/有效期，防重复、执行前复检；JourneyPlan: 可信路线/估算能源/硬约束/候选/未知；Notification: 优先级/抑制/有效期；ProviderConfig: 管理员受控URL、model、协议、密钥引用不含值；ExecutionTrace: 实际执行、来源、耗时、usage/未知、拒绝原因。事件与用户请求共享唯一状态/锁/事务/安全入口，禁止任意代码、任意工具与默认主动写入。现有Plan天气条件兼容，新的类型化条件和数据流不允许模型编造参数；先最小可测接口，不在F1完成全业务。持久化采用轻量本地方案，崩溃恢复不能重复写入；若需改变既有存储决策先提选项。事件触发默认本地规则、不轮询真实API。原base3/all10隔离，新增工具按需注入。现阶段契约状态 draft，待审查/CI/明确冻结。
