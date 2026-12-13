@@ -82,7 +82,7 @@
 | 契约生成/检查 | 通过 | `python scripts/generate-v3-contract.py --check` |
 | 前端构建 | 通过 | `npm --prefix frontend run build`（typecheck + vite build） |
 | E2E | **CI 通过**（e522d47 的 run 49104744477 / 49104692013，含 Chromium E2E） | GitHub Actions；本地 Playwright loader 受 DSH 环境 duplicate-package 影响未能稳定启动，未把本地失败当成产品失败 |
-| A4-expanded 离线重跑（最终代码） | 24 cases/48 records；B/C all10 16/16；usage confirmed_zero=8 / unknown=25 / provider_known=0；`network_calls=0`；`paid_calls=false`；safety violations=0 | `reports/evaluation/v4/f4-closeout-dsh/a4-expanded-f4-closeout/`；未改旧 A4 |
+| A4-expanded 离线重跑（最终代码） | 24 cases/48 records；B/C all10 16/16；usage confirmed_zero=8 / unknown=25 / provider_known=0；`network_calls=0`；`paid_calls=false`；safety violations=0 | `reports/evaluation/v4/f4-closeout-dsh/a4-expanded-f4-closeout/`（`manifest.json` 绑定实际代码提交与 5 个文件 SHA256；未改旧 A4） |
 | 十域/旧高频/零模型回归 | 由全量 872 覆盖；A4 使用 0 网络/0 付费 | 全量日志、A4 run.json |
 | 历史保护 | 旧 A4/A4-expanded、M1–M6/A1–A5、sem-04/sem-06、m6-29、a2-13 未删除/未改写 | 仓库与审计报告 |
 
