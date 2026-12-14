@@ -20,4 +20,10 @@ export interface MapEntry {
   longitude: number
   latitude: number
   path?: [number, number][]
+  /** Route-only display metadata (actual values from the server route item). */
+  routeIndex?: number
+  distanceM?: number
+  durationS?: number
+  badges?: string[]
+  tollsCny?: number
 }

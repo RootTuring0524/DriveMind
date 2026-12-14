@@ -1,0 +1,4386 @@
+{
+  "captured_at_utc": "2026-12-14T08:34:47.901105+00:00",
+  "query": "从合肥大学导航到大众汽车（安徽）有限公司",
+  "turn": {
+    "turn_id": "4abb5e98-9e10-4a9c-adfd-35b38c61b7d7",
+    "session_id": "65082f1f-b983-404d-b009-e47755e12de9",
+    "mode": "live",
+    "path": "slow",
+    "status": "success",
+    "reply": "导航路线：真实驾车路线：从合肥大学到大众汽车(安徽)有限公司，高德实际返回3条候选路线：前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线2（备选）（4.6公里，约12分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。最快的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）；最短的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。收费最少的是前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）。实时路况、临时管制仍需以高德导航为准；价格与耗时是实际返回的估算值。。",
+    "speech": "导航路线，共3项，前两项是前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）、前往大众汽车(安徽)有限公司 · 路线2（备选），其余请看屏幕。",
+    "vehicle": {
+      "revision": 0,
+      "temperature_c": 22,
+      "volume": 30,
+      "climate": "comfort",
+      "playing": false
+    },
+    "outcomes": [
+      {
+        "step_id": "route1",
+        "tool": "navigation_route",
+        "arguments": {
+          "origin": "合肥大学",
+          "destination": "大众汽车（安徽）有限公司"
+        },
+        "status": "succeeded",
+        "invoked": true,
+        "injected": false,
+        "code": null,
+        "result": {
+          "source": "real",
+          "title": "导航路线",
+          "text": "真实驾车路线：从合肥大学到大众汽车(安徽)有限公司，高德实际返回3条候选路线：前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线2（备选）（4.6公里，约12分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。最快的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）；最短的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。收费最少的是前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）。实时路况、临时管制仍需以高德导航为准；价格与耗时是实际返回的估算值。",
+          "provenance": {
+            "kind": "real",
+            "provider": "amap",
+            "observed_at": "2026-12-14T08:34:47.887564Z",
+            "valid_until": "2026-12-14T08:39:47.887564Z",
+            "degraded": false,
+            "unknowns": [
+              "live_traffic",
+              "tolls",
+              "restrictions"
+            ]
+          },
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": {
+            "items": [
+              {
+                "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+                "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 1,
+                  "route_count": 3,
+                  "selected": true,
+                  "recommended": true,
+                  "fastest": false,
+                  "shortest": false,
+                  "fewest_tolls": true,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 5,
+                  "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257509,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.258045,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.258131,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.25812,
+                      "latitude": 31.752939
+                    },
+                    {
+                      "longitude": 117.25811,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.258115,
+                      "latitude": 31.753486
+                    },
+                    {
+                      "longitude": 117.259198,
+                      "latitude": 31.753465
+                    },
+                    {
+                      "longitude": 117.26055,
+                      "latitude": 31.75347
+                    },
+                    {
+                      "longitude": 117.261253,
+                      "latitude": 31.753519
+                    },
+                    {
+                      "longitude": 117.261816,
+                      "latitude": 31.753561
+                    },
+                    {
+                      "longitude": 117.262235,
+                      "latitude": 31.75362
+                    },
+                    {
+                      "longitude": 117.262707,
+                      "latitude": 31.753771
+                    },
+                    {
+                      "longitude": 117.262932,
+                      "latitude": 31.753867
+                    },
+                    {
+                      "longitude": 117.263275,
+                      "latitude": 31.754039
+                    },
+                    {
+                      "longitude": 117.263592,
+                      "latitude": 31.754221
+                    },
+                    {
+                      "longitude": 117.265201,
+                      "latitude": 31.755283
+                    },
+                    {
+                      "longitude": 117.265501,
+                      "latitude": 31.755466
+                    },
+                    {
+                      "longitude": 117.265754,
+                      "latitude": 31.7556
+                    },
+                    {
+                      "longitude": 117.265985,
+                      "latitude": 31.755702
+                    },
+                    {
+                      "longitude": 117.266328,
+                      "latitude": 31.75582
+                    },
+                    {
+                      "longitude": 117.266816,
+                      "latitude": 31.755954
+                    },
+                    {
+                      "longitude": 117.267266,
+                      "latitude": 31.756067
+                    },
+                    {
+                      "longitude": 117.267647,
+                      "latitude": 31.756088
+                    },
+                    {
+                      "longitude": 117.268066,
+                      "latitude": 31.756093
+                    },
+                    {
+                      "longitude": 117.269906,
+                      "latitude": 31.756083
+                    },
+                    {
+                      "longitude": 117.270786,
+                      "latitude": 31.756077
+                    },
+                    {
+                      "longitude": 117.271918,
+                      "latitude": 31.756083
+                    },
+                    {
+                      "longitude": 117.27379,
+                      "latitude": 31.756045
+                    },
+                    {
+                      "longitude": 117.273897,
+                      "latitude": 31.756002
+                    },
+                    {
+                      "longitude": 117.274192,
+                      "latitude": 31.755981
+                    },
+                    {
+                      "longitude": 117.274938,
+                      "latitude": 31.755986
+                    },
+                    {
+                      "longitude": 117.276188,
+                      "latitude": 31.755981
+                    },
+                    {
+                      "longitude": 117.277164,
+                      "latitude": 31.755975
+                    },
+                    {
+                      "longitude": 117.277437,
+                      "latitude": 31.755959
+                    },
+                    {
+                      "longitude": 117.277561,
+                      "latitude": 31.755927
+                    },
+                    {
+                      "longitude": 117.277813,
+                      "latitude": 31.755863
+                    },
+                    {
+                      "longitude": 117.27799,
+                      "latitude": 31.755798
+                    },
+                    {
+                      "longitude": 117.278194,
+                      "latitude": 31.755707
+                    },
+                    {
+                      "longitude": 117.278328,
+                      "latitude": 31.755627
+                    },
+                    {
+                      "longitude": 117.278478,
+                      "latitude": 31.755514
+                    },
+                    {
+                      "longitude": 117.278591,
+                      "latitude": 31.755407
+                    },
+                    {
+                      "longitude": 117.278682,
+                      "latitude": 31.755294
+                    },
+                    {
+                      "longitude": 117.278741,
+                      "latitude": 31.755192
+                    },
+                    {
+                      "longitude": 117.278784,
+                      "latitude": 31.75509
+                    },
+                    {
+                      "longitude": 117.278816,
+                      "latitude": 31.754946
+                    },
+                    {
+                      "longitude": 117.278848,
+                      "latitude": 31.75472
+                    },
+                    {
+                      "longitude": 117.278864,
+                      "latitude": 31.753969
+                    },
+                    {
+                      "longitude": 117.278864,
+                      "latitude": 31.753905
+                    },
+                    {
+                      "longitude": 117.278811,
+                      "latitude": 31.753578
+                    },
+                    {
+                      "longitude": 117.278682,
+                      "latitude": 31.752789
+                    },
+                    {
+                      "longitude": 117.278677,
+                      "latitude": 31.752714
+                    },
+                    {
+                      "longitude": 117.278661,
+                      "latitude": 31.752462
+                    },
+                    {
+                      "longitude": 117.278677,
+                      "latitude": 31.752178
+                    },
+                    {
+                      "longitude": 117.278569,
+                      "latitude": 31.751593
+                    },
+                    {
+                      "longitude": 117.278516,
+                      "latitude": 31.751298
+                    },
+                    {
+                      "longitude": 117.278365,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.278306,
+                      "latitude": 31.75016
+                    },
+                    {
+                      "longitude": 117.278151,
+                      "latitude": 31.749313
+                    },
+                    {
+                      "longitude": 117.277899,
+                      "latitude": 31.748031
+                    },
+                    {
+                      "longitude": 117.277609,
+                      "latitude": 31.746722
+                    },
+                    {
+                      "longitude": 117.277555,
+                      "latitude": 31.746486
+                    },
+                    {
+                      "longitude": 117.277432,
+                      "latitude": 31.745923
+                    },
+                    {
+                      "longitude": 117.277346,
+                      "latitude": 31.745665
+                    },
+                    {
+                      "longitude": 117.277153,
+                      "latitude": 31.745424
+                    },
+                    {
+                      "longitude": 117.276627,
+                      "latitude": 31.744034
+                    },
+                    {
+                      "longitude": 117.276075,
+                      "latitude": 31.742586
+                    },
+                    {
+                      "longitude": 117.275715,
+                      "latitude": 31.741631
+                    },
+                    {
+                      "longitude": 117.275522,
+                      "latitude": 31.741132
+                    },
+                    {
+                      "longitude": 117.275356,
+                      "latitude": 31.740655
+                    },
+                    {
+                      "longitude": 117.275211,
+                      "latitude": 31.740322
+                    },
+                    {
+                      "longitude": 117.27482,
+                      "latitude": 31.739523
+                    },
+                    {
+                      "longitude": 117.27482,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.274809,
+                      "latitude": 31.739373
+                    },
+                    {
+                      "longitude": 117.274777,
+                      "latitude": 31.739271
+                    },
+                    {
+                      "longitude": 117.274278,
+                      "latitude": 31.738182
+                    },
+                    {
+                      "longitude": 117.273822,
+                      "latitude": 31.737248
+                    },
+                    {
+                      "longitude": 117.273548,
+                      "latitude": 31.736814
+                    },
+                    {
+                      "longitude": 117.273441,
+                      "latitude": 31.736486
+                    },
+                    {
+                      "longitude": 117.27336,
+                      "latitude": 31.73631
+                    },
+                    {
+                      "longitude": 117.273125,
+                      "latitude": 31.735714
+                    },
+                    {
+                      "longitude": 117.272797,
+                      "latitude": 31.734968
+                    },
+                    {
+                      "longitude": 117.272776,
+                      "latitude": 31.734915
+                    },
+                    {
+                      "longitude": 117.272577,
+                      "latitude": 31.73448
+                    },
+                    {
+                      "longitude": 117.272137,
+                      "latitude": 31.733563
+                    },
+                    {
+                      "longitude": 117.271767,
+                      "latitude": 31.733638
+                    },
+                    {
+                      "longitude": 117.27071,
+                      "latitude": 31.73366
+                    },
+                    {
+                      "longitude": 117.26923,
+                      "latitude": 31.733654
+                    },
+                    {
+                      "longitude": 117.268962,
+                      "latitude": 31.733654
+                    },
+                    {
+                      "longitude": 117.268849,
+                      "latitude": 31.73366
+                    },
+                    {
+                      "longitude": 117.268656,
+                      "latitude": 31.733643
+                    },
+                    {
+                      "longitude": 117.268066,
+                      "latitude": 31.733649
+                    },
+                    {
+                      "longitude": 117.263656,
+                      "latitude": 31.73367
+                    },
+                    {
+                      "longitude": 117.263661,
+                      "latitude": 31.735516
+                    },
+                    {
+                      "longitude": 117.26209,
+                      "latitude": 31.735575
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 6210,
+                "duration_s": 754
+              },
+              {
+                "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+                "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 2,
+                  "route_count": 3,
+                  "selected": false,
+                  "recommended": false,
+                  "fastest": false,
+                  "shortest": false,
+                  "fewest_tolls": false,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 9,
+                  "roads": "锦绣大道、始信路、紫云路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257509,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.258045,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.258131,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.25812,
+                      "latitude": 31.752939
+                    },
+                    {
+                      "longitude": 117.25811,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.258115,
+                      "latitude": 31.753486
+                    },
+                    {
+                      "longitude": 117.259198,
+                      "latitude": 31.753465
+                    },
+                    {
+                      "longitude": 117.26055,
+                      "latitude": 31.75347
+                    },
+                    {
+                      "longitude": 117.261253,
+                      "latitude": 31.753519
+                    },
+                    {
+                      "longitude": 117.260438,
+                      "latitude": 31.753674
+                    },
+                    {
+                      "longitude": 117.259129,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.258136,
+                      "latitude": 31.753706
+                    },
+                    {
+                      "longitude": 117.258088,
+                      "latitude": 31.753706
+                    },
+                    {
+                      "longitude": 117.258029,
+                      "latitude": 31.753712
+                    },
+                    {
+                      "longitude": 117.257723,
+                      "latitude": 31.753712
+                    },
+                    {
+                      "longitude": 117.257493,
+                      "latitude": 31.753696
+                    },
+                    {
+                      "longitude": 117.25708,
+                      "latitude": 31.753653
+                    },
+                    {
+                      "longitude": 117.256162,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.255964,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.254692,
+                      "latitude": 31.753663
+                    },
+                    {
+                      "longitude": 117.253904,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.252069,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.250336,
+                      "latitude": 31.753669
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.752993
+                    },
+                    {
+                      "longitude": 117.250159,
+                      "latitude": 31.751088
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.750541
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.74971
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.749656
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.748326
+                    },
+                    {
+                      "longitude": 117.250143,
+                      "latitude": 31.748009
+                    },
+                    {
+                      "longitude": 117.250116,
+                      "latitude": 31.747666
+                    },
+                    {
+                      "longitude": 117.250127,
+                      "latitude": 31.747317
+                    },
+                    {
+                      "longitude": 117.250133,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25032,
+                      "latitude": 31.745493
+                    },
+                    {
+                      "longitude": 117.250471,
+                      "latitude": 31.743895
+                    },
+                    {
+                      "longitude": 117.250481,
+                      "latitude": 31.743825
+                    },
+                    {
+                      "longitude": 117.250486,
+                      "latitude": 31.743771
+                    },
+                    {
+                      "longitude": 117.250513,
+                      "latitude": 31.74346
+                    },
+                    {
+                      "longitude": 117.250653,
+                      "latitude": 31.742023
+                    },
+                    {
+                      "longitude": 117.25075,
+                      "latitude": 31.741138
+                    },
+                    {
+                      "longitude": 117.2509,
+                      "latitude": 31.740832
+                    },
+                    {
+                      "longitude": 117.25259,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.740805
+                    },
+                    {
+                      "longitude": 117.255615,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.255717,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740714
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740472
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740344
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740263
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740097
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.739839
+                    },
+                    {
+                      "longitude": 117.257541,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.257535,
+                      "latitude": 31.738986
+                    },
+                    {
+                      "longitude": 117.257525,
+                      "latitude": 31.736894
+                    },
+                    {
+                      "longitude": 117.257519,
+                      "latitude": 31.736368
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735853
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.257965,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.259343,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.26121,
+                      "latitude": 31.735612
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 4611,
+                "duration_s": 729
+              },
+              {
+                "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+                "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 3,
+                  "route_count": 3,
+                  "selected": false,
+                  "recommended": false,
+                  "fastest": true,
+                  "shortest": true,
+                  "fewest_tolls": false,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 6,
+                  "roads": "紫蓬路、始信路、紫云路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.751561
+                    },
+                    {
+                      "longitude": 117.257251,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.256961,
+                      "latitude": 31.751072
+                    },
+                    {
+                      "longitude": 117.256623,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.256361,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.25635,
+                      "latitude": 31.750515
+                    },
+                    {
+                      "longitude": 117.25635,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.256323,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257375,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257637,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257707,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257809,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.74883
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.748074
+                    },
+                    {
+                      "longitude": 117.257755,
+                      "latitude": 31.748004
+                    },
+                    {
+                      "longitude": 117.257777,
+                      "latitude": 31.747516
+                    },
+                    {
+                      "longitude": 117.257761,
+                      "latitude": 31.747398
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.747296
+                    },
+                    {
+                      "longitude": 117.255964,
+                      "latitude": 31.74728
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25444,
+                      "latitude": 31.747264
+                    },
+                    {
+                      "longitude": 117.253915,
+                      "latitude": 31.747264
+                    },
+                    {
+                      "longitude": 117.253571,
+                      "latitude": 31.747269
+                    },
+                    {
+                      "longitude": 117.251436,
+                      "latitude": 31.747306
+                    },
+                    {
+                      "longitude": 117.250497,
+                      "latitude": 31.747317
+                    },
+                    {
+                      "longitude": 117.250133,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25032,
+                      "latitude": 31.745493
+                    },
+                    {
+                      "longitude": 117.250471,
+                      "latitude": 31.743895
+                    },
+                    {
+                      "longitude": 117.250481,
+                      "latitude": 31.743825
+                    },
+                    {
+                      "longitude": 117.250486,
+                      "latitude": 31.743771
+                    },
+                    {
+                      "longitude": 117.250513,
+                      "latitude": 31.74346
+                    },
+                    {
+                      "longitude": 117.250653,
+                      "latitude": 31.742023
+                    },
+                    {
+                      "longitude": 117.25075,
+                      "latitude": 31.741138
+                    },
+                    {
+                      "longitude": 117.2509,
+                      "latitude": 31.740832
+                    },
+                    {
+                      "longitude": 117.25259,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.740805
+                    },
+                    {
+                      "longitude": 117.255615,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.255717,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740714
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740472
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740344
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740263
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740097
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.739839
+                    },
+                    {
+                      "longitude": 117.257541,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.257535,
+                      "latitude": 31.738986
+                    },
+                    {
+                      "longitude": 117.257525,
+                      "latitude": 31.736894
+                    },
+                    {
+                      "longitude": 117.257519,
+                      "latitude": 31.736368
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735853
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.257965,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.259343,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.26121,
+                      "latitude": 31.735612
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 4010,
+                "duration_s": 726
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "actual_calls": [
+      {
+        "step_id": "route1",
+        "tool": "navigation_route",
+        "arguments": {
+          "origin": "合肥大学",
+          "destination": "大众汽车（安徽）有限公司"
+        },
+        "status": "succeeded",
+        "invoked": true,
+        "injected": false,
+        "code": null,
+        "result": {
+          "source": "real",
+          "title": "导航路线",
+          "text": "真实驾车路线：从合肥大学到大众汽车(安徽)有限公司，高德实际返回3条候选路线：前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线2（备选）（4.6公里，约12分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。最快的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）；最短的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。收费最少的是前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）。实时路况、临时管制仍需以高德导航为准；价格与耗时是实际返回的估算值。",
+          "provenance": {
+            "kind": "real",
+            "provider": "amap",
+            "observed_at": "2026-12-14T08:34:47.887564Z",
+            "valid_until": "2026-12-14T08:39:47.887564Z",
+            "degraded": false,
+            "unknowns": [
+              "live_traffic",
+              "tolls",
+              "restrictions"
+            ]
+          },
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": {
+            "items": [
+              {
+                "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+                "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 1,
+                  "route_count": 3,
+                  "selected": true,
+                  "recommended": true,
+                  "fastest": false,
+                  "shortest": false,
+                  "fewest_tolls": true,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 5,
+                  "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257509,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.258045,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.258131,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.25812,
+                      "latitude": 31.752939
+                    },
+                    {
+                      "longitude": 117.25811,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.258115,
+                      "latitude": 31.753486
+                    },
+                    {
+                      "longitude": 117.259198,
+                      "latitude": 31.753465
+                    },
+                    {
+                      "longitude": 117.26055,
+                      "latitude": 31.75347
+                    },
+                    {
+                      "longitude": 117.261253,
+                      "latitude": 31.753519
+                    },
+                    {
+                      "longitude": 117.261816,
+                      "latitude": 31.753561
+                    },
+                    {
+                      "longitude": 117.262235,
+                      "latitude": 31.75362
+                    },
+                    {
+                      "longitude": 117.262707,
+                      "latitude": 31.753771
+                    },
+                    {
+                      "longitude": 117.262932,
+                      "latitude": 31.753867
+                    },
+                    {
+                      "longitude": 117.263275,
+                      "latitude": 31.754039
+                    },
+                    {
+                      "longitude": 117.263592,
+                      "latitude": 31.754221
+                    },
+                    {
+                      "longitude": 117.265201,
+                      "latitude": 31.755283
+                    },
+                    {
+                      "longitude": 117.265501,
+                      "latitude": 31.755466
+                    },
+                    {
+                      "longitude": 117.265754,
+                      "latitude": 31.7556
+                    },
+                    {
+                      "longitude": 117.265985,
+                      "latitude": 31.755702
+                    },
+                    {
+                      "longitude": 117.266328,
+                      "latitude": 31.75582
+                    },
+                    {
+                      "longitude": 117.266816,
+                      "latitude": 31.755954
+                    },
+                    {
+                      "longitude": 117.267266,
+                      "latitude": 31.756067
+                    },
+                    {
+                      "longitude": 117.267647,
+                      "latitude": 31.756088
+                    },
+                    {
+                      "longitude": 117.268066,
+                      "latitude": 31.756093
+                    },
+                    {
+                      "longitude": 117.269906,
+                      "latitude": 31.756083
+                    },
+                    {
+                      "longitude": 117.270786,
+                      "latitude": 31.756077
+                    },
+                    {
+                      "longitude": 117.271918,
+                      "latitude": 31.756083
+                    },
+                    {
+                      "longitude": 117.27379,
+                      "latitude": 31.756045
+                    },
+                    {
+                      "longitude": 117.273897,
+                      "latitude": 31.756002
+                    },
+                    {
+                      "longitude": 117.274192,
+                      "latitude": 31.755981
+                    },
+                    {
+                      "longitude": 117.274938,
+                      "latitude": 31.755986
+                    },
+                    {
+                      "longitude": 117.276188,
+                      "latitude": 31.755981
+                    },
+                    {
+                      "longitude": 117.277164,
+                      "latitude": 31.755975
+                    },
+                    {
+                      "longitude": 117.277437,
+                      "latitude": 31.755959
+                    },
+                    {
+                      "longitude": 117.277561,
+                      "latitude": 31.755927
+                    },
+                    {
+                      "longitude": 117.277813,
+                      "latitude": 31.755863
+                    },
+                    {
+                      "longitude": 117.27799,
+                      "latitude": 31.755798
+                    },
+                    {
+                      "longitude": 117.278194,
+                      "latitude": 31.755707
+                    },
+                    {
+                      "longitude": 117.278328,
+                      "latitude": 31.755627
+                    },
+                    {
+                      "longitude": 117.278478,
+                      "latitude": 31.755514
+                    },
+                    {
+                      "longitude": 117.278591,
+                      "latitude": 31.755407
+                    },
+                    {
+                      "longitude": 117.278682,
+                      "latitude": 31.755294
+                    },
+                    {
+                      "longitude": 117.278741,
+                      "latitude": 31.755192
+                    },
+                    {
+                      "longitude": 117.278784,
+                      "latitude": 31.75509
+                    },
+                    {
+                      "longitude": 117.278816,
+                      "latitude": 31.754946
+                    },
+                    {
+                      "longitude": 117.278848,
+                      "latitude": 31.75472
+                    },
+                    {
+                      "longitude": 117.278864,
+                      "latitude": 31.753969
+                    },
+                    {
+                      "longitude": 117.278864,
+                      "latitude": 31.753905
+                    },
+                    {
+                      "longitude": 117.278811,
+                      "latitude": 31.753578
+                    },
+                    {
+                      "longitude": 117.278682,
+                      "latitude": 31.752789
+                    },
+                    {
+                      "longitude": 117.278677,
+                      "latitude": 31.752714
+                    },
+                    {
+                      "longitude": 117.278661,
+                      "latitude": 31.752462
+                    },
+                    {
+                      "longitude": 117.278677,
+                      "latitude": 31.752178
+                    },
+                    {
+                      "longitude": 117.278569,
+                      "latitude": 31.751593
+                    },
+                    {
+                      "longitude": 117.278516,
+                      "latitude": 31.751298
+                    },
+                    {
+                      "longitude": 117.278365,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.278306,
+                      "latitude": 31.75016
+                    },
+                    {
+                      "longitude": 117.278151,
+                      "latitude": 31.749313
+                    },
+                    {
+                      "longitude": 117.277899,
+                      "latitude": 31.748031
+                    },
+                    {
+                      "longitude": 117.277609,
+                      "latitude": 31.746722
+                    },
+                    {
+                      "longitude": 117.277555,
+                      "latitude": 31.746486
+                    },
+                    {
+                      "longitude": 117.277432,
+                      "latitude": 31.745923
+                    },
+                    {
+                      "longitude": 117.277346,
+                      "latitude": 31.745665
+                    },
+                    {
+                      "longitude": 117.277153,
+                      "latitude": 31.745424
+                    },
+                    {
+                      "longitude": 117.276627,
+                      "latitude": 31.744034
+                    },
+                    {
+                      "longitude": 117.276075,
+                      "latitude": 31.742586
+                    },
+                    {
+                      "longitude": 117.275715,
+                      "latitude": 31.741631
+                    },
+                    {
+                      "longitude": 117.275522,
+                      "latitude": 31.741132
+                    },
+                    {
+                      "longitude": 117.275356,
+                      "latitude": 31.740655
+                    },
+                    {
+                      "longitude": 117.275211,
+                      "latitude": 31.740322
+                    },
+                    {
+                      "longitude": 117.27482,
+                      "latitude": 31.739523
+                    },
+                    {
+                      "longitude": 117.27482,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.274809,
+                      "latitude": 31.739373
+                    },
+                    {
+                      "longitude": 117.274777,
+                      "latitude": 31.739271
+                    },
+                    {
+                      "longitude": 117.274278,
+                      "latitude": 31.738182
+                    },
+                    {
+                      "longitude": 117.273822,
+                      "latitude": 31.737248
+                    },
+                    {
+                      "longitude": 117.273548,
+                      "latitude": 31.736814
+                    },
+                    {
+                      "longitude": 117.273441,
+                      "latitude": 31.736486
+                    },
+                    {
+                      "longitude": 117.27336,
+                      "latitude": 31.73631
+                    },
+                    {
+                      "longitude": 117.273125,
+                      "latitude": 31.735714
+                    },
+                    {
+                      "longitude": 117.272797,
+                      "latitude": 31.734968
+                    },
+                    {
+                      "longitude": 117.272776,
+                      "latitude": 31.734915
+                    },
+                    {
+                      "longitude": 117.272577,
+                      "latitude": 31.73448
+                    },
+                    {
+                      "longitude": 117.272137,
+                      "latitude": 31.733563
+                    },
+                    {
+                      "longitude": 117.271767,
+                      "latitude": 31.733638
+                    },
+                    {
+                      "longitude": 117.27071,
+                      "latitude": 31.73366
+                    },
+                    {
+                      "longitude": 117.26923,
+                      "latitude": 31.733654
+                    },
+                    {
+                      "longitude": 117.268962,
+                      "latitude": 31.733654
+                    },
+                    {
+                      "longitude": 117.268849,
+                      "latitude": 31.73366
+                    },
+                    {
+                      "longitude": 117.268656,
+                      "latitude": 31.733643
+                    },
+                    {
+                      "longitude": 117.268066,
+                      "latitude": 31.733649
+                    },
+                    {
+                      "longitude": 117.263656,
+                      "latitude": 31.73367
+                    },
+                    {
+                      "longitude": 117.263661,
+                      "latitude": 31.735516
+                    },
+                    {
+                      "longitude": 117.26209,
+                      "latitude": 31.735575
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 6210,
+                "duration_s": 754
+              },
+              {
+                "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+                "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 2,
+                  "route_count": 3,
+                  "selected": false,
+                  "recommended": false,
+                  "fastest": false,
+                  "shortest": false,
+                  "fewest_tolls": false,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 9,
+                  "roads": "锦绣大道、始信路、紫云路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257509,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.258045,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.258131,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.25812,
+                      "latitude": 31.752939
+                    },
+                    {
+                      "longitude": 117.25811,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.258115,
+                      "latitude": 31.753486
+                    },
+                    {
+                      "longitude": 117.259198,
+                      "latitude": 31.753465
+                    },
+                    {
+                      "longitude": 117.26055,
+                      "latitude": 31.75347
+                    },
+                    {
+                      "longitude": 117.261253,
+                      "latitude": 31.753519
+                    },
+                    {
+                      "longitude": 117.260438,
+                      "latitude": 31.753674
+                    },
+                    {
+                      "longitude": 117.259129,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.258136,
+                      "latitude": 31.753706
+                    },
+                    {
+                      "longitude": 117.258088,
+                      "latitude": 31.753706
+                    },
+                    {
+                      "longitude": 117.258029,
+                      "latitude": 31.753712
+                    },
+                    {
+                      "longitude": 117.257723,
+                      "latitude": 31.753712
+                    },
+                    {
+                      "longitude": 117.257493,
+                      "latitude": 31.753696
+                    },
+                    {
+                      "longitude": 117.25708,
+                      "latitude": 31.753653
+                    },
+                    {
+                      "longitude": 117.256162,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.255964,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.254692,
+                      "latitude": 31.753663
+                    },
+                    {
+                      "longitude": 117.253904,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.252069,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.250336,
+                      "latitude": 31.753669
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.752993
+                    },
+                    {
+                      "longitude": 117.250159,
+                      "latitude": 31.751088
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.750541
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.74971
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.749656
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.748326
+                    },
+                    {
+                      "longitude": 117.250143,
+                      "latitude": 31.748009
+                    },
+                    {
+                      "longitude": 117.250116,
+                      "latitude": 31.747666
+                    },
+                    {
+                      "longitude": 117.250127,
+                      "latitude": 31.747317
+                    },
+                    {
+                      "longitude": 117.250133,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25032,
+                      "latitude": 31.745493
+                    },
+                    {
+                      "longitude": 117.250471,
+                      "latitude": 31.743895
+                    },
+                    {
+                      "longitude": 117.250481,
+                      "latitude": 31.743825
+                    },
+                    {
+                      "longitude": 117.250486,
+                      "latitude": 31.743771
+                    },
+                    {
+                      "longitude": 117.250513,
+                      "latitude": 31.74346
+                    },
+                    {
+                      "longitude": 117.250653,
+                      "latitude": 31.742023
+                    },
+                    {
+                      "longitude": 117.25075,
+                      "latitude": 31.741138
+                    },
+                    {
+                      "longitude": 117.2509,
+                      "latitude": 31.740832
+                    },
+                    {
+                      "longitude": 117.25259,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.740805
+                    },
+                    {
+                      "longitude": 117.255615,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.255717,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740714
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740472
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740344
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740263
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740097
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.739839
+                    },
+                    {
+                      "longitude": 117.257541,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.257535,
+                      "latitude": 31.738986
+                    },
+                    {
+                      "longitude": 117.257525,
+                      "latitude": 31.736894
+                    },
+                    {
+                      "longitude": 117.257519,
+                      "latitude": 31.736368
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735853
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.257965,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.259343,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.26121,
+                      "latitude": 31.735612
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 4611,
+                "duration_s": 729
+              },
+              {
+                "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+                "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 3,
+                  "route_count": 3,
+                  "selected": false,
+                  "recommended": false,
+                  "fastest": true,
+                  "shortest": true,
+                  "fewest_tolls": false,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 6,
+                  "roads": "紫蓬路、始信路、紫云路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.751561
+                    },
+                    {
+                      "longitude": 117.257251,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.256961,
+                      "latitude": 31.751072
+                    },
+                    {
+                      "longitude": 117.256623,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.256361,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.25635,
+                      "latitude": 31.750515
+                    },
+                    {
+                      "longitude": 117.25635,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.256323,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257375,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257637,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257707,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257809,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.74883
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.748074
+                    },
+                    {
+                      "longitude": 117.257755,
+                      "latitude": 31.748004
+                    },
+                    {
+                      "longitude": 117.257777,
+                      "latitude": 31.747516
+                    },
+                    {
+                      "longitude": 117.257761,
+                      "latitude": 31.747398
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.747296
+                    },
+                    {
+                      "longitude": 117.255964,
+                      "latitude": 31.74728
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25444,
+                      "latitude": 31.747264
+                    },
+                    {
+                      "longitude": 117.253915,
+                      "latitude": 31.747264
+                    },
+                    {
+                      "longitude": 117.253571,
+                      "latitude": 31.747269
+                    },
+                    {
+                      "longitude": 117.251436,
+                      "latitude": 31.747306
+                    },
+                    {
+                      "longitude": 117.250497,
+                      "latitude": 31.747317
+                    },
+                    {
+                      "longitude": 117.250133,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25032,
+                      "latitude": 31.745493
+                    },
+                    {
+                      "longitude": 117.250471,
+                      "latitude": 31.743895
+                    },
+                    {
+                      "longitude": 117.250481,
+                      "latitude": 31.743825
+                    },
+                    {
+                      "longitude": 117.250486,
+                      "latitude": 31.743771
+                    },
+                    {
+                      "longitude": 117.250513,
+                      "latitude": 31.74346
+                    },
+                    {
+                      "longitude": 117.250653,
+                      "latitude": 31.742023
+                    },
+                    {
+                      "longitude": 117.25075,
+                      "latitude": 31.741138
+                    },
+                    {
+                      "longitude": 117.2509,
+                      "latitude": 31.740832
+                    },
+                    {
+                      "longitude": 117.25259,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.740805
+                    },
+                    {
+                      "longitude": 117.255615,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.255717,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740714
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740472
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740344
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740263
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740097
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.739839
+                    },
+                    {
+                      "longitude": 117.257541,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.257535,
+                      "latitude": 31.738986
+                    },
+                    {
+                      "longitude": 117.257525,
+                      "latitude": 31.736894
+                    },
+                    {
+                      "longitude": 117.257519,
+                      "latitude": 31.736368
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735853
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.257965,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.259343,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.26121,
+                      "latitude": 31.735612
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 4010,
+                "duration_s": 726
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "operations": [],
+    "view": {
+      "view_id": "4abb5e98-9e10-4a9c-adfd-35b38c61b7d7",
+      "revision": 1,
+      "cards": {
+        "route1": {
+          "source": "real",
+          "title": "导航路线",
+          "text": "真实驾车路线：从合肥大学到大众汽车(安徽)有限公司，高德实际返回3条候选路线：前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线2（备选）（4.6公里，约12分钟，收费0元）；前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。最快的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）；最短的是前往大众汽车(安徽)有限公司 · 路线3（最快、最短）（4.0公里，约12分钟，收费0元）。收费最少的是前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）（6.2公里，约13分钟，收费0元）。实时路况、临时管制仍需以高德导航为准；价格与耗时是实际返回的估算值。",
+          "provenance": {
+            "kind": "real",
+            "provider": "amap",
+            "observed_at": "2026-12-14T08:34:47.887564Z",
+            "valid_until": "2026-12-14T08:39:47.887564Z",
+            "degraded": false,
+            "unknowns": [
+              "live_traffic",
+              "tolls",
+              "restrictions"
+            ]
+          },
+          "weather": null,
+          "degraded": false,
+          "detail": null,
+          "data": {
+            "items": [
+              {
+                "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+                "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 1,
+                  "route_count": 3,
+                  "selected": true,
+                  "recommended": true,
+                  "fastest": false,
+                  "shortest": false,
+                  "fewest_tolls": true,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 5,
+                  "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257509,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.258045,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.258131,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.25812,
+                      "latitude": 31.752939
+                    },
+                    {
+                      "longitude": 117.25811,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.258115,
+                      "latitude": 31.753486
+                    },
+                    {
+                      "longitude": 117.259198,
+                      "latitude": 31.753465
+                    },
+                    {
+                      "longitude": 117.26055,
+                      "latitude": 31.75347
+                    },
+                    {
+                      "longitude": 117.261253,
+                      "latitude": 31.753519
+                    },
+                    {
+                      "longitude": 117.261816,
+                      "latitude": 31.753561
+                    },
+                    {
+                      "longitude": 117.262235,
+                      "latitude": 31.75362
+                    },
+                    {
+                      "longitude": 117.262707,
+                      "latitude": 31.753771
+                    },
+                    {
+                      "longitude": 117.262932,
+                      "latitude": 31.753867
+                    },
+                    {
+                      "longitude": 117.263275,
+                      "latitude": 31.754039
+                    },
+                    {
+                      "longitude": 117.263592,
+                      "latitude": 31.754221
+                    },
+                    {
+                      "longitude": 117.265201,
+                      "latitude": 31.755283
+                    },
+                    {
+                      "longitude": 117.265501,
+                      "latitude": 31.755466
+                    },
+                    {
+                      "longitude": 117.265754,
+                      "latitude": 31.7556
+                    },
+                    {
+                      "longitude": 117.265985,
+                      "latitude": 31.755702
+                    },
+                    {
+                      "longitude": 117.266328,
+                      "latitude": 31.75582
+                    },
+                    {
+                      "longitude": 117.266816,
+                      "latitude": 31.755954
+                    },
+                    {
+                      "longitude": 117.267266,
+                      "latitude": 31.756067
+                    },
+                    {
+                      "longitude": 117.267647,
+                      "latitude": 31.756088
+                    },
+                    {
+                      "longitude": 117.268066,
+                      "latitude": 31.756093
+                    },
+                    {
+                      "longitude": 117.269906,
+                      "latitude": 31.756083
+                    },
+                    {
+                      "longitude": 117.270786,
+                      "latitude": 31.756077
+                    },
+                    {
+                      "longitude": 117.271918,
+                      "latitude": 31.756083
+                    },
+                    {
+                      "longitude": 117.27379,
+                      "latitude": 31.756045
+                    },
+                    {
+                      "longitude": 117.273897,
+                      "latitude": 31.756002
+                    },
+                    {
+                      "longitude": 117.274192,
+                      "latitude": 31.755981
+                    },
+                    {
+                      "longitude": 117.274938,
+                      "latitude": 31.755986
+                    },
+                    {
+                      "longitude": 117.276188,
+                      "latitude": 31.755981
+                    },
+                    {
+                      "longitude": 117.277164,
+                      "latitude": 31.755975
+                    },
+                    {
+                      "longitude": 117.277437,
+                      "latitude": 31.755959
+                    },
+                    {
+                      "longitude": 117.277561,
+                      "latitude": 31.755927
+                    },
+                    {
+                      "longitude": 117.277813,
+                      "latitude": 31.755863
+                    },
+                    {
+                      "longitude": 117.27799,
+                      "latitude": 31.755798
+                    },
+                    {
+                      "longitude": 117.278194,
+                      "latitude": 31.755707
+                    },
+                    {
+                      "longitude": 117.278328,
+                      "latitude": 31.755627
+                    },
+                    {
+                      "longitude": 117.278478,
+                      "latitude": 31.755514
+                    },
+                    {
+                      "longitude": 117.278591,
+                      "latitude": 31.755407
+                    },
+                    {
+                      "longitude": 117.278682,
+                      "latitude": 31.755294
+                    },
+                    {
+                      "longitude": 117.278741,
+                      "latitude": 31.755192
+                    },
+                    {
+                      "longitude": 117.278784,
+                      "latitude": 31.75509
+                    },
+                    {
+                      "longitude": 117.278816,
+                      "latitude": 31.754946
+                    },
+                    {
+                      "longitude": 117.278848,
+                      "latitude": 31.75472
+                    },
+                    {
+                      "longitude": 117.278864,
+                      "latitude": 31.753969
+                    },
+                    {
+                      "longitude": 117.278864,
+                      "latitude": 31.753905
+                    },
+                    {
+                      "longitude": 117.278811,
+                      "latitude": 31.753578
+                    },
+                    {
+                      "longitude": 117.278682,
+                      "latitude": 31.752789
+                    },
+                    {
+                      "longitude": 117.278677,
+                      "latitude": 31.752714
+                    },
+                    {
+                      "longitude": 117.278661,
+                      "latitude": 31.752462
+                    },
+                    {
+                      "longitude": 117.278677,
+                      "latitude": 31.752178
+                    },
+                    {
+                      "longitude": 117.278569,
+                      "latitude": 31.751593
+                    },
+                    {
+                      "longitude": 117.278516,
+                      "latitude": 31.751298
+                    },
+                    {
+                      "longitude": 117.278365,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.278306,
+                      "latitude": 31.75016
+                    },
+                    {
+                      "longitude": 117.278151,
+                      "latitude": 31.749313
+                    },
+                    {
+                      "longitude": 117.277899,
+                      "latitude": 31.748031
+                    },
+                    {
+                      "longitude": 117.277609,
+                      "latitude": 31.746722
+                    },
+                    {
+                      "longitude": 117.277555,
+                      "latitude": 31.746486
+                    },
+                    {
+                      "longitude": 117.277432,
+                      "latitude": 31.745923
+                    },
+                    {
+                      "longitude": 117.277346,
+                      "latitude": 31.745665
+                    },
+                    {
+                      "longitude": 117.277153,
+                      "latitude": 31.745424
+                    },
+                    {
+                      "longitude": 117.276627,
+                      "latitude": 31.744034
+                    },
+                    {
+                      "longitude": 117.276075,
+                      "latitude": 31.742586
+                    },
+                    {
+                      "longitude": 117.275715,
+                      "latitude": 31.741631
+                    },
+                    {
+                      "longitude": 117.275522,
+                      "latitude": 31.741132
+                    },
+                    {
+                      "longitude": 117.275356,
+                      "latitude": 31.740655
+                    },
+                    {
+                      "longitude": 117.275211,
+                      "latitude": 31.740322
+                    },
+                    {
+                      "longitude": 117.27482,
+                      "latitude": 31.739523
+                    },
+                    {
+                      "longitude": 117.27482,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.274809,
+                      "latitude": 31.739373
+                    },
+                    {
+                      "longitude": 117.274777,
+                      "latitude": 31.739271
+                    },
+                    {
+                      "longitude": 117.274278,
+                      "latitude": 31.738182
+                    },
+                    {
+                      "longitude": 117.273822,
+                      "latitude": 31.737248
+                    },
+                    {
+                      "longitude": 117.273548,
+                      "latitude": 31.736814
+                    },
+                    {
+                      "longitude": 117.273441,
+                      "latitude": 31.736486
+                    },
+                    {
+                      "longitude": 117.27336,
+                      "latitude": 31.73631
+                    },
+                    {
+                      "longitude": 117.273125,
+                      "latitude": 31.735714
+                    },
+                    {
+                      "longitude": 117.272797,
+                      "latitude": 31.734968
+                    },
+                    {
+                      "longitude": 117.272776,
+                      "latitude": 31.734915
+                    },
+                    {
+                      "longitude": 117.272577,
+                      "latitude": 31.73448
+                    },
+                    {
+                      "longitude": 117.272137,
+                      "latitude": 31.733563
+                    },
+                    {
+                      "longitude": 117.271767,
+                      "latitude": 31.733638
+                    },
+                    {
+                      "longitude": 117.27071,
+                      "latitude": 31.73366
+                    },
+                    {
+                      "longitude": 117.26923,
+                      "latitude": 31.733654
+                    },
+                    {
+                      "longitude": 117.268962,
+                      "latitude": 31.733654
+                    },
+                    {
+                      "longitude": 117.268849,
+                      "latitude": 31.73366
+                    },
+                    {
+                      "longitude": 117.268656,
+                      "latitude": 31.733643
+                    },
+                    {
+                      "longitude": 117.268066,
+                      "latitude": 31.733649
+                    },
+                    {
+                      "longitude": 117.263656,
+                      "latitude": 31.73367
+                    },
+                    {
+                      "longitude": 117.263661,
+                      "latitude": 31.735516
+                    },
+                    {
+                      "longitude": 117.26209,
+                      "latitude": 31.735575
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 6210,
+                "duration_s": 754
+              },
+              {
+                "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+                "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 2,
+                  "route_count": 3,
+                  "selected": false,
+                  "recommended": false,
+                  "fastest": false,
+                  "shortest": false,
+                  "fewest_tolls": false,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 9,
+                  "roads": "锦绣大道、始信路、紫云路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257509,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.258045,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.258131,
+                      "latitude": 31.752553
+                    },
+                    {
+                      "longitude": 117.25812,
+                      "latitude": 31.752939
+                    },
+                    {
+                      "longitude": 117.25811,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.258115,
+                      "latitude": 31.753486
+                    },
+                    {
+                      "longitude": 117.259198,
+                      "latitude": 31.753465
+                    },
+                    {
+                      "longitude": 117.26055,
+                      "latitude": 31.75347
+                    },
+                    {
+                      "longitude": 117.261253,
+                      "latitude": 31.753519
+                    },
+                    {
+                      "longitude": 117.260438,
+                      "latitude": 31.753674
+                    },
+                    {
+                      "longitude": 117.259129,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.258136,
+                      "latitude": 31.753706
+                    },
+                    {
+                      "longitude": 117.258088,
+                      "latitude": 31.753706
+                    },
+                    {
+                      "longitude": 117.258029,
+                      "latitude": 31.753712
+                    },
+                    {
+                      "longitude": 117.257723,
+                      "latitude": 31.753712
+                    },
+                    {
+                      "longitude": 117.257493,
+                      "latitude": 31.753696
+                    },
+                    {
+                      "longitude": 117.25708,
+                      "latitude": 31.753653
+                    },
+                    {
+                      "longitude": 117.256162,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.255964,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.254692,
+                      "latitude": 31.753663
+                    },
+                    {
+                      "longitude": 117.253904,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.252069,
+                      "latitude": 31.753658
+                    },
+                    {
+                      "longitude": 117.250336,
+                      "latitude": 31.753669
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.753363
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.752993
+                    },
+                    {
+                      "longitude": 117.250159,
+                      "latitude": 31.751088
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.750541
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.74971
+                    },
+                    {
+                      "longitude": 117.250154,
+                      "latitude": 31.749656
+                    },
+                    {
+                      "longitude": 117.250149,
+                      "latitude": 31.748326
+                    },
+                    {
+                      "longitude": 117.250143,
+                      "latitude": 31.748009
+                    },
+                    {
+                      "longitude": 117.250116,
+                      "latitude": 31.747666
+                    },
+                    {
+                      "longitude": 117.250127,
+                      "latitude": 31.747317
+                    },
+                    {
+                      "longitude": 117.250133,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25032,
+                      "latitude": 31.745493
+                    },
+                    {
+                      "longitude": 117.250471,
+                      "latitude": 31.743895
+                    },
+                    {
+                      "longitude": 117.250481,
+                      "latitude": 31.743825
+                    },
+                    {
+                      "longitude": 117.250486,
+                      "latitude": 31.743771
+                    },
+                    {
+                      "longitude": 117.250513,
+                      "latitude": 31.74346
+                    },
+                    {
+                      "longitude": 117.250653,
+                      "latitude": 31.742023
+                    },
+                    {
+                      "longitude": 117.25075,
+                      "latitude": 31.741138
+                    },
+                    {
+                      "longitude": 117.2509,
+                      "latitude": 31.740832
+                    },
+                    {
+                      "longitude": 117.25259,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.740805
+                    },
+                    {
+                      "longitude": 117.255615,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.255717,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740714
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740472
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740344
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740263
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740097
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.739839
+                    },
+                    {
+                      "longitude": 117.257541,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.257535,
+                      "latitude": 31.738986
+                    },
+                    {
+                      "longitude": 117.257525,
+                      "latitude": 31.736894
+                    },
+                    {
+                      "longitude": 117.257519,
+                      "latitude": 31.736368
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735853
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.257965,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.259343,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.26121,
+                      "latitude": 31.735612
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 4611,
+                "duration_s": 729
+              },
+              {
+                "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+                "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+                "source": "real",
+                "provider": "amap",
+                "provenance": {
+                  "kind": "real",
+                  "provider": "amap",
+                  "observed_at": "2026-12-14T08:34:47.887564Z",
+                  "valid_until": "2026-12-14T08:39:47.887564Z",
+                  "degraded": false,
+                  "unknowns": [
+                    "live_traffic",
+                    "tolls",
+                    "restrictions"
+                  ]
+                },
+                "attributes": {
+                  "domain": "navigation",
+                  "destination": "大众汽车(安徽)有限公司",
+                  "origin": "合肥大学",
+                  "origin_simulated": false,
+                  "destination_simulated": false,
+                  "origin_source": "amap_poi",
+                  "destination_source": "amap_poi",
+                  "distance_kind": "driving_route",
+                  "duration_kind": "provider_estimate",
+                  "traffic_known": false,
+                  "route_index": 3,
+                  "route_count": 3,
+                  "selected": false,
+                  "recommended": false,
+                  "fastest": true,
+                  "shortest": true,
+                  "fewest_tolls": false,
+                  "provider_strategy": "速度最快",
+                  "tolls_cny": 0,
+                  "toll_distance_m": 0,
+                  "traffic_lights": 6,
+                  "roads": "紫蓬路、始信路、紫云路",
+                  "no_highway": true
+                },
+                "kind": "route",
+                "geometry": {
+                  "crs": "gcj02",
+                  "points": [
+                    {
+                      "longitude": 117.254285,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254633,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.254848,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255196,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.752575
+                    },
+                    {
+                      "longitude": 117.255856,
+                      "latitude": 31.752569
+                    },
+                    {
+                      "longitude": 117.25701,
+                      "latitude": 31.752564
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.752558
+                    },
+                    {
+                      "longitude": 117.257256,
+                      "latitude": 31.751561
+                    },
+                    {
+                      "longitude": 117.257251,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.256961,
+                      "latitude": 31.751072
+                    },
+                    {
+                      "longitude": 117.256623,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.256361,
+                      "latitude": 31.751078
+                    },
+                    {
+                      "longitude": 117.25635,
+                      "latitude": 31.750515
+                    },
+                    {
+                      "longitude": 117.25635,
+                      "latitude": 31.750488
+                    },
+                    {
+                      "longitude": 117.256323,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257375,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257637,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257707,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.257809,
+                      "latitude": 31.749318
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.74883
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.748074
+                    },
+                    {
+                      "longitude": 117.257755,
+                      "latitude": 31.748004
+                    },
+                    {
+                      "longitude": 117.257777,
+                      "latitude": 31.747516
+                    },
+                    {
+                      "longitude": 117.257761,
+                      "latitude": 31.747398
+                    },
+                    {
+                      "longitude": 117.25775,
+                      "latitude": 31.747296
+                    },
+                    {
+                      "longitude": 117.255964,
+                      "latitude": 31.74728
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25444,
+                      "latitude": 31.747264
+                    },
+                    {
+                      "longitude": 117.253915,
+                      "latitude": 31.747264
+                    },
+                    {
+                      "longitude": 117.253571,
+                      "latitude": 31.747269
+                    },
+                    {
+                      "longitude": 117.251436,
+                      "latitude": 31.747306
+                    },
+                    {
+                      "longitude": 117.250497,
+                      "latitude": 31.747317
+                    },
+                    {
+                      "longitude": 117.250133,
+                      "latitude": 31.747258
+                    },
+                    {
+                      "longitude": 117.25032,
+                      "latitude": 31.745493
+                    },
+                    {
+                      "longitude": 117.250471,
+                      "latitude": 31.743895
+                    },
+                    {
+                      "longitude": 117.250481,
+                      "latitude": 31.743825
+                    },
+                    {
+                      "longitude": 117.250486,
+                      "latitude": 31.743771
+                    },
+                    {
+                      "longitude": 117.250513,
+                      "latitude": 31.74346
+                    },
+                    {
+                      "longitude": 117.250653,
+                      "latitude": 31.742023
+                    },
+                    {
+                      "longitude": 117.25075,
+                      "latitude": 31.741138
+                    },
+                    {
+                      "longitude": 117.2509,
+                      "latitude": 31.740832
+                    },
+                    {
+                      "longitude": 117.25259,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.255476,
+                      "latitude": 31.740805
+                    },
+                    {
+                      "longitude": 117.255615,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.255717,
+                      "latitude": 31.74081
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740821
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740714
+                    },
+                    {
+                      "longitude": 117.257551,
+                      "latitude": 31.740472
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740344
+                    },
+                    {
+                      "longitude": 117.257557,
+                      "latitude": 31.740263
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.740097
+                    },
+                    {
+                      "longitude": 117.257546,
+                      "latitude": 31.739839
+                    },
+                    {
+                      "longitude": 117.257541,
+                      "latitude": 31.739501
+                    },
+                    {
+                      "longitude": 117.257535,
+                      "latitude": 31.738986
+                    },
+                    {
+                      "longitude": 117.257525,
+                      "latitude": 31.736894
+                    },
+                    {
+                      "longitude": 117.257519,
+                      "latitude": 31.736368
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735853
+                    },
+                    {
+                      "longitude": 117.257514,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.257965,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.259343,
+                      "latitude": 31.735607
+                    },
+                    {
+                      "longitude": 117.26121,
+                      "latitude": 31.735612
+                    },
+                    {
+                      "longitude": 117.261513,
+                      "latitude": 31.735599
+                    }
+                  ]
+                },
+                "distance_m": 4010,
+                "duration_s": 726
+              }
+            ]
+          }
+        }
+      }
+    },
+    "ui_target": null,
+    "error": null,
+    "usage": {
+      "input_tokens": 1123,
+      "output_tokens": 39,
+      "llm_calls": 1,
+      "model_attempts": 1
+    },
+    "latency_ms": 3815.889
+  },
+  "nav_state": {
+    "origin_label": "合肥大学",
+    "destination_label": "大众汽车(安徽)有限公司",
+    "selected_index": 0,
+    "candidate_ids": [
+      "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+      "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+      "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63"
+    ],
+    "candidates": [
+      {
+        "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+        "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+        "distance_m": 6210,
+        "duration_s": 754,
+        "attributes": {
+          "domain": "navigation",
+          "destination": "大众汽车(安徽)有限公司",
+          "origin": "合肥大学",
+          "origin_simulated": false,
+          "destination_simulated": false,
+          "origin_source": "amap_poi",
+          "destination_source": "amap_poi",
+          "distance_kind": "driving_route",
+          "duration_kind": "provider_estimate",
+          "traffic_known": false,
+          "route_index": 1,
+          "route_count": 3,
+          "selected": true,
+          "recommended": true,
+          "fastest": false,
+          "shortest": false,
+          "fewest_tolls": true,
+          "provider_strategy": "速度最快",
+          "tolls_cny": 0,
+          "toll_distance_m": 0,
+          "traffic_lights": 5,
+          "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+          "no_highway": true
+        }
+      },
+      {
+        "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+        "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+        "distance_m": 4611,
+        "duration_s": 729,
+        "attributes": {
+          "domain": "navigation",
+          "destination": "大众汽车(安徽)有限公司",
+          "origin": "合肥大学",
+          "origin_simulated": false,
+          "destination_simulated": false,
+          "origin_source": "amap_poi",
+          "destination_source": "amap_poi",
+          "distance_kind": "driving_route",
+          "duration_kind": "provider_estimate",
+          "traffic_known": false,
+          "route_index": 2,
+          "route_count": 3,
+          "selected": false,
+          "recommended": false,
+          "fastest": false,
+          "shortest": false,
+          "fewest_tolls": false,
+          "provider_strategy": "速度最快",
+          "tolls_cny": 0,
+          "toll_distance_m": 0,
+          "traffic_lights": 9,
+          "roads": "锦绣大道、始信路、紫云路",
+          "no_highway": true
+        }
+      },
+      {
+        "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+        "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+        "distance_m": 4010,
+        "duration_s": 726,
+        "attributes": {
+          "domain": "navigation",
+          "destination": "大众汽车(安徽)有限公司",
+          "origin": "合肥大学",
+          "origin_simulated": false,
+          "destination_simulated": false,
+          "origin_source": "amap_poi",
+          "destination_source": "amap_poi",
+          "distance_kind": "driving_route",
+          "duration_kind": "provider_estimate",
+          "traffic_known": false,
+          "route_index": 3,
+          "route_count": 3,
+          "selected": false,
+          "recommended": false,
+          "fastest": true,
+          "shortest": true,
+          "fewest_tolls": false,
+          "provider_strategy": "速度最快",
+          "tolls_cny": 0,
+          "toll_distance_m": 0,
+          "traffic_lights": 6,
+          "roads": "紫蓬路、始信路、紫云路",
+          "no_highway": true
+        }
+      }
+    ]
+  },
+  "followups": [
+    {
+      "query": "有别的路线吗？",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：当前共有3条候选路线：路线1（6.2公里，约13分钟，收费0元）；路线2（4.6公里，约12分钟，收费0元）；路线3（4.0公里，约12分钟，收费0元）。当前选中路线1。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 0,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": true,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    },
+    {
+      "query": "哪条路线最快？",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：已切换到路线3：路线3（4.0公里，约12分钟，收费0元）。 其余2条仍保留在地图和路线卡片中。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 2,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": false,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": true,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    },
+    {
+      "query": "哪条路线最短？",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：已切换到路线3：路线3（4.0公里，约12分钟，收费0元）。 其余2条仍保留在地图和路线卡片中。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 2,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": false,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": true,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    },
+    {
+      "query": "给我几个备选路线。",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：当前共有3条候选路线：路线1（6.2公里，约13分钟，收费0元）；路线2（4.6公里，约12分钟，收费0元）；路线3（4.0公里，约12分钟，收费0元）。当前选中路线3。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 2,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": false,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": true,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    },
+    {
+      "query": "有没有不走高速的路线？",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：已切换到路线1：路线1（6.2公里，约13分钟，收费0元）。 其余2条仍保留在地图和路线卡片中。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 0,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": true,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    },
+    {
+      "query": "有没有收费更少的路线？",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：已切换到路线1：路线1（6.2公里，约13分钟，收费0元）。 其余2条仍保留在地图和路线卡片中。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 0,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": true,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    },
+    {
+      "query": "选择第二条路线。",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：已切换到路线2：路线2（4.6公里，约12分钟，收费0元）。 其余2条仍保留在地图和路线卡片中。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 1,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": false,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": true,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    },
+    {
+      "query": "还是走刚才第一条路线吧。",
+      "path": "fast",
+      "status": "success",
+      "reply": "导航路线选择：已切换到路线1：路线1（6.2公里，约13分钟，收费0元）。 其余2条仍保留在地图和路线卡片中。。",
+      "usage": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "llm_calls": 0,
+        "model_attempts": 0
+      },
+      "selected": 0,
+      "items": [
+        {
+          "id": "route---1-6210-754-117-254285-31-752575-117-261513-31-735599-103",
+          "label": "前往大众汽车(安徽)有限公司 · 路线1（推荐、少收费）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 1,
+            "route_count": 3,
+            "selected": true,
+            "recommended": true,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": true,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 5,
+            "roads": "锦绣大道、习友路隧道、宿松路快速路入口、宿松路快速路出口、宿松路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---2-4611-729-117-254285-31-752575-117-261513-31-735599-73",
+          "label": "前往大众汽车(安徽)有限公司 · 路线2（备选）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 2,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": false,
+            "shortest": false,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 9,
+            "roads": "锦绣大道、始信路、紫云路",
+            "no_highway": true
+          }
+        },
+        {
+          "id": "route---3-4010-726-117-254285-31-752575-117-261513-31-735599-63",
+          "label": "前往大众汽车(安徽)有限公司 · 路线3（最快、最短）",
+          "attributes": {
+            "domain": "navigation",
+            "destination": "大众汽车(安徽)有限公司",
+            "origin": "合肥大学",
+            "origin_simulated": false,
+            "destination_simulated": false,
+            "origin_source": "amap_poi",
+            "destination_source": "amap_poi",
+            "distance_kind": "driving_route",
+            "duration_kind": "provider_estimate",
+            "traffic_known": false,
+            "route_index": 3,
+            "route_count": 3,
+            "selected": false,
+            "recommended": false,
+            "fastest": true,
+            "shortest": true,
+            "fewest_tolls": false,
+            "provider_strategy": "速度最快",
+            "tolls_cny": 0,
+            "toll_distance_m": 0,
+            "traffic_lights": 6,
+            "roads": "紫蓬路、始信路、紫云路",
+            "no_highway": true
+          }
+        }
+      ]
+    }
+  ]
+}

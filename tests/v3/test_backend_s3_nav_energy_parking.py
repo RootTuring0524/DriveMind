@@ -227,7 +227,13 @@ def test_all10_registers_the_six_extension_tools(settings):
 
 def test_parameter_models_lock_the_router_contract():
     assert set(NavigationQuery.model_fields) == {"keywords", "city", "sort_by", "limit"}
-    assert set(NavigationRoute.model_fields) == {"destination", "city", "origin", "item_id"}
+    # Multi-route follow-ups extend the existing route tool with two additive
+    # optional fields; the locked set still pins the complete public schema.
+    assert set(NavigationRoute.model_fields) == {
+        "destination", "city", "origin", "item_id", "selection", "route_index",
+    }
+    assert NavigationRoute.model_validate({}).selection is None
+    assert NavigationRoute.model_validate({}).route_index is None
     assert set(EnergyQuery.model_fields) == {"city", "near", "connector", "min_available", "sort_by", "limit"}
     assert set(EnergyDetail.model_fields) == {"station_id"}
     assert set(ParkingQuery.model_fields) == {"city", "area", "sort_by", "limit"}

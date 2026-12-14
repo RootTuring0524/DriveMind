@@ -131,6 +131,26 @@ const visibleIds = computed(() => cards.value.flatMap(([id, card]) =>
   card.data?.items.length ? card.data.items.map(item => `${id}.${item.id}`) : [id],
 ))
 
+function attrNumber(item: BusinessItem, key: string): number | undefined {
+  const value = item.attributes?.[key]
+  return typeof value === 'number' ? value : undefined
+}
+
+function attrTrue(item: BusinessItem, key: string): boolean {
+  return item.attributes?.[key] === true
+}
+
+function routeBadges(item: BusinessItem): string[] {
+  if (item.kind !== 'route') return []
+  const badges: string[] = []
+  if (attrTrue(item, 'recommended')) badges.push('推荐')
+  if (attrTrue(item, 'fastest')) badges.push('最快')
+  if (attrTrue(item, 'shortest')) badges.push('最短')
+  if (attrTrue(item, 'fewest_tolls')) badges.push('少收费')
+  if (attrTrue(item, 'no_highway')) badges.push('不走高速')
+  return badges.length ? badges : ['备选']
+}
+
 const mapData = computed(() => {
   const entries: MapEntry[] = []
   let wgs84Count = 0
@@ -146,6 +166,11 @@ const mapData = computed(() => {
           refId, kind: 'route', label: item.label, source: item.source,
           longitude: item.geometry.points[0].longitude, latitude: item.geometry.points[0].latitude,
           path: item.geometry.points.map(point => [point.longitude, point.latitude] as [number, number]),
+          routeIndex: attrNumber(item, 'route_index'),
+          distanceM: item.distance_m,
+          durationS: item.duration_s,
+          badges: routeBadges(item),
+          tollsCny: attrNumber(item, 'tolls_cny'),
         })
       } else if (item.kind === 'poi' || item.kind === 'dining') {
         if (item.location.crs !== 'gcj02') {
@@ -162,7 +187,47 @@ const mapData = computed(() => {
   return { entries, wgs84Count }
 })
 
+/** Route index reported by the server; display order is only a fallback. */
+function routeIndexFromRef(refId: string): number | undefined {
+  for (const [stepId, card] of cards.value) {
+    for (const item of card.data?.items ?? []) {
+      if (item.kind !== 'route') continue
+      if (`${stepId}.${item.id}` === refId) {
+        return attrNumber(item, 'route_index')
+      }
+    }
+  }
+  return undefined
+}
+
+function defaultRouteRef(view?: Turn['view'] | null): string | undefined {
+  if (!view) return undefined
+  let first: string | undefined
+  for (const [stepId, card] of Object.entries(view.cards ?? {})) {
+    for (const item of card.data?.items ?? []) {
+      if (item.kind !== 'route') continue
+      const refId = `${stepId}.${item.id}`
+      first ??= refId
+      if (attrTrue(item, 'selected')) return refId
+    }
+  }
+  return first
+}
+
+function selectRoute(refId: string) {
+  const index = routeIndexFromRef(refId)
+  if (index === undefined || busy.value || selected.value === refId) return
+  selected.value = refId
+  // Reuse the public turn endpoint: the server resolves this deterministically
+  // from the saved candidate set (no model, no extra AMap request).
+  void send(`选择第${index}条路线`, 'text')
+}
+
 function toggleSelection(id: string) {
+  if (routeIndexFromRef(id) !== undefined) {
+    selectRoute(id)
+    return
+  }
   selected.value = selected.value === id ? undefined : id
 }
 
@@ -644,9 +709,9 @@ async function send(query: string, via: 'text' | 'voice') {
     localPrompt.value = answer.confirmation ?? undefined
     turns.value.push({ query, via, speaker: speakerAtSubmit, answer })
     if (answer.view?.view_id === displayedView?.view_id) {
-      selected.value = answer.ui_target?.id ?? selected.value
+      selected.value = answer.ui_target?.id ?? defaultRouteRef(answer.view) ?? selected.value
     } else {
-      selected.value = undefined
+      selected.value = answer.ui_target?.id ?? defaultRouteRef(answer.view)
       order.value = 'original'
     }
     if (answer.status === 'failed') {

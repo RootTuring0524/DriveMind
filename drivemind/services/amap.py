@@ -113,6 +113,16 @@ class Drive:
     distance_m: int
     duration_s: int
     points: tuple[Location, ...]
+    # Optional provider metadata.  Existing single-route callers continue to
+    # see a Drive with the original three positional fields.
+    strategy: str | None = None
+    tolls_m: int | None = None
+    toll_distance_m: int | None = None
+    traffic_lights: int | None = None
+    roads: tuple[str, ...] = ()
+    # Derived only from provider step text; False means the returned steps do not
+    # mention a highway, not a guarantee that no highway segment exists.
+    uses_highway: bool | None = None
 
 
 def _normal(text: object) -> str:
@@ -240,36 +250,99 @@ class Amap:
         return tuple(unique.values())
 
     async def driving(self, origin: Location, destination: Location) -> Drive:
-        """Driving route between two GCJ-02 points."""
+        """Driving route between two GCJ-02 points.
+
+        The single-route API stays backward compatible and returns the first
+        provider path.  Navigation uses :meth:`driving_multi` to consume every
+        real alternative returned by AMap.
+        """
+        drives = await self.driving_multi(origin, destination)
+        first = drives[0]
+        # Preserve the historical three-field return shape for existing
+        # single-route callers; multi-route metadata stays on driving_multi().
+        return Drive(distance_m=first.distance_m, duration_s=first.duration_s,
+                     points=first.points)
+
+    async def driving_multi(self, origin: Location, destination: Location,
+                            strategy: int = 10) -> tuple[Drive, ...]:
+        """Return every real driving alternative AMap returns for ``strategy``.
+
+        ``strategy=10`` is AMap's multi-route strategy: the provider decides
+        how many alternatives to return (one to three in practice).  We never
+        synthesize a second route when the provider returned only one.
+        """
         if origin.crs != "gcj02" or destination.crs != "gcj02":
             raise ToolFailure("map_crs_unsupported")
+        if strategy not in (0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10):
+            raise ToolFailure("map_strategy_unsupported")
         origin_text = f"{origin.longitude:.6f},{origin.latitude:.6f}"
         destination_text = f"{destination.longitude:.6f},{destination.latitude:.6f}"
         async with async_client(base_url=BASE_URL, timeout=self.settings.timeout_s) as client:
             data = await self._get(client, "/v3/direction/driving", origin=origin_text,
-                                  destination=destination_text, strategy=0, extensions="base")
+                                  destination=destination_text, strategy=strategy,
+                                  extensions="base")
         paths = ((data.get("route") or {}).get("paths") if isinstance(data.get("route"), dict) else None)
         if not isinstance(paths, list) or not paths:
             raise ToolFailure("map_route_unavailable")
-        path = paths[0]
+        drives: list[Drive] = []
+        signatures: set[tuple] = set()
+        for path in paths:
+            if not isinstance(path, dict):
+                continue
+            drive = self._drive_from_path(path)
+            if drive is None:
+                continue
+            # Exact duplicate provider paths (same geometry/metrics) are one
+            # route.  Near-identical but distinct geometry remains available.
+            signature = (drive.distance_m, drive.duration_s, drive.points)
+            if signature in signatures:
+                continue
+            signatures.add(signature)
+            drives.append(drive)
+        if not drives:
+            raise ToolFailure("map_route_unavailable")
+        return tuple(drives)
+
+    @staticmethod
+    def _drive_from_path(path: dict) -> Drive | None:
         distance = integer(path.get("distance"))
         duration = integer(path.get("duration"))
         points: list[Location] = []
+        roads: list[str] = []
+        mentions_highway = False
         steps = path.get("steps")
         if isinstance(steps, list):
             for step in steps:
                 if not isinstance(step, dict):
                     continue
                 points.extend(_polyline(scalar(step.get("polyline"))))
+                road = scalar(step.get("road"))
+                if road and road not in roads:
+                    roads.append(road)
+                instruction = scalar(step.get("instruction"))
+                if "高速" in instruction or "高速" in road:
+                    mentions_highway = True
         if not points or distance is None or duration is None or distance <= 0:
-            raise ToolFailure("map_route_unavailable")
+            return None
         deduplicated = [points[0]]
         for point in points[1:]:
             if point != deduplicated[-1]:
                 deduplicated.append(point)
         if len(deduplicated) < 2:
-            deduplicated.append(destination)
-        return Drive(distance_m=distance, duration_s=duration, points=_sample(tuple(deduplicated)))
+            deduplicated.append(points[-1] if points[-1] != deduplicated[0] else points[0])
+        if len(deduplicated) < 2:
+            return None
+        return Drive(
+            distance_m=distance,
+            duration_s=duration,
+            points=_sample(tuple(deduplicated)),
+            strategy=scalar(path.get("strategy")) or None,
+            tolls_m=integer(path.get("tolls")),
+            toll_distance_m=integer(path.get("toll_distance")),
+            traffic_lights=integer(path.get("traffic_lights")),
+            roads=tuple(roads),
+            uses_highway=mentions_highway,
+        )
 
     async def _get(self, client: httpx.AsyncClient, path: str, **parameters: object) -> dict:
         key = self.settings.amap_web_key.get_secret_value()
