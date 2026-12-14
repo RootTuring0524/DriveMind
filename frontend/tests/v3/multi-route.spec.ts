@@ -65,8 +65,10 @@ test('multi-route map, cards and card/map switching stay in sync', async ({ page
   await page.waitForFunction(() => (window.__amap?.polylines?.[1]?.strokeColor) === '#2f80ed', undefined, { timeout: 10000 })
   expect(captured.at(-1)?.query).toBe('选择第2条路线')
 
-  // Clicking the real-map polyline must use the same switch path.
-  await page.evaluate(() => window.__amap!.polylineClicks?.[2]?.handler())
+  // Clicking the real-map polyline must use the same switch path.  Use the
+  // handler from the latest render; earlier renders are intentionally retained
+  // by the stand-in so array position is not stable across async rerenders.
+  await page.evaluate(() => window.__amap!.polylineClicks?.at(-1)?.handler())
   await page.waitForTimeout(250)
   expect(captured.at(-1)?.query).toBe('选择第3条路线')
 })
