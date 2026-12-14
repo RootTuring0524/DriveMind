@@ -12,9 +12,10 @@ declare global {
   interface Window {
     __amap?: {
       maps: number
-      polylines: { path?: unknown[] }[]
+      polylines: { path?: unknown[]; strokeColor?: string; on?: (type: string, handler: () => void) => void }[]
       markers: { title?: string; position?: [number, number] }[]
       fitViews: number
+      polylineClicks?: { type: string; handler: () => void; refId?: string }[]
     }
     __micTracks?: MediaStreamTrack[]
   }
@@ -56,17 +57,21 @@ export function routeAmapStub(page: Page): void {
   void page.route('**/webapi.amap.com/maps**', route => route.fulfill({
     contentType: 'application/javascript',
     body: `
-      window.__amap = { maps: 0, polylines: [], markers: [], fitViews: 0 };
+      window.__amap = { maps: 0, polylines: [], markers: [], fitViews: 0, polylineClicks: [] };
       class StubMap {
         constructor(container, options) { window.__amap.maps += 1; this.container = container; }
         add(overlays) { for (const overlay of [].concat(overlays)) {
           if (overlay.__polyline) window.__amap.polylines.push(overlay);
           else window.__amap.markers.push(overlay); } }
-        remove() {} destroy() {}
+        remove(overlays) { for (const overlay of [].concat(overlays || [])) {
+          if (overlay.__polyline) window.__amap.polylines = window.__amap.polylines.filter(item => item !== overlay);
+          else window.__amap.markers = window.__amap.markers.filter(item => item !== overlay); } }
+        destroy() {}
         setFitView() { window.__amap.fitViews += 1; }
         panTo() {}
       }
-      class StubPolyline { constructor(options) { Object.assign(this, options); this.__polyline = true; } }
+      class StubPolyline { constructor(options) { Object.assign(this, options); this.__polyline = true; }
+        on(type, handler) { window.__amap.polylineClicks.push({ type, handler, refId: this.__refId }); } }
       class StubMarker {
         constructor(options) { Object.assign(this, options); }
         on(type, handler) { (window.__amap.clicks ||= []).push(type); }

@@ -11,6 +11,7 @@ from uuid import UUID
 from drivemind.contracts import ControlField, Domain, Operation, ResultView, ToolResult, TurnResult, Vehicle, ViewEntry
 from drivemind.contracts_v4 import BusinessFact, JourneyEdit, JourneyPlan, ServiceStatus, SnapshotChange
 from .memory import MEMORY_LIMIT, MemoryTurn
+from .navigation_state import NavigationState
 
 if TYPE_CHECKING:
     from .confirmations import Review
@@ -42,6 +43,9 @@ class Session:
     journey_stale: bool = False
     restored_journey: bool = False
     journey_edit: JourneyEdit | None = None
+    # The latest live navigation candidate set.  Unlike ``view`` this survives
+    # unrelated cards and is the deterministic basis for route follow-ups.
+    navigation: NavigationState | None = None
     # Bounded tombstones plus a monotonic lifecycle epoch.  Even after a very
     # old tombstone is evicted, a plan built before cancellation still fails the
     # epoch check in ScenarioHub.set_journey.
@@ -67,7 +71,8 @@ class Session:
                        reversals=self.reversals.copy(), view_domains=self.view_domains.copy(),
                        pending=self.pending.copy(), weather=self.weather.copy(),
                        cancelled_journeys=deque(self.cancelled_journeys, maxlen=64),
-                       journey_epoch=self.journey_epoch)
+                       journey_epoch=self.journey_epoch,
+                       navigation=self.navigation)
 
     def commit(self, draft: "Session") -> None:
         if draft.lock is not self.lock or not self.lock.locked():
@@ -80,6 +85,7 @@ class Session:
         self.cancelled_journeys = draft.cancelled_journeys
         self.journey_epoch = draft.journey_epoch
         self.weather = draft.weather
+        self.navigation = draft.navigation
 
 
 @dataclass

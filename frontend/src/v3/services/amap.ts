@@ -12,10 +12,15 @@ declare global {
 const SCRIPT_URL = 'https://webapi.amap.com/maps?v=2.0'
 const LOAD_TIMEOUT_MS = 12000
 
+export interface AMapPolyline {
+  on?(type: string, handler: () => void): void
+  setOptions?(options: Record<string, unknown>): void
+}
+
 export interface AMapNamespace {
   Map: new (container: HTMLElement, options?: Record<string, unknown>) => AMapInstance
   Marker: new (options?: Record<string, unknown>) => unknown
-  Polyline: new (options?: Record<string, unknown>) => unknown
+  Polyline: new (options?: Record<string, unknown>) => AMapPolyline
 }
 
 export interface AMapInstance {

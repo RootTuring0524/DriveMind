@@ -1,0 +1,245 @@
+{
+  "captured_at_utc": "2026-12-14T08:34:33.743732+00:00",
+  "provider": "amap",
+  "endpoint": "/v3/direction/driving",
+  "extensions": "base",
+  "requested_origin": "安徽省合肥市合肥大学",
+  "requested_destination": "大众汽车（安徽）有限公司",
+  "geocode": {
+    "origin": [
+      {
+        "formatted_address": "安徽省合肥市蜀山区合肥大学",
+        "country": "中国",
+        "province": "安徽省",
+        "citycode": "0551",
+        "city": "合肥市",
+        "district": "蜀山区",
+        "township": [],
+        "neighborhood": {
+          "name": [],
+          "type": []
+        },
+        "building": {
+          "name": [],
+          "type": []
+        },
+        "adcode": "340104",
+        "street": [],
+        "number": [],
+        "location": "117.254286,31.752581",
+        "level": "兴趣点"
+      }
+    ],
+    "destination": [
+      {
+        "formatted_address": "安徽省合肥市蜀山区大众汽车(安徽)有限公司",
+        "country": "中国",
+        "province": "安徽省",
+        "citycode": "0551",
+        "city": "合肥市",
+        "district": "蜀山区",
+        "township": [],
+        "neighborhood": {
+          "name": [],
+          "type": []
+        },
+        "building": {
+          "name": [],
+          "type": []
+        },
+        "adcode": "340104",
+        "street": [],
+        "number": [],
+        "location": "117.261516,31.735635",
+        "level": "兴趣点"
+      }
+    ]
+  },
+  "strategy_0": {
+    "status": "1",
+    "info": "OK",
+    "count": "1",
+    "route": {
+      "origin": "117.254286,31.752581",
+      "destination": "117.261516,31.735635",
+      "paths": [
+        {
+          "distance": "6210",
+          "duration": "754",
+          "strategy": "速度最快",
+          "tolls": "0",
+          "toll_distance": "0",
+          "traffic_lights": "5",
+          "restriction": "0",
+          "step_count": 13,
+          "roads": [
+            "锦绣大道",
+            "锦绣大道",
+            "习友路隧道",
+            "宿松路快速路入口",
+            "宿松路快速路入口",
+            "宿松路快速路入口",
+            "宿松路快速路出口",
+            "宿松路"
+          ],
+          "instructions": [
+            "向东行驶355米左转",
+            "向北行驶89米右转进入主路",
+            "沿锦绣大道向东行驶897米靠左",
+            "沿锦绣大道向东行驶294米直行进入隧道",
+            "沿习友路隧道途径锦绣大道向东行驶367米向右前方行驶",
+            "沿宿松路快速路入口向东行驶110米靠左",
+            "沿宿松路快速路入口向东行驶237米向右前方行驶",
+            "沿宿松路快速路入口途径宿松路快速路向南行驶1.2千米向右前方行驶",
+            "沿宿松路快速路出口途径宿松路向南行驶722米靠左进入左岔路",
+            "沿宿松路向西南行驶707米右转",
+            "向西行驶802米右转",
+            "向北行驶204米左转"
+          ],
+          "polyline_point_count": 113
+        }
+      ]
+    }
+  },
+  "strategy_10": {
+    "status": "1",
+    "info": "OK",
+    "count": "3",
+    "route": {
+      "origin": "117.254286,31.752581",
+      "destination": "117.261516,31.735635",
+      "paths": [
+        {
+          "distance": "6210",
+          "duration": "754",
+          "strategy": "速度最快",
+          "tolls": "0",
+          "toll_distance": "0",
+          "traffic_lights": "5",
+          "restriction": "0",
+          "step_count": 13,
+          "roads": [
+            "锦绣大道",
+            "锦绣大道",
+            "习友路隧道",
+            "宿松路快速路入口",
+            "宿松路快速路入口",
+            "宿松路快速路入口",
+            "宿松路快速路出口",
+            "宿松路"
+          ],
+          "instructions": [
+            "向东行驶355米左转",
+            "向北行驶89米右转进入主路",
+            "沿锦绣大道向东行驶897米靠左",
+            "沿锦绣大道向东行驶294米直行进入隧道",
+            "沿习友路隧道途径锦绣大道向东行驶367米向右前方行驶",
+            "沿宿松路快速路入口向东行驶110米靠左",
+            "沿宿松路快速路入口向东行驶237米向右前方行驶",
+            "沿宿松路快速路入口途径宿松路快速路向南行驶1.2千米向右前方行驶",
+            "沿宿松路快速路出口途径宿松路向南行驶722米靠左进入左岔路",
+            "沿宿松路向西南行驶707米右转",
+            "向西行驶802米右转",
+            "向北行驶204米左转"
+          ],
+          "polyline_point_count": 113
+        },
+        {
+          "distance": "4611",
+          "duration": "729",
+          "strategy": "速度最快",
+          "tolls": "0",
+          "toll_distance": "0",
+          "traffic_lights": "9",
+          "restriction": "0",
+          "step_count": 8,
+          "roads": [
+            "锦绣大道",
+            "锦绣大道",
+            "始信路",
+            "紫云路"
+          ],
+          "instructions": [
+            "向东行驶355米左转",
+            "向北行驶89米右转进入主路",
+            "沿锦绣大道向东行驶296米左转调头进入主路",
+            "沿锦绣大道向西行驶952米左转",
+            "沿始信路向南行驶1.4千米左转进入右侧道路",
+            "沿紫云路向东行驶628米右转",
+            "向南行驶561米左转",
+            "向东行驶377米到达目的地"
+          ],
+          "polyline_point_count": 74
+        },
+        {
+          "distance": "4010",
+          "duration": "726",
+          "strategy": "速度最快",
+          "tolls": "0",
+          "toll_distance": "0",
+          "traffic_lights": "6",
+          "restriction": "0",
+          "step_count": 11,
+          "roads": [
+            "紫蓬路",
+            "始信路",
+            "紫云路"
+          ],
+          "instructions": [
+            "向东行驶280米右转",
+            "向南行驶163米右转",
+            "向西行驶83米左转",
+            "向南行驶194米左转",
+            "向东行驶139米右转",
+            "向南行驶223米右转",
+            "沿紫蓬路向西行驶684米左转",
+            "沿始信路向南行驶678米左转进入右侧道路",
+            "沿紫云路向东行驶628米右转",
+            "向南行驶561米左转",
+            "向东行驶377米到达目的地"
+          ],
+          "polyline_point_count": 70
+        }
+      ]
+    }
+  },
+  "strategy_0_paths": 1,
+  "strategy_10_paths": 3,
+  "single_route_request": {
+    "origin": "117.254286,31.752581",
+    "destination": "117.255286,31.753581"
+  },
+  "single_route_paths": 1,
+  "single_route_summary": {
+    "status": "1",
+    "info": "OK",
+    "count": "1",
+    "route": {
+      "origin": "117.254286,31.752581",
+      "destination": "117.255286,31.753581",
+      "paths": [
+        {
+          "distance": "1225",
+          "duration": "226",
+          "strategy": "速度最快",
+          "tolls": "0",
+          "toll_distance": "0",
+          "traffic_lights": "3",
+          "restriction": "0",
+          "step_count": 4,
+          "roads": [
+            "锦绣大道",
+            "锦绣大道"
+          ],
+          "instructions": [
+            "向东行驶355米左转",
+            "向北行驶89米右转进入主路",
+            "沿锦绣大道向东行驶296米左转调头进入主路",
+            "沿锦绣大道向西行驶485米到达目的地"
+          ],
+          "polyline_point_count": 29
+        }
+      ]
+    }
+  }
+}

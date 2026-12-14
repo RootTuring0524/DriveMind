@@ -40,7 +40,24 @@ let map: AMapInstance | null = null
 let namespace: AMapNamespace | null = null
 let overlays: unknown[] = []
 let markers: { refId: string; position: [number, number]; marker: { on?: (type: string, handler: () => void) => void } }[] = []
+let fitSignature = ''
+let sketchRoutes: { refId: string; points: [number, number][] }[] = []
 let sketchObserver: ResizeObserver | null = null
+
+const routeChoices = computed(() => props.entries.filter(entry => entry.kind === 'route'))
+const selectedRouteRef = computed(() =>
+  props.selectedId ?? routeChoices.value[0]?.refId)
+
+function formatDistance(meters?: number): string {
+  if (meters === undefined) return '距离未知'
+  return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`
+}
+
+function formatDuration(seconds?: number): string {
+  if (seconds === undefined) return '耗时未知'
+  const minutes = Math.round(seconds / 60)
+  return minutes >= 60 ? `${Math.floor(minutes / 60)}小时${minutes % 60}分` : `${minutes} 分钟`
+}
 
 onMounted(async () => {
   // Redraw the sketch when the panel settles (grid layout can resize after mount).
@@ -68,6 +85,7 @@ onMounted(async () => {
   try {
     namespace = await loadAmap(config.js_key!, config.security_service_url)
     map = new namespace.Map(container.value!, { viewMode: '2D', zoom: 11, center: [116.397428, 39.90923] })
+    fitSignature = ''
     status.value = 'ready'
     render()
   } catch {
@@ -91,6 +109,7 @@ async function retry() {
     // SDK loaded before; only the map instance failed. Rebuild it directly.
     try {
       map = new namespace.Map(container.value!, { viewMode: '2D', zoom: 11, center: [116.397428, 39.90923] })
+      fitSignature = ''
       status.value = 'ready'
       render()
       return
@@ -100,6 +119,7 @@ async function retry() {
   try {
     namespace = await loadAmap((await fetchMapConfig()).js_key ?? '', undefined)
     map = new namespace.Map(container.value!, { viewMode: '2D', zoom: 11, center: [116.397428, 39.90923] })
+    fitSignature = ''
     status.value = 'ready'
     render()
   } catch {
@@ -113,19 +133,23 @@ function clearOverlays() {
   if (map && overlays.length > 0) map.remove(overlays)
   overlays = []
   markers = []
+  sketchRoutes = []
 }
 
 function render() {
   if (!map || !namespace) return
   clearOverlays()
-  let routeIndex = 0
+  const selectedRef = selectedRouteRef.value
   for (const entry of props.entries) {
     if (entry.kind === 'route' && entry.path && entry.path.length > 1) {
+      const selected = entry.refId === selectedRef
       const line = new namespace.Polyline({
-        path: entry.path, strokeColor: routeIndex === 0 ? '#4fc3f7' : '#ba68c8',
-        strokeWeight: 6, strokeOpacity: 0.9, showCursor: true, lineJoin: 'round',
+        path: entry.path, strokeColor: selected ? '#2f80ed' : '#8a97a6',
+        strokeWeight: selected ? 7 : 4, strokeOpacity: selected ? 0.96 : 0.62,
+        showCursor: true, lineJoin: 'round', zIndex: selected ? 20 : 10,
       })
-      routeIndex += 1
+      ;(line as { __refId?: string }).__refId = entry.refId
+      line.on?.('click', () => emit('select', entry.refId))
       overlays.push(line)
     } else if (entry.kind !== 'route') {
       const marker = new namespace.Marker({
@@ -139,7 +163,14 @@ function render() {
   }
   renderJourneyOverlays()
   if (overlays.length > 0) map.add(overlays)
-  map.setFitView?.(overlays)
+  const signature = [
+    props.entries.filter(entry => entry.kind === 'route').map(entry => entry.refId).join(','),
+    props.journey?.plan_id ?? '', props.journey?.selected_id ?? '', status.value,
+  ].join('|')
+  if (signature !== fitSignature) {
+    fitSignature = signature
+    map.setFitView?.(overlays)
+  }
 }
 
 function renderJourneyOverlays() {
@@ -169,36 +200,44 @@ watch(() => props.journey, render)
 watch(() => [props.journey, props.entries, status.value], () => {
   const el = canvas.value
   if (!el) return
-  const next = String(Math.round(el.clientWidth))
-  if (el.dataset.lastW !== next) { el.dataset.lastW = next; el.dataset.painted = '' }
+  el.dataset.painted = ''
   renderSketch()
 })
 
 watch(() => props.selectedId, selected => {
+  render()
+  if (canvas.value) canvas.value.dataset.painted = ''
+  renderSketch()
   if (!selected) return
   const target = markers.find(entry => entry.refId === selected)
   if (target && map) map.panTo?.(target.position)
 })
 
-/** Local sketch: straight-line projection of journey route + stops when AMap is
- * unavailable. Labelled as non-realtime so it can never pass as live mapping. */
+/** Local sketch: all candidate routes + journey stops when AMap is unavailable.
+ * Blue is the server-selected route, grey are candidates, green is the persistent
+ * journey.  Labelled as non-realtime so it can never pass as live mapping. */
 function renderSketch() {
   const el = canvas.value
   if (!el || status.value === 'ready' || el.clientWidth === 0) return
-  // Skip when the backing store already matches (ResizeObserver echoes attribute writes).
   const targetW = Math.round(el.clientWidth * (window.devicePixelRatio || 1))
   const targetH = Math.round(el.clientHeight * (window.devicePixelRatio || 1))
   if (el.width === targetW && el.height === targetH && el.dataset.painted === '1') return
   el.dataset.painted = '1'
-  const points: [number, number][] = []
-  const labels: { x: number; y: number; text: string }[] = []
-  const selected = props.journey?.candidates.find(c => c.route.id === props.journey?.selected_id)
+  const selectedRef = selectedRouteRef.value
+  const routeEntries = props.entries.filter(entry =>
+    entry.kind === 'route' && entry.path && entry.path.length >= 2)
+  const allPoints: [number, number][] = []
+  for (const entry of routeEntries) allPoints.push(...entry.path!)
+  const selectedJourney = props.journey?.candidates.find(c => c.route.id === props.journey?.selected_id)
     ?? props.journey?.candidates[0]
-  if (selected?.route.geometry.crs === 'gcj02' && selected.route.geometry.points.length >= 2) {
-    points.push(...selected.route.geometry.points.slice(0, 64).map(p => [p.longitude, p.latitude] as [number, number]))
+  const journeyPoints: [number, number][] = []
+  if (selectedJourney?.route.geometry.crs === 'gcj02' && selectedJourney.route.geometry.points.length >= 2) {
+    journeyPoints.push(...selectedJourney.route.geometry.points.slice(0, 64)
+      .map(p => [p.longitude, p.latitude] as [number, number]))
+    allPoints.push(...journeyPoints)
   }
   for (const stop of props.journey?.stops ?? []) {
-    if (stop.location.point.crs === 'gcj02') points.push([stop.location.point.longitude, stop.location.point.latitude])
+    if (stop.location.point.crs === 'gcj02') allPoints.push([stop.location.point.longitude, stop.location.point.latitude])
   }
   const w = el.clientWidth, h = el.clientHeight
   if (!w || !h) return
@@ -211,23 +250,60 @@ function renderSketch() {
   g.strokeStyle = '#16202b'; g.lineWidth = 1
   for (let x = 0; x < w; x += 48) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke() }
   for (let y = 0; y < h; y += 48) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke() }
-  if (points.length >= 2) {
-    const lons = points.map(p => p[0]), lats = points.map(p => p[1])
+  sketchRoutes = []
+  if (allPoints.length >= 2) {
+    const lons = allPoints.map(p => p[0]), lats = allPoints.map(p => p[1])
     const minLon = Math.min(...lons), maxLon = Math.max(...lons)
     const minLat = Math.min(...lats), maxLat = Math.max(...lats)
     const spanLon = Math.max(maxLon - minLon, 1e-4), spanLat = Math.max(maxLat - minLat, 1e-4)
-    const px = (p: [number, number]) => [24 + ((p[0] - minLon) / spanLon) * (w - 48), h - 32 - ((p[1] - minLat) / spanLat) * (h - 64)] as [number, number]
-    g.strokeStyle = '#35d0a5'; g.lineWidth = 3.5; g.beginPath()
-    points.forEach((p, i) => { const [x, y] = px(p); i === 0 ? g.moveTo(x, y) : g.lineTo(x, y) })
-    g.stroke()
-    const [sx, sy] = px(points[0]); const [ex, ey] = px(points[points.length - 1])
-    g.fillStyle = '#4c9eff'; g.beginPath(); g.arc(sx, sy, 6, 0, 7); g.fill()
-    g.fillStyle = '#f5a65b'; g.beginPath(); g.arc(ex, ey, 6, 0, 7); g.fill()
-    labels.push({ x: sx + 10, y: sy + 4, text: '起点' }, { x: ex + 10, y: ey + 4, text: '终点' })
+    const project = (p: [number, number]) => [24 + ((p[0] - minLon) / spanLon) * (w - 48),
+      h - 32 - ((p[1] - minLat) / spanLat) * (h - 64)] as [number, number]
+    const draw = (points: [number, number][], color: string, width: number) => {
+      if (points.length < 2) return
+      g.strokeStyle = color; g.lineWidth = width; g.beginPath()
+      points.forEach((p, i) => { const [x, y] = project(p); i === 0 ? g.moveTo(x, y) : g.lineTo(x, y) })
+      g.stroke()
+    }
+    for (const entry of routeEntries) {
+      const points = entry.path!.slice(0, 64)
+      const selected = entry.refId === selectedRef
+      draw(points, selected ? '#2f80ed' : '#8a97a6', selected ? 4 : 2)
+      sketchRoutes.push({ refId: entry.refId, points: points.map(project) })
+    }
+    draw(journeyPoints, '#35d0a5', 3.5)
+    const endpointRoute = routeEntries.find(entry => entry.refId === selectedRef) ?? routeEntries[0]
+    const endpoints = endpointRoute?.path ?? journeyPoints
+    if (endpoints.length >= 2) {
+      const [sx, sy] = project(endpoints[0]); const [ex, ey] = project(endpoints[endpoints.length - 1])
+      g.fillStyle = '#4c9eff'; g.beginPath(); g.arc(sx, sy, 5, 0, 7); g.fill()
+      g.fillStyle = '#f5a65b'; g.beginPath(); g.arc(ex, ey, 5, 0, 7); g.fill()
+      g.fillStyle = '#c9d4df'; g.font = '11px sans-serif'
+      g.fillText('起点', sx + 9, sy + 4); g.fillText('终点', ex + 9, ey + 4)
+    }
   }
   g.fillStyle = '#5c6f80'; g.font = '11px sans-serif'
-  g.fillText('本地示意 · 非实时地图(数据来自服务端,未经地图渲染)', 14, h - 14)
-  for (const l of labels) g.fillText(l.text, l.x, l.y)
+  g.fillText('本地示意 · 非实时地图 · 蓝=已选 灰=备选 绿=持续行程', 14, h - 14)
+}
+
+function sketchClick(event: MouseEvent) {
+  const el = canvas.value
+  if (!el || sketchRoutes.length === 0) return
+  const rect = el.getBoundingClientRect()
+  const x = event.clientX - rect.left, y = event.clientY - rect.top
+  const distance = (point: [number, number], a: [number, number], b: [number, number]) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1]
+    const length = dx * dx + dy * dy
+    const t = length ? Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dy) / length)) : 0
+    return Math.hypot(point[0] - (a[0] + t * dx), point[1] - (a[1] + t * dy))
+  }
+  let best: { refId: string; distance: number } | null = null
+  for (const route of sketchRoutes) {
+    for (let i = 1; i < route.points.length; i++) {
+      const d = distance([x, y], route.points[i - 1], route.points[i])
+      if (!best || d < best.distance) best = { refId: route.refId, distance: d }
+    }
+  }
+  if (best && best.distance <= 14) emit('select', best.refId)
 }
 </script>
 
@@ -238,9 +314,13 @@ function renderSketch() {
       <span v-if="status === 'ready'" class="chip ok" data-testid="map-live">高德地图 · 真实渲染</span>
       <span v-if="status !== 'ready'" class="chip amber"><span class="dot degraded" aria-hidden="true"></span>本地示意 · 非实时地图</span>
       <span v-if="journey" class="chip info" data-testid="map-journey">持续行程图层</span>
+      <span v-if="routeChoices.length" class="chip info" data-testid="map-route-count">
+        {{ routeChoices.length }} 条候选路线
+      </span>
       <span v-if="journeyStale" class="chip warn" data-testid="map-journey-stale">行程基线已过期</span>
     </div>
-    <canvas v-show="status !== 'ready'" ref="canvas" class="sketch-canvas" data-testid="map-sketch" aria-hidden="true"></canvas>
+    <canvas v-show="status !== 'ready'" ref="canvas" class="sketch-canvas" data-testid="map-sketch"
+            aria-hidden="true" @click="sketchClick"></canvas>
     <div v-show="status === 'ready'" ref="container" class="map-canvas" data-testid="map-canvas"></div>
     <div class="map-tools">
       <button v-if="status !== 'loading' && status !== 'unconfigured'" type="button" class="tool-btn"
@@ -255,6 +335,26 @@ function renderSketch() {
     </p>
     <p v-if="status === 'ready' && wgs84Count > 0" class="notice map-msg" data-testid="map-wgs84">
       {{ wgs84Count }} 个条目为 WGS84 坐标,为避免偏移未在地图绘制。
+    </p>
+    <div v-if="routeChoices.length > 1" class="route-picker" data-testid="map-route-picker">
+      <button v-for="(entry, index) in routeChoices" :key="entry.refId" type="button"
+              class="route-choice" :class="{ selected: entry.refId === selectedRouteRef }"
+              :aria-pressed="entry.refId === selectedRouteRef"
+              :data-route-index="entry.routeIndex ?? index + 1"
+              :data-testid="`map-route-choice-${entry.routeIndex ?? index + 1}`"
+              @click="emit('select', entry.refId)">
+        <span class="route-choice-head">
+          <b>路线{{ entry.routeIndex ?? index + 1 }}</b>
+          <small v-for="badge in entry.badges ?? []" :key="badge" class="route-badge">{{ badge }}</small>
+        </span>
+        <span class="route-choice-metrics">
+          {{ formatDistance(entry.distanceM) }} · {{ formatDuration(entry.durationS) }}
+          <template v-if="entry.tollsCny !== undefined"> · 收费 ¥{{ entry.tollsCny }}</template>
+        </span>
+      </button>
+    </div>
+    <p v-if="routeChoices.length > 1 && status !== 'ready'" class="empty map-msg" data-testid="map-route-legend">
+      蓝色为已选路线，灰色为备选路线；点击线路或卡片切换。
     </p>
     <div v-if="barCandidate" id="route-bar" data-testid="journey-bar">
       <div class="rb-item">

@@ -77,6 +77,23 @@ FOLLOWUP = re.compile(r"^(?:请|帮我)?(?:再来一[个首次]|换一[个首]|�
 VOLUME_TOOLS = {"volume_set", "volume_adjust"}
 LOCATION_DOMAINS = {Domain.DINING, Domain.WEATHER, Domain.NAVIGATION, Domain.ENERGY, Domain.PARKING, Domain.CINEMA}
 CURRENT_PLACE = re.compile(r"当前位置|附近|周边|(?:我|现在)?(?:这里|这儿)|外面|车外")
+# A deterministic navigation follow-up may only be a short route-selection /
+# comparison turn.  Anything that introduces a new endpoint, a re-plan, or
+# another domain must stay available to the normal planner.
+NAV_FOLLOWUP_GUARD = re.compile(
+    r"导航|从|由|出发|起点|终点|目的地|重新规划|"
+    r"去|往|前往|(?<![回切换找])到|"
+    r"天气|气温|下雨|晴天|下雪|音乐|歌曲|播放|暂停|空调|温度|音量|车窗|座椅|"
+    r"加热|通风|除湿|餐厅|餐饮|吃饭|咖啡|电影|影厅|座位|排片|停车|充电|加油|"
+    r"电量|续航|手册|行程|旅行|日程|然后|同时|顺便|另外|还要"
+)
+# Conservative whitelist for route follow-ups.  Any extra content (a new place
+# name, a cross-domain task, a new condition, ...) is left to the model.
+NAV_FOLLOWUP_ALLOWED = re.compile(
+    r"^[请帮我选改走回换到还是刚才现在那条这个几个有没别其他备选哪一最快速短少收费"
+    r"用过低便宜更不走高速拥堵避不堵路线线路导航第一二两三四五六七八九十\d"
+    r"吧吗呢啊呀的了吧点能可以再又择切换问麻烦看下躲开]{1,80}$"
+)
 SPEECH_MARKUP = re.compile(r'[`*_#~<>\[\]{}|]')
 SOURCES = {
     "simulator": ("（模拟车辆）", ""),
@@ -390,7 +407,9 @@ class Runtime:
         plan = Plan()
         ui = None
         target = None
-        fast = self.scenario_context(session_id, session, request.speaker, query) or fast_plan(query) or self.extension_plan(query)
+        fast = (self.scenario_context(session_id, session, request.speaker, query)
+                or self.navigation_plan(session, query)
+                or fast_plan(query) or self.extension_plan(query))
         model_fault = fault and fault.kind.startswith("model_")
         context = self.context_plan(session, request, query) if not fast and not model_fault else None
         if fast and (not fast.steps or not model_fault):
@@ -445,6 +464,7 @@ class Runtime:
             plan, session, turn_id, request.speaker, fault, grant=grant, ui_target=target,
             propose=proposal, deadline=deadline, cancel=cancel,
         )
+        self.remember_navigation(session, outcomes)
         self.record_weather(session, outcomes)
         if cancel and cancel.is_set():
             error = "turn_cancelled"
@@ -508,6 +528,71 @@ class Runtime:
             tool, arguments = matches[0]
             return Plan(steps=(Step(id="s1", tool=tool, arguments=arguments),))
         return None
+
+    def navigation_plan(self, session: Session, query: str) -> Plan | None:
+        """Deterministic navigation follow-ups over the last real candidate set.
+
+        These turns do not call the model or AMap: they compare/switch the
+        already returned route items.  Only an explicit route follow-up is
+        matched here, so ordinary navigation still goes through the planner.
+        """
+        text = clean(query)
+        compact = re.sub(r"[\s，,。.！!？?、；;：:]+", "", text)
+        # Scope guard: a new endpoint, a re-plan, another domain, or any extra
+        # content beyond a short route follow-up must never be swallowed by
+        # the deterministic selector.  It falls through to the normal planner.
+        if (not compact or NAV_FOLLOWUP_GUARD.search(compact)
+                or not NAV_FOLLOWUP_ALLOWED.fullmatch(compact)):
+            return None
+        selection: str | None = None
+        route_index: int | None = None
+        number = re.search(r"第\s*([一二三四五六七八九十\d]+)\s*条", text)
+        numeral = {"一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5,
+                   "六": 6, "七": 7, "八": 8, "九": 9, "十": 10}
+        parsed_index = None
+        if number:
+            token = number[1]
+            parsed_index = int(token) if token.isdigit() else numeral.get(token)
+        if re.search(r"(?:还是|回到|换回|走刚才).{0,4}第[一二三四五六七八九十\d]+条", text):
+            # "还是走刚才第二条路线" selects the ordinal the user actually said;
+            # only fall back to "first" when no ordinal can be resolved.
+            if parsed_index is None or not 1 <= parsed_index <= 5:
+                return None
+            selection, route_index = "index", parsed_index
+        elif re.search(r"(?:选择|选|切换到|走|改走).{0,6}第[一二三四五六七八九十\d]+条", text):
+            if parsed_index is None or not 1 <= parsed_index <= 5:
+                return None
+            selection, route_index = "index", parsed_index
+        elif re.search(r"不走高速", text):
+            selection = "no_highway"
+        elif re.search(r"(?:收费|费用|过路费).{0,6}(?:少|低|便宜)|少收费|不走收费", text):
+            selection = "fewest_tolls"
+        elif re.search(r"躲避拥堵|避开拥堵|不堵|拥堵|最快", text) and re.search(r"哪条|哪一条|路线|有没有", text):
+            selection = "fastest" if re.search(r"最快", text) else "avoid_congestion"
+        elif re.search(r"最短|距离最短", text) and re.search(r"哪条|哪一条|路线", text):
+            selection = "shortest"
+        elif re.search(r"有(?:没有|别的|其他|其他.*)?(?:别的|其他)?路线|还有(?:别的|其他)?路线|备选路线|几个.*路线", text):
+            selection = "list"
+        if selection is None:
+            return None
+        if session.navigation is None or not session.navigation.candidates:
+            return Plan(message="当前还没有可比较的候选路线，请先告诉我要去哪里，例如“从合肥大学导航到大众汽车（安徽）有限公司”。",
+                        message_kind="clarification")
+        arguments: dict[str, object] = {"selection": selection}
+        if route_index is not None:
+            arguments["route_index"] = route_index
+        return Plan(steps=(Step(id="s1", tool="navigation_route", arguments=arguments),))
+
+    def remember_navigation(self, session: Session, outcomes) -> None:
+        """Persist the latest route candidate set for deterministic follow-ups."""
+        from drivemind.services.navigation import navigation_state_from_result
+        for outcome in outcomes:
+            if (outcome.status != "succeeded" or outcome.result is None
+                    or outcome.tool != "navigation_route"):
+                continue
+            state = navigation_state_from_result(outcome.result)
+            if state is not None:
+                session.navigation = state
 
     def scenario_context(self, sid, session, speaker, query):
         book = self.scenarios.books.get(sid)

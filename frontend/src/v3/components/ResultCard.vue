@@ -44,6 +44,14 @@ function metricLabel(key: string, value: string | number | boolean | null): stri
 }
 
 const KNOWN_METRICS = ['price_cny', 'rating', 'distance_m']
+const ROUTE_INTERNAL = new Set([
+  'route_index', 'route_count', 'selected', 'recommended', 'fastest', 'shortest',
+  'fewest_tolls', 'tolls_cny', 'toll_distance_m', 'traffic_lights', 'roads',
+  'provider_strategy', 'no_highway', 'no_highway_inferred', 'distance_kind',
+  'duration_kind', 'traffic_known',
+  'catalog_version', 'origin', 'destination', 'origin_source', 'destination_source',
+  'origin_simulated', 'destination_simulated', 'domain',
+])
 /** Attribute keys arrive from tools; present them in the driver's language and keep
  * unknown keys verbatim rather than guessing. */
 const ATTRIBUTE_LABELS: Record<string, string> = {
@@ -54,8 +62,25 @@ const ATTRIBUTE_LABELS: Record<string, string> = {
 function extraAttributes(item: BusinessItem): [string, string][] {
   const attributes = item.attributes ?? {}
   return Object.entries(attributes)
-    .filter(([key, value]) => value !== null && value !== undefined && !KNOWN_METRICS.includes(key))
+    .filter(([key, value]) => value !== null && value !== undefined
+      && !KNOWN_METRICS.includes(key) && !(item.kind === 'route' && ROUTE_INTERNAL.has(key)))
     .map(([key, value]) => [ATTRIBUTE_LABELS[key] ?? key, metricLabel(key, value)])
+}
+
+function routeBadges(item: RouteItem): string[] {
+  const attributes = item.attributes ?? {}
+  const badges: string[] = []
+  if (attributes.recommended === true) badges.push('推荐')
+  if (attributes.fastest === true) badges.push('最快')
+  if (attributes.shortest === true) badges.push('最短')
+  if (attributes.fewest_tolls === true) badges.push('少收费')
+  if (attributes.no_highway === true) badges.push('不走高速·推断')
+  return badges.length ? badges : ['备选']
+}
+
+function routeToll(item: RouteItem): string {
+  const tolls = item.attributes?.tolls_cny
+  return typeof tolls === 'number' ? `收费 ¥${tolls}` : '收费未知'
 }
 
 function placeSummary(item: PlaceItem): string {
@@ -80,7 +105,11 @@ function placeSummary(item: PlaceItem): string {
     </span>
     <span>{{ weather + result.text }}</span>
     <small v-if="result.degraded" class="notice">{{ degraded[result.source] }}</small>
-    <button v-for="item in items" :key="item.id" type="button" class="result-item"
+    <button v-for="item in items" :key="item.id" type="button"
+            :class="['result-item', { 'route-option': item.kind === 'route', selected: selectedId === referenceId(item) }]"
+            :data-testid="item.kind === 'route' ? 'route-item' : 'result-item'"
+            :data-route-index="item.kind === 'route' ? item.attributes?.route_index : undefined"
+            :data-selected="item.kind === 'route' ? item.attributes?.selected === true : undefined"
             :aria-pressed="selectedId === referenceId(item)" @click="$emit('select', referenceId(item))">
       <span class="item-line">
         <strong class="item-label">{{ item.label }}</strong>
@@ -88,7 +117,11 @@ function placeSummary(item: PlaceItem): string {
       </span>
       <span v-if="item.kind === 'route'" class="item-line item-detail">
         {{ distanceLabel((item as RouteItem).distance_m) }} · {{ durationLabel((item as RouteItem).duration_s) }}
+        <span class="route-fee">{{ routeToll(item as RouteItem) }}</span>
         <small v-if="(item as RouteItem).geometry.crs === 'wgs84'">WGS84 坐标，未在地图绘制</small>
+      </span>
+      <span v-if="item.kind === 'route'" class="route-badges">
+        <span v-for="badge in routeBadges(item as RouteItem)" :key="badge" class="route-badge">{{ badge }}</span>
       </span>
       <span v-else-if="item.kind === 'seat'" class="item-line item-detail">
         {{ (item as SeatItem).row }}排 {{ (item as SeatItem).number }}座 ·

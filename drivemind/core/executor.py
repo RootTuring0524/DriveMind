@@ -122,7 +122,7 @@ class Executor:
         if fault and fault.kind == "tool_failure" and fault.tool == step.tool:
             return Outcome(**values, status="failed", injected=True, code="tool_failure")
         isolated = Session(vehicle=session.vehicle, operations=session.operations.copy(),
-                           reversals=session.reversals.copy())
+                           reversals=session.reversals.copy(), navigation=session.navigation)
         context = ToolContext(isolated, turn_id, step.id, step.tool, speaker, deepcopy(ui_target))
         try:
             async with asyncio.timeout(remaining):

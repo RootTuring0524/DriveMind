@@ -49,8 +49,9 @@ from drivemind.contracts import (
 )
 from drivemind.core.registry import Registry, Tool, ToolFailure
 from drivemind.core.state import ToolContext
+from drivemind.core.navigation_state import NavigationState
 
-from .amap import Amap, Poi, with_amap
+from .amap import Amap, Drive, Poi, with_amap
 from .common import (
     ATTRIBUTE_DOMAIN,
     business,
@@ -103,6 +104,11 @@ class NavigationRoute(Wire):
     city: str | None = Field(default=None, min_length=1, max_length=30)
     origin: str | None = Field(default=None, min_length=1, max_length=60)
     item_id: str | None = Field(default=None, min_length=1, max_length=64)
+    # Additive deterministic follow-up fields.  Existing callers that omit them
+    # keep the original single-route planning behaviour.
+    selection: Literal["list", "fastest", "shortest", "fewest_tolls", "no_highway",
+                       "avoid_congestion", "index", "first", "previous"] | None = None
+    route_index: int | None = Field(default=None, ge=1, le=5)
 
 
 @dataclass(frozen=True)
@@ -372,7 +378,12 @@ def _mock_destination(args: NavigationRoute) -> _Place | _Candidates:
 
 
 def _normal_name(text: object) -> str:
-    return "".join(str(text).split()).removesuffix("市").casefold()
+    value = "".join(str(text).split()).removesuffix("市").casefold()
+    # AMap mixes full-width and half-width brackets for company/campus names;
+    # punctuation never changes place identity for this exact-match check.
+    for char in "()（）[]【】·-—_/\\,，.。":
+        value = value.replace(char, "")
+    return value
 
 
 def _real_endpoint(pois: tuple[Poi, ...], query: str, role: str, code: str) -> _Place | _Candidates:
@@ -444,17 +455,15 @@ def _route_text(*, origin_label: str, destination_label: str, distance_m: int, d
     return text
 
 
-def _route_result(*, destination_label: str, origin_label: str, origin_simulated: bool,
-                  destination_simulated: bool, origin_city_centre: bool, origin_source: str,
-                  destination_source: str, points, distance_m: int, duration_s: int,
-                  source: Source, provider: str, reason: str | None = None) -> ToolResult:
-    degraded = reason is not None
-    provenance = _provenance(
-        source, ttl=ROUTE_FRESHNESS, degraded=degraded,
-        unknowns=LIVE_ROUTE_UNKNOWNS if source == "real" else MOCK_ROUTE_UNKNOWNS,
-    )
-    attributes = {
+def _route_attributes(*, destination_label: str, origin_label: str, origin_simulated: bool,
+                      destination_simulated: bool, origin_source: str, destination_source: str,
+                      source: Source, route_index: int, route_count: int,
+                      selected: bool, recommended: bool, fastest: bool, shortest: bool,
+                      fewest_tolls: bool, drive: Drive | None) -> dict[str, object]:
+    """Wire-safe route metadata, staying under the contract's 24-attribute cap."""
+    attributes: dict[str, object] = {
         "destination": destination_label,
+        "origin": origin_label,
         "origin_simulated": origin_simulated,
         "destination_simulated": destination_simulated,
         "origin_source": origin_source,
@@ -462,9 +471,58 @@ def _route_result(*, destination_label: str, origin_label: str, origin_simulated
         "distance_kind": "driving_route" if source == "real" else "simulated_route",
         "duration_kind": "provider_estimate" if source == "real" else "simulated",
         "traffic_known": False,
+        "route_index": route_index,
+        "route_count": route_count,
+        "selected": selected,
+        "recommended": recommended,
+        "fastest": fastest,
+        "shortest": shortest,
+        "fewest_tolls": fewest_tolls,
     }
     if source == "mock":
         attributes["catalog_version"] = MOCK_CATALOG_VERSION
+    if drive is not None:
+        if drive.strategy:
+            attributes["provider_strategy"] = drive.strategy[:80]
+        if drive.tolls_m is not None:
+            attributes["tolls_cny"] = drive.tolls_m
+        if drive.toll_distance_m is not None:
+            attributes["toll_distance_m"] = drive.toll_distance_m
+        if drive.traffic_lights is not None:
+            attributes["traffic_lights"] = drive.traffic_lights
+        if drive.roads:
+            attributes["roads"] = "、".join(drive.roads)[:240]
+        if drive.uses_highway is not None and source == "real":
+            # Derived from provider step text, not a client-side guess; the
+            # companion flag makes the inference explicit on the wire.
+            attributes["no_highway"] = not drive.uses_highway
+            attributes["no_highway_inferred"] = True
+    return attributes
+
+
+def _route_result(*, destination_label: str, origin_label: str, origin_simulated: bool,
+                  destination_simulated: bool, origin_city_centre: bool, origin_source: str,
+                  destination_source: str, points, distance_m: int, duration_s: int,
+                  source: Source, provider: str, reason: str | None = None,
+                  drive: Drive | None = None, selected: bool = True,
+                  single_provider_route: bool = False) -> ToolResult:
+    """Backward-compatible single-route result.
+
+    The text and item shape for one route are intentionally unchanged; extra
+    route metadata is additive so existing callers keep working.
+    """
+    degraded = reason is not None
+    provenance = _provenance(
+        source, ttl=ROUTE_FRESHNESS, degraded=degraded,
+        unknowns=LIVE_ROUTE_UNKNOWNS if source == "real" else MOCK_ROUTE_UNKNOWNS,
+    )
+    attributes = _route_attributes(
+        destination_label=destination_label, origin_label=origin_label,
+        origin_simulated=origin_simulated, destination_simulated=destination_simulated,
+        origin_source=origin_source, destination_source=destination_source,
+        source=source, route_index=1, route_count=1, selected=selected,
+        recommended=True, fastest=True, shortest=True, fewest_tolls=True, drive=drive,
+    )
     item = route_item(
         item_id=stable_id("route", destination_label),
         label=f"前往{destination_label}",
@@ -483,13 +541,292 @@ def _route_result(*, destination_label: str, origin_label: str, origin_simulated
         destination_simulated=destination_simulated, origin_city_centre=origin_city_centre,
         reason=reason,
     )
+    if single_provider_route and source == "real":
+        text += "高德本次仅返回1条路线，未编造其他备选路线。"
+    if source == "real" and drive is not None and drive.uses_highway is False:
+        text += "“不走高速”仅依据高德返回的步骤文本推断，不是绝对保证。"
     value = result(source=source, title="导航路线", text=text, items=(item,),
+                   degraded=degraded, detail=reason)
+    return _tag_result(value, provenance)
+
+
+def _route_tags(index: int, *, fastest: bool, shortest: bool, fewest_tolls: bool,
+                recommended: bool) -> list[str]:
+    tags: list[str] = []
+    if recommended:
+        tags.append("推荐")
+    if fastest:
+        tags.append("最快")
+    if shortest:
+        tags.append("最短")
+    if fewest_tolls:
+        tags.append("少收费")
+    return tags or ["备选"]
+
+
+def _route_line(item, *, anonymous: bool = False) -> str:
+    distance = fmt_distance(item.distance_m)
+    duration = fmt_duration(item.duration_s)
+    index = int(item.attributes.get("route_index", 1))
+    label = f"路线{index}" if anonymous else item.label
+    tolls = item.attributes.get("tolls_cny")
+    toll_text = ""
+    if type(tolls) is int:
+        toll_text = f"，收费{max(0, tolls)}元"
+    return f"{label}（{distance}，约{duration}{toll_text}）"
+
+
+def _with_selected(item, selected: bool):
+    attributes = {**item.attributes, "selected": selected}
+    return type(item).model_validate({**item.model_dump(), "attributes": attributes})
+
+
+def navigation_state_from_result(result: ToolResult,
+                                 *, updated_at: datetime | None = None) -> NavigationState | None:
+    """Rebuild per-session navigation state from a route tool result.
+
+    Route items carry only wire-safe scalars; the origin/destination coordinates
+    are the first/last geometry points, which are exactly the resolved endpoints
+    used for the provider request.
+    """
+    if result.data is None:
+        return None
+    routes = [item for item in result.data.items if item.kind == "route"]
+    if not routes:
+        return None
+    first = routes[0]
+    geometry = first.geometry
+    if geometry.crs != "gcj02" or len(geometry.points) < 2:
+        return None
+    origin = Location(longitude=geometry.points[0].longitude,
+                      latitude=geometry.points[0].latitude, crs="gcj02")
+    destination = Location(longitude=geometry.points[-1].longitude,
+                           latitude=geometry.points[-1].latitude, crs="gcj02")
+    selected_index = 0
+    for index, item in enumerate(routes):
+        if item.attributes.get("selected") is True:
+            selected_index = index
+            break
+    attributes = first.attributes
+    return NavigationState(
+        origin_label=str(attributes.get("origin") or ""),
+        destination_label=str(attributes.get("destination") or ""),
+        origin=origin,
+        destination=destination,
+        candidates=tuple(routes),
+        selected_id=routes[selected_index].id,
+        selected_index=selected_index,
+        source=result.source,
+        updated_at=updated_at or datetime.now(UTC),
+        strategy=(str(attributes["provider_strategy"])
+                  if attributes.get("provider_strategy") is not None else None),
+    )
+
+
+async def _replan_navigation(state: NavigationState, settings: Settings, amap: Amap,
+                             strategy: int, note: str) -> ToolResult | None:
+    """One deterministic provider replan for an explicit route preference."""
+    if (settings.mode != Mode.LIVE or not amap.configured or state.source != "real"
+            or state.origin is None or state.destination is None):
+        return None
+    try:
+        drives = await amap.driving_multi(state.origin, state.destination, strategy=strategy)
+    except ToolFailure:
+        return None
+    value = _multi_route_result(
+        destination_label=state.destination_label, origin_label=state.origin_label,
+        origin_simulated=False, destination_simulated=False, origin_city_centre=False,
+        origin_source="state", destination_source="state", drives=drives,
+        source="real", provider=LIVE_PROVIDER,
+    )
+    return value.model_copy(update={"text": note + " " + value.text})
+
+
+async def _select_navigation_route(context: ToolContext, settings: Settings, amap: Amap,
+                                   args: NavigationRoute) -> ToolResult:
+    state = context.session.navigation
+    if state is None or not state.candidates:
+        return ToolResult(source="real", title="导航路线",
+                          text="当前没有可比较的导航候选路线，请先告诉我要去哪里。")
+    candidates = list(state.candidates)
+    selection = args.selection or ("index" if args.route_index is not None else "list")
+    selected_index = state.selected_index
+    limitation = ""
+    caveat = ""
+
+    if selection == "index":
+        if args.route_index is None:
+            return ToolResult(source=state.source, title="导航路线",
+                              text="请说明要选择第几条路线。")
+        selected_index = args.route_index - 1
+        if not 0 <= selected_index < len(candidates):
+            return ToolResult(source=state.source, title="导航路线",
+                              text=f"当前只有{len(candidates)}条候选路线，"
+                                   f"没有第{args.route_index}条。")
+    elif selection == "first":
+        selected_index = 0
+    elif selection == "previous":
+        selected_index = max(0, state.selected_index - 1)
+    elif selection == "fastest":
+        selected_index = min(range(len(candidates)),
+                             key=lambda i: candidates[i].duration_s)
+    elif selection == "shortest":
+        selected_index = min(range(len(candidates)),
+                             key=lambda i: candidates[i].distance_m)
+    elif selection == "fewest_tolls":
+        known = [(i, candidates[i].attributes.get("tolls_cny")) for i in range(len(candidates))
+                 if type(candidates[i].attributes.get("tolls_cny")) is int]
+        if known:
+            selected_index = min(known, key=lambda pair: (pair[1], pair[0]))[0]
+        else:
+            limitation = "高德没有返回可比较的收费金额，无法判断哪条收费更少。"
+    elif selection == "no_highway":
+        no_highway = [i for i, item in enumerate(candidates)
+                      if item.attributes.get("no_highway") is True]
+        if no_highway:
+            selected_index = no_highway[0]
+            caveat = "“不走高速”仅依据高德返回的步骤/道路文本推断，不是绝对道路属性保证。"
+        else:
+            replanned = await _replan_navigation(
+                state, settings, amap, 6,
+                "已按高德“不走高速”策略重新规划；以下为本次真实返回的候选。"
+                "是否经过高速仅依据步骤文本推断，不是绝对保证。")
+            if replanned is not None:
+                return replanned
+            limitation = ("当前候选路线没有可信的“不走高速”标识，不能把任意一条冒充为不走高速；"
+                          "高德重新规划也未返回可用路线。")
+    elif selection == "avoid_congestion":
+        replanned = await _replan_navigation(
+            state, settings, amap, 4,
+            "已按高德实时路况策略重新规划；高德未返回可独立核验的拥堵指数，"
+            "不能把估算耗时冒充为拥堵程度。")
+        if replanned is not None:
+            return replanned
+        selected_index = min(range(len(candidates)),
+                             key=lambda i: candidates[i].duration_s)
+        limitation = ("高德当前返回中未包含实时拥堵指数，不能声称已核实躲避拥堵；"
+                      "已按预计耗时选择最快候选。")
+    elif selection == "list":
+        pass
+    else:
+        return ToolResult(source=state.source, title="导航路线", text="不支持的路线选择方式。")
+
+    updated = [
+        _with_selected(item, index == selected_index) for index, item in enumerate(candidates)
+    ]
+    selected = updated[selected_index]
+    lines = "；".join(_route_line(item, anonymous=True) for item in updated)
+    if limitation:
+        text = f"{limitation} 当前候选：{lines}。"
+    elif selection == "list":
+        text = f"当前共有{len(updated)}条候选路线：{lines}。当前选中路线{selected_index + 1}。"
+    else:
+        text = f"已切换到路线{selected_index + 1}：{_route_line(selected, anonymous=True)}。"
+        if caveat:
+            text = caveat + " " + text
+    if len(updated) > 1 and selection != "list":
+        text += f" 其余{len(updated) - 1}条仍保留在地图和路线卡片中。"
+    return ToolResult(
+        source=state.source,
+        title="导航路线选择",
+        text=text,
+        data=business(*updated),
+        provenance=selected.provenance,
+    )
+
+
+def _multi_route_result(*, destination_label: str, origin_label: str, origin_simulated: bool,
+                        destination_simulated: bool, origin_city_centre: bool,
+                        origin_source: str, destination_source: str, drives,
+                        source: Source, provider: str, reason: str | None = None) -> ToolResult:
+    """Render every real candidate while preserving the single-route shape."""
+    degraded = reason is not None
+    provenance = _provenance(
+        source, ttl=ROUTE_FRESHNESS, degraded=degraded,
+        unknowns=LIVE_ROUTE_UNKNOWNS if source == "real" else MOCK_ROUTE_UNKNOWNS,
+    )
+    if len(drives) == 1:
+        drive = drives[0]
+        return _route_result(
+            destination_label=destination_label, origin_label=origin_label,
+            origin_simulated=origin_simulated, destination_simulated=destination_simulated,
+            origin_city_centre=origin_city_centre, origin_source=origin_source,
+            destination_source=destination_source, points=drive.points,
+            distance_m=drive.distance_m, duration_s=drive.duration_s,
+            source=source, provider=provider, reason=reason, drive=drive,
+            single_provider_route=True,
+        )
+
+    durations = [drive.duration_s for drive in drives]
+    distances = [drive.distance_m for drive in drives]
+    toll_values = [drive.tolls_m for drive in drives]
+    fastest_index = min(range(len(drives)), key=lambda i: (durations[i], i))
+    shortest_index = min(range(len(drives)), key=lambda i: (distances[i], i))
+    known_tolls = [(i, value) for i, value in enumerate(toll_values) if value is not None]
+    fewest_index = min(known_tolls, key=lambda item: (item[1], item[0]))[0] if known_tolls else None
+    items = []
+    for index, drive in enumerate(drives):
+        fastest = index == fastest_index
+        shortest = index == shortest_index
+        fewest = index == fewest_index
+        tags = _route_tags(index + 1, fastest=fastest, shortest=shortest,
+                           fewest_tolls=fewest, recommended=index == 0)
+        attributes = _route_attributes(
+            destination_label=destination_label, origin_label=origin_label,
+            origin_simulated=origin_simulated, destination_simulated=destination_simulated,
+            origin_source=origin_source, destination_source=destination_source,
+            source=source, route_index=index + 1, route_count=len(drives),
+            selected=index == 0, recommended=index == 0, fastest=fastest,
+            shortest=shortest, fewest_tolls=fewest, drive=drive,
+        )
+        item = route_item(
+            item_id=stable_id("route", destination_label, index + 1,
+                              drive.distance_m, drive.duration_s,
+                              drive.points[0].longitude, drive.points[0].latitude,
+                              drive.points[-1].longitude, drive.points[-1].latitude,
+                              len(drive.points)),
+            label=f"前往{destination_label} · 路线{index + 1}（{'、'.join(tags)}）",
+            source=source,
+            provider=provider,
+            domain=DOMAIN,
+            points=drive.points,
+            distance_m=drive.distance_m,
+            duration_s=drive.duration_s,
+            attributes=attributes,
+        )
+        items.append(_tag_item(item, provenance))
+    lines = "；".join(_route_line(item) for item in items)
+    markers = []
+    if origin_simulated:
+        markers.append("模拟起点")
+    if destination_simulated:
+        markers.append("模拟目的地")
+    if origin_city_centre:
+        markers.append("起点为城市中心")
+    prefix = "模拟路线" if source == "mock" else "真实驾车路线"
+    if markers:
+        prefix += "（" + "、".join(markers) + "）"
+    fastest = _route_line(items[fastest_index])
+    shortest = _route_line(items[shortest_index])
+    text = (f"{prefix}：从{origin_label}到{destination_label}，高德实际返回{len(drives)}条候选路线："
+            f"{lines}。最快的是{fastest}；最短的是{shortest}。")
+    if fewest_index is not None and known_tolls:
+        text += f"收费最少的是{_route_line(items[fewest_index])}。"
+    if source == "real":
+        text += "实时路况、临时管制仍需以高德导航为准；价格与耗时是实际返回的估算值。"
+        if any(drive.uses_highway is False for drive in drives):
+            text += "“不走高速”仅依据高德返回的步骤文本推断，不是绝对保证。"
+    if reason is not None:
+        text += f"（实时路线不可用：{reason}，候选为模拟数据。）"
+    value = result(source=source, title="导航路线", text=text, items=tuple(items),
                    degraded=degraded, detail=reason)
     return _tag_result(value, provenance)
 
 
 async def _navigation_route(context: ToolContext, settings: Settings, amap: Amap,
                             args: NavigationRoute) -> ToolResult:
+    if args.selection is not None or args.route_index is not None:
+        return await _select_navigation_route(context, settings, amap, args)
     target = _route_target(context, args)
     if settings.mode == Mode.LIVE and not (args.origin or "").strip():
         # There is no authorised live position source in this correction round.
@@ -517,14 +854,24 @@ async def _navigation_route(context: ToolContext, settings: Settings, amap: Amap
             destination = _real_endpoint(pois, args.destination.strip(), "目的地", "destination")
             if isinstance(destination, _Candidates):
                 return _ambiguous_result(destination, source="real")
-        drive = await amap.driving(origin.location, destination.location)
-        return _route_result(
+        drives = await amap.driving_multi(origin.location, destination.location)
+        if len(drives) == 1:
+            drive = drives[0]
+            return _route_result(
+                destination_label=destination.label, origin_label=origin.label,
+                origin_simulated=origin.simulated, destination_simulated=destination.simulated,
+                origin_city_centre=origin.source == "amap_geocode",
+                origin_source=origin.source, destination_source=destination.source,
+                points=drive.points, distance_m=drive.distance_m, duration_s=drive.duration_s,
+                source="real", provider=LIVE_PROVIDER, drive=drive,
+                single_provider_route=True,
+            )
+        return _multi_route_result(
             destination_label=destination.label, origin_label=origin.label,
             origin_simulated=origin.simulated, destination_simulated=destination.simulated,
             origin_city_centre=origin.source == "amap_geocode",
             origin_source=origin.source, destination_source=destination.source,
-            points=drive.points, distance_m=drive.distance_m, duration_s=drive.duration_s,
-            source="real", provider=LIVE_PROVIDER,
+            drives=drives, source="real", provider=LIVE_PROVIDER,
         )
 
     def mock(reason: str | None) -> ToolResult:
