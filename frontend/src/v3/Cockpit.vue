@@ -147,7 +147,7 @@ function routeBadges(item: BusinessItem): string[] {
   if (attrTrue(item, 'fastest')) badges.push('最快')
   if (attrTrue(item, 'shortest')) badges.push('最短')
   if (attrTrue(item, 'fewest_tolls')) badges.push('少收费')
-  if (attrTrue(item, 'no_highway')) badges.push('不走高速')
+  if (attrTrue(item, 'no_highway')) badges.push('不走高速·推断')
   return badges.length ? badges : ['备选']
 }
 

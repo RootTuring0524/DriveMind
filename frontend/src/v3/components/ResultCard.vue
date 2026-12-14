@@ -47,7 +47,8 @@ const KNOWN_METRICS = ['price_cny', 'rating', 'distance_m']
 const ROUTE_INTERNAL = new Set([
   'route_index', 'route_count', 'selected', 'recommended', 'fastest', 'shortest',
   'fewest_tolls', 'tolls_cny', 'toll_distance_m', 'traffic_lights', 'roads',
-  'provider_strategy', 'no_highway', 'distance_kind', 'duration_kind', 'traffic_known',
+  'provider_strategy', 'no_highway', 'no_highway_inferred', 'distance_kind',
+  'duration_kind', 'traffic_known',
   'catalog_version', 'origin', 'destination', 'origin_source', 'destination_source',
   'origin_simulated', 'destination_simulated', 'domain',
 ])
@@ -73,7 +74,7 @@ function routeBadges(item: RouteItem): string[] {
   if (attributes.fastest === true) badges.push('最快')
   if (attributes.shortest === true) badges.push('最短')
   if (attributes.fewest_tolls === true) badges.push('少收费')
-  if (attributes.no_highway === true) badges.push('不走高速')
+  if (attributes.no_highway === true) badges.push('不走高速·推断')
   return badges.length ? badges : ['备选']
 }
 

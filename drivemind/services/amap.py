@@ -256,7 +256,7 @@ class Amap:
         provider path.  Navigation uses :meth:`driving_multi` to consume every
         real alternative returned by AMap.
         """
-        drives = await self.driving_multi(origin, destination)
+        drives = await self.driving_multi(origin, destination, strategy=0)
         first = drives[0]
         # Preserve the historical three-field return shape for existing
         # single-route callers; multi-route metadata stays on driving_multi().

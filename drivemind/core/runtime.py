@@ -77,6 +77,23 @@ FOLLOWUP = re.compile(r"^(?:请|帮我)?(?:再来一[个首次]|换一[个首]|�
 VOLUME_TOOLS = {"volume_set", "volume_adjust"}
 LOCATION_DOMAINS = {Domain.DINING, Domain.WEATHER, Domain.NAVIGATION, Domain.ENERGY, Domain.PARKING, Domain.CINEMA}
 CURRENT_PLACE = re.compile(r"当前位置|附近|周边|(?:我|现在)?(?:这里|这儿)|外面|车外")
+# A deterministic navigation follow-up may only be a short route-selection /
+# comparison turn.  Anything that introduces a new endpoint, a re-plan, or
+# another domain must stay available to the normal planner.
+NAV_FOLLOWUP_GUARD = re.compile(
+    r"导航|从|由|出发|起点|终点|目的地|重新规划|"
+    r"去|往|前往|(?<![回切换找])到|"
+    r"天气|气温|下雨|晴天|下雪|音乐|歌曲|播放|暂停|空调|温度|音量|车窗|座椅|"
+    r"加热|通风|除湿|餐厅|餐饮|吃饭|咖啡|电影|影厅|座位|排片|停车|充电|加油|"
+    r"电量|续航|手册|行程|旅行|日程|然后|同时|顺便|另外|还要"
+)
+# Conservative whitelist for route follow-ups.  Any extra content (a new place
+# name, a cross-domain task, a new condition, ...) is left to the model.
+NAV_FOLLOWUP_ALLOWED = re.compile(
+    r"^[请帮我选改走回换到还是刚才现在那条这个几个有没别其他备选哪一最快速短少收费"
+    r"用过低便宜更不走高速拥堵避不堵路线线路导航第一二两三四五六七八九十\d"
+    r"吧吗呢啊呀的了吧点能可以再又择切换问麻烦看下躲开]{1,80}$"
+)
 SPEECH_MARKUP = re.compile(r'[`*_#~<>\[\]{}|]')
 SOURCES = {
     "simulator": ("（模拟车辆）", ""),
@@ -520,6 +537,13 @@ class Runtime:
         matched here, so ordinary navigation still goes through the planner.
         """
         text = clean(query)
+        compact = re.sub(r"[\s，,。.！!？?、；;：:]+", "", text)
+        # Scope guard: a new endpoint, a re-plan, another domain, or any extra
+        # content beyond a short route follow-up must never be swallowed by
+        # the deterministic selector.  It falls through to the normal planner.
+        if (not compact or NAV_FOLLOWUP_GUARD.search(compact)
+                or not NAV_FOLLOWUP_ALLOWED.fullmatch(compact)):
+            return None
         selection: str | None = None
         route_index: int | None = None
         number = re.search(r"第\s*([一二三四五六七八九十\d]+)\s*条", text)
@@ -530,8 +554,14 @@ class Runtime:
             token = number[1]
             parsed_index = int(token) if token.isdigit() else numeral.get(token)
         if re.search(r"(?:还是|回到|换回|走刚才).{0,4}第[一二三四五六七八九十\d]+条", text):
-            selection = "first"
-        elif re.search(r"(?:选择|切换到|走|改走).{0,6}第[一二三四五六七八九十\d]+条", text):
+            # "还是走刚才第二条路线" selects the ordinal the user actually said;
+            # only fall back to "first" when no ordinal can be resolved.
+            if parsed_index is None or not 1 <= parsed_index <= 5:
+                return None
+            selection, route_index = "index", parsed_index
+        elif re.search(r"(?:选择|选|切换到|走|改走).{0,6}第[一二三四五六七八九十\d]+条", text):
+            if parsed_index is None or not 1 <= parsed_index <= 5:
+                return None
             selection, route_index = "index", parsed_index
         elif re.search(r"不走高速", text):
             selection = "no_highway"

@@ -1,7 +1,12 @@
-# V4.0 决赛专项：真实高德多路线导航
+# V4.0 决赛专项：真实高德多路线导航（V4.1 交付修复）
 
 - 基线：`candidate/v4-f4-final` @ `7e8d02fa184b742eb742293195c90ceafcf1fe61`
 - 专项分支：`feature/v4-navigation-multi-route`
+- V4.1 打包前定向修复：
+  1. `navigation_plan` 的“还是走刚才第 N 条路线”按实际序号选择；无法解析/越界时回退正常规划。
+  2. 确定性后续指令增加范围守卫 + 白名单：新起点/目的地、重新规划、跨域任务或额外内容交给正常 planner，不被旧路线选择截断。
+  3. `Amap.driving()` 恢复 `strategy=0` 单路线行为；多路线仅用 `driving_multi(strategy=10)`。
+  4. “不走高速”标明为步骤/道路文本推断（`no_highway_inferred=true`、UI“不走高速·推断”、回复非绝对保证）。
 - 范围：仅多路线导航相关后端、工具参数、会话路线状态、前端地图/卡片和多轮测试；未改正式候选分支、未重打包、未制作视频/报告。
 
 ## 实现摘要
@@ -10,10 +15,10 @@
 
 - `drivemind/services/amap.py`
   - `Amap.driving_multi(origin, destination, strategy=10)`：真实请求高德 `/v3/direction/driving`，解析**全部** `route.paths`，按几何/距离/耗时去重，保存真实 `strategy/tolls/toll_distance/traffic_lights/roads`；`strategy=10` 为多路线策略。
-  - `Amap.driving()` 保持原单路线返回形态（首条路径），供 `DriveJourney`/trip/能源规划原调用方兼容。
+  - `Amap.driving()` 保持原单路线返回形态（首条路径，请求 `strategy=0`），供 `DriveJourney`/trip/能源规划原调用方兼容；多路线调用方使用 `driving_multi(strategy=10)`。
   - 单条路径时不合成第二/第三条。
 - `drivemind/services/navigation.py`
-  - `navigation_route` 在 live 下返回多个 `RouteItem`（同一 `ToolResult` 卡片），每个含稳定 id、路线序号、距离、耗时、收费、途经道路、是否推荐/最快/最短/少收费；`no_highway` 仅由高德步骤文本推导。
+  - `navigation_route` 在 live 下返回多个 `RouteItem`（同一 `ToolResult` 卡片），每个含稳定 id、路线序号、距离、耗时、收费、途经道路、是否推荐/最快/最短/少收费；`no_highway` 仅由高德步骤文本推导，并带 `no_highway_inferred=true`，UI 标为“不走高速·推断”。
   - 单路线时保持原文本，并明确“高德本次仅返回1条路线，未编造其他备选路线”。
   - 新增 `selection`/`route_index` 可选工具参数，使用已有候选集合做**确定性**筛选/切换；无模型、无多余高德调用（除非显式要求高德策略重规划）。
   - 对真实候选无“不走高速”标识/躲避拥堵请求，分别按 `strategy=6`/`strategy=4` 做一次真实重规划；失败才如实限制说明。
@@ -39,7 +44,7 @@
 
 ## 验证
 
-- 后端全量 pytest：887 passed（本地最终验证；新增 3 条多路线测试）
+- 后端全量 pytest：889 passed（本地最终验证；新增 5 条多路线/定向回归测试）
 - 前端 build/typecheck：通过
 - 公共契约检查：通过（attributes-only，无生成契约变更）
 - Chromium E2E：全量 71 passed，其中新增 `tests/v3/multi-route.spec.ts` 2 条

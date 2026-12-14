@@ -86,7 +86,7 @@ def route_path(name: str, distance: int, duration: int, longitude: float) -> dic
 
 def driving(request):
     assert request.url.path == "/v3/direction/driving"
-    assert request.url.params["strategy"] == "10"
+    assert request.url.params["strategy"] in {"10", "4", "6"}
     # Four paths: the last is an exact duplicate of the first and must collapse.
     return httpx.Response(200, json={"status": "1", "route": {"paths": [
         route_path("fast", 6200, 700, 117.210000),
@@ -117,6 +117,22 @@ def test_amap_driving_multi_parses_all_real_paths_and_deduplicates(settings, mon
     assert [r.url.path for r in transport.requests] == ["/v3/direction/driving"]
 
 
+def test_amap_driving_keeps_original_strategy_zero(settings, monkeypatch):
+    calls = []
+
+    def handler(request):
+        calls.append(request.url.params.get("strategy"))
+        return httpx.Response(200, json={"status": "1", "route": {"paths": [
+            route_path("legacy", 3200, 600, 117.210000)]}})
+    install_transport(monkeypatch, handler)
+    amap = Amap(live_keyed(settings))
+    route = asyncio.run(amap.driving(gcj_location(117.2, 31.7), gcj_location(117.24, 31.71)))
+    # Original single-route consumers (DriveJourney/trip/energy) keep strategy 0.
+    assert calls == ["0"]
+    assert (route.distance_m, route.duration_s) == (3200, 600)
+    assert route.roads == ()  # metadata is not exposed through the legacy shape
+
+
 def test_navigation_route_returns_all_candidates_and_single_route_is_honest(settings, monkeypatch):
     install_transport(monkeypatch, lambda request: places(request) if request.url.path.endswith("/place/text") else driving(request))
     runtime = create_runtime(live_keyed(settings))
@@ -132,6 +148,9 @@ def test_navigation_route_returns_all_candidates_and_single_route_is_honest(sett
     assert [item.attributes["shortest"] for item in items] == [False, True, False]
     assert "高德实际返回3条候选路线" in outcome.result.text
     assert "最快" in outcome.result.text and "最短" in outcome.result.text
+    assert items[0].attributes["no_highway"] is True
+    assert items[0].attributes["no_highway_inferred"] is True
+    assert "“不走高速”仅依据" in outcome.result.text
     assert session.navigation is None  # direct tool execution does not persist; runtime does
 
     single = httpx.Response(200, json={"status": "1", "route": {"paths": [
@@ -163,6 +182,7 @@ def test_deterministic_multi_turn_followups_use_zero_model_and_no_provider(setti
         ("哪条路线最短？", "shortest"),
         ("有没有不走高速的路线？", "no_highway"),
         ("有没有收费更少的路线？", "fewest_tolls"),
+        ("有没有躲避拥堵的路线？", "avoid_congestion"),
         ("选择第二条路线。", "index"),
         ("还是走刚才第一条路线吧。", "first"),
     ]
@@ -179,3 +199,47 @@ def test_deterministic_multi_turn_followups_use_zero_model_and_no_provider(setti
         assert sum(1 for item in route_items if item.attributes.get("selected")) == 1, query
         assert session.navigation is not None
         assert session.navigation.selected_index in (0, 1, 2)
+
+
+def test_followup_ordinal_and_scope_guard(settings, monkeypatch):
+    install_transport(monkeypatch, lambda request: places(request) if request.url.path.endswith("/place/text") else driving(request))
+    runtime = create_runtime(live_keyed(settings))
+    outcome, session = run_tool(runtime, "navigation_route",
+                                {"origin": "测试起点", "destination": "测试终点"})
+    assert outcome.status == "succeeded", outcome.code
+    session.managed = True
+    session.session_id = uuid4()
+    session.navigation = navigation_state_from_result(outcome.result)
+    runtime.sessions[session.session_id] = session
+
+    second = runtime.navigation_plan(session, "还是走刚才第二条路线吧。")
+    assert second is not None and second.steps[0].arguments == {
+        "selection": "index", "route_index": 2}
+    first = runtime.navigation_plan(session, "还是走刚才第一条路线吧。")
+    assert first is not None and first.steps[0].arguments == {
+        "selection": "index", "route_index": 1}
+    third = runtime.navigation_plan(session, "选第3条路线")
+    assert third is not None and third.steps[0].arguments == {
+        "selection": "index", "route_index": 3}
+
+    # New endpoints, new tasks, other domains, or extra content must go to the
+    # normal planner instead of being truncated by the old selector.
+    for query in (
+        "从合肥大学导航到合肥南站",
+        "导航到上海外滩",
+        "去上海外滩怎么走",
+        "人民广场哪条最快",
+        "推荐上海餐厅",
+        "先查上海天气再选路线",
+        "规划去合肥南站的路线",
+        "帮我找餐厅并选最快路线",
+        "重新规划路线",
+        "不走高速导航到上海外滩",
+    ):
+        assert runtime.navigation_plan(session, query) is None, query
+
+    turn = asyncio.run(runtime.turn(TurnRequest(
+        session_id=session.session_id, query="还是走刚才第二条路线吧。", speaker="driver")))
+    assert turn.path == "fast"
+    assert turn.usage.llm_calls == 0
+    assert session.navigation is not None and session.navigation.selected_index == 1

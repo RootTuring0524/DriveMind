@@ -493,8 +493,10 @@ def _route_attributes(*, destination_label: str, origin_label: str, origin_simul
         if drive.roads:
             attributes["roads"] = "、".join(drive.roads)[:240]
         if drive.uses_highway is not None and source == "real":
-            # Derived from provider step text, not a client-side guess.
+            # Derived from provider step text, not a client-side guess; the
+            # companion flag makes the inference explicit on the wire.
             attributes["no_highway"] = not drive.uses_highway
+            attributes["no_highway_inferred"] = True
     return attributes
 
 
@@ -541,6 +543,8 @@ def _route_result(*, destination_label: str, origin_label: str, origin_simulated
     )
     if single_provider_route and source == "real":
         text += "高德本次仅返回1条路线，未编造其他备选路线。"
+    if source == "real" and drive is not None and drive.uses_highway is False:
+        text += "“不走高速”仅依据高德返回的步骤文本推断，不是绝对保证。"
     value = result(source=source, title="导航路线", text=text, items=(item,),
                    degraded=degraded, detail=reason)
     return _tag_result(value, provenance)
@@ -648,6 +652,7 @@ async def _select_navigation_route(context: ToolContext, settings: Settings, ama
     selection = args.selection or ("index" if args.route_index is not None else "list")
     selected_index = state.selected_index
     limitation = ""
+    caveat = ""
 
     if selection == "index":
         if args.route_index is None:
@@ -680,10 +685,12 @@ async def _select_navigation_route(context: ToolContext, settings: Settings, ama
                       if item.attributes.get("no_highway") is True]
         if no_highway:
             selected_index = no_highway[0]
+            caveat = "“不走高速”仅依据高德返回的步骤/道路文本推断，不是绝对道路属性保证。"
         else:
             replanned = await _replan_navigation(
                 state, settings, amap, 6,
-                "已按高德“不走高速”策略重新规划；以下为本次真实返回的候选。")
+                "已按高德“不走高速”策略重新规划；以下为本次真实返回的候选。"
+                "是否经过高速仅依据步骤文本推断，不是绝对保证。")
             if replanned is not None:
                 return replanned
             limitation = ("当前候选路线没有可信的“不走高速”标识，不能把任意一条冒充为不走高速；"
@@ -715,6 +722,8 @@ async def _select_navigation_route(context: ToolContext, settings: Settings, ama
         text = f"当前共有{len(updated)}条候选路线：{lines}。当前选中路线{selected_index + 1}。"
     else:
         text = f"已切换到路线{selected_index + 1}：{_route_line(selected, anonymous=True)}。"
+        if caveat:
+            text = caveat + " " + text
     if len(updated) > 1 and selection != "list":
         text += f" 其余{len(updated) - 1}条仍保留在地图和路线卡片中。"
     return ToolResult(
@@ -805,6 +814,8 @@ def _multi_route_result(*, destination_label: str, origin_label: str, origin_sim
         text += f"收费最少的是{_route_line(items[fewest_index])}。"
     if source == "real":
         text += "实时路况、临时管制仍需以高德导航为准；价格与耗时是实际返回的估算值。"
+        if any(drive.uses_highway is False for drive in drives):
+            text += "“不走高速”仅依据高德返回的步骤文本推断，不是绝对保证。"
     if reason is not None:
         text += f"（实时路线不可用：{reason}，候选为模拟数据。）"
     value = result(source=source, title="导航路线", text=text, items=tuple(items),

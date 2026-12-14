@@ -24,6 +24,7 @@ function multiRouteCard(selected = 0): ToolResult {
       route_index: index, route_count: 3, selected: index - 1 === selected,
       recommended: index === 1, fastest: index === 3, shortest: index === 3,
       fewest_tolls: index === 1, tolls_cny: 0,
+      no_highway: index === 3, no_highway_inferred: index === 3,
     },
   }))
   return {
@@ -58,6 +59,8 @@ test('multi-route map, cards and card/map switching stay in sync', async ({ page
   await expect(page.getByTestId('route-item')).toHaveCount(3)
   await expect(page.getByTestId('route-item').nth(0)).toContainText('6.2 km')
   await expect(page.getByTestId('route-item').nth(2)).toContainText('4.0 km')
+  await expect(page.getByTestId('route-item').nth(2)).toContainText('不走高速·推断')
+  await expect(page.getByTestId('route-item').nth(2)).not.toContainText('no_highway')
   await expect(page.getByTestId('map-route-picker')).toBeVisible()
 
   // Clicking a route card must send a deterministic turn, not mutate the plan.
