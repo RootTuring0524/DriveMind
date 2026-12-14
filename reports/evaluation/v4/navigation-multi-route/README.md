@@ -53,7 +53,7 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| 后端全量 pytest | **887 passed, 1 warning in 113.88s** |
+| 后端全量 pytest | **887 passed, 1 warning in 108.48s** |
 | 前端 `vue-tsc --noEmit` / `vite build` | 通过（dist 已生成） |
 | 公共契约 `generate-v3-contract.py --check` | 通过 |
 | Chromium E2E 全量 | **71 passed**（含新增多路线 spec） |
