@@ -61,15 +61,23 @@ test('multi-route map, cards and card/map switching stay in sync', async ({ page
   await expect(page.getByTestId('map-route-picker')).toBeVisible()
 
   // Clicking a route card must send a deterministic turn, not mutate the plan.
+  const secondResponse = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/api/v3/turn' && response.request().method() === 'POST')
   await page.getByTestId('route-item').nth(1).click()
-  await page.waitForFunction(() => (window.__amap?.polylines?.[1]?.strokeColor) === '#2f80ed', undefined, { timeout: 10000 })
+  await secondResponse
+  await expect(page.getByRole('textbox', { name: '输入指令' })).toBeEnabled()
+  await page.waitForFunction(() => window.__amap?.polylines?.[1]?.strokeColor === '#2f80ed', undefined, { timeout: 10000 })
   expect(captured.at(-1)?.query).toBe('选择第2条路线')
 
-  // Clicking the real-map polyline must use the same switch path.  Use the
-  // handler from the latest render; earlier renders are intentionally retained
-  // by the stand-in so array position is not stable across async rerenders.
-  await page.evaluate(() => window.__amap!.polylineClicks?.at(-1)?.handler())
-  await page.waitForTimeout(250)
+  // Clicking the real-map polyline must use the same switch path.  Select the
+  // handler by the route ref attached to the overlay; render order and earlier
+  // async renders are not a stable test contract.
+  const thirdResponse = page.waitForResponse(response =>
+    new URL(response.url()).pathname === '/api/v3/turn' && response.request().method() === 'POST')
+  await page.evaluate(() => window.__amap!.polylineClicks
+    ?.filter(item => item.refId?.endsWith('route-3')).at(-1)?.handler())
+  await thirdResponse
+  await page.waitForTimeout(150)
   expect(captured.at(-1)?.query).toBe('选择第3条路线')
 })
 

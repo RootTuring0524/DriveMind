@@ -15,7 +15,7 @@ declare global {
       polylines: { path?: unknown[]; strokeColor?: string; on?: (type: string, handler: () => void) => void }[]
       markers: { title?: string; position?: [number, number] }[]
       fitViews: number
-      polylineClicks?: { type: string; handler: () => void }[]
+      polylineClicks?: { type: string; handler: () => void; refId?: string }[]
     }
     __micTracks?: MediaStreamTrack[]
   }
@@ -71,7 +71,7 @@ export function routeAmapStub(page: Page): void {
         panTo() {}
       }
       class StubPolyline { constructor(options) { Object.assign(this, options); this.__polyline = true; }
-        on(type, handler) { window.__amap.polylineClicks.push({ type, handler }); } }
+        on(type, handler) { window.__amap.polylineClicks.push({ type, handler, refId: this.__refId }); } }
       class StubMarker {
         constructor(options) { Object.assign(this, options); }
         on(type, handler) { (window.__amap.clicks ||= []).push(type); }

@@ -148,6 +148,7 @@ function render() {
         strokeWeight: selected ? 7 : 4, strokeOpacity: selected ? 0.96 : 0.62,
         showCursor: true, lineJoin: 'round', zIndex: selected ? 20 : 10,
       })
+      ;(line as { __refId?: string }).__refId = entry.refId
       line.on?.('click', () => emit('select', entry.refId))
       overlays.push(line)
     } else if (entry.kind !== 'route') {
