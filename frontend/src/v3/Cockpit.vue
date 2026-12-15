@@ -849,16 +849,8 @@ const recSeconds = ref(0)
 let recorder: Recorder | null = null
 let recTimer: ReturnType<typeof setInterval> | undefined
 const RECORDING_LIMIT_S = 60
-const asrRetryAt = ref(0)
-const asrFailures = ref(0)
-
-/** Cloud attempts are gated only by the local failure backoff — the snapshot's
- * service state labels what the user sees and resets recovery (VOICE-03), but a
- * dev substitute or a recovered provider must always get one honest attempt. */
-const cloudAsrAllowed = computed(() => Date.now() >= asrRetryAt.value)
 
 const asrChip = computed(() => {
-  if (asrFailures.value > 0 && Date.now() < asrRetryAt.value) return { label: '语音识别：浏览器引擎（非本地）', cls: 'amber' }
   if (effectiveAsr.value === 'unavailable') return { label: '语音识别 ● 云端未配置', cls: 'warn' }
   if (effectiveAsr.value === 'degraded') return { label: '语音识别 ● 云端（降级恢复中）', cls: 'amber' }
   if (effectiveAsr.value === 'unverified') return { label: '语音识别 ● 云端（未验证）', cls: 'warn' }
@@ -941,23 +933,21 @@ async function recognizeFile(result: { blob: Blob } | null) {
       notice.value = '录音超过 5MB 上限,请缩短后重试或使用文字输入。'
       return
     }
-    const cloudAllowed = cloudAsrAllowed.value
-    const outcome = cloudAllowed
-      ? await postAsr(result.blob)
-      : { status: 'missing' as const, reason: '云端退避中' }
+    const outcome = await postAsr(result.blob)
     if (outcome.status === 'ok') {
-      asrFailures.value = 0
-      asrRetryAt.value = 0
       await send(outcome.transcript, 'voice')
       return
     }
-    if (outcome.status === 'unavailable' || outcome.status === 'missing') {
-      asrFailures.value += 1
-      asrRetryAt.value = Date.now() + Math.min(300_000, 30_000 * 2 ** (asrFailures.value - 1))
-      notice.value = `云端识别暂不可用(${outcome.reason}),已切换浏览器引擎识别,请再次点击麦克风说话。`
-      if (browserAsrAvailable) await recognizeLive()
-      else notice.value += '浏览器引擎也不可用,请使用文字输入。'
+    if (outcome.status === 'no_speech') {
+      // The cloud answered but heard no usable speech. Never silently fall
+      // back to the browser engine (it can hang in an unreachable network);
+      // keep the cloud path immediately retryable and explain the real cause.
+      notice.value = `${outcome.reason}。请确认麦克风后再次点击麦克风重试，或直接使用文字输入。`
+      return
     }
+    // Keep the cloud path selected and immediately retryable; do not enter a
+    // long local backoff or auto-start browser recognition.
+    notice.value = `云端识别失败：${outcome.reason}。请确认麦克风/网络后再次点击麦克风重试，或使用文字输入。`
   } finally {
     recognizing.value = false
   }
@@ -986,10 +976,6 @@ function useSnapshot(next: Snapshot) {
   for (const id of decisionIds.keys()) if (!ids.has(id)) decisionIds.delete(id)
   // Server-observed speech health overrides the local backoff so a recovered cloud
   // service is retried immediately (the F1 latch defect fix).
-  if (next.services.speech_input.state === 'ready') {
-    asrFailures.value = 0
-    asrRetryAt.value = 0
-  }
   if (next.services.speech_output.state === 'ready') {
     ttsFailures.value = 0
     ttsRetryAt.value = 0
