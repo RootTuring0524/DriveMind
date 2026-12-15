@@ -145,6 +145,27 @@ def test_speech_rejects_cross_origin_and_bad_uploads_before_calling_adapter(tmp_
         assert not speech.calls
 
 
+def test_speech_empty_transcript_is_no_speech_and_keeps_channel_ready(tmp_path):
+    class EmptySpeech:
+        async def transcribe(self, audio, media_type):
+            raise ValueError("empty transcript")
+
+        async def synthesize(self, text):
+            return b"fixture", "audio/wav"
+
+    runtime = create_runtime(configured(tmp_path))
+    with TestClient(create_app(runtime, speech=EmptySpeech())) as client:
+        response = client.post(TRANSCRIBE, files={"audio": ("memo.wav", b"fixture", "audio/wav")})
+        assert response.status_code == 503
+        # Frozen public enum stays unchanged; the diagnostic header carries the
+        # more precise no-speech cause for the cockpit.
+        assert response.json()["reason"] == "service_unavailable"
+        assert response.headers["X-Speech-Reason"] == "no_speech"
+        # The provider answered; the channel is healthy even though no speech
+        # was detected.  The UI must not label it as a cloud outage.
+        assert runtime.services.speech_input.state == "ready"
+
+
 def test_speech_provider_timeout_and_failure_are_safe(tmp_path):
     class FailingSpeech:
         async def transcribe(self, audio, media_type):

@@ -24,6 +24,7 @@ export interface MapConfig {
 
 export type AsrOutcome =
   | { status: 'ok'; transcript: string }
+  | { status: 'no_speech'; reason: string }
   | { status: 'unavailable'; reason: string }
   | { status: 'missing'; reason: string }
 
@@ -95,8 +96,11 @@ export async function postAsr(audio: Blob): Promise<AsrOutcome> {
     return { status: 'missing', reason: '语音识别接口未部署' }
   }
   if (!response.ok) {
+    const noSpeech = response.headers.get('X-Speech-Reason') === 'no_speech'
     const reason = await speechReason(response)
-    return { status: 'unavailable', reason }
+    return noSpeech
+      ? { status: 'no_speech', reason }
+      : { status: 'unavailable', reason }
   }
   const data = await response.json()
   if (data?.status !== 'ok' || !data?.transcript) {
@@ -106,12 +110,16 @@ export async function postAsr(audio: Blob): Promise<AsrOutcome> {
 }
 
 async function speechReason(response: Response): Promise<string> {
+  if (response.headers.get('X-Speech-Reason') === 'no_speech') {
+    return '未识别到有效语音（请靠近麦克风，正常音量说 2–4 秒后重试）'
+  }
   const labels: Record<string, string> = {
     not_configured: '云端语音未配置（需要 live 模式与凭证）',
     request_too_large: '录音超过 5MB 上限',
     unsupported_format: '录音格式不受支持',
     service_unavailable: '语音服务暂不可用',
     service_timeout: '语音服务超时',
+    no_speech: '未识别到有效语音（请靠近麦克风，正常音量说 2–4 秒后重试）',
     cross_origin: '跨域请求被拒绝',
   }
   try {

@@ -47,6 +47,41 @@ test('mic recording uploads to cloud ASR stand-in and submits the transcript', a
   await expect(page.getByTestId('notice')).toHaveCount(0)
 })
 
+test('empty cloud ASR shows no-speech notice and allows immediate retry without browser fallback', async ({ page }) => {
+  let attempts = 0
+  await page.route('**/api/v3/speech/transcribe', async route => {
+    attempts += 1
+    if (attempts === 1) {
+      await route.fulfill({
+        status: 503,
+        headers: { 'X-Speech-Reason': 'no_speech' },
+        json: { status: 'unavailable', provider: 'bailian', reason: 'service_unavailable' },
+      })
+    } else {
+      await route.fulfill({ json: { status: 'ok', provider: 'bailian', transcript: '把空调温度调到24度' } })
+    }
+  })
+
+  await page.goto('/')
+  const mic = page.getByTestId('mic')
+  await expect(mic).toBeEnabled()
+  await mic.click()
+  await expect(mic).toHaveClass(/recording/)
+  await mic.click()
+
+  await expect(page.getByTestId('notice')).toContainText('未识别到有效语音')
+  await expect(page.getByTestId('notice')).not.toContainText('浏览器引擎')
+  // No local backoff / hung browser recognition: the cloud control is usable now.
+  await expect(mic).toBeEnabled()
+  await expect(mic).not.toContainText('识别中')
+
+  await mic.click()
+  await expect(mic).toHaveClass(/recording/)
+  await mic.click()
+  await expect(page.getByTestId('temperature')).toHaveText('24°C', { timeout: 10000 })
+  expect(attempts).toBe(2)
+})
+
 test('cloud TTS stand-in plays and 停止播报 stops it', async ({ page }) => {
   const synthesizeBodies: string[] = []
   await page.route('**/api/v3/speech/synthesize', async route => {

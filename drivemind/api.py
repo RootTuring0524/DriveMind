@@ -74,9 +74,15 @@ class MapLogFilter(logging.Filter):
 logging.getLogger("httpx").addFilter(MapLogFilter())
 
 
-def speech_failure(reason, status_code: int) -> JSONResponse:
+def speech_failure(reason, status_code: int, *, speech_reason: str | None = None) -> JSONResponse:
+    headers = dict(NO_STORE)
+    if speech_reason:
+        # Non-contractual diagnostic header: keeps the frozen SpeechUnavailable
+        # reason enum intact while letting the cockpit say "no speech" instead
+        # of a misleading "service unavailable".
+        headers["X-Speech-Reason"] = speech_reason
     return JSONResponse(SpeechUnavailable(reason=reason).model_dump(mode="json"),
-                        status_code=status_code, headers=NO_STORE)
+                        status_code=status_code, headers=headers)
 
 
 class SpeechRequests:
@@ -271,11 +277,18 @@ def create_app(runtime: Runtime | None = None, *, speech: SpeechAdapter | None =
             async with asyncio.timeout(settings.timeout_s):
                 transcript = (await speech.transcribe(content, media_type)).strip()
             if not transcript:
-                runtime.speech_state("speech_input", "degraded", "service_unavailable")
-                return speech_failure("service_unavailable", 503)
+                # The provider answered but there was no usable speech; this
+                # is not a service outage, so keep the channel verified and
+                # let the UI tell the user to record a longer, clearer clip.
+                runtime.speech_state("speech_input", "ready")
+                return speech_failure("service_unavailable", 503, speech_reason="no_speech")
         except (TimeoutError, httpx.TimeoutException):
             runtime.speech_state("speech_input", "degraded", "service_timeout")
             return speech_failure("service_timeout", 504)
+        except ValueError:
+            # Empty transcript from the provider (silence / too short clip).
+            runtime.speech_state("speech_input", "ready")
+            return speech_failure("service_unavailable", 503, speech_reason="no_speech")
         except ToolFailure as exc:
             if str(exc) == "speech_unsupported_format":
                 return speech_failure("unsupported_format", 415)
